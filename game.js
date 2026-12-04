@@ -161,7 +161,7 @@ const g = {
       return 'block';
     }
     const scale = Math.max(0.35, 0.93 ** def.comboTaken), dealt = dmg * scale * (att.buff && !o.skill ? att.buff.dmg : 1);
-    def.comboTaken++; def.hp -= dealt; att.combo++; att.comboT = 1.6;
+    def.comboTaken++; def.hp -= dealt; att.combo++; att.comboT = 1.6; def.flashT = o.heavy ? 0.1 : 0.06;
     att.en = Math.min(att.enMax, att.en + dealt * 0.45); def.en = Math.min(def.enMax, def.en + dealt * 0.2);
     fx.hitSpark(at, att.hero.fx, !!o.heavy); this.text(def, String(Math.max(1, Math.round(dealt))), o.heavy ? '#ffb040' : '#ffe9a8', !!o.heavy);
     this.freeze = Math.max(this.freeze, o.soft ? 0 : o.heavy ? 0.09 : 0.045);
@@ -204,7 +204,7 @@ const g = {
   ko(def, att) {
     if (!def.alive) return; def.alive = false; def.hp = 0; def.state = 'dead'; def.atk = null; def.castId++;
     def.vel.copy(att.dirTo(def.pos)).multiplyScalar(8).setY(9); def.onGround = false;
-    this.phase = 'ko'; this.timeScale = 0.25; this.banner('K.O.', att.hero.name + ' takes the round', att.hero.color); this.wins[att.idx]++;
+    this.phase = 'ko'; this.timeScale = 0.25; this.impact('#ffffff', 80); this.banner('K.O.', att.hero.name + ' takes the round', att.hero.color); this.wins[att.idx]++;
     fx.ring(def.center(), 0.5, 14, 0.9, att.hero.fx[0], UP, 0.1); fx.burst(def.center(), att.hero.fx, 60, 12, [1.4, 0.1], 0.9, 2);
     this.koAt = performance.now(); att.winT = 0;
   },
@@ -257,6 +257,7 @@ class Fighter {
     if (this.burn && g.now >= this.burn.next && this.alive) { this.burn.next += 0.5; g.damage(this.burn.by, this, 2.5, true); fx.burst(this.center(), ['#ff9a40', '#ffd24a', '#ff4d1f'], 8, 2, [0.6, 0.05], 0.5, 2.5); if (--this.burn.n <= 0) this.burn = null; }
     if (!this.alive) inp = NONE;
     this.inp = inp; this.blockT -= dt;
+    if (this.flashT > 0) { this.flashT -= dt; if (!this.lit) { this.lit = true; this.fig.tint(0xffffff, 0.85); } } else if (this.lit) { this.lit = false; this.fig.tint(0, 0); }      // struck: white for a few frames
     { const away = inp.move.lengthSq() > 0.02 && inp.move.dot(this.dirTo(f.pos)) < -0.45; this.backT = away ? this.backT + dt : 9; if (!away) this.backT = 9; else if (this.backT > 9) this.backT = 0; }     // holding away from them is a guard; just pressed, a perfect one
     const want = inp.move, moving = want.lengthSq() > 0.02;
     // leaving states
@@ -473,7 +474,7 @@ function cameraStep(dt) {
   camera.position.copy(camPos); camera.lookAt(camLook);
   camFwd.copy(flat(camLook).sub(flat(camPos))).normalize();
   sun.target.position.set(0, 0, 0);
-  fx.applyShake(camera);
+  fx.applyShake(camera); camera.rotateZ((Math.random() * 2 - 1) * Math.min(1, fx.shake) ** 2 * 0.05);      // the shake turns the camera too, by the square of its strength
 }
 
 // ───────── the HUD ─────────

@@ -324,6 +324,10 @@ function ribbon(P, w, color) {                                           // a fl
 // ───────── additions for Shattered Worlds 3D: effects in a hero's own three colours ─────────
 export const rgb = (hex) => { const c = new THREE.Color(hex); return [c.r, c.g, c.b]; };
 const runeCache = new Map();
+// lessons from the tutorial digest (docs/sw3d_vfx_lessons.md): a dark copy under every bright shape so it reads on a bright
+// stage, and stretched triangles on every hit
+const under = (m, k = 1.08, o = 0.38) => { const d = new THREE.Mesh(m.geometry, new THREE.MeshBasicMaterial({ color: 0x0a0810, transparent: true, opacity: o, depthWrite: false, side: THREE.DoubleSide })); d.scale.setScalar(k); d.position.z = -0.02; d.renderOrder = 1; m.renderOrder = 3; m.add(d); return d; };
+const TRI = new THREE.BufferGeometry(); TRI.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, 0.35, 0, 0.5, 0.35, 0, 0, 1.6, 0], 3));
 const glowMat = (color, opacity = 1, mul = 1.25) => { const m = new THREE.MeshBasicMaterial({ color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }); m.color.multiplyScalar(mul); return m; };
 Object.assign(FX.prototype, {
   // a puff of light in the hero's colours: c = [light, core, deep] hex strings
@@ -339,14 +343,21 @@ Object.assign(FX.prototype, {
     this.embers(at, c, heavy ? 16 : 6, heavy ? 10 : 7);
     if (heavy) this.ring(at, 0.2, 3.2, 0.28, c[0], this.camera.position.clone().sub(at).normalize(), 0.12);
     this.shake = Math.max(this.shake, heavy ? 0.25 : 0.08);
+    const n = heavy ? 6 : 3, cam = this.camera.position.clone().sub(at).normalize(), a0 = Math.random() * 6.28;
+    for (let i = 0; i < n; i++) {                                    // the hit kit's triangles: thin, stretched, gone in a fifth of a second
+      const m = new THREE.Mesh(TRI, glowMat(i % 2 ? c[0] : 0xffffff, 1, 1.3)), L = (heavy ? 1.5 : 0.85) * (0.7 + Math.random() * 0.6);
+      m.position.copy(at); m.lookAt(at.clone().add(cam)); m.rotateZ(a0 + i / n * 6.283 + rnd(0.3)); this.scene.add(m);
+      this.add(0.16 + Math.random() * 0.08, (f) => { m.scale.set(0.16 * (1 - f) + 0.02, L * (0.45 + f), 1); m.material.opacity = 1 - f * f; }, () => { this.scene.remove(m); m.material.dispose(); });
+    }
   },
   // the visible arc of a swing: a crescent in the swing's plane, in front of the fighter
   slash(at, yaw, radius, tilt, color, life = 0.16, arc = 2.6) {
     const m = new THREE.Mesh(new THREE.RingGeometry(radius * 0.72, radius, 28, 1, -arc / 2, arc), glowMat(color, 0.9, 1.4));
     const holder = new THREE.Group(); holder.position.copy(at); holder.rotation.y = yaw; this.scene.add(holder);
     m.rotation.set(-Math.PI / 2, 0, Math.PI / 2);                    // flat, opening forward (+Z)
+    const dk = under(m, 1.06, 0.4);
     const tip = new THREE.Group(); tip.rotation.z = tilt; tip.add(m); holder.add(tip);
-    this.add(life, (f) => { m.material.opacity = (1 - f) ** 1.5; m.rotation.z = Math.PI / 2 - (f - 0.5) * 1.2; m.scale.setScalar(0.9 + f * 0.25); }, () => { this.scene.remove(holder); m.geometry.dispose(); m.material.dispose(); });
+    this.add(life, (f) => { m.material.opacity = (1 - f) ** 1.5; dk.material.opacity = 0.4 * (1 - f); m.rotation.z = Math.PI / 2 - (f - 0.5) * 1.2; m.scale.setScalar(0.9 + f * 0.25); }, () => { this.scene.remove(holder); m.geometry.dispose(); m.material.dispose(); });
   },
   orb(color, r = 0.35) {                                             // a glowing ball to move about: returns the mesh
     const g = new THREE.Group();
@@ -376,7 +387,7 @@ Object.assign(FX.prototype, {
   },
   crescent(color, width = 4, height = 1.6) {                         // a travelling wave: returns a mesh facing +Z to move about
     const m = new THREE.Mesh(new THREE.RingGeometry(width * 0.455, width * 0.5, 24, 1, Math.PI * 0.15, Math.PI * 0.7), glowMat(color, 0.8, 1.15));     // thin and not over-bright: a thick one bloomed into a white arch
-    m.scale.y = height / (width * 0.5); const g = new THREE.Group(); m.position.y = -width * 0.2 * m.scale.y; g.add(m); this.scene.add(g); return g;
+    under(m, 1.05, 0.3); m.scale.y = height / (width * 0.5); const g = new THREE.Group(); m.position.y = -width * 0.2 * m.scale.y; g.add(m); this.scene.add(g); return g;
   },
   line(a, b, color, width = 0.12, life = 0.3) {                      // a rope, a thread, a pull
     const P = []; for (let i = 0; i <= 12; i++) P.push(a.clone().lerp(b, i / 12));
