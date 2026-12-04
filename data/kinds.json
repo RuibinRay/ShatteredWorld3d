@@ -1,0 +1,2031 @@
+{
+ "spark_dart": {
+  "kind": "shot",
+  "n": 1,
+  "fx": []
+ },
+ "thunder_totem": {
+  "kind": "field",
+  "n": 5,
+  "fx": [],
+  "where": "self"
+ },
+ "breaker_rush": {
+  "kind": "rush",
+  "n": 1,
+  "fx": []
+ },
+ "rising_storm": {
+  "kind": "rise",
+  "n": 4,
+  "fx": [
+   "launch"
+  ]
+ },
+ "ball_lightning": {
+  "kind": "field",
+  "n": 5,
+  "fx": [],
+  "where": "ahead"
+ },
+ "pulse_burst": {
+  "kind": "area",
+  "n": 1,
+  "fx": [],
+  "where": "ahead"
+ },
+ "shatterline": {
+  "kind": "wave",
+  "n": 1,
+  "fx": []
+ },
+ "stilled_verse": {
+  "kind": "beam",
+  "n": 3,
+  "fx": [
+   "freeze"
+  ]
+ },
+ "frost_bloom": {
+  "kind": "pillar",
+  "n": 3,
+  "fx": [
+   "freeze"
+  ],
+  "where": "self"
+ },
+ "chain_bolt": {
+  "kind": "shot",
+  "n": 1,
+  "fx": []
+ },
+ "thunderclap": {
+  "kind": "area",
+  "n": 1,
+  "fx": [
+   "stun"
+  ],
+  "where": "self"
+ },
+ "thunder_wolf": {
+  "kind": "summon",
+  "n": 1,
+  "fx": []
+ },
+ "hounds_leap": {
+  "kind": "rise",
+  "n": 1,
+  "fx": [
+   "launch"
+  ]
+ },
+ "storm_pack": {
+  "kind": "summon",
+  "n": 2,
+  "fx": []
+ },
+ "ice_shard": {
+  "kind": "shot",
+  "n": 3,
+  "fx": [
+   "slow"
+  ]
+ },
+ "frost_nova": {
+  "kind": "area",
+  "n": 1,
+  "fx": [
+   "freeze"
+  ],
+  "where": "self"
+ },
+ "ice_bird": {
+  "kind": "summon",
+  "n": 1,
+  "fx": [
+   "freeze"
+  ]
+ },
+ "eyrie_spire": {
+  "kind": "pillar",
+  "n": 1,
+  "fx": [
+   "launch",
+   "freeze"
+  ],
+  "where": "target"
+ },
+ "falcon_dive": {
+  "kind": "strike",
+  "n": 1,
+  "fx": [
+   "freeze"
+  ],
+  "where": "target"
+ },
+ "rock_throw": {
+  "kind": "shot",
+  "n": 1,
+  "fx": [
+   "knockdown"
+  ]
+ },
+ "quake": {
+  "kind": "area",
+  "n": 1,
+  "fx": [
+   "launch"
+  ],
+  "where": "self"
+ },
+ "earth_dragon": {
+  "kind": "summon",
+  "n": 5,
+  "fx": []
+ },
+ "wardens_wall": {
+  "kind": "wave",
+  "n": 4,
+  "fx": [
+   "knockdown"
+  ]
+ },
+ "avalanche": {
+  "kind": "strike",
+  "n": 6,
+  "fx": [],
+  "where": "ahead"
+ },
+ "fireball": {
+  "kind": "shot",
+  "n": 1,
+  "fx": [
+   "burn"
+  ]
+ },
+ "flame_ring": {
+  "kind": "area",
+  "n": 1,
+  "fx": [],
+  "where": "self"
+ },
+ "sun_flare": {
+  "kind": "shot",
+  "n": 1,
+  "fx": []
+ },
+ "forge_breath": {
+  "kind": "beam",
+  "n": 5,
+  "fx": [
+   "burn"
+  ]
+ },
+ "fire_serpent": {
+  "kind": "summon",
+  "n": 5,
+  "fx": [
+   "burn"
+  ]
+ },
+ "wind_blade": {
+  "kind": "wave",
+  "n": 1,
+  "fx": []
+ },
+ "updraft": {
+  "kind": "pillar",
+  "n": 1,
+  "fx": [
+   "launch"
+  ],
+  "where": "ahead"
+ },
+ "cyclone": {
+  "kind": "wave",
+  "n": 3,
+  "fx": [
+   "launch"
+  ]
+ },
+ "downdraft_kick": {
+  "kind": "rise",
+  "n": 1,
+  "fx": [
+   "launch"
+  ]
+ },
+ "twin_tornado": {
+  "kind": "wave",
+  "n": 2,
+  "fx": []
+ },
+ "magma_glob": {
+  "kind": "shot",
+  "n": 1,
+  "fx": [
+   "burn"
+  ]
+ },
+ "lava_geyser": {
+  "kind": "pillar",
+  "n": 1,
+  "fx": [
+   "launch",
+   "burn"
+  ],
+  "where": "ahead"
+ },
+ "molten_wave": {
+  "kind": "wave",
+  "n": 1,
+  "fx": [
+   "burn"
+  ]
+ },
+ "caldera": {
+  "kind": "pillar",
+  "n": 6,
+  "fx": [
+   "launch"
+  ],
+  "where": "self"
+ },
+ "magma_bloom": {
+  "kind": "pillar",
+  "n": 3,
+  "fx": [
+   "burn"
+  ],
+  "where": "ahead"
+ },
+ "grenade": {
+  "kind": "shot",
+  "n": 1,
+  "fx": []
+ },
+ "mine": {
+  "kind": "field",
+  "n": 1,
+  "fx": [],
+  "where": "self"
+ },
+ "rocket": {
+  "kind": "shot",
+  "n": 1,
+  "fx": []
+ },
+ "recoil_blast": {
+  "kind": "area",
+  "n": 1,
+  "fx": [
+   "knockdown"
+  ],
+  "where": "ahead"
+ },
+ "cluster_bomb": {
+  "kind": "shot",
+  "n": 5,
+  "fx": []
+ },
+ "star_volley": {
+  "kind": "shot",
+  "n": 3,
+  "fx": []
+ },
+ "smoke_step": {
+  "kind": "blink",
+  "n": 1,
+  "fx": []
+ },
+ "phantom_rush": {
+  "kind": "rush",
+  "n": 5,
+  "fx": []
+ },
+ "pinned_shadow": {
+  "kind": "hold",
+  "n": 1,
+  "fx": [
+   "stun"
+  ]
+ },
+ "shadow_bind": {
+  "kind": "hold",
+  "n": 1,
+  "fx": [
+   "stun"
+  ]
+ },
+ "rift_bolt": {
+  "kind": "shot",
+  "n": 1,
+  "fx": []
+ },
+ "fold": {
+  "kind": "pull",
+  "n": 1,
+  "fx": [
+   "stun"
+  ]
+ },
+ "gate_lance": {
+  "kind": "beam",
+  "n": 2,
+  "fx": []
+ },
+ "back_door": {
+  "kind": "strike",
+  "n": 1,
+  "fx": [
+   "knockdown"
+  ],
+  "where": "target"
+ },
+ "door_barrage": {
+  "kind": "strike",
+  "n": 3,
+  "fx": [],
+  "where": "target"
+ },
+ "shard_fan": {
+  "kind": "shot",
+  "n": 3,
+  "fx": []
+ },
+ "reflection": {
+  "kind": "field",
+  "n": 1,
+  "fx": [
+   "freeze"
+  ],
+  "where": "self"
+ },
+ "prism": {
+  "kind": "beam",
+  "n": 3,
+  "fx": []
+ },
+ "hall_of_mirrors": {
+  "kind": "strike",
+  "n": 4,
+  "fx": [],
+  "where": "target"
+ },
+ "kaleidoscope": {
+  "kind": "shot",
+  "n": 6,
+  "fx": []
+ },
+ "unseen_cut": {
+  "kind": "strike",
+  "n": 1,
+  "fx": [],
+  "where": "target"
+ },
+ "afterimage": {
+  "kind": "strike",
+  "n": 2,
+  "fx": [
+   "launch"
+  ],
+  "where": "ahead"
+ },
+ "null_crescent": {
+  "kind": "wave",
+  "n": 1,
+  "fx": []
+ },
+ "lights_out": {
+  "kind": "blink",
+  "n": 1,
+  "fx": []
+ },
+ "blink_strike": {
+  "kind": "blink",
+  "n": 1,
+  "fx": []
+ },
+ "long_jab": {
+  "kind": "shot",
+  "n": 1,
+  "fx": []
+ },
+ "sling": {
+  "kind": "pull",
+  "n": 1,
+  "fx": []
+ },
+ "wind_up": {
+  "kind": "rush",
+  "n": 1,
+  "fx": []
+ },
+ "reel_in": {
+  "kind": "pull",
+  "n": 2,
+  "fx": []
+ },
+ "rubber_cannon": {
+  "kind": "rush",
+  "n": 1,
+  "fx": []
+ },
+ "cleave": {
+  "kind": "wave",
+  "n": 1,
+  "fx": [
+   "knockdown"
+  ]
+ },
+ "riposte": {
+  "kind": "counter",
+  "n": 1,
+  "fx": []
+ },
+ "iron_tempest": {
+  "kind": "rush",
+  "n": 5,
+  "fx": [
+   "armor"
+  ]
+ },
+ "vanguard": {
+  "kind": "rush",
+  "n": 2,
+  "fx": []
+ },
+ "judgment": {
+  "kind": "strike",
+  "n": 1,
+  "fx": [],
+  "where": "target"
+ },
+ "draw": {
+  "kind": "rush",
+  "n": 1,
+  "fx": []
+ },
+ "falling_leaf": {
+  "kind": "rise",
+  "n": 1,
+  "fx": [
+   "launch"
+  ]
+ },
+ "three_breaths": {
+  "kind": "wave",
+  "n": 3,
+  "fx": []
+ },
+ "after_the_bell": {
+  "kind": "rush",
+  "n": 1,
+  "fx": []
+ },
+ "petal_storm": {
+  "kind": "field",
+  "n": 5,
+  "fx": [],
+  "where": "self"
+ },
+ "heavy_star": {
+  "kind": "shot",
+  "n": 1,
+  "fx": []
+ },
+ "crush": {
+  "kind": "area",
+  "n": 1,
+  "fx": [
+   "knockdown"
+  ],
+  "where": "self"
+ },
+ "singularity": {
+  "kind": "field",
+  "n": 5,
+  "fx": [],
+  "where": "ahead"
+ },
+ "fall_up": {
+  "kind": "pillar",
+  "n": 1,
+  "fx": [
+   "launch",
+   "knockdown"
+  ],
+  "where": "ahead"
+ },
+ "gravity_well": {
+  "kind": "field",
+  "n": 1,
+  "fx": [],
+  "where": "ahead"
+ },
+ "stopwatch": {
+  "kind": "shot",
+  "n": 1,
+  "fx": [
+   "stun"
+  ]
+ },
+ "rewind": {
+  "kind": "buff",
+  "n": 1,
+  "fx": [
+   "heal"
+  ]
+ },
+ "slow_hour": {
+  "kind": "field",
+  "n": 5,
+  "fx": [
+   "slow",
+   "stun"
+  ],
+  "where": "ahead"
+ },
+ "second_hand": {
+  "kind": "strike",
+  "n": 1,
+  "fx": [
+   "stun"
+  ],
+  "where": "ahead"
+ },
+ "time_bomb": {
+  "kind": "field",
+  "n": 1,
+  "fx": [
+   "stun"
+  ],
+  "where": "self"
+ },
+ "quick_shot": {
+  "kind": "shot",
+  "n": 1,
+  "fx": []
+ },
+ "trick_shot": {
+  "kind": "shot",
+  "n": 1,
+  "fx": []
+ },
+ "fan_hammer": {
+  "kind": "shot",
+  "n": 6,
+  "fx": []
+ },
+ "lucky_coin": {
+  "kind": "shot",
+  "n": 5,
+  "fx": []
+ },
+ "ricochet": {
+  "kind": "shot",
+  "n": 3,
+  "fx": []
+ },
+ "sawback": {
+  "kind": "shot",
+  "n": 2,
+  "fx": []
+ },
+ "polarity": {
+  "kind": "area",
+  "n": 1,
+  "fx": [],
+  "where": "self"
+ },
+ "scrap_halo": {
+  "kind": "field",
+  "n": 4,
+  "fx": [],
+  "where": "self"
+ },
+ "scrap_press": {
+  "kind": "strike",
+  "n": 1,
+  "fx": [],
+  "where": "target"
+ },
+ "scrap_tornado": {
+  "kind": "wave",
+  "n": 3,
+  "fx": []
+ },
+ "paper_star": {
+  "kind": "shot",
+  "n": 2,
+  "fx": []
+ },
+ "fold_step": {
+  "kind": "rush",
+  "n": 1,
+  "fx": []
+ },
+ "crane_flock": {
+  "kind": "shot",
+  "n": 9,
+  "fx": []
+ },
+ "paper_gale": {
+  "kind": "field",
+  "n": 5,
+  "fx": [
+   "launch"
+  ],
+  "where": "self"
+ },
+ "crane_ward": {
+  "kind": "summon",
+  "n": 3,
+  "fx": []
+ },
+ "step_kick": {
+  "kind": "rush",
+  "n": 1,
+  "fx": []
+ },
+ "rising_knee": {
+  "kind": "rise",
+  "n": 1,
+  "fx": [
+   "launch"
+  ]
+ },
+ "hundred_paces": {
+  "kind": "rush",
+  "n": 8,
+  "fx": [
+   "knockdown"
+  ]
+ },
+ "thousand_miles": {
+  "kind": "blink",
+  "n": 4,
+  "fx": [
+   "launch"
+  ]
+ },
+ "gale_wheel": {
+  "kind": "rush",
+  "n": 4,
+  "fx": []
+ },
+ "brine_lash": {
+  "kind": "beam",
+  "n": 1,
+  "fx": []
+ },
+ "tide_pool": {
+  "kind": "field",
+  "n": 5,
+  "fx": [
+   "slow",
+   "heal"
+  ],
+  "where": "self"
+ },
+ "undertow": {
+  "kind": "wave",
+  "n": 2,
+  "fx": []
+ },
+ "brine_bubble": {
+  "kind": "hold",
+  "n": 1,
+  "fx": [
+   "stun",
+   "heal"
+  ]
+ },
+ "tidal_wave": {
+  "kind": "wave",
+  "n": 1,
+  "fx": [
+   "knockdown"
+  ]
+ },
+ "light_arrow": {
+  "kind": "shot",
+  "n": 1,
+  "fx": []
+ },
+ "vault_shot": {
+  "kind": "shot",
+  "n": 1,
+  "fx": [
+   "stun"
+  ]
+ },
+ "arrow_rain": {
+  "kind": "strike",
+  "n": 6,
+  "fx": [],
+  "where": "target"
+ },
+ "fan_of_five": {
+  "kind": "shot",
+  "n": 5,
+  "fx": []
+ },
+ "sky_lance": {
+  "kind": "strike",
+  "n": 6,
+  "fx": [],
+  "where": "ahead"
+ },
+ "maul": {
+  "kind": "rush",
+  "n": 2,
+  "fx": []
+ },
+ "roar": {
+  "kind": "area",
+  "n": 1,
+  "fx": [
+   "stun"
+  ],
+  "where": "self"
+ },
+ "landslide": {
+  "kind": "rush",
+  "n": 2,
+  "fx": [
+   "knockdown"
+  ]
+ },
+ "bear_hug": {
+  "kind": "rush",
+  "n": 4,
+  "fx": [
+   "stun",
+   "knockdown"
+  ]
+ },
+ "feral_pounce": {
+  "kind": "rise",
+  "n": 3,
+  "fx": [
+   "knockdown"
+  ]
+ },
+ "twin_rush": {
+  "kind": "summon",
+  "n": 1,
+  "fx": []
+ },
+ "swap_out": {
+  "kind": "blink",
+  "n": 1,
+  "fx": []
+ },
+ "pile_on": {
+  "kind": "summon",
+  "n": 4,
+  "fx": [
+   "launch"
+  ]
+ },
+ "wheel_toss": {
+  "kind": "summon",
+  "n": 2,
+  "fx": [
+   "launch"
+  ]
+ },
+ "clone_barrage": {
+  "kind": "summon",
+  "n": 3,
+  "fx": []
+ },
+ "spark_kunai": {
+  "kind": "shot",
+  "n": 1,
+  "fx": []
+ },
+ "flash_step": {
+  "kind": "blink",
+  "n": 1,
+  "fx": []
+ },
+ "thunder_pierce": {
+  "kind": "rush",
+  "n": 1,
+  "fx": []
+ },
+ "storm_call": {
+  "kind": "strike",
+  "n": 3,
+  "fx": [
+   "stun"
+  ],
+  "where": "target"
+ },
+ "static_rain": {
+  "kind": "strike",
+  "n": 6,
+  "fx": [],
+  "where": "ahead"
+ },
+ "sand_lance": {
+  "kind": "pillar",
+  "n": 1,
+  "fx": [],
+  "where": "target"
+ },
+ "dune_grip": {
+  "kind": "pillar",
+  "n": 1,
+  "fx": [
+   "stun"
+  ],
+  "where": "target"
+ },
+ "sinking_sands": {
+  "kind": "wave",
+  "n": 3,
+  "fx": []
+ },
+ "dune_sea": {
+  "kind": "wave",
+  "n": 1,
+  "fx": [
+   "knockdown"
+  ]
+ },
+ "sand_maw": {
+  "kind": "pillar",
+  "n": 1,
+  "fx": [],
+  "where": "target"
+ },
+ "shade_dart": {
+  "kind": "shot",
+  "n": 1,
+  "fx": [
+   "stun"
+  ]
+ },
+ "sink_step": {
+  "kind": "blink",
+  "n": 1,
+  "fx": [
+   "launch"
+  ]
+ },
+ "shadow_snare": {
+  "kind": "field",
+  "n": 4,
+  "fx": [
+   "stun"
+  ],
+  "where": "self"
+ },
+ "night_spikes": {
+  "kind": "pillar",
+  "n": 3,
+  "fx": [],
+  "where": "target"
+ },
+ "shadow_tide": {
+  "kind": "pillar",
+  "n": 5,
+  "fx": [],
+  "where": "ahead"
+ },
+ "puppet_lunge": {
+  "kind": "summon",
+  "n": 1,
+  "fx": []
+ },
+ "venom_mist": {
+  "kind": "field",
+  "n": 5,
+  "fx": [
+   "burn"
+  ],
+  "where": "ahead"
+ },
+ "iron_cradle": {
+  "kind": "summon",
+  "n": 1,
+  "fx": []
+ },
+ "hundred_strings": {
+  "kind": "shot",
+  "n": 12,
+  "fx": []
+ },
+ "cats_cradle": {
+  "kind": "field",
+  "n": 5,
+  "fx": [
+   "stun"
+  ],
+  "where": "ahead"
+ },
+ "mountain_palm": {
+  "kind": "shot",
+  "n": 1,
+  "fx": [
+   "knockdown"
+  ]
+ },
+ "mudslick": {
+  "kind": "field",
+  "n": 4,
+  "fx": [
+   "slow",
+   "knockdown"
+  ],
+  "where": "ahead"
+ },
+ "old_shell": {
+  "kind": "strike",
+  "n": 1,
+  "fx": [],
+  "where": "ahead"
+ },
+ "boulder_fall": {
+  "kind": "strike",
+  "n": 1,
+  "fx": [],
+  "where": "target"
+ },
+ "stone_garden": {
+  "kind": "pillar",
+  "n": 6,
+  "fx": [
+   "knockdown"
+  ],
+  "where": "self"
+ },
+ "ember_breath": {
+  "kind": "shot",
+  "n": 3,
+  "fx": [
+   "burn"
+  ]
+ },
+ "fan_gust": {
+  "kind": "wave",
+  "n": 1,
+  "fx": [
+   "knockdown"
+  ]
+ },
+ "fire_wheel": {
+  "kind": "wave",
+  "n": 3,
+  "fx": [
+   "burn"
+  ]
+ },
+ "phoenix_dive": {
+  "kind": "rise",
+  "n": 1,
+  "fx": []
+ },
+ "ember_swarm": {
+  "kind": "summon",
+  "n": 6,
+  "fx": []
+ },
+ "whirl_heel": {
+  "kind": "rush",
+  "n": 2,
+  "fx": []
+ },
+ "sky_kick": {
+  "kind": "rise",
+  "n": 1,
+  "fx": [
+   "launch"
+  ]
+ },
+ "fist_storm": {
+  "kind": "rush",
+  "n": 12,
+  "fx": [
+   "knockdown"
+  ]
+ },
+ "meteor_heel": {
+  "kind": "rise",
+  "n": 1,
+  "fx": []
+ },
+ "meteor_rush": {
+  "kind": "rush",
+  "n": 7,
+  "fx": [
+   "launch"
+  ]
+ },
+ "water_bullet": {
+  "kind": "shot",
+  "n": 1,
+  "fx": [
+   "knockdown"
+  ]
+ },
+ "mist_veil": {
+  "kind": "blink",
+  "n": 1,
+  "fx": [
+   "armor"
+  ]
+ },
+ "riptide_eel": {
+  "kind": "summon",
+  "n": 3,
+  "fx": []
+ },
+ "bubble_jail": {
+  "kind": "hold",
+  "n": 1,
+  "fx": [
+   "stun"
+  ]
+ },
+ "rising_geyser": {
+  "kind": "pillar",
+  "n": 3,
+  "fx": [
+   "launch"
+  ],
+  "where": "ahead"
+ },
+ "air_palm": {
+  "kind": "shot",
+  "n": 1,
+  "fx": []
+ },
+ "turning_wall": {
+  "kind": "area",
+  "n": 1,
+  "fx": [
+   "armor",
+   "knockdown"
+  ],
+  "where": "self"
+ },
+ "palm_rain": {
+  "kind": "rush",
+  "n": 12,
+  "fx": [
+   "launch"
+  ]
+ },
+ "heart_strike": {
+  "kind": "rush",
+  "n": 1,
+  "fx": [
+   "knockdown"
+  ]
+ },
+ "rippling_palm": {
+  "kind": "wave",
+  "n": 1,
+  "fx": [
+   "stun"
+  ]
+ },
+ "crow_volley": {
+  "kind": "summon",
+  "n": 3,
+  "fx": []
+ },
+ "crows_due": {
+  "kind": "counter",
+  "n": 1,
+  "fx": []
+ },
+ "black_flame": {
+  "kind": "hold",
+  "n": 4,
+  "fx": [
+   "burn"
+  ]
+ },
+ "moon_gaze": {
+  "kind": "hold",
+  "n": 1,
+  "fx": [
+   "stun"
+  ]
+ },
+ "murder_of_crows": {
+  "kind": "summon",
+  "n": 10,
+  "fx": []
+ },
+ "finger_shards": {
+  "kind": "shot",
+  "n": 3,
+  "fx": []
+ },
+ "spine_whip": {
+  "kind": "pull",
+  "n": 2,
+  "fx": []
+ },
+ "bone_grove": {
+  "kind": "pillar",
+  "n": 5,
+  "fx": [],
+  "where": "ahead"
+ },
+ "marrow_lance": {
+  "kind": "rush",
+  "n": 3,
+  "fx": []
+ },
+ "ivory_thicket": {
+  "kind": "pillar",
+  "n": 6,
+  "fx": [],
+  "where": "ahead"
+ },
+ "spore_puff": {
+  "kind": "field",
+  "n": 3,
+  "fx": [
+   "burn"
+  ],
+  "where": "ahead"
+ },
+ "vine_snap": {
+  "kind": "pillar",
+  "n": 1,
+  "fx": [
+   "launch"
+  ],
+  "where": "ahead"
+ },
+ "bloom_field": {
+  "kind": "field",
+  "n": 3,
+  "fx": [
+   "burn"
+  ],
+  "where": "ahead"
+ },
+ "corpse_flower": {
+  "kind": "pillar",
+  "n": 3,
+  "fx": [],
+  "where": "target"
+ },
+ "toxic_bloom": {
+  "kind": "field",
+  "n": 1,
+  "fx": [
+   "burn"
+  ],
+  "where": "ahead"
+ },
+ "chain_lash": {
+  "kind": "shot",
+  "n": 1,
+  "fx": []
+ },
+ "hook_pull": {
+  "kind": "pull",
+  "n": 2,
+  "fx": [
+   "launch"
+  ]
+ },
+ "iron_cyclone": {
+  "kind": "rush",
+  "n": 4,
+  "fx": []
+ },
+ "chain_drop": {
+  "kind": "strike",
+  "n": 1,
+  "fx": [
+   "stun"
+  ],
+  "where": "target"
+ },
+ "chain_snare": {
+  "kind": "pull",
+  "n": 2,
+  "fx": [
+   "knockdown"
+  ]
+ },
+ "ink_bolt": {
+  "kind": "shot",
+  "n": 1,
+  "fx": []
+ },
+ "brush_stroke": {
+  "kind": "wave",
+  "n": 1,
+  "fx": []
+ },
+ "seal_circle": {
+  "kind": "field",
+  "n": 4,
+  "fx": [],
+  "where": "ahead"
+ },
+ "binding_script": {
+  "kind": "hold",
+  "n": 1,
+  "fx": [
+   "stun"
+  ]
+ },
+ "living_script": {
+  "kind": "summon",
+  "n": 4,
+  "fx": []
+ },
+ "wheel_throw": {
+  "kind": "shot",
+  "n": 2,
+  "fx": []
+ },
+ "iron_guard": {
+  "kind": "counter",
+  "n": 1,
+  "fx": [
+   "armor"
+  ]
+ },
+ "grind_wheel": {
+  "kind": "wave",
+  "n": 3,
+  "fx": []
+ },
+ "meteor_wheel": {
+  "kind": "strike",
+  "n": 2,
+  "fx": [],
+  "where": "ahead"
+ },
+ "twin_wheels": {
+  "kind": "shot",
+  "n": 2,
+  "fx": []
+ },
+ "crescent_toss": {
+  "kind": "shot",
+  "n": 2,
+  "fx": []
+ },
+ "moon_vault": {
+  "kind": "rush",
+  "n": 1,
+  "fx": []
+ },
+ "twin_orbit": {
+  "kind": "field",
+  "n": 2,
+  "fx": [],
+  "where": "self"
+ },
+ "lunar_dive": {
+  "kind": "rise",
+  "n": 4,
+  "fx": []
+ },
+ "lunar_halo": {
+  "kind": "shot",
+  "n": 4,
+  "fx": []
+ },
+ "toll_wave": {
+  "kind": "wave",
+  "n": 1,
+  "fx": []
+ },
+ "bell_drop": {
+  "kind": "strike",
+  "n": 2,
+  "fx": [
+   "stun"
+  ],
+  "where": "target"
+ },
+ "resonance": {
+  "kind": "area",
+  "n": 3,
+  "fx": [],
+  "where": "self"
+ },
+ "thunder_toll": {
+  "kind": "area",
+  "n": 1,
+  "fx": [
+   "knockdown",
+   "stun"
+  ],
+  "where": "ahead"
+ },
+ "echo_chamber": {
+  "kind": "pillar",
+  "n": 3,
+  "fx": [],
+  "where": "ahead"
+ },
+ "void_shard": {
+  "kind": "shot",
+  "n": 1,
+  "fx": []
+ },
+ "rift_step": {
+  "kind": "blink",
+  "n": 1,
+  "fx": []
+ },
+ "world_rend_p": {
+  "kind": "pillar",
+  "n": 6,
+  "fx": [],
+  "where": "ahead"
+ },
+ "engine_light": {
+  "kind": "area",
+  "n": 1,
+  "fx": [],
+  "where": "self"
+ },
+ "engine_collapse": {
+  "kind": "field",
+  "n": 1,
+  "fx": [],
+  "where": "ahead"
+ },
+ "repel_shot": {
+  "kind": "shot",
+  "n": 1,
+  "fx": [
+   "knockdown"
+  ]
+ },
+ "attract": {
+  "kind": "pull",
+  "n": 1,
+  "fx": []
+ },
+ "iron_storm": {
+  "kind": "area",
+  "n": 3,
+  "fx": [],
+  "where": "self"
+ },
+ "lodestar": {
+  "kind": "field",
+  "n": 1,
+  "fx": [],
+  "where": "ahead"
+ },
+ "flux_flip": {
+  "kind": "area",
+  "n": 2,
+  "fx": [
+   "knockdown"
+  ],
+  "where": "self"
+ },
+ "card_toss": {
+  "kind": "shot",
+  "n": 3,
+  "fx": []
+ },
+ "shuffle_step": {
+  "kind": "field",
+  "n": 2,
+  "fx": [],
+  "where": "ahead"
+ },
+ "house_of_cards": {
+  "kind": "strike",
+  "n": 4,
+  "fx": [],
+  "where": "target"
+ },
+ "royal_flush": {
+  "kind": "shot",
+  "n": 5,
+  "fx": []
+ },
+ "wild_card": {
+  "kind": "shot",
+  "n": 1,
+  "fx": [
+   "burn",
+   "freeze",
+   "heal"
+  ]
+ },
+ "ribbon_lash": {
+  "kind": "beam",
+  "n": 1,
+  "fx": []
+ },
+ "pirouette": {
+  "kind": "rush",
+  "n": 3,
+  "fx": []
+ },
+ "grand_jete": {
+  "kind": "rise",
+  "n": 1,
+  "fx": [
+   "launch"
+  ]
+ },
+ "crescendo": {
+  "kind": "area",
+  "n": 4,
+  "fx": [],
+  "where": "self"
+ },
+ "spotlight": {
+  "kind": "strike",
+  "n": 1,
+  "fx": [
+   "stun"
+  ],
+  "where": "target"
+ },
+ "blood_needle": {
+  "kind": "shot",
+  "n": 1,
+  "fx": []
+ },
+ "crimson_step": {
+  "kind": "rush",
+  "n": 1,
+  "fx": []
+ },
+ "blood_moon_scythe": {
+  "kind": "area",
+  "n": 2,
+  "fx": [],
+  "where": "self"
+ },
+ "hemorrhage": {
+  "kind": "hold",
+  "n": 4,
+  "fx": [
+   "burn",
+   "heal"
+  ]
+ },
+ "red_rain": {
+  "kind": "strike",
+  "n": 5,
+  "fx": [],
+  "where": "target"
+ },
+ "sting": {
+  "kind": "summon",
+  "n": 1,
+  "fx": []
+ },
+ "honey_trap": {
+  "kind": "field",
+  "n": 4,
+  "fx": [
+   "stun"
+  ],
+  "where": "ahead"
+ },
+ "hive_burst": {
+  "kind": "summon",
+  "n": 8,
+  "fx": []
+ },
+ "royal_jelly": {
+  "kind": "summon",
+  "n": 4,
+  "fx": [
+   "heal"
+  ]
+ },
+ "waggle_dance": {
+  "kind": "summon",
+  "n": 5,
+  "fx": []
+ },
+ "hex_bolt": {
+  "kind": "shot",
+  "n": 1,
+  "fx": []
+ },
+ "soul_swap": {
+  "kind": "blink",
+  "n": 1,
+  "fx": [
+   "stun"
+  ]
+ },
+ "voodoo_pins": {
+  "kind": "strike",
+  "n": 6,
+  "fx": [],
+  "where": "target"
+ },
+ "doom_mark": {
+  "kind": "strike",
+  "n": 1,
+  "fx": [],
+  "where": "target"
+ },
+ "hollow": {
+  "kind": "rush",
+  "n": 2,
+  "fx": []
+ },
+ "prism_shot": {
+  "kind": "beam",
+  "n": 1,
+  "fx": []
+ },
+ "split_beam": {
+  "kind": "beam",
+  "n": 3,
+  "fx": []
+ },
+ "spectrum_lance": {
+  "kind": "beam",
+  "n": 4,
+  "fx": []
+ },
+ "mirror_field": {
+  "kind": "field",
+  "n": 2,
+  "fx": [],
+  "where": "ahead"
+ },
+ "blinding_flash": {
+  "kind": "area",
+  "n": 1,
+  "fx": [
+   "stun"
+  ],
+  "where": "self"
+ },
+ "steam_jet": {
+  "kind": "beam",
+  "n": 2,
+  "fx": [
+   "knockdown"
+  ]
+ },
+ "scald_step": {
+  "kind": "rush",
+  "n": 1,
+  "fx": [
+   "burn"
+  ]
+ },
+ "boiler_burst": {
+  "kind": "area",
+  "n": 1,
+  "fx": [],
+  "where": "self"
+ },
+ "geyser_field": {
+  "kind": "pillar",
+  "n": 3,
+  "fx": [],
+  "where": "ahead"
+ },
+ "whistle": {
+  "kind": "area",
+  "n": 1,
+  "fx": [
+   "stun"
+  ],
+  "where": "self"
+ },
+ "slime_ball": {
+  "kind": "shot",
+  "n": 1,
+  "fx": [
+   "slow"
+  ]
+ },
+ "slide": {
+  "kind": "rush",
+  "n": 1,
+  "fx": []
+ },
+ "engulf": {
+  "kind": "rush",
+  "n": 4,
+  "fx": []
+ },
+ "split": {
+  "kind": "summon",
+  "n": 2,
+  "fx": [
+   "slow"
+  ]
+ },
+ "belly_flop": {
+  "kind": "area",
+  "n": 1,
+  "fx": [
+   "slow"
+  ],
+  "where": "self"
+ },
+ "tiger_pounce": {
+  "kind": "rush",
+  "n": 1,
+  "fx": []
+ },
+ "eagle_dive": {
+  "kind": "rise",
+  "n": 1,
+  "fx": []
+ },
+ "tortoise_shell": {
+  "kind": "rush",
+  "n": 1,
+  "fx": []
+ },
+ "three_beasts": {
+  "kind": "rush",
+  "n": 3,
+  "fx": [
+   "launch",
+   "knockdown"
+  ]
+ },
+ "pack_charge": {
+  "kind": "summon",
+  "n": 3,
+  "fx": []
+ },
+ "long_thrust": {
+  "kind": "rush",
+  "n": 1,
+  "fx": []
+ },
+ "pole_vault": {
+  "kind": "rush",
+  "n": 1,
+  "fx": []
+ },
+ "hundred_thrusts": {
+  "kind": "rush",
+  "n": 11,
+  "fx": [
+   "knockdown"
+  ]
+ },
+ "skewer_rush": {
+  "kind": "rush",
+  "n": 2,
+  "fx": [
+   "knockdown"
+  ]
+ },
+ "spear_throw": {
+  "kind": "shot",
+  "n": 2,
+  "fx": []
+ },
+ "red_flask": {
+  "kind": "shot",
+  "n": 1,
+  "fx": [
+   "burn"
+  ]
+ },
+ "blue_flask": {
+  "kind": "shot",
+  "n": 1,
+  "fx": [
+   "freeze"
+  ]
+ },
+ "green_cauldron": {
+  "kind": "field",
+  "n": 5,
+  "fx": [
+   "burn"
+  ],
+  "where": "ahead"
+ },
+ "grand_experiment": {
+  "kind": "shot",
+  "n": 3,
+  "fx": [
+   "burn",
+   "freeze"
+  ]
+ },
+ "transmute": {
+  "kind": "strike",
+  "n": 1,
+  "fx": [
+   "heal"
+  ],
+  "where": "target"
+ },
+ "shield_toss": {
+  "kind": "shot",
+  "n": 2,
+  "fx": []
+ },
+ "shield_bash": {
+  "kind": "rush",
+  "n": 1,
+  "fx": [
+   "stun",
+   "armor"
+  ]
+ },
+ "bulwark_slam": {
+  "kind": "area",
+  "n": 1,
+  "fx": [],
+  "where": "self"
+ },
+ "phalanx": {
+  "kind": "counter",
+  "n": 1,
+  "fx": [
+   "armor"
+  ]
+ },
+ "unbreakable": {
+  "kind": "counter",
+  "n": 1,
+  "fx": [
+   "armor"
+  ]
+ },
+ "crystal_shard": {
+  "kind": "shot",
+  "n": 1,
+  "fx": []
+ },
+ "geode_wall": {
+  "kind": "pillar",
+  "n": 1,
+  "fx": [
+   "knockdown"
+  ],
+  "where": "ahead"
+ },
+ "crystal_bloom": {
+  "kind": "pillar",
+  "n": 3,
+  "fx": [],
+  "where": "ahead"
+ },
+ "prism_prison": {
+  "kind": "hold",
+  "n": 1,
+  "fx": [
+   "freeze"
+  ]
+ },
+ "shatter_song": {
+  "kind": "strike",
+  "n": 3,
+  "fx": [],
+  "where": "target"
+ },
+ "palm_push": {
+  "kind": "rush",
+  "n": 3,
+  "fx": []
+ },
+ "grab_throw": {
+  "kind": "rush",
+  "n": 1,
+  "fx": [
+   "knockdown"
+  ]
+ },
+ "shiko_stomp": {
+  "kind": "area",
+  "n": 1,
+  "fx": [
+   "launch"
+  ],
+  "where": "self"
+ },
+ "belly_slam": {
+  "kind": "rise",
+  "n": 1,
+  "fx": [
+   "knockdown"
+  ]
+ },
+ "salt_toss": {
+  "kind": "beam",
+  "n": 1,
+  "fx": [
+   "stun"
+  ]
+ },
+ "copy_cat": {
+  "kind": "buff",
+  "n": 1,
+  "fx": []
+ },
+ "mirror_step": {
+  "kind": "blink",
+  "n": 1,
+  "fx": []
+ },
+ "masquerade": {
+  "kind": "summon",
+  "n": 3,
+  "fx": []
+ },
+ "perfect_copy": {
+  "kind": "buff",
+  "n": 2,
+  "fx": []
+ },
+ "echo_step": {
+  "kind": "summon",
+  "n": 1,
+  "fx": []
+ },
+ "arm_cannon": {
+  "kind": "shot",
+  "n": 1,
+  "fx": []
+ },
+ "thruster_dash": {
+  "kind": "rush",
+  "n": 1,
+  "fx": []
+ },
+ "missile_pod": {
+  "kind": "shot",
+  "n": 6,
+  "fx": []
+ },
+ "ground_pound": {
+  "kind": "area",
+  "n": 1,
+  "fx": [
+   "launch"
+  ],
+  "where": "self"
+ },
+ "field_repair": {
+  "kind": "buff",
+  "n": 1,
+  "fx": [
+   "heal"
+  ]
+ },
+ "string_cut": {
+  "kind": "beam",
+  "n": 1,
+  "fx": []
+ },
+ "updraft_kite": {
+  "kind": "rise",
+  "n": 1,
+  "fx": []
+ },
+ "kite_bomber": {
+  "kind": "strike",
+  "n": 4,
+  "fx": [],
+  "where": "ahead"
+ },
+ "dive_bomb": {
+  "kind": "rise",
+  "n": 1,
+  "fx": []
+ },
+ "gale_kite": {
+  "kind": "wave",
+  "n": 1,
+  "fx": [
+   "knockdown"
+  ]
+ },
+ "light_palm": {
+  "kind": "shot",
+  "n": 1,
+  "fx": []
+ },
+ "light_step": {
+  "kind": "rush",
+  "n": 1,
+  "fx": [
+   "heal"
+  ]
+ },
+ "dark_palm": {
+  "kind": "shot",
+  "n": 1,
+  "fx": []
+ },
+ "eclipse_palm": {
+  "kind": "strike",
+  "n": 2,
+  "fx": [],
+  "where": "target"
+ },
+ "taiji_turn": {
+  "kind": "area",
+  "n": 1,
+  "fx": [
+   "knockdown"
+  ],
+  "where": "self"
+ },
+ "element_bolt": {
+  "kind": "shot",
+  "n": 3,
+  "fx": [
+   "burn"
+  ]
+ },
+ "element_step": {
+  "kind": "rush",
+  "n": 5,
+  "fx": [
+   "stun",
+   "knockdown"
+  ]
+ },
+ "element_pillar": {
+  "kind": "strike",
+  "n": 4,
+  "fx": [
+   "stun"
+  ],
+  "where": "target"
+ },
+ "five_seals": {
+  "kind": "pillar",
+  "n": 5,
+  "fx": [
+   "launch"
+  ],
+  "where": "ahead"
+ },
+ "wheel_turns": {
+  "kind": "area",
+  "n": 1,
+  "fx": [
+   "knockdown",
+   "heal"
+  ],
+  "where": "self"
+ },
+ "its2_steam": {
+  "kind": "shot",
+  "n": 1,
+  "fx": [
+   "burn",
+   "slow"
+  ]
+ },
+ "its2_tornado": {
+  "kind": "wave",
+  "n": 1,
+  "fx": [
+   "launch",
+   "burn"
+  ]
+ },
+ "its2_phoenix": {
+  "kind": "summon",
+  "n": 1,
+  "fx": []
+ },
+ "its2_swamp": {
+  "kind": "pillar",
+  "n": 3,
+  "fx": [
+   "slow",
+   "launch"
+  ],
+  "where": "ahead"
+ },
+ "its2_gale": {
+  "kind": "field",
+  "n": 5,
+  "fx": [
+   "freeze"
+  ],
+  "where": "ahead"
+ }
+}

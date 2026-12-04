@@ -1,0 +1,514 @@
+// game.js: Shattered Worlds 3D, a first playable. One hero against a bot in a temple courtyard whose pillars and walls break.
+// The heroes, their combos and their skills come from the 2D game's own tables (heroes.json, made by tools/make_heroes.py).
+// Keys: W A S D move, J attack (J J J J), Space or K jump, L dash, Shift guard, E charge, U / I / O skills, Shift+U / Shift+I
+// the alternate and big skills, Shift+J launcher, Shift+O power mode, P ultimate.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import RAPIER from 'rapier';
+import { FX } from './fx.js';
+import { Figure, POSES, blend } from './figure.js';
+import { castSkill } from './skills.js';
+
+await RAPIER.init();
+const DATA = await (await fetch('./heroes.json')).json();
+const HEROES = Object.fromEntries(DATA.heroes.map((h) => [h.id, h]));
+const Q = new URLSearchParams(location.search);
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0), flat = (v) => v.clone().setY(0);
+const PX = 22, KX = 2.7, KY = 1.8, GRAV = 30, ARENA = 27, HP = 240, ULT_COST = 300;     // 22 px of the 2D game = 1 m
+const $ = (id) => document.getElementById(id);
+
+// ───────── picture ─────────
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(innerWidth, innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x7d9cc8); scene.fog = new THREE.Fog(0x8fa8cc, 70, 330);
+const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 900);
+scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x55604a, 1.0));
+const sun = new THREE.DirectionalLight(0xffe6c4, 2.4); sun.position.set(-30, 46, 24); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -36, right: 36, top: 36, bottom: -36, far: 140 }); scene.add(sun);
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.55, 0.5, 0.92));
+composer.addPass(new OutputPass());
+addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+const fx = new FX(scene, camera); fx.runeGain = 0.6;
+for (const h of DATA.heroes) { const a = new THREE.Color(h.fx[0]).lerp(new THREE.Color(h.color), 0.55); h.fx = ['#' + a.getHexString(), h.fx[1], h.color]; }     // effects in the hero's own strong colour: the 2D game's pale highlights turn to white under bloom
+
+// ───────── the stage: a temple courtyard. The floor and far scenery stay; pillars and walls are pieces that break ─────────
+function tiles() {
+  const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d');
+  x.fillStyle = '#8f897b'; x.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { const g = 128 + Math.random() * 26 | 0; x.fillStyle = `rgb(${g + 12},${g + 6},${g - 6})`; x.fillRect(i * 64 + 2, j * 64 + 2, 60, 60); }
+  for (let k = 0; k < 500; k++) { x.fillStyle = `rgba(40,36,30,${Math.random() * 0.12})`; x.fillRect(Math.random() * 512, Math.random() * 512, 3, 3); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(9, 9); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+const floor = new THREE.Mesh(new THREE.CircleGeometry(ARENA + 3, 64), new THREE.MeshStandardMaterial({ map: tiles(), roughness: 0.9 }));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+const grass = new THREE.Mesh(new THREE.CircleGeometry(420, 48), new THREE.MeshStandardMaterial({ color: 0x5c7f3c, roughness: 1 }));
+grass.rotation.x = -Math.PI / 2; grass.position.y = -0.03; grass.receiveShadow = true; scene.add(grass);
+const curb = new THREE.Mesh(new THREE.TorusGeometry(ARENA + 3, 0.35, 6, 64), new THREE.MeshStandardMaterial({ color: 0xb8b2a4, roughness: 0.8 }));
+curb.rotation.x = Math.PI / 2; curb.position.y = 0.1; scene.add(curb);
+for (let i = 0; i < 14; i++) {                                    // far mountains, for depth
+  const a = i / 14 * 6.283 + 0.3, r = 300 + (i % 3) * 50, h = 45 + (i * 37 % 50);
+  const m = new THREE.Mesh(new THREE.ConeGeometry(50 + (i * 13 % 40), h, 7), new THREE.MeshStandardMaterial({ color: 0x5f7390, roughness: 1, flatShading: true }));
+  m.position.set(Math.cos(a) * r, h / 2 - 2, Math.sin(a) * r); scene.add(m);
+}
+new GLTFLoader().load('./assets/temples.glb', (gltf) => {         // the temples of the wizard lab, set round the courtyard as scenery
+  const put = { t_hall: [0, -52, 0], t_gate: [0, 46, 0], t_pagoda: [-50, -20, 0], t_pavilion: [44, 12, 0] }, groups = {};
+  gltf.scene.updateMatrixWorld(true);
+  gltf.scene.traverse((o) => { if (o.isMesh) { const k = Object.keys(put).find((p) => o.name.startsWith(p)); if (k) (groups[k] = groups[k] || []).push(o); } });
+  for (const [k, list] of Object.entries(groups)) {
+    const grp = new THREE.Group(), box = new THREE.Box3();
+    list.forEach((o) => box.expandByObject(o));
+    const c = box.getCenter(V());
+    list.forEach((o) => { o.castShadow = o.receiveShadow = true; grp.attach(o); });
+    grp.position.set(put[k][0] - c.x, -box.min.y - 1.9, put[k][1] - c.z); scene.add(grp);
+  }
+});
+
+let world; const pieces = [], pillars = [], batches = new Map();
+const stoneMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 });
+const tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpP = V(), ONE = V(1, 1, 1);
+function piece(size, pos, rotY, tint, owner, drum) {
+  const key = size.join('x') + (drum ? 'd' : '');
+  if (!batches.has(key)) { const m = new THREE.InstancedMesh(drum ? new THREE.CylinderGeometry(size[0] / 2, size[0] / 2, size[1], 12) : new THREE.BoxGeometry(...size), stoneMat, 400); m.count = 0; m.castShadow = m.receiveShadow = true; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; scene.add(m); batches.set(key, m); }
+  const mesh = batches.get(key), index = mesh.count++;
+  const body = world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(pos.x, pos.y, pos.z).setRotation(new THREE.Quaternion().setFromAxisAngle(UP, rotY)).setCanSleep(true));
+  world.createCollider(RAPIER.ColliderDesc.cuboid(size[0] / 2, size[1] / 2, size[2] / 2).setDensity(2.2).setFriction(0.8), body);
+  body.sleep(); mesh.setColorAt(index, new THREE.Color(tint));
+  const p = { body, mesh, index, owner }; pieces.push(p); return p;
+}
+function buildStage() {
+  for (const m of batches.values()) { scene.remove(m); m.geometry.dispose(); }
+  batches.clear(); pieces.length = 0; pillars.length = 0;
+  world = new RAPIER.World({ x: 0, y: -9.81, z: 0 }); world.integrationParameters.numSolverIterations = 4;
+  world.createCollider(RAPIER.ColliderDesc.cuboid(300, 0.5, 300).setTranslation(0, -0.5, 0).setFriction(0.9));
+  for (let i = 0; i < 10; i++) {                                    // ten pillars of stone drums round the floor
+    const a = i / 10 * 6.283 + 0.31, x = Math.cos(a) * 17, z = Math.sin(a) * 17, pl = { x, z, r: 0.85, h: 6.4, alive: true };
+    for (let k = 0; k < 7; k++) { const g = 0.72 + Math.random() * 0.14; piece([1.3, 0.8, 1.3], V(x, 0.4 + k * 0.8, z), 0, new THREE.Color(g, g * 0.97, g * 0.9), pl, true); }
+    piece([1.7, 0.4, 1.7], V(x, 5.8, z), -a, new THREE.Color(0.62, 0.2, 0.16), pl); pillars.push(pl);
+  }
+  for (let w = 0; w < 4; w++) {                                     // four low walls of brick, to be thrown through
+    const a = w / 4 * 6.283 + 0.9, cx = Math.cos(a) * 23, cz = Math.sin(a) * 23, tx = -Math.sin(a), tz = Math.cos(a);
+    for (let c = 0; c < 4; c++) for (let s = 0; s < 6; s++) { const o = (s - 2.5 + (c % 2) * 0.5) * 1.22, g = 0.5 + Math.random() * 0.12; piece([1.2, 0.5, 0.5], V(cx + tx * o, 0.25 + c * 0.5, cz + tz * o), -a, new THREE.Color(g * 1.35, g * 0.72, g * 0.55), null); }
+  }
+  for (const m of batches.values()) { m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }
+  syncPieces(true);
+}
+function syncPieces(all) {
+  const dirty = new Set();
+  for (const p of pieces) { if (!all && p.body.isSleeping()) continue; const t = p.body.translation(), r = p.body.rotation(); p.mesh.setMatrixAt(p.index, tmpM.compose(tmpP.set(t.x, t.y, t.z), tmpQ.set(r.x, r.y, r.z, r.w), ONE)); dirty.add(p.mesh); }
+  dirty.forEach((m) => { m.instanceMatrix.needsUpdate = true; });
+}
+
+// ───────── the game: time, timers, hits ─────────
+const g = {
+  scene, fx, now: 0, freeze: 0, timeScale: 1, timers: [], phase: 'select', round: 1, wins: [0, 0], cine: null, P: [], diff: Q.get('diff') || 'normal', texts: [],
+  after(sec, fn) { this.timers.push({ at: this.now + sec, fn }); },
+  each(dur, fn, done) { this.timers.push({ t0: this.now, dur, fn, done }); },
+  runTimers(dt) {
+    const list = this.timers; this.timers = [];
+    for (const t of list) {
+      if (t.at !== undefined) { if (this.now >= t.at) t.fn(); else this.timers.push(t); continue; }
+      const time = this.now - t.t0, f = Math.min(1, time / t.dur);
+      if (t.fn(time, dt, f) === false) continue;
+      if (time >= t.dur) { t.done && t.done(); } else this.timers.push(t);
+    }
+  },
+  skillDmg(c, s) { const n = Math.max(1, s.n || 1); return Math.min(HP * 0.3, s.dmg * Math.min(4, 1 + 0.45 * (n - 1)) * Math.sqrt(c.hero.tune || 1) * 1.1) * (c.buff ? c.buff.dmg : 1); },   // the 2D number is one hit's damage; more hits add less each, and no skill short of the ultimate takes more than 30%
+  heal(c, x) { c.hp = Math.min(c.hpMax, c.hp + x); fx.burst(c.center(), ['#9dffb0', '#ffffff', '#3ad06a'], 20, 4, [0.6, 0.05], 0.7, 3); this.text(c, '+' + Math.round(x), '#8dffa0'); },
+  text(who, str, color = '#fff', big = false) { this.texts.push({ p: who.center().add(V((Math.random() - 0.5) * 0.6, 0.9, 0)), str, color, big, t: 0 }); },
+  banner(a, b = '', color = '#fff') { const el = $('banner'); el.innerHTML = `<b style="color:${color}">${a}</b><span>${b}</span>`; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); },
+  damage(att, def, dmg, quiet) { if (!def.alive) return; def.hp -= dmg; att.en = Math.min(att.enMax, att.en + dmg * 0.3); this.text(def, String(Math.max(1, Math.round(dmg))), '#ffd070'); if (!quiet) fx.hitSpark(def.center(), att.hero.fx, false); if (def.hp <= 0) this.ko(def, att); },
+  hit(att, def, dmg, o = {}, at) {
+    if (!def.alive || def.invuln > 0 || this.phase !== 'fight') return 'miss';
+    at = at || def.center().lerp(att.center(), 0.25);
+    if (def.counter && this.now < def.counter.until) {              // a braced counter: the hit meets nothing, the answer comes from behind
+      const k = def.counter; def.counter = null; fx.burst(def.center(), def.hero.fx, 30, 7, [1, 0.05], 0.4);
+      def.pos.copy(att.pos).addScaledVector(def.dirTo(att.pos), 1.4); def.face(att.pos); def.castId++; def.lock(0.4, 'a4s'); def.invuln = 0.4;
+      fx.slash(att.center(), def.yaw, 1.8, 1.2, def.hero.fx[0]); this.text(def, 'COUNTER', '#fff', true);
+      this.after(0.06, () => this.hit(def, att, k.total, { kx: 9, ky: 5, stun: 40, heavy: true, down: true, fx: [] })); return 'block';
+    }
+    const toAtt = def.dirTo(att.pos), facing = toAtt.x * Math.sin(def.yaw) + toAtt.z * Math.cos(def.yaw) > 0.1;
+    if (def.state === 'guard' && facing && !o.unblockable) {
+      if (def.guardT < 0.15) {
+        fx.ring(at, 0.2, 3, 0.3, 0xffffff, camera.position.clone().sub(at).normalize(), 0.1); fx.burst(at, ['#ffffff', '#ffffff', '#bfe6ff'], 16, 7, [0.6, 0.05], 0.3);
+        this.text(def, 'PERFECT', '#bfe6ff', true); def.en = Math.min(def.enMax, def.en + 20); this.freeze = 0.1;
+        if (att.dist(def) < 3.6 && att.armor <= 0) { att.atk = null; att.castId++; att.state = 'hurt'; att.stunT = 0.8; att.fig.setPose('hurt', 30); }
+        return 'perfect';
+      }
+      def.hp -= dmg * 0.2; def.en -= dmg * 0.5; def.vel.addScaledVector(toAtt, -3); fx.burst(at, ['#ffffff', '#dfe8ff', '#8fa8cc'], 8, 5, [0.5, 0.05], 0.25); fx.shake = Math.max(fx.shake, 0.06);
+      if (def.en < 0) { def.en = 0; def.state = 'hurt'; def.stunT = 1.0; this.text(def, 'GUARD BREAK', '#ff8080', true); }
+      if (def.hp <= 0) this.ko(def, att);
+      return 'block';
+    }
+    const scale = Math.max(0.35, 0.93 ** def.comboTaken), dealt = dmg * scale * (att.buff && !o.skill ? att.buff.dmg : 1);
+    def.comboTaken++; def.hp -= dealt; att.combo++; att.comboT = 1.6;
+    att.en = Math.min(att.enMax, att.en + dealt * 0.45); def.en = Math.min(def.enMax, def.en + dealt * 0.2);
+    fx.hitSpark(at, att.hero.fx, !!o.heavy); this.text(def, String(Math.max(1, Math.round(dealt))), o.heavy ? '#ffb040' : '#ffe9a8', !!o.heavy);
+    this.freeze = Math.max(this.freeze, o.soft ? 0 : o.heavy ? 0.09 : 0.045);
+    const armored = def.armor > 0 || (def.buff && def.buff.armor);
+    if (!armored) {
+      const dir = flat(def.pos).sub(flat(att.pos)); if (dir.lengthSq() < 0.01) dir.set(Math.sin(att.yaw), 0, Math.cos(att.yaw)); dir.normalize();
+      def.atk = null; def.castId++; def.counter = null; def.lockT = 0; def.fig.root.visible = true;
+      const kx = (o.kx ?? 3), ky = (o.ky ?? 0);
+      if (o.launch || o.down || ky > 6 || !def.onGround) { const fall = Math.max(0.3, 1 - 0.1 * def.comboTaken); def.state = 'air'; def.vel.copy(dir).multiplyScalar(kx).setY(Math.max(ky, 4.5) * (o.launch ? 1 : fall)); def.onGround = false; def.pos.y = Math.max(def.pos.y, 0.06); def.stunT = 0; }
+      else { def.state = 'hurt'; def.stunT = Math.max(0.2, (o.stun || 20) / 60); def.vel.copy(dir).multiplyScalar(kx); }
+      const e = o.fx || [];
+      if (def.statusLock <= 0) {
+        if (e.includes('freeze')) { def.frozenT = 1.3; def.stunT = Math.max(def.stunT, 1.3); def.state = 'hurt'; def.vel.set(0, 0, 0); def.statusLock = 4; }
+        else if (e.includes('stun')) { def.stunT = Math.max(def.stunT, 1.1); if (def.onGround) { def.state = 'hurt'; def.vel.set(0, 0, 0); } def.statusLock = 4; }
+      }
+      if (e.includes('burn')) def.burn = { n: 4, next: this.now + 0.5, by: att };
+      if (e.includes('slow')) def.slowT = 3;
+    }
+    if (def.hp <= 0) this.ko(def, att);
+    return 'hit';
+  },
+  blast(at, r, power, quiet) {                                     // wake and throw the stage's pieces; a pillar that loses pieces stops being a wall
+    for (const p of pieces) {
+      const t = p.body.translation(), d = V(t.x - at.x, t.y - at.y, t.z - at.z), L = d.length();
+      if (L > r + 0.8) continue;
+      const k = power * (1 - L / (r + 0.8)) * p.body.mass() / Math.max(L, 0.6) * 0.5;
+      d.normalize(); d.y += 0.5; p.body.wakeUp(); p.body.applyImpulse({ x: d.x * k, y: d.y * k, z: d.z * k }, true);
+      p.body.applyTorqueImpulse({ x: (Math.random() - 0.5) * k * 0.3, y: (Math.random() - 0.5) * k * 0.3, z: (Math.random() - 0.5) * k * 0.3 }, true);
+      if (p.owner && p.owner.alive) { p.owner.alive = false; fx.dust(V(p.owner.x, 1.5, p.owner.z), 14, 2.4); fx.shake = Math.max(fx.shake, 0.25); }
+    }
+    if (!quiet) fx.explosion(at, r / 6);
+  },
+  stageHit(p, r, soft) { for (const pl of pillars) if (pl.alive && p.y < pl.h && Math.hypot(p.x - pl.x, p.z - pl.z) < r + pl.r) { this.blast(V(pl.x, Math.max(0.8, p.y), pl.z).lerp(p, 0.5), 2.6, 26, true); return !soft; } return false; },
+  ko(def, att) {
+    if (!def.alive) return; def.alive = false; def.hp = 0; def.state = 'dead'; def.atk = null; def.castId++;
+    def.vel.copy(att.dirTo(def.pos)).multiplyScalar(8).setY(9); def.onGround = false;
+    this.phase = 'ko'; this.timeScale = 0.25; this.banner('K.O.', att.hero.name + ' takes the round', att.hero.color); this.wins[att.idx]++;
+    fx.ring(def.center(), 0.5, 14, 0.9, att.hero.fx[0], UP, 0.1); fx.burst(def.center(), att.hero.fx, 60, 12, [1.4, 0.1], 0.9, 2);
+    this.koAt = performance.now(); att.winT = 0;
+  },
+};
+
+// ───────── a fighter ─────────
+class Fighter {
+  constructor(hero, idx) {
+    Object.assign(this, { hero, idx, pos: V(idx ? 6 : -6, 0, 0), vel: V(), yaw: idx ? -Math.PI / 2 : Math.PI / 2, hpMax: HP, hp: HP, enMax: 300, en: 100, state: 'move', t: 0, onGround: true, jumps: 0,
+      atk: null, cds: {}, stunT: 0, invuln: 0, armor: 0, lockT: 0, castId: 0, counter: null, buff: null, slowT: 0, burn: null, frozenT: 0, statusLock: 0, guardT: 0, dashCd: 0, comboTaken: 0, combo: 0, comboT: 0, alive: true, atkSeq: 0, phase: 0, foe: null });
+    this.fig = new Figure(hero); scene.add(this.fig.root);
+    this.ice = new THREE.Mesh(new THREE.BoxGeometry(1, 2, 1), new THREE.MeshStandardMaterial({ color: 0xbfe8ff, transparent: true, opacity: 0.45, roughness: 0.1, emissive: 0x4080a0, emissiveIntensity: 0.4 }));
+    this.ice.visible = false; scene.add(this.ice);
+  }
+  center() { return this.pos.clone().setY(this.pos.y + 1.05); }
+  dist(o) { return this.pos.distanceTo(o.pos); }
+  dirTo(p) { const d = V(p.x - this.pos.x, 0, p.z - this.pos.z); return d.lengthSq() < 1e-4 ? V(Math.sin(this.yaw), 0, Math.cos(this.yaw)) : d.normalize(); }
+  face(p) { const d = this.dirTo(p); this.yaw = Math.atan2(d.x, d.z); }
+  lock(sec, pose) { this.state = 'cast'; this.lockT = sec; this.atk = null; this.fig.setPose(pose, 24); }      // castId is raised by whoever starts the cast (castSkill), so timers made before or after the lock agree
+  casting(id) { return this.state === 'cast' && (id === undefined || id === this.castId); }
+  guarding() { return this.state === 'guard'; }
+  launch(v) { this.vel.copy(v); this.onGround = false; this.state = this.alive ? 'air' : 'dead'; }
+  free() { return this.state === 'move' || this.state === 'jump' || this.state === 'guard' || this.state === 'charge'; }
+  trySkill(slot) {
+    const s = this.hero.skills[slot]; if (!s || (this.cds[slot] || 0) > 0) return false;
+    const cost = slot === 'ult' ? ULT_COST : (s.cost || (slot === 'mode' ? 100 : 25));
+    if (this.en < cost) { if (this.idx === 0) $('slots').classList.add('low'), setTimeout(() => $('slots').classList.remove('low'), 200); return false; }
+    this.en -= cost; this.cds[slot] = slot === 'ult' ? 1 : Math.max(0.5, (s.cd || 60) / 60);
+    return castSkill(g, this, slot);
+  }
+  startAttack(kind, i = 0) {
+    const air = !this.onGround, list = kind === 'launcher' ? [DATA.launcher] : air ? DATA.air : this.hero.combo, d = list[Math.min(i, list.length - 1)], f = this.foe;
+    const bl = this.fig.bladed, names = kind === 'launcher' ? ['up'] : bl ? ['s1', 's2', 's3', 'a4'] : ['a1', 'a2', 'a3', 'a4'], nm = names[Math.min(i, names.length - 1)];
+    const reach = (d.box[0] + d.box[2]) / PX + 0.6;
+    if (this.dist(f) < 9) this.face(f.pos);
+    const gap = this.dist(f) - reach * 0.8;
+    this.atk = { d, i, n: list.length, kind, t: 0, hitDone: false, swung: false, queued: false, w: POSES[nm + 'w'], s: POSES[nm + 's'], reach, lunge: this.onGround && gap > 0 && gap < 3.2 ? gap : 0 };
+    this.state = 'attack'; this.atkSeq++;
+    if (air) this.vel.y = Math.max(this.vel.y, 2.5);
+  }
+  update(dt, inp) {
+    const f = this.foe;
+    this.t += dt; this.invuln -= dt; this.armor -= dt; this.dashCd -= dt; this.slowT -= dt; this.frozenT -= dt; this.statusLock -= dt; this.comboT -= dt;
+    if (this.comboT <= 0) this.combo = 0;
+    for (const k in this.cds) this.cds[k] -= dt;
+    if (this.buff && g.now > this.buff.until) this.buff = null;
+    if (this.buff && Math.random() < 0.5) fx.trail(this.center().add(V((Math.random() - 0.5) * 0.8, Math.random() * 1.4 - 0.8, (Math.random() - 0.5) * 0.8)), this.hero.fx, 0.5, 0.5);
+    if (this.burn && g.now >= this.burn.next && this.alive) { this.burn.next += 0.5; g.damage(this.burn.by, this, 2.5, true); fx.burst(this.center(), ['#ff9a40', '#ffd24a', '#ff4d1f'], 8, 2, [0.6, 0.05], 0.5, 2.5); if (--this.burn.n <= 0) this.burn = null; }
+    if (!this.alive) inp = NONE;
+    const want = inp.move, moving = want.lengthSq() > 0.02;
+    // leaving states
+    if (this.state === 'hurt') { this.stunT -= dt; if (this.stunT <= 0) { this.state = this.onGround ? 'move' : 'jump'; this.comboTaken = 0; } }
+    else if (this.state === 'air' && this.onGround) { this.state = 'down'; this.t = 0; this.vel.set(0, 0, 0); fx.dust(this.pos, 8, 1.6); fx.shake = Math.max(fx.shake, 0.12); }
+    else if (this.state === 'down' && this.t > 0.7) { this.state = 'move'; this.invuln = 0.35; this.comboTaken = 0; }
+    else if (this.state === 'cast') { this.lockT -= dt; if (this.lockT <= 0) this.state = this.onGround ? 'move' : 'jump'; }
+    else if (this.state === 'dash' && this.t > 0.17) { this.vel.multiplyScalar(0.3); this.state = this.onGround ? 'move' : 'jump'; }
+    else if (this.state === 'guard' && (!inp.guard || !this.onGround)) this.state = 'move';
+    else if (this.state === 'charge' && !inp.charge) this.state = 'move';
+    else if (this.state === 'jump' && this.onGround) this.state = 'move';
+    // acting
+    const cancel = this.state === 'attack' && this.atk && this.atk.hitDone;
+    if (this.free() || cancel) {
+      if (inp.skill && this.trySkill(inp.skill)) { /* the skill took over */ }
+      else if (inp.dash && this.dashCd <= 0) {
+        const d = moving ? want.clone().normalize() : V(Math.sin(this.yaw), 0, Math.cos(this.yaw));
+        this.state = 'dash'; this.t = 0; this.atk = null; this.vel.copy(d).multiplyScalar(19); this.invuln = 0.2; this.dashCd = 0.55; this.yaw = Math.atan2(d.x, d.z); fx.dust(this.pos, 5); fx.burst(this.center(), this.hero.fx, 8, 3, [0.7, 0.05], 0.25, 0.3);
+      }
+      else if (cancel && this.atk.kind === 'launcher' && inp.jump) { this.atk = null; this.vel.y = 12.5; this.jumps = 1; this.onGround = false; this.state = 'jump'; fx.dust(this.pos, 4); }     // the launcher that hit is cancelled by a jump: follow them up
+      else if (this.free()) {
+        if (inp.jump && (this.onGround || this.jumps < 2)) { this.vel.y = this.jumps ? 10.5 : 11.5; this.jumps++; this.onGround = false; this.state = 'jump'; fx.dust(this.pos, 4); }
+        else if (inp.launcher && this.onGround) this.startAttack('launcher');
+        else if (inp.atk) this.startAttack('combo', 0);
+        else if (inp.guard && this.onGround && this.state !== 'guard') { this.state = 'guard'; this.guardT = 0; }
+        else if (inp.charge && this.onGround && this.state === 'move' && !moving) this.state = 'charge';
+      }
+    }
+    // each state's own work
+    if (this.state === 'attack' && this.atk) {
+      const a = this.atk, d = a.d; a.t += dt; const fr = a.t * 60;
+      if (inp.atk && fr > 2) a.queued = true;
+      this.fig.setPose(fr < d.hitAt ? blend(a.w, a.s, Math.max(0, fr / d.hitAt) ** 2) : a.s, 34);
+      if (fr < d.hitAt && a.lunge) this.pos.addScaledVector(V(Math.sin(this.yaw), 0, Math.cos(this.yaw)), a.lunge / (d.hitAt / 60) * dt);
+      if (fr >= d.hitAt && !a.swung) { a.swung = true; if (this.fig.bladed) fx.slash(this.center().add(V(Math.sin(this.yaw) * 0.5, 0.1, Math.cos(this.yaw) * 0.5)), this.yaw, a.reach * 0.95, [0.9, -0.9, 0.12, 1.45][a.i % 4] * (a.kind === 'launcher' ? 1.6 : 1), this.hero.fx[0]); }
+      if (!a.hitDone && fr >= d.hitAt && fr <= d.hitEnd + 1) {
+        const to = f.pos.clone().sub(this.pos), ahead = to.x * Math.sin(this.yaw) + to.z * Math.cos(this.yaw), dy = Math.abs(to.y);
+        if (flat(to).length() < a.reach && ahead > -0.3 && dy < 1.9) {
+          const last = a.kind === 'combo' && a.i === a.n - 1, lau = a.kind === 'launcher', air = a.kind === 'combo' && !this.onGround;
+          const r = g.hit(this, f, d.dmg * (this.hero.tune > 1 ? 1 + (this.hero.tune - 1) * 0.5 : 1), { kx: (d.kx || 1) * KX * (last ? 0.8 : 0.45), ky: lau ? 13 : air ? (a.i === a.n - 1 ? -9 : 5.5) : d.ky ? -d.ky * KY : 0, stun: d.stun + 6, heavy: !!d.heavy || lau, down: !!d.down, launch: lau });
+          if (r !== 'miss') { a.hitDone = true; if (air && a.i < a.n - 1) this.vel.y = Math.max(this.vel.y, 5.5); if (!this.fig.bladed) fx.burst(f.center(), this.hero.fx, 6, 4, [0.5, 0.05], 0.2, 0.2); }
+        }
+      }
+      const next = a.queued && a.i < a.n - 1 && a.kind === 'combo';
+      if ((a.hitDone && next && fr >= d.hitEnd + 1) || fr >= d.dur) { if (next) this.startAttack('combo', a.i + 1); else { this.atk = null; this.state = this.onGround ? 'move' : 'jump'; } }
+    }
+    if (this.state === 'guard') { this.guardT += dt; this.face(f.pos); }
+    if (this.state === 'charge') { this.en = Math.min(this.enMax, this.en + 85 * dt); if (Math.random() < 0.6) fx.trail(this.pos.clone().add(V((Math.random() - 0.5) * 1.6, 0.1, (Math.random() - 0.5) * 1.6)), this.hero.fx, 0.5, 0.5); }
+    // moving
+    const ctl = this.state === 'move' || this.state === 'jump', speed = 6.4 * (this.slowT > 0 ? 0.55 : 1) * (this.buff ? 1.12 : 1);
+    if (ctl) {
+      const k = Math.min(1, dt * (this.onGround ? 14 : 4));
+      this.vel.x += (want.x * speed - this.vel.x) * k; this.vel.z += (want.z * speed - this.vel.z) * k;
+      const targetYaw = moving ? Math.atan2(want.x, want.z) : (this.dist(f) < 14 && this.onGround ? Math.atan2(f.pos.x - this.pos.x, f.pos.z - this.pos.z) : this.yaw);
+      let dy = targetYaw - this.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); this.yaw += dy * Math.min(1, dt * (moving ? 16 : 7));
+    } else if (this.state !== 'dash' && this.onGround) { const k = Math.min(1, dt * 9); this.vel.x *= 1 - k; this.vel.z *= 1 - k; }
+    if (!this.onGround && this.state !== 'dash') this.vel.y -= GRAV * dt;
+    if (this.state === 'dash') this.vel.y = 0;
+    this.pos.addScaledVector(this.vel, dt);
+    if (this.pos.y <= 0) { this.pos.y = 0; if (!this.onGround) { this.onGround = true; this.jumps = 0; } this.vel.y = Math.max(0, this.vel.y); }
+    const r = Math.hypot(this.pos.x, this.pos.z); if (r > ARENA) { this.pos.x *= ARENA / r; this.pos.z *= ARENA / r; }
+    for (const pl of pillars) if (pl.alive && this.pos.y < pl.h) {
+      const dx = this.pos.x - pl.x, dz = this.pos.z - pl.z, d = Math.hypot(dx, dz);
+      if (d < pl.r + 0.45 && d > 1e-3) {
+        if ((this.state === 'air' || this.state === 'hurt' || this.state === 'dead') && Math.hypot(this.vel.x, this.vel.z) > 6) { g.blast(V(pl.x, this.pos.y + 1, pl.z), 2.6, 30, true); if (this.alive) g.damage(f, this, 5, true); this.vel.x *= 0.4; this.vel.z *= 0.4; }
+        else { const k = (pl.r + 0.45) / d; this.pos.x = pl.x + dx * k; this.pos.z = pl.z + dz * k; }
+      }
+    }
+    // the pose and the body
+    const sp = Math.hypot(this.vel.x, this.vel.z), fig = this.fig;
+    if (this.state === 'move') { if (sp > 1) { this.phase += dt * sp * 1.9; fig.setPose(blend(POSES.run1, POSES.run2, 0.5 + 0.5 * Math.sin(this.phase)), 30); if (Math.random() < dt * 6) fx.dust(this.pos, 1, 0.7); } else fig.setPose('idle', 10); }
+    else if (this.state === 'jump') fig.setPose(this.vel.y > 0 ? 'jump' : 'fall', 14);
+    else if (this.state === 'guard') fig.setPose('guard', 26);
+    else if (this.state === 'dash') { fig.setPose('dash', 30); fx.trail(this.center(), this.hero.fx, 0.9, 0.25); }
+    else if (this.state === 'charge') fig.setPose('charge', 14);
+    else if (this.state === 'hurt') fig.setPose('hurt', 26);
+    else if (this.state === 'air') fig.setPose('air', 20);
+    else if (this.state === 'down' || this.state === 'dead') fig.setPose(this.onGround ? 'down' : 'air', 16);
+    else if (this.state === 'win') fig.setPose('win', 8);
+    fig.update(dt); fig.root.position.copy(this.pos); fig.root.rotation.y = this.yaw;
+    this.ice.visible = this.frozenT > 0; if (this.ice.visible) this.ice.position.copy(this.pos).setY(this.pos.y + 1);
+  }
+}
+const NONE = { move: V(), jump: false, atk: false, launcher: false, dash: false, guard: false, charge: false, skill: null };
+
+// ───────── input: the keyboard for player one, a bot for player two ─────────
+const held = new Set(), pressed = new Set();
+addEventListener('keydown', (e) => { if (!e.repeat) pressed.add(e.code); held.add(e.code); if (['Space', 'Tab'].includes(e.code)) e.preventDefault(); });
+addEventListener('keyup', (e) => held.delete(e.code));
+addEventListener('blur', () => held.clear());
+const camFwd = V(0, 0, -1);
+function keyboard() {
+  const sh = held.has('ShiftLeft') || held.has('ShiftRight'), tap = (c) => pressed.has(c), right = V(-camFwd.z, 0, camFwd.x), m = V();
+  if (held.has('KeyW')) m.add(camFwd); if (held.has('KeyS')) m.sub(camFwd); if (held.has('KeyD')) m.add(right); if (held.has('KeyA')) m.sub(right);
+  if (m.lengthSq() > 0) m.normalize();
+  let skill = null;
+  if (tap('KeyU')) skill = sh ? 'su' : 'u'; else if (tap('KeyI')) skill = sh ? 'si' : 'i'; else if (tap('KeyO')) skill = sh ? 'mode' : 'wo'; else if (tap('KeyP')) skill = 'ult'; else if (tap('KeyH')) skill = 'su'; else if (tap('KeyY')) skill = 'si';
+  return { move: m, jump: tap('Space') || tap('KeyK'), atk: tap('KeyJ') && !sh, launcher: tap('KeyJ') && sh, dash: tap('KeyL'), guard: sh && !skill, charge: held.has('KeyE'), skill };
+}
+const RANGED = new Set(['shot', 'strike', 'pillar', 'wave', 'beam', 'summon', 'hold', 'pull', 'field']), CLOSE = new Set(['rush', 'rise', 'area', 'blink', 'counter', 'buff']);
+const DIFF = { easy: { guard: 0.12, skill: 0.25, react: 0.45, combo: 2 }, normal: { guard: 0.4, skill: 0.6, react: 0.25, combo: 4 }, hard: { guard: 0.75, skill: 1.1, react: 0.12, combo: 4 } };
+function bot(me) {
+  const o = me.foe, ai = me.ai || (me.ai = { seq: 0, guardT: 0, think: 0, strafe: 1, press: 0, want: 0, plan: 'close', planT: 0 }), D = DIFF[g.diff] || DIFF.normal;
+  const inp = { move: V(), jump: false, atk: false, launcher: false, dash: false, guard: false, charge: false, skill: null }, d = me.dist(o), dt = 1 / 60;
+  if (!o.alive || !me.alive) return inp;
+  ai.think -= dt; ai.guardT -= dt; ai.press -= dt; ai.planT -= dt;
+  if (o.atkSeq !== ai.seq) { ai.seq = o.atkSeq; if (d < 3.6 && Math.random() < D.guard) ai.guardT = 0.45; }       // sees a swing coming
+  if (o.state === 'cast' && d < 12 && ai.think <= 0 && Math.random() < D.guard * 0.6) { if (Math.random() < 0.5) ai.guardT = 0.6; else { inp.dash = true; ai.strafe *= -1; } ai.think = D.react; }
+  if (ai.guardT > 0 && me.onGround) { inp.guard = true; return inp; }
+  const to = me.dirTo(o.pos), side = V(-to.z, 0, to.x).multiplyScalar(ai.strafe);
+  const ready = (set) => ['u', 'su', 'i', 'si', 'wo'].filter((s) => me.hero.skills[s] && set.has(me.hero.skills[s].kind) && (me.cds[s] || 0) <= 0 && me.en >= (me.hero.skills[s].cost || 25));
+  if (ai.planT <= 0) { ai.planT = 1.2 + Math.random() * 1.6; ai.plan = Math.random() < 0.7 ? 'close' : 'range'; if (Math.random() < 0.3) ai.strafe *= -1; }
+  if (me.en >= ULT_COST && o.hp < o.hpMax * 0.55 && d < 30 && ai.think <= 0) { inp.skill = 'ult'; ai.think = 0.5; return inp; }
+  if (me.state === 'attack' && me.atk) {                              // in a combo: keep pressing, then cancel into a skill
+    if (me.atk.hitDone && me.atk.i >= 2 && Math.random() < D.skill * 0.06) { const s = ready(CLOSE).concat(ready(RANGED)); if (s.length) inp.skill = s[Math.random() * s.length | 0]; }
+    if (ai.press <= 0 && me.atk.i < D.combo - 1) { inp.atk = true; ai.press = 0.12; }
+    return inp;
+  }
+  if (d > 9 || ai.plan === 'range') {
+    if (ai.think <= 0 && Math.random() < D.skill * 0.05) { const s = ready(RANGED); if (s.length) { inp.skill = s[Math.random() * s.length | 0]; ai.think = 0.6; return inp; } }
+    if (d > 16 && me.en < 80 && o.state !== 'cast') { inp.charge = true; return inp; }
+    inp.move.copy(d > 11 ? to : side).addScaledVector(side, 0.5).normalize();
+    if (d < 5 && ai.plan === 'range') inp.move.copy(to).multiplyScalar(-1).addScaledVector(side, 0.6).normalize();
+  } else if (d > 2.4) {
+    inp.move.copy(to).addScaledVector(side, 0.35).normalize();
+    if (d > 5 && me.dashCd <= 0 && Math.random() < 0.03) inp.dash = true;
+    if (ai.think <= 0 && d < 9 && Math.random() < D.skill * 0.03) { const s = ready(CLOSE); if (s.length) { inp.skill = s[Math.random() * s.length | 0]; ai.think = 0.6; } }
+  } else if (ai.press <= 0 && o.state !== 'down') {
+    if (!o.onGround && Math.random() < 0.3) inp.jump = true; else if (Math.random() < 0.12) inp.launcher = true; else inp.atk = true;
+    ai.press = D.react;
+  }
+  return inp;
+}
+
+// ───────── a match ─────────
+function clearFighters() { for (const f of g.P) { scene.remove(f.fig.root); scene.remove(f.ice); } g.P = []; }
+function newRound() {
+  const [a, b] = g.heroes; clearFighters(); buildStage();
+  for (const t of g.timers) { try { t.done && t.done(); } catch (e) { /* its fighter is gone */ } } fx.clear();
+  g.P = [new Fighter(HEROES[a], 0), new Fighter(HEROES[b], 1)]; g.P[0].foe = g.P[1]; g.P[1].foe = g.P[0];
+  g.timers = []; g.freeze = 0; g.timeScale = 1; g.cine = null; g.phase = 'intro'; g.introT = 1.3; g.clock = 99;
+  g.banner('ROUND ' + g.round, 'Fight!'); hudNames(); camPos.set(0, 5, 17); camLook.set(0, 1.2, 0);
+}
+function startMatch(a, b, o = {}) {
+  g.heroes = [HEROES[a] ? a : 'kael', HEROES[b] ? b : 'sen']; g.round = 1; g.wins = [0, 0]; if (o.diff) g.diff = o.diff; g.botP1 = !!o.botP1; g.dummy = !!o.dummy;
+  $('select').style.display = 'none'; $('hud').style.display = 'block'; newRound();
+}
+function tick(dt) {
+  if (g.phase === 'select') { fx.update(dt); return; }
+  if (g.freeze > 0) { g.freeze -= dt; return; }                        // hit-stop: the world holds still; keys pressed meanwhile are kept for the next step
+  g.now += dt;
+  const fighting = g.phase === 'fight', [A, B] = g.P;
+  if (g.phase === 'intro') { g.introT -= dt; if (g.introT <= 0) g.phase = 'fight'; }
+  const iA = fighting && !g.cineLock() ? (g.botP1 ? bot(A) : keyboard()) : NONE, iB = fighting && !g.cineLock() && !g.dummy ? bot(B) : NONE;
+  pressed.clear();
+  A.update(dt, iA); B.update(dt, iB);
+  const dx = B.pos.x - A.pos.x, dz = B.pos.z - A.pos.z, d = Math.hypot(dx, dz);          // two bodies do not share a spot
+  if (d < 0.8 && Math.abs(A.pos.y - B.pos.y) < 1.5 && A.state !== 'cast' && B.state !== 'cast' && A.state !== 'dash' && B.state !== 'dash') { const k = (0.8 - d) / 2 / (d || 1); A.pos.x -= dx * k; A.pos.z -= dz * k; B.pos.x += dx * k; B.pos.z += dz * k; }
+  g.runTimers(dt);
+  world.timestep = dt; world.step(); syncPieces(false);
+  fx.update(dt);
+  if (fighting) { g.clock -= dt; A.en = Math.min(A.enMax, A.en + 3 * dt); B.en = Math.min(B.enMax, B.en + 3 * dt); if (g.clock <= 0) { const lose = A.hp / A.hpMax < B.hp / B.hpMax ? A : B; lose.hp = 0; g.ko(lose, lose.foe); } }
+  if (g.phase === 'ko' && performance.now() - g.koAt > 900) g.timeScale = 1;
+  if (g.phase === 'ko' && performance.now() - g.koAt > 3200) {
+    const w = g.wins[0] >= 2 ? 0 : g.wins[1] >= 2 ? 1 : -1;
+    if (w >= 0) { g.phase = 'over'; g.P[w].state = 'win'; g.banner(g.P[w].hero.name + ' WINS', 'Enter: new match   R: again', g.P[w].hero.color); }
+    else { g.round++; newRound(); }
+  }
+}
+g.cineLock = () => g.cine && g.now < g.cine.until && !g.cine.wide;
+
+// ───────── the camera: behind you, both fighters in view ─────────
+const camPos = V(0, 5, 17), camLook = V(0, 1.2, 0), camDir = V(-1, 0, 0);
+function cameraStep(dt) {
+  if (g.phase === 'select') { const a = performance.now() / 9000; camera.position.set(Math.cos(a) * 30, 9, Math.sin(a) * 30); camera.lookAt(0, 3, 0); return; }
+  const [A, B] = g.P, p = A.pos, q = B.pos;
+  const d = flat(p).sub(flat(q)), sep = d.length(); if (sep > 0.8) camDir.lerp(d.normalize(), Math.min(1, dt * 2.5)).normalize();
+  let want, look, fov = 50;
+  if (g.cine && g.now < g.cine.until) {
+    const w = g.cine.who, a = g.now * 0.9;
+    if (g.cine.wide) { want = w.pos.clone().add(V(Math.cos(a) * 11, 6, Math.sin(a) * 11)); look = w.center(); fov = 46; }
+    else { const fwd = V(Math.sin(w.yaw), 0, Math.cos(w.yaw)); want = w.center().addScaledVector(fwd, 3.4).add(V(fwd.z * 1.2, -0.3, -fwd.x * 1.2)); look = w.center().setY(w.pos.y + 1.35); fov = 36; }
+  } else {
+    const side = V(camDir.z, 0, -camDir.x), back = 4.4 + Math.min(9, sep * 0.36);
+    want = p.clone().addScaledVector(camDir, back).addScaledVector(side, 1.5).setY(2.2 + sep * 0.1 + p.y * 0.6);
+    look = p.clone().lerp(q, 0.42).setY(1.25 + (p.y + q.y) * 0.3);
+    const r = Math.hypot(want.x, want.z); if (r > ARENA + 12) { want.x *= (ARENA + 12) / r; want.z *= (ARENA + 12) / r; }
+    if (r > 19) want.y += Math.min(2.2, (r - 19) * 0.4);                 // over the low walls at the edge
+    for (const pl of pillars) if (pl.alive) {                              // a pillar between the camera and you: step the camera round it
+      const ax = p.x - want.x, az = p.z - want.z, L2 = ax * ax + az * az, t = Math.max(0, Math.min(1, ((pl.x - want.x) * ax + (pl.z - want.z) * az) / L2));
+      const ox = want.x + ax * t - pl.x, oz = want.z + az * t - pl.z, d = Math.hypot(ox, oz);
+      if (d < 1.6 && t < 0.97) { const k = (1.9 - d) / (d || 1) * (1 - t * 0.5); want.x += (d ? ox : -az) * k; want.z += (d ? oz : ax) * k; }
+    }
+  }
+  camPos.lerp(want, Math.min(1, dt * 6)); camLook.lerp(look, Math.min(1, dt * 9));
+  camera.fov += (fov - camera.fov) * Math.min(1, dt * 6); camera.updateProjectionMatrix();
+  camera.position.copy(camPos); camera.lookAt(camLook);
+  camFwd.copy(flat(camLook).sub(flat(camPos))).normalize();
+  sun.target.position.set(0, 0, 0);
+  fx.applyShake(camera);
+}
+
+// ───────── the HUD ─────────
+const SLOTS = [['u', 'U'], ['su', '⇧U'], ['i', 'I'], ['si', '⇧I'], ['wo', 'O'], ['mode', '⇧O'], ['ult', 'P']];
+function hudNames() {
+  g.P.forEach((f, i) => { $('n' + i).innerHTML = `<b>${f.hero.name}</b> <i>${f.hero.title}</i>`; $('hp' + i).style.background = `linear-gradient(90deg, ${f.hero.color}, ${f.hero.colorHi})`; $('w' + i).textContent = '●'.repeat(g.wins[i]) + '○'.repeat(2 - g.wins[i]); });
+  $('slots').innerHTML = SLOTS.map(([s, k]) => { const sk = g.P[0].hero.skills[s]; return sk ? `<div class="slot" id="s_${s}" title="${sk.desc.replace(/"/g, '&quot;')}"><em>${k}</em><b>${sk.name}</b><span>${s === 'ult' ? 'full' : sk.cost || ''} · ${sk.kind}</span><u></u></div>` : ''; }).join('');
+}
+const pool = [];
+function hud() {
+  if (g.phase === 'select' || !g.P.length) return;
+  g.P.forEach((f, i) => { $('hp' + i).style.width = Math.max(0, f.hp / f.hpMax * 100) + '%'; $('en' + i).style.width = f.en / f.enMax * 100 + '%'; $('en' + i).classList.toggle('full', f.en >= ULT_COST); });
+  $('clock').textContent = Math.max(0, Math.ceil(g.clock));
+  const me = g.P[0];
+  for (const [s] of SLOTS) { const el = $('s_' + s); if (!el) continue; const sk = me.hero.skills[s], cd = Math.max(0, me.cds[s] || 0), cost = s === 'ult' ? ULT_COST : sk.cost || 0; el.classList.toggle('no', me.en < cost); el.lastChild.style.height = Math.min(100, cd / Math.max(0.5, (sk.cd || 60) / 60) * 100) + '%'; }
+  const c = Math.max(g.P[0].combo, 0); $('combo').textContent = c > 1 ? c + ' HITS' : ''; $('combo').style.opacity = c > 1 ? 1 : 0;
+  for (const el of pool) el.style.display = 'none';
+  g.texts = g.texts.filter((t) => (t.t += 1 / 60) < 0.8);
+  g.texts.slice(-14).forEach((t, i) => {
+    const el = pool[i] || (pool[i] = document.body.appendChild(Object.assign(document.createElement('div'), { className: 'num' })));
+    const v = t.p.clone().setY(t.p.y + t.t * 1.4).project(camera); if (v.z > 1) return;
+    el.style.display = 'block'; el.textContent = t.str; el.style.color = t.color; el.style.fontSize = (t.big ? 30 : 20) + 'px'; el.style.opacity = 1 - (t.t / 0.8) ** 3;
+    el.style.left = (v.x * 0.5 + 0.5) * innerWidth + 'px'; el.style.top = (-v.y * 0.5 + 0.5) * innerHeight + 'px';
+  });
+}
+function buildSelect() {
+  const grid = $('grid'); let pick = [];
+  grid.innerHTML = DATA.heroes.map((h) => `<button data-id="${h.id}" style="--c:${h.color};--h:${h.colorHi}"><b>${h.name}</b><span>${h.element}</span></button>`).join('');
+  const say = () => { $('pickline').textContent = pick.length === 0 ? 'Choose your hero' : `${HEROES[pick[0]].name} against… (choose the opponent, or press Enter for a random one)`; };
+  grid.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; pick.push(b.dataset.id); b.classList.add('on'); if (pick.length === 2) { startMatch(pick[0], pick[1]); pick = []; grid.querySelectorAll('.on').forEach((x) => x.classList.remove('on')); } say(); };
+  addEventListener('keydown', (e) => {
+    if (e.code === 'Enter' && g.phase === 'select' && pick.length === 1) { const ids = DATA.heroes.map((h) => h.id); startMatch(pick[0], ids[Math.random() * ids.length | 0]); pick = []; grid.querySelectorAll('.on').forEach((x) => x.classList.remove('on')); say(); }
+    else if (e.code === 'Enter' && g.phase === 'over') showSelect();
+    else if (e.code === 'KeyR' && (g.phase === 'over' || e.shiftKey) && g.heroes) startMatch(...g.heroes);
+    else if (e.code === 'Escape' && g.phase !== 'select') showSelect();
+    else if (e.code === 'F1' || e.code === 'Tab') $('help').classList.toggle('show');
+  });
+  $('diff').onchange = (e) => { g.diff = e.target.value; }; $('diff').value = g.diff; say();
+}
+function showSelect() { g.phase = 'select'; clearFighters(); $('select').style.display = 'flex'; $('hud').style.display = 'none'; $('banner').classList.remove('show'); }
+
+// ───────── the loop ─────────
+let last = performance.now(), acc = 0;
+function frame(now) {
+  const real = Math.min(0.1, (now - last) / 1000); last = now;
+  if (!window.__manual) { acc += real; let n = 0; while (acc >= 1 / 60 && n < 4) { tick(1 / 60 * g.timeScale); acc -= 1 / 60; n++; } cameraStep(real); composer.render(); hud(); }
+  requestAnimationFrame(frame);
+}
+buildSelect(); buildStage();
+window.__sw = {
+  g, HEROES, start: startMatch,
+  advance(sec, fight = true) { window.__manual = true; if (fight && g.phase === 'intro') { g.introT = 0; g.phase = 'fight'; } const n = Math.round(sec * 60); for (let i = 0; i < n; i++) { tick(1 / 60 * g.timeScale); cameraStep(1 / 60); } composer.render(); hud(); return n; },
+  // a still of one skill: the hero casts it at a standing dummy 7 m away and the picture is taken `at` seconds in
+  async still(id, slot, at = 0.6, name) { startMatch(id, id === 'brakk' ? 'kael' : 'brakk', { dummy: true }); this.advance(0.3); const A = g.P[0]; A.en = 300; A.pos.set(-3.5, 0, 0); g.P[1].pos.set(3.5, 0, 0); this.advance(0.1); if (slot === 'j') { for (let k = 0; k < 4; k++) { this.tap('KeyJ'); this.advance(0.16); } } else A.trySkill(slot); this.advance(at); return this.save(name || id + '_' + slot); },
+  key(code, down = true) { if (down) { held.add(code); pressed.add(code); } else held.delete(code); },
+  tap(code) { pressed.add(code); },
+  state() { return { phase: g.phase, round: g.round, wins: g.wins, clock: +g.clock?.toFixed(1), P: g.P.map((f) => ({ hero: f.hero.id, hp: +f.hp.toFixed(1), en: +f.en.toFixed(0), state: f.state, pos: f.pos.toArray().map((v) => +v.toFixed(2)), combo: f.combo })), awake: pieces.filter((p) => !p.body.isSleeping()).length, pillars: pillars.filter((p) => p.alive).length, live: fx.live.length, timers: g.timers.length }; },
+  save(name) { return new Promise((ok) => renderer.domElement.toBlob((b) => fetch('http://127.0.0.1:4193/' + name + '.jpg', { method: 'POST', body: b }).then((r) => ok(r.status)).catch((e) => ok(String(e))), 'image/jpeg', 0.86)); },
+  // every skill of the given heroes cast once against a standing target: catches errors and measures the damage each one did
+  smoke(ids, slots = ['u', 'su', 'i', 'si', 'wo', 'mode', 'ult']) {
+    const out = { cast: 0, errors: [], zero: [], dmg: {} };
+    for (const id of ids || DATA.heroes.map((h) => h.id)) for (const s of slots) {
+      if (!HEROES[id].skills[s]) continue;
+      try {
+        startMatch(id, id === 'brakk' ? 'kael' : 'brakk'); g.phase = 'fight'; const [A, B] = g.P; A.en = 300; A.pos.set(-3, 0, 0); B.pos.set(3, 0, 0); g.botP1 = false;
+        const hp0 = B.hp, keep = bot; A.trySkill(s); out.cast++;
+        const n = (s === 'ult' ? 4.2 : HEROES[id].skills[s].kind === 'field' ? 5 : 2.6) * 60;
+        for (let i = 0; i < n; i++) { g.now += 1 / 60; A.update(1 / 60, NONE); B.update(1 / 60, NONE); g.runTimers(1 / 60); fx.update(1 / 60); if (g.phase !== 'fight') break; }
+        const dealt = +(hp0 - B.hp).toFixed(1); out.dmg[id + '.' + s] = dealt;
+        if (dealt <= 0 && !['buff', 'counter'].includes(HEROES[id].skills[s].kind)) out.zero.push(id + '.' + s + ':' + HEROES[id].skills[s].kind);
+      } catch (e) { out.errors.push(id + '.' + s + ': ' + String(e.stack || e).slice(0, 260)); }
+    }
+    return out;
+  },
+};
+if (Q.get('p1')) startMatch(Q.get('p1'), Q.get('p2') || 'sen', { botP1: Q.has('bots') });
+requestAnimationFrame(frame);

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Shattered Worlds 3D</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #10141c; font: 13px/1.35 system-ui, "Segoe UI", sans-serif; color: #fff; user-select: none; }
+  canvas { display: block; }
+  #hud { display: none; position: fixed; inset: 0; pointer-events: none; }
+  .side { position: absolute; top: 14px; width: 40%; }
+  #sideA { left: 2.5%; } #sideB { right: 2.5%; text-align: right; }
+  .name b { font-size: 20px; letter-spacing: .5px; text-shadow: 0 2px 4px #000; } .name i { opacity: .8; font-style: normal; margin: 0 8px; text-shadow: 0 1px 3px #000; }
+  .bar { height: 18px; background: rgba(8, 10, 16, .7); border: 2px solid rgba(255, 255, 255, .85); transform: skewX(-18deg); overflow: hidden; margin-top: 4px; }
+  #sideB .bar { transform: skewX(18deg); }
+  .bar > div { height: 100%; width: 100%; transition: width .12s; } #sideB .bar > div { margin-left: auto; }
+  .en { height: 7px; border-width: 1px; width: 70%; position: relative; } #sideB .en { margin-left: 30%; }
+  .en > div { background: #58c8ff; } .en > div.full { background: #ffe066; box-shadow: 0 0 10px #ffe066; }
+  .en::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 33%, #000 33%, #000 34%, transparent 34%, transparent 66.3%, #000 66.3%, #000 67.3%, transparent 67.3%); }
+  .wins { font-size: 15px; letter-spacing: 3px; text-shadow: 0 1px 3px #000; }
+  #clock { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); font-size: 34px; font-weight: 800; text-shadow: 0 2px 6px #000; }
+  #slots { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; }
+  #slots.low .slot { border-color: #ff6060; }
+  .slot { position: relative; width: 104px; padding: 5px 6px 6px; background: rgba(10, 14, 24, .78); border: 1px solid rgba(255, 255, 255, .35); border-radius: 6px; overflow: hidden; }
+  .slot em { font-style: normal; font-weight: 800; color: #ffd070; margin-right: 5px; } .slot b { font-size: 12px; } .slot span { display: block; font-size: 10px; opacity: .65; }
+  .slot u { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: rgba(0, 0, 0, .62); }
+  .slot.no { opacity: .5; }
+  #combo { position: absolute; left: 4%; top: 30%; font-size: 40px; font-weight: 900; font-style: italic; color: #ffd070; text-shadow: 0 3px 0 #a04000, 0 0 14px #000; transition: opacity .2s; }
+  #banner { position: fixed; left: 0; right: 0; top: 34%; text-align: center; pointer-events: none; opacity: 0; }
+  #banner b { display: block; font-size: 64px; font-weight: 900; font-style: italic; letter-spacing: 2px; text-shadow: 0 4px 0 rgba(0, 0, 0, .55), 0 0 30px rgba(0, 0, 0, .7); }
+  #banner span { font-size: 20px; text-shadow: 0 2px 4px #000; }
+  #banner.show { animation: ban 2.4s ease-out forwards; }
+  @keyframes ban { 0% { opacity: 0; transform: scale(1.5); } 10% { opacity: 1; transform: scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px); } }
+  .num { position: fixed; pointer-events: none; font-weight: 900; font-style: italic; text-shadow: 0 2px 0 #000, 0 0 6px #000; transform: translate(-50%, -50%); }
+  #help { position: fixed; left: 14px; bottom: 14px; background: rgba(10, 14, 24, .8); padding: 9px 12px; border-radius: 6px; font-size: 12px; max-width: 250px; pointer-events: none; }
+  #help:not(.show) .more { display: none; } #help b { color: #ffd070; }
+  #select { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(8, 10, 18, .72); }
+  #select h1 { font-size: 46px; font-style: italic; margin: 0 0 2px; letter-spacing: 2px; } #select p { margin: 4px 0 12px; opacity: .85; font-size: 15px; }
+  #grid { display: grid; grid-template-columns: repeat(13, 1fr); gap: 5px; width: min(1220px, 96vw); }
+  #grid button { all: unset; cursor: pointer; padding: 7px 4px; text-align: center; border-radius: 5px; background: linear-gradient(160deg, var(--c), #1a1d28 85%); border: 2px solid transparent; }
+  #grid button:hover, #grid button.on { border-color: var(--h); transform: translateY(-2px); }
+  #grid b { display: block; font-size: 13px; } #grid span { font-size: 10px; opacity: .8; }
+  #select select { margin-top: 12px; font: inherit; padding: 4px 8px; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+  "rapier": "https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.14.0/+esm"
+} }
+</script>
+</head>
+<body>
+<div id="hud">
+  <div class="side" id="sideA"><div class="name" id="n0"></div><div class="bar"><div id="hp0"></div></div><div class="bar en"><div id="en0"></div></div><div class="wins" id="w0"></div></div>
+  <div class="side" id="sideB"><div class="name" id="n1"></div><div class="bar"><div id="hp1"></div></div><div class="bar en"><div id="en1"></div></div><div class="wins" id="w1"></div></div>
+  <div id="clock">99</div>
+  <div id="combo"></div>
+  <div id="slots"></div>
+</div>
+<div id="banner"></div>
+<div id="help"><b>W A S D</b> move · <b>J</b> attack · <b>Space</b> jump · <b>L</b> dash · <b>Shift</b> guard<span class="more"><br><b>U</b>, <b>I</b>, <b>O</b> skills · <b>Shift+U</b>, <b>Shift+I</b> alternate and big skill<br><b>Shift+J</b> launcher, then Space and J J J in the air<br><b>E</b> hold to charge energy · <b>Shift+O</b> power mode<br><b>P</b> ultimate (full energy)<br><b>Esc</b> heroes · <b>Shift+R</b> restart</span><br><i>Tab: all keys</i></div>
+<div id="select">
+  <h1>SHATTERED WORLDS 3D</h1>
+  <p id="pickline">Choose your hero</p>
+  <div id="grid"></div>
+  <label>Bot <select id="diff"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select></label>
+</div>
+<script type="module" src="./game.js"></script>
+</body>
+</html>
