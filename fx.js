@@ -161,7 +161,7 @@ export class FX {
   ring(at, r0, r1, life = 0.6, color = 0xffe0b0, normal = new THREE.Vector3(0, 1, 0), width = 0.08) {    // a shockwave: thin and faint reads as air, thick reads as a plate
     const m = new THREE.Mesh(new THREE.RingGeometry(1 - width, 1, 64), new THREE.MeshBasicMaterial({ color, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
     m.position.copy(at); m.lookAt(at.clone().add(normal)); this.scene.add(m);
-    this.add(life, (f) => { const e = 1 - (1 - f) ** 3; m.scale.setScalar(r0 + (r1 - r0) * e); m.material.opacity = (1 - f) ** 1.5 * 0.7; }, () => this.scene.remove(m));
+    this.add(life, (f) => { const e = 1 - (1 - f) ** 3; m.scale.setScalar(r0 + (r1 - r0) * e); m.material.opacity = (1 - f) ** 1.5 * (this.ringGain ?? 0.7); }, () => this.scene.remove(m));
   }
   decal(at, radius, color = 0x1a1410, life = 20, alpha = 0.85) {                    // a scorch or frost mark on the ground
     const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');

@@ -1,12 +1,22 @@
-// figure.js: a fighter built in code from the hero's two colours, with a weapon by fighting style, and posed by joint angles.
-// The 2D game's heroes are simple two-colour sprites; this is the same idea in 3D. Faces +Z. Height about 1.85 m.
-// Any rigged GLB can replace it later (see the wizard-controller skill); the game only calls setPose/update/attach points.
+// figure.js: a fighter built in code, cel-shaded with an ink outline, and posed by joint angles. Faces +Z, about 1.8 m.
+// Each hero's body comes from hero.look (data/looks.json, written from the 2D game's own files): skin, hair and its style,
+// outfit, build, extras, and the cloth, trim and dark colours; the weapon comes from the fighting style.
+// Rounded parts (capsules, spheres, tapered tubes), a head a little large, hands and feet a little large: the first figure
+// was all boxes and read as a toy. Any rigged GLB can replace this later; the game only calls setPose / update / hand.
 import * as THREE from 'three';
 
 const D = Math.PI / 180;
-const SKIN = 0xe0b088, DARK = 0x23242c, STEEL = 0xcfd6e2, WOOD = 0x6a4a2c;
-const mat = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.65, metalness: 0.05 }, o));
-function box(w, h, d, m, x = 0, y = 0, z = 0) { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = true; return b; }
+const SKIN = 0xe0b088, DARK = 0x2c2e3c, STEEL = 0xcfd6e2, WOOD = 0x6a4a2c;
+const RAMP = new THREE.DataTexture(new Uint8Array([105, 105, 105, 255, 185, 185, 185, 255, 255, 255, 255, 255]), 3, 1); RAMP.minFilter = RAMP.magFilter = THREE.NearestFilter; RAMP.needsUpdate = true;
+const INK = new THREE.MeshBasicMaterial({ color: 0x14121a, side: THREE.BackSide });
+const mat = (c, o = {}) => new THREE.MeshToonMaterial(Object.assign({ color: c, gradientMap: RAMP }, o));       // three flat tones, like a cel
+// a part: the mesh and, round it, the same shape a little bigger, drawn inside out in ink (the outline)
+function part(geo, m, x = 0, y = 0, z = 0, line = 1.07) { const b = new THREE.Mesh(geo, m); b.position.set(x, y, z); b.castShadow = true; if (line) { const o = new THREE.Mesh(geo, INK); o.scale.setScalar(line); b.add(o); } return b; }
+function box(w, h, d, m, x = 0, y = 0, z = 0, line = 1.07) { return part(new THREE.BoxGeometry(w, h, d), m, x, y, z, line); }
+const cap = (r, len, m, x = 0, y = 0, z = 0) => part(new THREE.CapsuleGeometry(r, len, 4, 10), m, x, y, z);
+const ball = (r, m, x = 0, y = 0, z = 0, line = 1.07) => part(new THREE.SphereGeometry(r, 14, 10), m, x, y, z, line);
+const tube = (rTop, rBot, h, m, x = 0, y = 0, z = 0, n = 12, open = false) => part(new THREE.CylinderGeometry(rTop, rBot, h, n, 1, open), m, x, y, z);
+const coneP = (r, h, m, x = 0, y = 0, z = 0, n = 6) => part(new THREE.ConeGeometry(r, h, n), m, x, y, z);
 function grp(parent, x = 0, y = 0, z = 0) { const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g); return g; }
 
 // pose channels, in degrees. arms: [forward, out, elbow]; legs: [forward, knee, out]
@@ -42,12 +52,16 @@ export const POSES = {
   s2s: { twist: 46, bend: -4, hy: 0.02, aR: [140, 40, 10], aL: [10, 40, 60], lL: [34, 30, 8], lR: [-20, 22, 8] },
   s3w: { twist: 60, bend: 10, aR: [80, 70, 60], aL: [50, 10, 90], lL: [24, 28, 8], lR: [-22, 24, 8] },         // flat across
   s3s: { twist: -64, bend: 14, hy: -0.1, aR: [82, -50, 6], aL: [0, 40, 60], lL: [-20, 26, 8], lR: [40, 40, 8] },
+  sww: { hy: -0.3, bend: 24, twist: 30, aL: [40, 30, 80], aR: [20, 40, 80], lL: [70, 120, 6], lR: [10, 100, 10] },                      // a low sweep
+  sws: { hy: -0.42, bend: 16, twist: -50, aL: [10, 60, 40], aR: [-30, 50, 30], lL: [80, 130, 0], lR: [86, 4, 34] },
+  dvw: { bend: -10, aL: [-30, 50, 30], aR: [-30, 50, 30], lL: [50, 110, 6], lR: [50, 110, 6] },                                 // a diving kick
+  dvs: { bend: -26, pitch: 24, aL: [-50, 40, 10], aR: [-50, 40, 10], lL: [40, 120, 6], lR: [64, 2, 0] },
   upw: { hy: -0.24, bend: 26, twist: 30, aR: [-20, 20, 100], aL: [50, 10, 100], lL: [30, 60, 10], lR: [-20, 60, 10] },   // launcher
   ups: { hy: 0.12, bend: -14, twist: -30, aR: [170, 4, 16], aL: [-20, 30, 40], lL: [-10, 10, 8], lR: [30, 50, 8] },
 };
 
 function weapon(kind, hi, fxc) {
-  const g = new THREE.Group(), glow = new THREE.MeshStandardMaterial({ color: STEEL, roughness: 0.25, metalness: 0.7, emissive: fxc, emissiveIntensity: 0.35 });
+  const g = new THREE.Group(), glow = new THREE.MeshToonMaterial({ color: STEEL, gradientMap: RAMP, emissive: fxc, emissiveIntensity: 0.3 });
   const blade = (len, w, t) => { g.add(box(t, w, len, glow, 0, 0, len / 2 + 0.1)); g.add(box(0.03, 0.04, 0.22, mat(WOOD), 0, 0, -0.02)); g.add(box(0.14, 0.03, 0.03, mat(hi), 0, 0, 0.1)); };
   if (kind === 'blade') blade(0.95, 0.06, 0.02);
   else if (kind === 'great') blade(1.45, 0.18, 0.04);
@@ -65,52 +79,99 @@ function weapon(kind, hi, fxc) {
   return g;
 }
 
+function hair(head, style, mHair, mCloth, mTrim, mDark, r) {
+  const top = (m = mHair, k = 1.1, tilt = -0.3) => { const c = part(new THREE.SphereGeometry(r * k, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.56), m, 0, 0.16, -0.008); c.rotation.x = tilt; head.add(c); return c; };
+  const y = 0.16;
+  if (style === 'bald') return;
+  if (style === 'hood') { const h = part(new THREE.SphereGeometry(r * 1.18, 14, 10, Math.PI * 0.68, Math.PI * 1.64), mCloth, 0, y + 0.01, -0.01); head.add(h); head.add(coneP(0.07, 0.16, mCloth, 0, y + 0.1, -0.2, 5)); return; }
+  if (style === 'helmet') { top(mat(0x9aa2b0), 1.12, -0.1); head.add(box(0.03, 0.14, 0.26, mTrim, 0, y + 0.19, -0.02)); head.add(box(0.3, 0.05, 0.05, mat(0x9aa2b0), 0, y + 0.03, 0.14)); return; }
+  top();
+  head.add(box(r * 1.5, 0.05, 0.06, mHair, 0, y + 0.085, r * 0.82, 1.05));                                  // the fringe
+  if (style === 'spiky') for (let k = 0; k < 7; k++) { const a = k / 7 * 6.283, s = coneP(0.05, 0.2, mHair, Math.cos(a) * 0.09, y + 0.15, Math.sin(a) * 0.09 - 0.02, 4); s.rotation.set(Math.sin(a) * 0.7 - 0.3, 0, -Math.cos(a) * 0.7); head.add(s); }
+  else if (style === 'long') head.add(box(r * 1.9, 0.42, 0.09, mHair, 0, y - 0.14, -r * 0.82));
+  else if (style === 'bob') { head.add(box(r * 2.05, 0.2, 0.1, mHair, 0, y - 0.03, -r * 0.8)); for (const s of [-1, 1]) head.add(box(0.05, 0.2, 0.2, mHair, s * r * 0.98, y - 0.02, -0.01)); }
+  else if (style === 'ponytail') { head.add(ball(0.055, mTrim, 0, y + 0.07, -r * 1.05)); const t = coneP(0.07, 0.46, mHair, 0, y - 0.14, -r * 1.25, 5); t.rotation.x = Math.PI + 0.25; head.add(t); }
+  else if (style === 'bun') head.add(ball(0.075, mHair, 0, y + 0.1, -r * 1.02));
+  else if (style === 'topknot') { head.add(ball(0.06, mHair, 0, y + r * 1.12, -0.03)); head.add(box(0.13, 0.03, 0.03, mTrim, 0, y + r * 1.02, -0.03)); }
+  else if (style === 'braid') for (let k = 0; k < 5; k++) head.add(ball(0.05 - k * 0.005, mHair, 0, y - 0.02 - k * 0.085, -r * 1.05 - k * 0.01));
+  else if (style === 'mohawk') for (let k = 0; k < 5; k++) { const s = coneP(0.04, 0.2, mTrim, 0, y + 0.17 - Math.abs(k - 2) * 0.012, 0.1 - k * 0.055, 4); head.add(s); }
+  else if (style === 'hat') { head.add(tube(0.2, 0.2, 0.025, mCloth, 0, y + 0.1, 0, 14)); head.add(tube(0.12, 0.13, 0.11, mCloth, 0, y + 0.16, 0, 12)); head.add(tube(0.132, 0.132, 0.03, mTrim, 0, y + 0.125, 0, 12)); }
+  else if (style === 'widehat') { const h = coneP(0.34, 0.16, mat(0xd8c48a), 0, y + 0.17, 0, 14); head.add(h); }
+  else if (style === 'mask') head.add(box(r * 1.9, 0.1, 0.1, mDark, 0, y - 0.07, r * 0.62, 1.04));
+  else if (style === 'horns') for (const s of [-1, 1]) { const h = coneP(0.035, 0.2, mat(0xe8e0d0), s * 0.1, y + 0.17, 0.02, 5); h.rotation.z = -s * 0.45; head.add(h); }
+}
+
 export class Figure {
   constructor(hero) {
-    const main = new THREE.Color(hero.color), hi = new THREE.Color(hero.colorHi), fxc = new THREE.Color(hero.fx[0]);
-    const mMain = mat(main), mHi = mat(hi), mSkin = mat(SKIN), mDark = mat(DARK), mHair = mat(main.clone().multiplyScalar(0.35));
+    const L = hero.look || {}, fxc = new THREE.Color(hero.fx[0]), ex = new Set(L.extras || []), outfit = L.outfit || 'gi', fem = L.gender === 'f';
+    const mCloth = mat(L.cloth || hero.color), mTrim = mat(L.trim || hero.colorHi), mSkin = mat(L.skin || SKIN), mDark = mat(L.dark || DARK), mHair = mat(L.hair || new THREE.Color(hero.color).multiplyScalar(0.3));
+    const mEye = new THREE.MeshBasicMaterial({ color: 0x17141c }), mWhite = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const bare = outfit === 'bare', sleeves = !['vest', 'bare', 'gi'].includes(outfit), skirt = ['robe', 'kimono', 'dress', 'coat', 'cloak'].includes(outfit), mTop = bare ? mSkin : mCloth;
+    const sw = fem ? 0.21 : 0.245;                                 // half the shoulder width
     this.root = new THREE.Group();
-    this.tilt = grp(this.root);                                   // whole-body pitch (lying down) and height
-    const hips = this.hips = grp(this.tilt, 0, 0.92, 0);
-    hips.add(box(0.34, 0.18, 0.2, mDark, 0, 0, 0));
-    hips.add(box(0.36, 0.07, 0.22, mHi, 0, 0.1, 0));                // the sash
-    hips.add(box(0.1, 0.34, 0.02, mHi, 0.1, -0.14, 0.11));          // its tail
+    this.tilt = grp(this.root);
+    const b = { slim: [0.9, 1, 0.9], heavy: [1.26, 0.98, 1.22], small: [0.86, 0.84, 0.86], tall: [1, 1.08, 1] }[L.build] || [1, 1, 1];
+    this.root.scale.set(...b);
+    const hips = this.hips = grp(this.tilt, 0, 0.9, 0);
+    const pel = tube(0.15, fem ? 0.165 : 0.15, 0.17, mDark, 0, 0, 0); pel.scale.z = 0.72; hips.add(pel);
+    const belt = tube(0.158, 0.158, 0.06, mTrim, 0, 0.08, 0); belt.scale.z = 0.74; hips.add(belt);
+    if (ex.has('sash') || outfit === 'gi' || outfit === 'kimono') hips.add(box(0.07, 0.3, 0.02, mTrim, 0.09, -0.1, 0.115));
+    if (skirt) { const open = outfit === 'coat' || outfit === 'cloak'; const sk = part(new THREE.CylinderGeometry(0.17, outfit === 'dress' ? 0.3 : 0.25, outfit === 'dress' ? 0.42 : 0.6, 12, 1, true, open ? Math.PI * 0.62 : 0, open ? Math.PI * 1.76 : Math.PI * 2), mCloth, 0, outfit === 'dress' ? -0.2 : -0.3, 0, 1.04); sk.material.side = THREE.DoubleSide; sk.scale.z = 0.78; hips.add(sk); }
+    if (ex.has('tail')) { const t = coneP(0.06, 0.6, mHair, 0, -0.1, -0.3, 5); t.rotation.x = -2.2; hips.add(t); }
     const spine = this.spine = grp(hips, 0, 0.1, 0);
-    spine.add(box(0.4, 0.46, 0.22, mMain, 0, 0.25, 0));
-    spine.add(box(0.1, 0.44, 0.23, mHi, 0, 0.25, 0));               // a stripe down the chest and back
-    spine.add(box(0.46, 0.08, 0.26, mHi, 0, 0.47, 0));              // shoulders
-    const scarf = box(0.14, 0.5, 0.03, mHi, -0.08, 0.26, -0.15); scarf.rotation.x = -0.25; spine.add(scarf);
-    const head = this.head = grp(spine, 0, 0.53, 0);
-    head.add(box(0.23, 0.25, 0.23, mSkin, 0, 0.14, 0));
-    head.add(box(0.25, 0.1, 0.25, mHair, 0, 0.26, -0.01));
-    head.add(box(0.25, 0.14, 0.08, mHair, 0, 0.16, -0.1));
-    head.add(box(0.24, 0.04, 0.24, mMain, 0, 0.2, 0.005));          // headband
-    for (const x of [-0.055, 0.055]) head.add(box(0.035, 0.025, 0.01, mDark, x, 0.14, 0.118));
+    const torso = tube(sw - 0.045, 0.14, 0.44, mTop, 0, 0.23, 0); torso.scale.z = fem ? 0.66 : 0.62; spine.add(torso);
+    if (!bare) { for (const s of [-1, 1]) { const lap = box(0.05, 0.36, 0.02, mTrim, s * 0.045, 0.27, 0.118 * (fem ? 1.05 : 1), 1.03); lap.rotation.z = -s * 0.26; spine.add(lap); } }
+    if (outfit === 'armor') { const pl = tube(sw - 0.03, 0.15, 0.3, mat(0x9aa2b0), 0, 0.3, 0.01); pl.scale.z = 0.7; spine.add(pl); spine.add(box(0.08, 0.26, 0.03, mTrim, 0, 0.3, 0.125)); }
+    if (outfit === 'suit' || outfit === 'jacket') spine.add(box(0.035, 0.26, 0.02, mTrim, 0, 0.24, 0.128, 1.03));
+    spine.add(tube(0.05, 0.055, 0.08, mSkin, 0, 0.475, 0, 8));                                      // the neck
+    for (const s of [-1, 1]) spine.add(ball(outfit === 'armor' || ex.has('shoulderpads') || ex.has('pauldron') ? 0.105 : 0.075, outfit === 'armor' || ex.has('shoulderpads') || ex.has('pauldron') ? mTrim : mTop, s * sw, 0.42, 0));
+    if (ex.has('scarf')) { const sc = tube(0.085, 0.095, 0.07, mTrim, 0, 0.46, 0, 10); spine.add(sc); const tl = box(0.1, 0.44, 0.025, mTrim, -0.07, 0.24, -0.15); tl.rotation.x = -0.3; spine.add(tl); }
+    if (ex.has('cape') || outfit === 'cloak') { const cp = box(sw * 2.1, 0.86, 0.025, ex.has('cape') ? mTrim : mCloth, 0, 0.0, -0.17); cp.rotation.x = -0.14; spine.add(cp); }
+    if (ex.has('quiver')) { const q = tube(0.05, 0.05, 0.4, mat(0x6a4a2c), 0.08, 0.3, -0.14, 6); q.rotation.z = 0.4; spine.add(q); }
+    if (ex.has('backpack')) spine.add(box(0.26, 0.3, 0.12, mDark, 0, 0.26, -0.18));
+    if (ex.has('wings')) for (const s of [-1, 1]) { const w = box(0.5, 0.26, 0.02, mTrim, s * 0.36, 0.36, -0.16); w.rotation.set(0, s * 0.5, s * 0.5); spine.add(w); }
+    const head = this.head = grp(spine, 0, 0.5, 0), r = 0.162;
+    const skull = ball(r, mSkin, 0, 0.16, 0); skull.scale.set(1, 1.03, 0.98); head.add(skull);
+    for (const s of [-1, 1]) {                                     // the face: eyes with a light in them, brows that mean it
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), mEye); eye.scale.set(0.9, 1.25, 0.4); eye.position.set(s * 0.058, 0.165, r * 0.93); head.add(eye);
+      const li = new THREE.Mesh(new THREE.SphereGeometry(0.009, 6, 4), mWhite); li.position.set(s * 0.058 + 0.01, 0.18, r * 0.97); head.add(li);
+      const brow = new THREE.Mesh(new THREE.BoxGeometry(0.058, 0.014, 0.012), mEye); brow.position.set(s * 0.058, 0.212, r * 0.93); brow.rotation.z = -s * 0.32; head.add(brow);
+    }
+    hair(head, L.hairStyle || 'short', mHair, mCloth, mTrim, mDark, r);
+    if (ex.has('headband')) { const hb = tube(r * 1.03, r * 1.03, 0.035, mTrim, 0, 0.22, 0, 14); hb.scale.z = 0.98; head.add(hb); const t = box(0.035, 0.24, 0.012, mTrim, 0.05, 0.12, -r * 1.06); t.rotation.x = -0.4; head.add(t); }
+    if (ex.has('beard')) head.add(box(0.14, 0.09, 0.06, mHair, 0, 0.045, r * 0.66, 1.04));
+    if (ex.has('goggles')) for (const s of [-1, 1]) head.add(part(new THREE.TorusGeometry(0.035, 0.012, 5, 10), mDark, s * 0.058, 0.25, r * 0.86, 0));
+    if (ex.has('glasses')) for (const s of [-1, 1]) head.add(part(new THREE.TorusGeometry(0.036, 0.007, 4, 10), mDark, s * 0.058, 0.165, r * 0.98, 0));
+    if (ex.has('eyepatch')) head.add(box(0.07, 0.06, 0.012, mDark, 0.058, 0.165, r * 0.97, 0));
+    if (ex.has('facepaint')) for (const s of [-1, 1]) head.add(box(0.012, 0.05, 0.008, mTrim, s * 0.1, 0.12, r * 0.86, 0));
+    if (ex.has('earrings')) for (const s of [-1, 1]) head.add(ball(0.014, mat(0xe8b830), s * r * 0.98, 0.1, 0, 0));
     const arm = (s) => {
-      const sh = grp(spine, s * 0.27, 0.45, 0);
-      sh.add(box(0.11, 0.3, 0.11, mMain, 0, -0.15, 0));
+      const sh = grp(spine, s * sw, 0.42, 0);
+      sh.add(cap(0.058, 0.2, sleeves || outfit === 'gi' ? mTop : mSkin, 0, -0.15, 0));
       const el = grp(sh, 0, -0.3, 0);
-      el.add(box(0.1, 0.27, 0.1, mSkin, 0, -0.13, 0));
-      el.add(box(0.115, 0.1, 0.115, mHi, 0, -0.2, 0));              // wrist wrap
+      el.add(cap(0.05, 0.19, sleeves && outfit !== 'jacket' ? mTop : mSkin, 0, -0.13, 0));
+      if (outfit === 'kimono' || outfit === 'robe') { const sl = part(new THREE.CylinderGeometry(0.07, 0.13, 0.26, 8, 1, true), mCloth, 0, -0.13, 0, 1.04); sl.material.side = THREE.DoubleSide; el.add(sl); }
+      if (ex.has('bandages') || ex.has('gloves') || outfit === 'gi' || outfit === 'vest') el.add(tube(0.058, 0.055, 0.1, ex.has('gloves') ? mDark : mTrim, 0, -0.21, 0, 8));
       const hand = grp(el, 0, -0.31, 0);
-      hand.add(box(0.1, 0.1, 0.1, mSkin));
+      hand.add(ball(0.062, ex.has('gloves') ? mDark : mSkin));
       return { sh, el, hand };
     };
     const leg = (s) => {
-      const th = grp(hips, s * 0.1, -0.04, 0);
-      th.add(box(0.15, 0.44, 0.15, mDark, 0, -0.22, 0));
+      const th = grp(hips, s * 0.095, -0.04, 0);
+      th.add(cap(0.078, 0.28, outfit === 'dress' ? mSkin : mDark, 0, -0.21, 0));
       const kn = grp(th, 0, -0.44, 0);
-      kn.add(box(0.13, 0.4, 0.13, mDark, 0, -0.2, 0));
-      kn.add(box(0.14, 0.14, 0.14, mHi, 0, -0.3, 0));               // shin wrap
-      kn.add(box(0.13, 0.08, 0.25, mMain, 0, -0.42, 0.05));         // foot
+      kn.add(cap(0.062, 0.26, outfit === 'dress' ? mSkin : mDark, 0, -0.19, 0));
+      kn.add(tube(0.07, 0.066, 0.15, mTrim, 0, -0.3, 0, 8));                                       // the boot's cuff
+      const foot = cap(0.062, 0.14, mCloth, 0, -0.415, 0.055); foot.rotation.x = Math.PI / 2; kn.add(foot);
       return { th, kn };
     };
     this.L = { ...arm(1), ...leg(1) }; this.R = { ...arm(-1), ...leg(-1) };
+    const hi = new THREE.Color(L.trim || hero.colorHi);
     this.kind = hero.weapon;
     if (hero.weapon !== 'none' && hero.weapon !== 'bow' && hero.weapon !== 'shield') { const w = weapon(hero.weapon, hi, fxc); this.R.hand.add(w); this.weapon = w; }
     if (hero.weapon === 'twin' || hero.weapon === 'claw' || hero.weapon === 'gauntlet') this.L.hand.add(weapon(hero.weapon, hi, fxc));
-    if (hero.weapon === 'bow') { const b = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.02, 4, 14, Math.PI), mat(WOOD)); b.rotation.set(0, Math.PI / 2, Math.PI / 2); this.L.hand.add(b); }
-    if (hero.weapon === 'shield') { const s = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.05, 10), mat(0x8a909c, { metalness: 0.6, roughness: 0.4 })); s.rotation.z = Math.PI / 2; s.position.set(0.1, -0.1, 0); s.castShadow = true; this.L.el.add(s); s.add(box(0.06, 0.06, 0.5, mHi, 0, 0.03, 0)); }
+    if (hero.weapon === 'bow') { const bw = part(new THREE.TorusGeometry(0.55, 0.02, 4, 14, Math.PI), mat(WOOD), 0, 0, 0, 0); bw.rotation.set(0, Math.PI / 2, Math.PI / 2); this.L.hand.add(bw); }
+    if (hero.weapon === 'shield') { const sd = tube(0.42, 0.42, 0.05, mat(0x8a909c), 0.1, -0.1, 0, 10); sd.rotation.z = Math.PI / 2; this.L.el.add(sd); sd.add(box(0.06, 0.06, 0.5, mTrim, 0, 0.03, 0, 0)); }
     this.cur = {}; this.target = POSES.idle; this.rate = 14;
     this.bladed = ['blade', 'great', 'twin', 'spear', 'sickle', 'claw', 'fan', 'shuriken', 'brush', 'hammer', 'club', 'ribbon'].includes(hero.weapon);
     this.snap(POSES.idle);

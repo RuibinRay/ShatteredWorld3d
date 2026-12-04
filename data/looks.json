@@ -1,0 +1,3131 @@
+{
+ "kael": {
+  "look": {
+   "skin": "#9a6240",
+   "hair": "#eef0f6",
+   "hairStyle": "spiky",
+   "outfit": "vest",
+   "build": "slim",
+   "gender": "m",
+   "extras": [
+    "headband",
+    "scarf",
+    "bandages",
+    "belt"
+   ],
+   "cloth": "#3b4a6b",
+   "trim": "#d83a3a",
+   "dark": "#2b2f3a"
+  },
+  "skills": {
+   "spark_dart": {
+    "shape": "dart",
+    "scale": 0.8,
+    "note": "Bent scrap nail wound in amber lightning arcs"
+   },
+   "thunder_totem": {
+    "shape": "lantern",
+    "scale": 1.3,
+    "note": "Planted junk totem pole, storm-eye scratched on, zapping nearby"
+   },
+   "breaker_rush": {
+    "shape": "bolt",
+    "scale": 1.4,
+    "note": "Lightning ram on his shoulder, red scarf straight out behind"
+   },
+   "rising_storm": {
+    "shape": "bolt",
+    "scale": 1.6,
+    "note": "Twisting lightning column carries him up; eye opens above"
+   },
+   "ball_lightning": {
+    "shape": "orb",
+    "scale": 1.3,
+    "note": "Slow small thunderhead with a burning eye, spitting arcs"
+   }
+  },
+  "ult": {
+   "theme": "storm",
+   "shape": "bolt",
+   "note": "Thunderheads roll in; the storm-eye opens and throws a heavy bolt at everyone."
+  }
+ },
+ "nyra": {
+  "look": {
+   "skin": "#f0c8a8",
+   "hair": "#2c3a7a",
+   "hairStyle": "braid",
+   "outfit": "suit",
+   "build": "slim",
+   "gender": "f",
+   "extras": [
+    "belt"
+   ],
+   "cloth": "#d8dde6",
+   "trim": "#d9b45a",
+   "dark": "#b9c0ce"
+  },
+  "skills": {
+   "pulse_burst": {
+    "shape": "iceshard",
+    "scale": 1.2,
+    "note": "Sound ring freezes into a halo of ice needles, shatters"
+   },
+   "shatterline": {
+    "shape": "iceshard",
+    "scale": 1.4,
+    "note": "Ground wave of rising ice tuning forks that ring and crack"
+   },
+   "stilled_verse": {
+    "shape": "wave",
+    "scale": 1.6,
+    "note": "Three widening sung arcs; the third freezes into glass-ice"
+   },
+   "frost_bloom": {
+    "shape": "crystal",
+    "scale": 1.4,
+    "note": "Ice flowers of needle petals bloom from the floor both sides"
+   }
+  },
+  "ult": {
+   "theme": "slashes",
+   "shape": "blade",
+   "note": "A frozen music staff crosses the arena; one ice-blade cut shatters it."
+  }
+ },
+ "fenn": {
+  "look": {
+   "skin": "#3a3048",
+   "hair": "#8a8f9c",
+   "hairStyle": "hood",
+   "outfit": "armor",
+   "build": "slim",
+   "gender": "m",
+   "extras": [
+    "gloves",
+    "belt"
+   ],
+   "cloth": "#202a68",
+   "trim": "#a78bfa",
+   "dark": "#151c48"
+  },
+  "skills": {
+   "chain_bolt": {
+    "shape": "bolt",
+    "scale": 1.0,
+    "note": "Violet lightning leaps between foes; wolf jaws snap at each"
+   },
+   "thunderclap": {
+    "shape": "bolt",
+    "scale": 1.7,
+    "note": "Ring of lightning round him, a snarling wolf head bursting out"
+   },
+   "thunder_wolf": {
+    "shape": "wolf",
+    "scale": 1.3,
+    "note": "Violet lightning wolf runs down its prey and bites"
+   },
+   "hounds_leap": {
+    "shape": "wolf",
+    "scale": 1.2,
+    "note": "Long leaping arc; the storm wolf lands beside him and howls"
+   },
+   "storm_pack": {
+    "shape": "wolf",
+    "scale": 1.2,
+    "note": "Two lightning wolves tear out along the ground"
+   }
+  },
+  "ult": {
+   "theme": "swarm",
+   "shape": "wolf",
+   "note": "A storm-eye opens in the sky and the lightning wolf pack runs everyone down."
+  }
+ },
+ "isolde": {
+  "look": {
+   "skin": "#f4dcd0",
+   "hair": "#e6f4ff",
+   "hairStyle": "long",
+   "outfit": "coat",
+   "build": "slim",
+   "gender": "f",
+   "extras": [
+    "belt"
+   ],
+   "cloth": "#3e6ea8",
+   "trim": "#e6fbff",
+   "dark": "#27456e"
+  },
+  "skills": {
+   "ice_shard": {
+    "shape": "iceshard",
+    "scale": 0.8,
+    "note": "Three feather-shaped ice shards flicked off her falcon"
+   },
+   "frost_nova": {
+    "shape": "iceshard",
+    "scale": 1.6,
+    "note": "Falcon circles her once; a ring of ice feathers fans out"
+   },
+   "ice_bird": {
+    "shape": "bird",
+    "scale": 1.2,
+    "note": "Ice falcon hunts up to four foes, stooping on each"
+   },
+   "eyrie_spire": {
+    "shape": "iceshard",
+    "scale": 2.0,
+    "note": "Ice spire bursts up under foe; the falcon lands on top"
+   },
+   "falcon_dive": {
+    "shape": "bird",
+    "scale": 1.8,
+    "note": "Big ice falcon stoops from the sky, wings flaring on impact"
+   }
+  },
+  "ult": {
+   "theme": "freeze",
+   "shape": "bird",
+   "note": "Her ice falcon spreads its wings over the arena; everything freezes, then shatters."
+  }
+ },
+ "brakk": {
+  "look": {
+   "skin": "#5a3a28",
+   "hair": "#2a1a12",
+   "hairStyle": "bald",
+   "outfit": "armor",
+   "build": "heavy",
+   "gender": "m",
+   "extras": [
+    "gloves",
+    "shoulderpads",
+    "belt"
+   ],
+   "cloth": "#6e6a62",
+   "trim": "#c8a05a",
+   "dark": "#3a3530"
+  },
+  "skills": {
+   "rock_throw": {
+    "shape": "boulder",
+    "scale": 1.2,
+    "note": "Carved warden stone with a glowing rune, tumbling, shatters"
+   },
+   "quake": {
+    "shape": "boulder",
+    "scale": 1.5,
+    "note": "Stomp; rows of stone fangs burst up along both shockwaves"
+   },
+   "earth_dragon": {
+    "shape": "serpent",
+    "scale": 2.0,
+    "note": "Stone dragon, rock plates and spines, horned head, jaws open"
+   },
+   "wardens_wall": {
+    "shape": "boulder",
+    "scale": 2.2,
+    "note": "Rune-carved standing stone ploughs forward, dragon head bursting out"
+   },
+   "avalanche": {
+    "shape": "boulder",
+    "scale": 1.4,
+    "note": "Stone dragon head leans from the sky, spits boulders down"
+   }
+  },
+  "ult": {
+   "theme": "quake",
+   "shape": "boulder",
+   "note": "Cracks cross the arena, ground erupts; a giant stone dragon bites down."
+  }
+ },
+ "pyra": {
+  "look": {
+   "skin": "#f0c090",
+   "hair": "#ff7043",
+   "hairStyle": "ponytail",
+   "outfit": "jacket",
+   "build": "slim",
+   "gender": "f",
+   "extras": [
+    "bandages",
+    "belt"
+   ],
+   "cloth": "#4a1f2a",
+   "trim": "#ffd24a",
+   "dark": "#2a1a22"
+  },
+  "skills": {
+   "fireball": {
+    "shape": "fireball",
+    "scale": 1.0,
+    "note": "Firebird-shaped fireball with a blue heart, explodes"
+   },
+   "flame_ring": {
+    "shape": "flame",
+    "scale": 1.6,
+    "note": "Wings of flame burst open; ring of burning feathers flies out"
+   },
+   "sun_flare": {
+    "shape": "sun",
+    "scale": 1.8,
+    "note": "Slow small sun carried by a phoenix, then detonates"
+   },
+   "forge_breath": {
+    "shape": "flame",
+    "scale": 1.8,
+    "note": "Phoenix head over her shoulder breathes a long fire gout"
+   },
+   "fire_serpent": {
+    "shape": "serpent",
+    "scale": 1.5,
+    "note": "Fanged flame serpent with a blue spine slithers along the ground"
+   }
+  },
+  "ult": {
+   "theme": "meteor",
+   "shape": "bird",
+   "note": "A phoenix rises over the arena; firebirds dive like meteors on everyone."
+  }
+ },
+ "gale": {
+  "look": {
+   "skin": "#d8a878",
+   "hair": "#3fd6a8",
+   "hairStyle": "spiky",
+   "outfit": "vest",
+   "build": "slim",
+   "gender": "m",
+   "extras": [
+    "headband",
+    "sash",
+    "bandages"
+   ],
+   "cloth": "#e6f4e8",
+   "trim": "#7dffb2",
+   "dark": "#3a6a5a"
+  },
+  "skills": {
+   "wind_blade": {
+    "shape": "blade",
+    "scale": 1.2,
+    "note": "Fast crescent of wind with leaves caught in it"
+   },
+   "updraft": {
+    "shape": "tornado",
+    "scale": 1.5,
+    "note": "Spiral column of wind and leaves lifting off the floor"
+   },
+   "cyclone": {
+    "shape": "tornado",
+    "scale": 2.0,
+    "note": "Travelling funnel with leaves and a letter whirling inside"
+   },
+   "downdraft_kick": {
+    "shape": "leaf",
+    "scale": 1.2,
+    "note": "Dive kick trailing leaves; a gust bursts where he lands"
+   },
+   "twin_tornado": {
+    "shape": "tornado",
+    "scale": 1.2,
+    "note": "Two small leaf funnels spin away in both directions"
+   }
+  },
+  "ult": {
+   "theme": "vortex",
+   "shape": "tornado",
+   "note": "The sky goes green-grey; two giant leaf-filled funnels tear across the arena."
+  }
+ },
+ "ashka": {
+  "look": {
+   "skin": "#6a4030",
+   "hair": "#2a1a1a",
+   "hairStyle": "short",
+   "outfit": "armor",
+   "build": "heavy",
+   "gender": "f",
+   "extras": [
+    "gloves",
+    "shoulderpads"
+   ],
+   "cloth": "#2a2024",
+   "trim": "#ff5a1f",
+   "dark": "#1c1618"
+  },
+  "skills": {
+   "magma_glob": {
+    "shape": "boulder",
+    "scale": 1.0,
+    "note": "Lobbed obsidian chunk with glowing cracks; leaves a burning pool"
+   },
+   "lava_geyser": {
+    "shape": "flame",
+    "scale": 1.8,
+    "note": "Ring of cracked rock erupts in a crusted lava column"
+   },
+   "molten_wave": {
+    "shape": "wave",
+    "scale": 1.6,
+    "note": "Lava wave with dark crusted back and bright molten belly"
+   },
+   "caldera": {
+    "shape": "flame",
+    "scale": 1.8,
+    "note": "Stamp; lava columns break out both sides, each further off"
+   },
+   "magma_bloom": {
+    "shape": "flame",
+    "scale": 1.5,
+    "note": "Floor vents pulse, then burst molten rock one after another"
+   }
+  },
+  "ult": {
+   "theme": "inferno",
+   "shape": "flame",
+   "note": "The floor cracks into glowing veins; lava geysers erupt everywhere, a furnace door blows."
+  }
+ },
+ "dyna": {
+  "look": {
+   "skin": "#f0c8a0",
+   "hair": "#e8c860",
+   "hairStyle": "hat",
+   "outfit": "jacket",
+   "build": "normal",
+   "gender": "f",
+   "extras": [
+    "goggles",
+    "belt"
+   ],
+   "cloth": "#b49a6a",
+   "trim": "#f5c542",
+   "dark": "#6a5a40"
+  },
+  "skills": {
+   "grenade": {
+    "shape": "bomb",
+    "scale": 1.0,
+    "note": "Round black bomb, sputtering fuse; bursts as a gold chrysanthemum"
+   },
+   "mine": {
+    "shape": "bomb",
+    "scale": 0.8,
+    "note": "Half-buried bomb with a blinking red cap; firecracker burst"
+   },
+   "rocket": {
+    "shape": "bullet",
+    "scale": 1.6,
+    "note": "Striped festival rocket, sparkle trail, gold star-shell blast"
+   },
+   "recoil_blast": {
+    "shape": "bomb",
+    "scale": 1.6,
+    "note": "Shaped charge at arm's length: gold flash, fat smoke ring"
+   },
+   "cluster_bomb": {
+    "shape": "bomb",
+    "scale": 1.3,
+    "note": "Bomb splits into four bomblets bursting red, green, gold, blue"
+   }
+  },
+  "ult": {
+   "theme": "meteor",
+   "shape": "bomb",
+   "note": "Festival night: rockets burst in colour while bombs rain across the whole arena."
+  }
+ },
+ "vesper": {
+  "look": {
+   "skin": "#e8c0a0",
+   "hair": "#1c2440",
+   "hairStyle": "mask",
+   "outfit": "gi",
+   "build": "slim",
+   "gender": "f",
+   "extras": [
+    "scarf",
+    "belt"
+   ],
+   "cloth": "#1c2440",
+   "trim": "#e0283c",
+   "dark": "#141a30"
+  },
+  "skills": {
+   "star_volley": {
+    "shape": "shuriken",
+    "scale": 0.8,
+    "note": "Three black-steel throwing stars, a gold glint on each"
+   },
+   "smoke_step": {
+    "shape": "smoke",
+    "scale": 1.2,
+    "note": "Smoke where she stood; crimson scarf trails to the cut"
+   },
+   "phantom_rush": {
+    "shape": "blade",
+    "scale": 1.4,
+    "note": "Flash-through dash of cuts, long crimson scarf trailing"
+   },
+   "pinned_shadow": {
+    "shape": "dart",
+    "scale": 1.0,
+    "note": "A kunai nails the foe's shadow to the floor; it bites"
+   },
+   "shadow_bind": {
+    "shape": "palm",
+    "scale": 1.4,
+    "note": "Shadow hands rise from the floor and hold the foe"
+   }
+  },
+  "ult": {
+   "theme": "slashes",
+   "shape": "blade",
+   "note": "She appears beside everyone at once, again and again; a lamp lights at each cut."
+  }
+ },
+ "orin": {
+  "look": {
+   "skin": "#c8a080",
+   "hair": "#2a1a3a",
+   "hairStyle": "spiky",
+   "outfit": "coat",
+   "build": "slim",
+   "gender": "m",
+   "extras": [
+    "bandages",
+    "belt"
+   ],
+   "cloth": "#3a2a5a",
+   "trim": "#e04dff",
+   "dark": "#1c1830"
+  },
+  "skills": {
+   "rift_bolt": {
+    "shape": "bolt",
+    "scale": 0.9,
+    "note": "Shard of magenta light fired through a small doorway"
+   },
+   "fold": {
+    "shape": "mirror",
+    "scale": 1.6,
+    "note": "Doorway opens by the foe and at his feet; drags them through"
+   },
+   "gate_lance": {
+    "shape": "beam",
+    "scale": 2.0,
+    "note": "Lance of rift-light fires from a doorway across the stage"
+   },
+   "back_door": {
+    "shape": "mirror",
+    "scale": 1.5,
+    "note": "Door swings open behind the foe; the hit comes out of it"
+   },
+   "door_barrage": {
+    "shape": "mirror",
+    "scale": 1.2,
+    "note": "Three doorways open above the foe; each drops a bolt"
+   }
+  },
+  "ult": {
+   "theme": "slashes",
+   "shape": "beam",
+   "note": "Magenta doorways open all round the target; a lance of light fires from each."
+  }
+ },
+ "mira": {
+  "look": {
+   "skin": "#e8d0c0",
+   "hair": "#5a6078",
+   "hairStyle": "mask",
+   "outfit": "coat",
+   "build": "slim",
+   "gender": "f",
+   "extras": [
+    "belt"
+   ],
+   "cloth": "#8a92b8",
+   "trim": "#ffffff",
+   "dark": "#5a6078"
+  },
+  "skills": {
+   "shard_fan": {
+    "shape": "mirror",
+    "scale": 0.7,
+    "note": "Three bevelled mirror shards, spinning and flashing, bounce once"
+   },
+   "reflection": {
+    "shape": "mirror",
+    "scale": 1.6,
+    "note": "Glass pane holding her reversed reflection; shatters and freezes"
+   },
+   "prism": {
+    "shape": "beam",
+    "scale": 1.6,
+    "note": "One beam through a glass prism splits into three rays"
+   },
+   "hall_of_mirrors": {
+    "shape": "mirror",
+    "scale": 1.4,
+    "note": "Four framed mirrors close round the foe, fire, then break"
+   },
+   "kaleidoscope": {
+    "shape": "mirror",
+    "scale": 1.0,
+    "note": "Six big glass shards circle her, then fly out ahead"
+   }
+  },
+  "ult": {
+   "theme": "freeze",
+   "shape": "mirror",
+   "note": "The whole world cracks like a mirror; a great mirror rises and shatters."
+  }
+ },
+ "noct": {
+  "look": {
+   "skin": "#1a2428",
+   "hair": "#12181c",
+   "hairStyle": "hood",
+   "outfit": "cloak",
+   "build": "slim",
+   "gender": "m",
+   "extras": [
+    "belt"
+   ],
+   "cloth": "#162226",
+   "trim": "#5ad6c8",
+   "dark": "#0e1618"
+  },
+  "skills": {
+   "unseen_cut": {
+    "shape": "blade",
+    "scale": 1.0,
+    "note": "A hairline appears on the foe, then opens black, teal-lipped"
+   },
+   "afterimage": {
+    "shape": "blade",
+    "scale": 1.3,
+    "note": "Teal outline of a cut hangs in the air, opens twice"
+   },
+   "null_crescent": {
+    "shape": "blade",
+    "scale": 2.0,
+    "note": "Tall black crescent drawn only by its teal edge"
+   },
+   "lights_out": {
+    "shape": "eye",
+    "scale": 1.2,
+    "note": "Blackout but for his one teal eye; he drops blade-first"
+   },
+   "blink_strike": {
+    "shape": "blade",
+    "scale": 1.0,
+    "note": "Teal glint behind the foe; his outline left where he stood"
+   }
+  },
+  "ult": {
+   "theme": "slashes",
+   "shape": "blade",
+   "note": "Blackout; one thin teal line splits the screen and the world slides off it."
+  }
+ },
+ "bando": {
+  "look": {
+   "skin": "#d8a878",
+   "hair": "#3a2a20",
+   "hairStyle": "short",
+   "outfit": "vest",
+   "build": "tall",
+   "gender": "m",
+   "extras": [
+    "headband",
+    "bandages",
+    "belt"
+   ],
+   "cloth": "#2a6a5a",
+   "trim": "#b6e84a",
+   "dark": "#3a3a44"
+  },
+  "skills": {
+   "long_jab": {
+    "shape": "fist",
+    "scale": 1.2,
+    "note": "Rope-twisted long arm; bandaged fist swells on impact, snaps back"
+   },
+   "sling": {
+    "shape": "fist",
+    "scale": 1.2,
+    "note": "Long arm takes a rope turn round the foe and yanks"
+   },
+   "wind_up": {
+    "shape": "fist",
+    "scale": 2.6,
+    "note": "Arm coils like a spring, then a door-sized bandaged fist"
+   },
+   "reel_in": {
+    "shape": "fist",
+    "scale": 1.2,
+    "note": "Long rope arm grabs the first foe and drags it back"
+   },
+   "rubber_cannon": {
+    "shape": "fist",
+    "scale": 1.6,
+    "note": "He winds back and slingshots himself across, fist first"
+   }
+  },
+  "ult": {
+   "theme": "barrage",
+   "shape": "fist",
+   "note": "Stretched fists from every direction, then two giant rope arms clap together."
+  }
+ },
+ "aldric": {
+  "look": {
+   "skin": "#d8b090",
+   "hair": "#c8ccd8",
+   "hairStyle": "helmet",
+   "outfit": "armor",
+   "build": "heavy",
+   "gender": "m",
+   "extras": [
+    "cape",
+    "shoulderpads",
+    "belt"
+   ],
+   "cloth": "#8a92a8",
+   "trim": "#8e2430",
+   "dark": "#4a5068"
+  },
+  "skills": {
+   "cleave": {
+    "shape": "wave",
+    "scale": 1.4,
+    "note": "Gold-edged steel arc; shockwave breaks the floor into flagstones"
+   },
+   "riposte": {
+    "shape": "shield",
+    "scale": 1.4,
+    "note": "Oath sigil: a shield of gold light with a sword in it"
+   },
+   "iron_tempest": {
+    "shape": "sword",
+    "scale": 1.8,
+    "note": "Full wheel of greatsword steel round him, gold rim, sparks"
+   },
+   "vanguard": {
+    "shape": "boulder",
+    "scale": 1.8,
+    "note": "Shoulder charge behind a rising sea wall of stone blocks"
+   },
+   "judgment": {
+    "shape": "sword",
+    "scale": 2.2,
+    "note": "Gold sigil marks the foe; a greatsword of light drops in"
+   }
+  },
+  "ult": {
+   "theme": "giant",
+   "shape": "sword",
+   "note": "Greatswords of gold light fall three times, then a vast one splits the sky."
+  }
+ },
+ "sen": {
+  "look": {
+   "skin": "#e8b48c",
+   "hair": "#16121c",
+   "hairStyle": "topknot",
+   "outfit": "kimono",
+   "build": "normal",
+   "gender": "m",
+   "extras": [
+    "sash"
+   ],
+   "cloth": "#ece8f2",
+   "trim": "#ff4f93",
+   "dark": "#8c80a6"
+  },
+  "skills": {
+   "draw": {
+    "shape": "blade",
+    "scale": 1.4,
+    "note": "One clean ink-brush cut line along the dash; petal halved"
+   },
+   "falling_leaf": {
+    "shape": "leaf",
+    "scale": 1.2,
+    "note": "Rising brush crescent; an autumn leaf falls in two halves"
+   },
+   "three_breaths": {
+    "shape": "blade",
+    "scale": 1.5,
+    "note": "Three ink crescents, the third heavier, flicking spatter"
+   },
+   "after_the_bell": {
+    "shape": "ink",
+    "scale": 1.5,
+    "note": "He passes through; a still ink line, then crossed cuts arrive"
+   },
+   "petal_storm": {
+    "shape": "petal",
+    "scale": 1.6,
+    "note": "Pink blossoms whirl round him like blades"
+   }
+  },
+  "ult": {
+   "theme": "timestop",
+   "shape": "blade",
+   "note": "A held breath, eight unseen passes, the blade sheathed; every cut arrives at once."
+  }
+ },
+ "vega": {
+  "look": {
+   "skin": "#6a4a34",
+   "hair": "#1a1438",
+   "hairStyle": "long",
+   "outfit": "robe",
+   "build": "normal",
+   "gender": "f",
+   "extras": [
+    "headband",
+    "belt"
+   ],
+   "cloth": "#2a1e5a",
+   "trim": "#f5c542",
+   "dark": "#1a1438"
+  },
+  "skills": {
+   "heavy_star": {
+    "shape": "star",
+    "scale": 0.9,
+    "note": "Black sphere with a violet ring and three tiny orbiting stars"
+   },
+   "crush": {
+    "shape": "orb",
+    "scale": 1.8,
+    "note": "Floor grid sags round her; bars of weight press down"
+   },
+   "singularity": {
+    "shape": "orb",
+    "scale": 1.8,
+    "note": "Slow black hole: turning light disc, streaks spiralling in"
+   },
+   "fall_up": {
+    "shape": "star",
+    "scale": 1.6,
+    "note": "A tear of night sky opens overhead and draws foes up"
+   },
+   "gravity_well": {
+    "shape": "orb",
+    "scale": 1.6,
+    "note": "Two arms of starlight spiral into a dark crushing centre"
+   }
+  },
+  "ult": {
+   "theme": "vortex",
+   "shape": "orb",
+   "note": "The stars come out; a great black sphere lifts everyone, then gravity slams them."
+  }
+ },
+ "tessa": {
+  "look": {
+   "skin": "#f0c8a8",
+   "hair": "#c8642a",
+   "hairStyle": "short",
+   "outfit": "vest",
+   "build": "slim",
+   "gender": "f",
+   "extras": [
+    "goggles",
+    "belt"
+   ],
+   "cloth": "#7a5a48",
+   "trim": "#e8a090",
+   "dark": "#3a3028"
+  },
+  "skills": {
+   "stopwatch": {
+    "shape": "dart",
+    "scale": 0.9,
+    "note": "Ornate clock-hand dart; the target wears a stopped dial"
+   },
+   "rewind": {
+    "shape": "clock",
+    "scale": 1.0,
+    "note": "Small dials along her path, hands running backward"
+   },
+   "slow_hour": {
+    "shape": "clock",
+    "scale": 2.0,
+    "note": "Bubble of slow time drawn as a ticking clock face"
+   },
+   "second_hand": {
+    "shape": "clock",
+    "scale": 2.4,
+    "note": "Room-long brass clock hand sweeps overhead and down"
+   },
+   "time_bomb": {
+    "shape": "clock",
+    "scale": 1.0,
+    "note": "Brass alarm clock on the floor, bells shaking, then rings"
+   }
+  },
+  "ult": {
+   "theme": "timestop",
+   "shape": "clock",
+   "note": "The world goes grey and still; only she moves among giant clock faces."
+  }
+ },
+ "jax": {
+  "look": {
+   "skin": "#c89870",
+   "hair": "#3a2a20",
+   "hairStyle": "widehat",
+   "outfit": "cloak",
+   "build": "normal",
+   "gender": "m",
+   "extras": [
+    "beard",
+    "belt"
+   ],
+   "cloth": "#8a3a2a",
+   "trim": "#c86a3a",
+   "dark": "#3a3430"
+  },
+  "skills": {
+   "quick_shot": {
+    "shape": "bullet",
+    "scale": 0.7,
+    "note": "One fast revolver bullet: muzzle star, smoke, tracer"
+   },
+   "trick_shot": {
+    "shape": "bullet",
+    "scale": 0.7,
+    "note": "Bullet banks off walls, tracer kinking with a spark each time"
+   },
+   "fan_hammer": {
+    "shape": "bullet",
+    "scale": 0.8,
+    "note": "Six fanned shots, smoke hanging; the last one explodes"
+   },
+   "lucky_coin": {
+    "shape": "coin",
+    "scale": 0.9,
+    "note": "Flipped gold coin shot mid-air; five tracers split off"
+   },
+   "ricochet": {
+    "shape": "bullet",
+    "scale": 0.9,
+    "note": "One glowing slug zig-zags, a ping star at each bounce"
+   }
+  },
+  "ult": {
+   "theme": "barrage",
+   "shape": "bullet",
+   "note": "High noon sun; red crosshairs lock on everyone, the bell tolls, six shots each."
+  }
+ },
+ "ferra": {
+  "look": {
+   "skin": "#b08060",
+   "hair": "#d83a3a",
+   "hairStyle": "mohawk",
+   "outfit": "jacket",
+   "build": "normal",
+   "gender": "f",
+   "extras": [
+    "gloves",
+    "shoulderpads"
+   ],
+   "cloth": "#4a5a6a",
+   "trim": "#d83a3a",
+   "dark": "#2e3440"
+  },
+  "skills": {
+   "sawback": {
+    "shape": "disc",
+    "scale": 1.0,
+    "note": "Toothed saw blade, spinning with sparks, boomerangs home"
+   },
+   "polarity": {
+    "shape": "gear",
+    "scale": 1.5,
+    "note": "Magnetic pulse: blue lines pull in, red push out, scrap hanging"
+   },
+   "scrap_halo": {
+    "shape": "gear",
+    "scale": 1.2,
+    "note": "Four orbiting scrap pieces: hubcap, door corner, saw, wrench"
+   },
+   "scrap_press": {
+    "shape": "gear",
+    "scale": 2.0,
+    "note": "Two walls of crushed car panels slam shut on the foe"
+   },
+   "scrap_tornado": {
+    "shape": "tornado",
+    "scale": 1.6,
+    "note": "Whirl of tyres, pipes and road signs grinding forward"
+   }
+  },
+  "ult": {
+   "theme": "giant",
+   "shape": "gear",
+   "note": "A comet of car doors and saw blades falls from very high up."
+  }
+ },
+ "kiri": {
+  "look": {
+   "skin": "#f0c8a8",
+   "hair": "#1c1a22",
+   "hairStyle": "bun",
+   "outfit": "kimono",
+   "build": "small",
+   "gender": "f",
+   "extras": [
+    "sash"
+   ],
+   "cloth": "#f4f1ea",
+   "trim": "#ff4d6d",
+   "dark": "#b01030"
+  },
+  "skills": {
+   "paper_star": {
+    "shape": "shuriken",
+    "scale": 1.0,
+    "note": "Big four-point folded paper star, spinning, cutting arc behind"
+   },
+   "fold_step": {
+    "shape": "paper",
+    "scale": 1.3,
+    "note": "She folds flat and cuts through; her double bursts into scraps"
+   },
+   "crane_flock": {
+    "shape": "bird",
+    "scale": 0.8,
+    "note": "Six sharp-winged origami cranes with crimson beaks weave forward"
+   },
+   "paper_gale": {
+    "shape": "paper",
+    "scale": 1.5,
+    "note": "Ring of long paper blades turning round her"
+   },
+   "crane_ward": {
+    "shape": "bird",
+    "scale": 0.9,
+    "note": "Three paper cranes circle her, then dive one by one"
+   }
+  },
+  "ult": {
+   "theme": "giant",
+   "shape": "serpent",
+   "note": "All the paper folds into one long horned dragon that winds through everyone."
+  }
+ },
+ "tarn": {
+  "look": {
+   "skin": "#a8724c",
+   "hair": "#1a1a24",
+   "hairStyle": "short",
+   "outfit": "vest",
+   "build": "slim",
+   "gender": "m",
+   "extras": [
+    "headband",
+    "bandages"
+   ],
+   "cloth": "#2a5fd0",
+   "trim": "#cfe0ff",
+   "dark": "#2a3a5a"
+  },
+  "skills": {
+   "step_kick": {
+    "shape": "wave",
+    "scale": 1.0,
+    "note": "Flying kick: blue speed streaks, a boot sole stamped in light"
+   },
+   "rising_knee": {
+    "shape": "wave",
+    "scale": 1.0,
+    "note": "Rising blue arc, dust thrown up from the planted foot"
+   },
+   "hundred_paces": {
+    "shape": "wave",
+    "scale": 1.3,
+    "note": "Eight kicks, a boot sole on each; last a great print"
+   },
+   "thousand_miles": {
+    "shape": "wave",
+    "scale": 1.2,
+    "note": "Side-switching kicks, mile posts flashing past, boot soles landing"
+   },
+   "gale_wheel": {
+    "shape": "wheel",
+    "scale": 1.5,
+    "note": "He spins into a wheel of kicking legs, rolling forward"
+   }
+  },
+  "ult": {
+   "theme": "giant",
+   "shape": "fist",
+   "note": "The road unrolls to the horizon; one great blue fist reaches everyone."
+  }
+ },
+ "maren": {
+  "look": {
+   "skin": "#c89a78",
+   "hair": "#0e3a44",
+   "hairStyle": "long",
+   "outfit": "coat",
+   "build": "normal",
+   "gender": "f",
+   "extras": [
+    "belt"
+   ],
+   "cloth": "#e8f4f0",
+   "trim": "#2a9d8f",
+   "dark": "#1c5a58"
+  },
+  "skills": {
+   "brine_lash": {
+    "shape": "ribbon",
+    "scale": 1.4,
+    "note": "Curling whip of sea water with foam at its tip"
+   },
+   "tide_pool": {
+    "shape": "wave",
+    "scale": 1.5,
+    "note": "Rippling pool at her feet, caustic light, green healing motes"
+   },
+   "undertow": {
+    "shape": "wave",
+    "scale": 1.6,
+    "note": "Wave curls out, turns, and drags everything back to her"
+   },
+   "brine_bubble": {
+    "shape": "bubble",
+    "scale": 1.5,
+    "note": "Clear sea-water ball seals the foe; bursts into green drops"
+   },
+   "tidal_wave": {
+    "shape": "wave",
+    "scale": 2.4,
+    "note": "Curling wall of seawater with a foam crest rolls forward"
+   }
+  },
+  "ult": {
+   "theme": "flood",
+   "shape": "wave",
+   "note": "The sea comes in four times across the arena, then one great breaking wave."
+  }
+ },
+ "yara": {
+  "look": {
+   "skin": "#e0b088",
+   "hair": "#5a3418",
+   "hairStyle": "ponytail",
+   "outfit": "jacket",
+   "build": "slim",
+   "gender": "f",
+   "extras": [
+    "quiver",
+    "sash"
+   ],
+   "cloth": "#6b6a3a",
+   "trim": "#ffd60a",
+   "dark": "#4a4428"
+  },
+  "skills": {
+   "light_arrow": {
+    "shape": "arrow",
+    "scale": 1.0,
+    "note": "Real arrow, a lamp flame at its tip growing with distance"
+   },
+   "vault_shot": {
+    "shape": "arrow",
+    "scale": 1.0,
+    "note": "Backward spring, shot downward; pins foe with a stake of light"
+   },
+   "arrow_rain": {
+    "shape": "arrow",
+    "scale": 0.9,
+    "note": "Six arrows fall as lamp-light streaks under a soft beam"
+   },
+   "fan_of_five": {
+    "shape": "arrow",
+    "scale": 0.9,
+    "note": "Five lamp-tipped arrows fan out like a lighthouse beam"
+   },
+   "sky_lance": {
+    "shape": "arrow",
+    "scale": 1.3,
+    "note": "One arrow up; six arrows of light ride beams down"
+   }
+  },
+  "ult": {
+   "theme": "beam",
+   "shape": "arrow",
+   "note": "One long-drawn arrow becomes a beam of lamplight the length of the world."
+  }
+ },
+ "brann": {
+  "look": {
+   "skin": "#b0805c",
+   "hair": "#4a2a1a",
+   "hairStyle": "long",
+   "outfit": "coat",
+   "build": "heavy",
+   "gender": "m",
+   "extras": [
+    "beard",
+    "sash"
+   ],
+   "cloth": "#5a3a2a",
+   "trim": "#c1121f",
+   "dark": "#3a2a20"
+  },
+  "skills": {
+   "maul": {
+    "shape": "fist",
+    "scale": 1.5,
+    "note": "Two heavy swipes; a frost bear paw rakes four gouges"
+   },
+   "roar": {
+    "shape": "bear",
+    "scale": 1.8,
+    "note": "Bear head roars over him, a blast of frozen breath"
+   },
+   "landslide": {
+    "shape": "bear",
+    "scale": 2.0,
+    "note": "Great frost bear charges on all fours, rears and slams"
+   },
+   "bear_hug": {
+    "shape": "bear",
+    "scale": 1.8,
+    "note": "Bear rears behind him; its forelegs squeeze the foe thrice"
+   },
+   "feral_pounce": {
+    "shape": "bear",
+    "scale": 1.6,
+    "note": "The bear leaps with him and rakes on every maul"
+   }
+  },
+  "ult": {
+   "theme": "giant",
+   "shape": "bear",
+   "note": "A great frost bear rears behind him and slams both paws down four times."
+  }
+ },
+ "rook": {
+  "look": {
+   "skin": "#e8b890",
+   "hair": "#1c3a3a",
+   "hairStyle": "spiky",
+   "outfit": "gi",
+   "build": "slim",
+   "gender": "m",
+   "extras": [
+    "headband",
+    "belt"
+   ],
+   "cloth": "#1c5a58",
+   "trim": "#2ec4b6",
+   "dark": "#22303a"
+  },
+  "skills": {
+   "twin_rush": {
+    "shape": "puppet",
+    "scale": 1.0,
+    "note": "See-through teal clone bursts from smoke and dashes through"
+   },
+   "swap_out": {
+    "shape": "smoke",
+    "scale": 1.2,
+    "note": "Clone left behind pops into a smoke ring; kick from behind"
+   },
+   "pile_on": {
+    "shape": "puppet",
+    "scale": 1.0,
+    "note": "Four teal clones charge in one after another"
+   },
+   "wheel_toss": {
+    "shape": "puppet",
+    "scale": 1.0,
+    "note": "Two teal clones catch the foe, spin them and throw"
+   },
+   "clone_barrage": {
+    "shape": "puppet",
+    "scale": 1.0,
+    "note": "Three teal clones burst out of a wall of smoke"
+   }
+  },
+  "ult": {
+   "theme": "swarm",
+   "shape": "puppet",
+   "note": "Waves of teal clones run over everyone, pile on, and vanish in one puff."
+  }
+ },
+ "sable": {
+  "look": {
+   "skin": "#d8c0b0",
+   "hair": "#141018",
+   "hairStyle": "long",
+   "outfit": "suit",
+   "build": "slim",
+   "gender": "f",
+   "extras": [
+    "scarf",
+    "belt"
+   ],
+   "cloth": "#5a2e9a",
+   "trim": "#8f7bff",
+   "dark": "#2a1450"
+  },
+  "skills": {
+   "spark_kunai": {
+    "shape": "dart",
+    "scale": 0.8,
+    "note": "Reverse-grip kunai with crawling sparks; shocks again a moment later"
+   },
+   "flash_step": {
+    "shape": "bolt",
+    "scale": 1.3,
+    "note": "Violet line with fading silhouettes of her along it"
+   },
+   "thunder_pierce": {
+    "shape": "bolt",
+    "scale": 1.5,
+    "note": "Hand fills with crackling violet light, then a long lunge"
+   },
+   "storm_call": {
+    "shape": "bolt",
+    "scale": 1.6,
+    "note": "Small violet thundercloud over the foe drops three bolts"
+   },
+   "static_rain": {
+    "shape": "needle",
+    "scale": 0.9,
+    "note": "Needles of violet lightning rain on the ground ahead"
+   }
+  },
+  "ult": {
+   "theme": "storm",
+   "shape": "bolt",
+   "note": "The sky closes in violet cloud, strikes everyone again and again, then one great bolt."
+  }
+ },
+ "dune": {
+  "look": {
+   "skin": "#b08060",
+   "hair": "#d9a441",
+   "hairStyle": "hood",
+   "outfit": "cloak",
+   "build": "tall",
+   "gender": "f",
+   "extras": [
+    "scarf",
+    "belt"
+   ],
+   "cloth": "#c89a5a",
+   "trim": "#fff0c8",
+   "dark": "#8a6a3a"
+  },
+  "skills": {
+   "sand_lance": {
+    "shape": "spear",
+    "scale": 1.6,
+    "note": "Tip of a buried spire bursts from the floor, sand pouring"
+   },
+   "dune_grip": {
+    "shape": "palm",
+    "scale": 1.8,
+    "note": "Clawed hand of sand rises under the foe and squeezes"
+   },
+   "sinking_sands": {
+    "shape": "wave",
+    "scale": 1.6,
+    "note": "Rolling dune with a broken arch turning over in it"
+   },
+   "dune_sea": {
+    "shape": "wave",
+    "scale": 2.4,
+    "note": "Breaking wave of sand carrying columns and a dome"
+   },
+   "sand_maw": {
+    "shape": "boulder",
+    "scale": 1.8,
+    "note": "Jaws of sand with masonry teeth snap shut from a pit"
+   }
+  },
+  "ult": {
+   "theme": "quake",
+   "shape": "boulder",
+   "note": "The buried city looms out of the dust; sand holds everyone, then falls."
+  }
+ },
+ "moro": {
+  "look": {
+   "skin": "#d8b498",
+   "hair": "#1a1a24",
+   "hairStyle": "topknot",
+   "outfit": "jacket",
+   "build": "slim",
+   "gender": "m",
+   "extras": [
+    "belt"
+   ],
+   "cloth": "#4a4f78",
+   "trim": "#d0d2ff",
+   "dark": "#22243a"
+  },
+  "skills": {
+   "shade_dart": {
+    "shape": "palm",
+    "scale": 1.0,
+    "note": "Shadow hand crawls along the floor and grabs an ankle"
+   },
+   "sink_step": {
+    "shape": "smoke",
+    "scale": 1.2,
+    "note": "Sinks into a shadow pool, rises behind with a lifting elbow"
+   },
+   "shadow_snare": {
+    "shape": "palm",
+    "scale": 1.5,
+    "note": "Shadow spreads both ways; clawed hands rise and squeeze"
+   },
+   "night_spikes": {
+    "shape": "fist",
+    "scale": 1.8,
+    "note": "Three huge shadow fingers rise round the foe, curl like a fist"
+   },
+   "shadow_tide": {
+    "shape": "palm",
+    "scale": 1.6,
+    "note": "His shadow pours out, then rises as a row of hands"
+   }
+  },
+  "ult": {
+   "theme": "eclipse",
+   "shape": "palm",
+   "note": "The lamps go out one by one; shadow hands rise, a giant hand closes."
+  }
+ },
+ "pell": {
+  "look": {
+   "skin": "#c8a890",
+   "hair": "#2a1a2a",
+   "hairStyle": "mask",
+   "outfit": "coat",
+   "build": "slim",
+   "gender": "m",
+   "extras": [],
+   "cloth": "#4a1a44",
+   "trim": "#ffc8f0",
+   "dark": "#2a1428"
+  },
+  "skills": {
+   "puppet_lunge": {
+    "shape": "puppet",
+    "scale": 1.2,
+    "note": "Blade-armed wooden marionette shoots forward on pink strings"
+   },
+   "venom_mist": {
+    "shape": "smoke",
+    "scale": 1.6,
+    "note": "The puppet's jaw drops; plum poison mist with pale masks"
+   },
+   "iron_cradle": {
+    "shape": "puppet",
+    "scale": 1.6,
+    "note": "Puppet opens into a spiked iron coffin and shuts on foe"
+   },
+   "hundred_strings": {
+    "shape": "needle",
+    "scale": 0.8,
+    "note": "Puppet rises and fires twelve needles, each trailing a thread"
+   },
+   "cats_cradle": {
+    "shape": "web",
+    "scale": 1.8,
+    "note": "String figure held by two porcelain hands spans the space"
+   }
+  },
+  "ult": {
+   "theme": "swarm",
+   "shape": "puppet",
+   "note": "The curtains close; marionettes drop on strings everywhere, cut, and close in."
+  }
+ },
+ "hollis": {
+  "look": {
+   "skin": "#c89a78",
+   "hair": "#c8ccc0",
+   "hairStyle": "short",
+   "outfit": "robe",
+   "build": "heavy",
+   "gender": "m",
+   "extras": [
+    "beard",
+    "headband",
+    "sash"
+   ],
+   "cloth": "#4a6a3a",
+   "trim": "#6a994e",
+   "dark": "#3a3a2a"
+  },
+  "skills": {
+   "mountain_palm": {
+    "shape": "palm",
+    "scale": 1.5,
+    "note": "Travelling palm of force; a spirit winged bull charges with it"
+   },
+   "mudslick": {
+    "shape": "wave",
+    "scale": 1.4,
+    "note": "Mud swamp spilled ahead: reeds, bubbles, frogs jumping in it"
+   },
+   "old_shell": {
+    "shape": "tortoise",
+    "scale": 2.2,
+    "note": "Giant spiked stone tortoise drops, lands, and breathes fire"
+   },
+   "boulder_fall": {
+    "shape": "boulder",
+    "scale": 2.6,
+    "note": "A roc carries a house-sized boulder over the foe, drops it"
+   },
+   "stone_garden": {
+    "shape": "boulder",
+    "scale": 1.6,
+    "note": "Rock spires burst up all round him, a stone serpent coiling"
+   }
+  },
+  "ult": {
+   "theme": "giant",
+   "shape": "tortoise",
+   "note": "A colossal spiked tortoise carrying a mountain rises behind him and stamps three times."
+  }
+ },
+ "kestra": {
+  "look": {
+   "skin": "#f0c8a8",
+   "hair": "#8a1c0a",
+   "hairStyle": "ponytail",
+   "outfit": "jacket",
+   "build": "slim",
+   "gender": "f",
+   "extras": [
+    "belt"
+   ],
+   "cloth": "#3a1a14",
+   "trim": "#ff6b35",
+   "dark": "#2a1410"
+  },
+  "skills": {
+   "ember_breath": {
+    "shape": "feather",
+    "scale": 0.8,
+    "note": "Her war fan throws three burning eyed phoenix feathers"
+   },
+   "fan_gust": {
+    "shape": "flame",
+    "scale": 1.5,
+    "note": "One sweep of the great fan throws a wedge of fire"
+   },
+   "fire_wheel": {
+    "shape": "wheel",
+    "scale": 1.6,
+    "note": "War fan spun full circle: ribs as spokes, flaming rim"
+   },
+   "phoenix_dive": {
+    "shape": "bird",
+    "scale": 1.6,
+    "note": "She dives with two fans as wings, feathers bursting"
+   },
+   "ember_swarm": {
+    "shape": "butterfly",
+    "scale": 0.7,
+    "note": "A swarm of fire moths leaves her fan and hunts"
+   }
+  },
+  "ult": {
+   "theme": "giant",
+   "shape": "sun",
+   "note": "A sun built of open fans gathers overhead, rains burning feathers, then falls."
+  }
+ },
+ "ivo": {
+  "look": {
+   "skin": "#c8906a",
+   "hair": "#1a1a1a",
+   "hairStyle": "mohawk",
+   "outfit": "vest",
+   "build": "normal",
+   "gender": "m",
+   "extras": [
+    "bandages",
+    "belt"
+   ],
+   "cloth": "#1a1a1a",
+   "trim": "#ffb703",
+   "dark": "#c88a00"
+  },
+  "skills": {
+   "whirl_heel": {
+    "shape": "flame",
+    "scale": 1.0,
+    "note": "Spinning kick: two gold heel arcs peeling steam"
+   },
+   "sky_kick": {
+    "shape": "flame",
+    "scale": 1.1,
+    "note": "Rising gold heel arc with sun rays streaking behind"
+   },
+   "fist_storm": {
+    "shape": "fist",
+    "scale": 1.0,
+    "note": "A gold fist lands on each of twelve punches; sunburst finish"
+   },
+   "meteor_heel": {
+    "shape": "sun",
+    "scale": 1.6,
+    "note": "Heel drop lands as a half-sun, rays both ways"
+   },
+   "meteor_rush": {
+    "shape": "fist",
+    "scale": 1.0,
+    "note": "Six gold fists in a heartbeat, then a rising heel"
+   }
+  },
+  "ult": {
+   "theme": "barrage",
+   "shape": "fist",
+   "note": "Dawn sky; gold fists hit everyone from every side, a sun rising behind the last."
+  }
+ },
+ "nami": {
+  "look": {
+   "skin": "#a8c0c8",
+   "hair": "#0e2a44",
+   "hairStyle": "spiky",
+   "outfit": "coat",
+   "build": "tall",
+   "gender": "f",
+   "extras": [
+    "belt"
+   ],
+   "cloth": "#0a3a5a",
+   "trim": "#caf0f8",
+   "dark": "#03045e"
+  },
+  "skills": {
+   "water_bullet": {
+    "shape": "shark",
+    "scale": 0.8,
+    "note": "Small water shark shoots out, jaws snapping, and bites"
+   },
+   "mist_veil": {
+    "shape": "smoke",
+    "scale": 1.3,
+    "note": "She vanishes in mist, then cuts whoever is closest"
+   },
+   "riptide_eel": {
+    "shape": "shark",
+    "scale": 1.4,
+    "note": "Hunting water shark homes in and bites three times"
+   },
+   "bubble_jail": {
+    "shape": "bubble",
+    "scale": 1.5,
+    "note": "Ball of water traps the foe, hurts, then bursts"
+   },
+   "rising_geyser": {
+    "shape": "wave",
+    "scale": 1.6,
+    "note": "Three water geysers burst up one after another ahead"
+   }
+  },
+  "ult": {
+   "theme": "swarm",
+   "shape": "shark",
+   "note": "The arena floods; sharks tear through everyone, then a great shark surfaces."
+  }
+ },
+ "lin": {
+  "look": {
+   "skin": "#f4dcc8",
+   "hair": "#1a1a2a",
+   "hairStyle": "long",
+   "outfit": "gi",
+   "build": "slim",
+   "gender": "f",
+   "extras": [
+    "belt"
+   ],
+   "cloth": "#e8feff",
+   "trim": "#5ec8d8",
+   "dark": "#8a90a0"
+  },
+  "skills": {
+   "air_palm": {
+    "shape": "palm",
+    "scale": 1.0,
+    "note": "Open-palm print of air with rings rippling out"
+   },
+   "turning_wall": {
+    "shape": "tornado",
+    "scale": 1.4,
+    "note": "Spinning wall of air round her, a still circle inside"
+   },
+   "palm_rain": {
+    "shape": "palm",
+    "scale": 0.9,
+    "note": "Sixteen palm prints in a blur; the last throws an air ring"
+   },
+   "heart_strike": {
+    "shape": "palm",
+    "scale": 1.8,
+    "note": "One great palm print; a pressure-point seal flares on foe"
+   },
+   "rippling_palm": {
+    "shape": "wave",
+    "scale": 1.4,
+    "note": "Ripple through the air with a palm print at its heart"
+   }
+  },
+  "ult": {
+   "theme": "barrage",
+   "shape": "palm",
+   "note": "A hundred palm prints of air close in from every side as a sphere."
+  }
+ },
+ "corvin": {
+  "look": {
+   "skin": "#c8b0a8",
+   "hair": "#14101c",
+   "hairStyle": "hood",
+   "outfit": "cloak",
+   "build": "slim",
+   "gender": "m",
+   "extras": [],
+   "cloth": "#1c1428",
+   "trim": "#7209b7",
+   "dark": "#14101c"
+  },
+  "skills": {
+   "crow_volley": {
+    "shape": "bird",
+    "scale": 0.8,
+    "note": "Three real black crows fly out and hunt"
+   },
+   "crows_due": {
+    "shape": "bird",
+    "scale": 1.0,
+    "note": "He braces among wheeling crows; a crow takes the hit"
+   },
+   "black_flame": {
+    "shape": "flame",
+    "scale": 1.3,
+    "note": "Black fire with violet edges clings and keeps burning"
+   },
+   "moon_gaze": {
+    "shape": "eye",
+    "scale": 1.6,
+    "note": "Pale moon opens into a violet-iris eye, looks down"
+   },
+   "murder_of_crows": {
+    "shape": "bird",
+    "scale": 0.9,
+    "note": "Ten crows burst from his sleeves and sweep ahead"
+   }
+  },
+  "ult": {
+   "theme": "eclipse",
+   "shape": "bird",
+   "note": "Red sky, black eclipse; a storm of big crows goes through everyone."
+  }
+ },
+ "thorne": {
+  "look": {
+   "skin": "#e0d8d0",
+   "hair": "#f4f0e0",
+   "hairStyle": "braid",
+   "outfit": "coat",
+   "build": "slim",
+   "gender": "m",
+   "extras": [],
+   "cloth": "#3a2a2a",
+   "trim": "#ece6cc",
+   "dark": "#2a1c1c"
+  },
+  "skills": {
+   "finger_shards": {
+    "shape": "bone",
+    "scale": 0.7,
+    "note": "Three finger bones, knuckles and all, broken ends red"
+   },
+   "spine_whip": {
+    "shape": "bone",
+    "scale": 1.6,
+    "note": "Whip of linked vertebrae with a barbed blade tip"
+   },
+   "bone_grove": {
+    "shape": "bone",
+    "scale": 1.6,
+    "note": "Line of thorn-branched bone saplings; the last wears a crown"
+   },
+   "marrow_lance": {
+    "shape": "spear",
+    "scale": 1.6,
+    "note": "Bone lance grown from his forearm, marrow red, drilling"
+   },
+   "ivory_thicket": {
+    "shape": "bone",
+    "scale": 1.4,
+    "note": "Hooked briars of bone come up all over, scattered"
+   }
+  },
+  "ult": {
+   "theme": "quake",
+   "shape": "bone",
+   "note": "The floor grows a garden of bone, and a cage of ribs closes."
+  }
+ },
+ "ume": {
+  "look": {
+   "skin": "#f0d0b0",
+   "hair": "#38b000",
+   "hairStyle": "bun",
+   "outfit": "jacket",
+   "build": "slim",
+   "gender": "f",
+   "extras": [
+    "belt"
+   ],
+   "cloth": "#2d6a4f",
+   "trim": "#c77dff",
+   "dark": "#1b4332"
+  },
+  "skills": {
+   "spore_puff": {
+    "shape": "smoke",
+    "scale": 1.4,
+    "note": "Slow curling cloud of glowing green spores"
+   },
+   "vine_snap": {
+    "shape": "vine",
+    "scale": 1.6,
+    "note": "Thorned vine whips up from the floor, nightshade at its tip"
+   },
+   "bloom_field": {
+    "shape": "petal",
+    "scale": 1.2,
+    "note": "Three nightshade lilies unfurl and puff spores every beat"
+   },
+   "corpse_flower": {
+    "shape": "petal",
+    "scale": 2.2,
+    "note": "Giant red flesh flower with toothed petals snaps shut thrice"
+   },
+   "toxic_bloom": {
+    "shape": "petal",
+    "scale": 1.3,
+    "note": "Fat bud pushes up, splits, bursts into glittering spores"
+   }
+  },
+  "ult": {
+   "theme": "quake",
+   "shape": "petal",
+   "note": "Nightshades open across the whole floor, breathe spores, then all burst at once."
+  }
+ },
+ "tarek": {
+  "look": {
+   "skin": "#b07850",
+   "hair": "#2a1a10",
+   "hairStyle": "short",
+   "outfit": "vest",
+   "build": "tall",
+   "gender": "m",
+   "extras": [
+    "headband",
+    "belt"
+   ],
+   "cloth": "#3a2e1a",
+   "trim": "#c9a227",
+   "dark": "#2a2418"
+  },
+  "skills": {
+   "chain_lash": {
+    "shape": "chain",
+    "scale": 1.3,
+    "note": "Chain whips out, spiked brass weight first, and snaps back"
+   },
+   "hook_pull": {
+    "shape": "chain",
+    "scale": 1.3,
+    "note": "Sickle on the chain bites the foe; chain reels them in"
+   },
+   "iron_cyclone": {
+    "shape": "chain",
+    "scale": 1.8,
+    "note": "Full ring of chain whirls round him, weight a bright point"
+   },
+   "chain_drop": {
+    "shape": "chain",
+    "scale": 1.5,
+    "note": "Chain falls loop by loop round the foe, clinks tight"
+   },
+   "chain_snare": {
+    "shape": "chain",
+    "scale": 1.4,
+    "note": "Chain shoots taut, weight snaps round foe, slams them down"
+   }
+  },
+  "ult": {
+   "theme": "vortex",
+   "shape": "chain",
+   "note": "Chains shoot in from both sides, wrap everyone, and he slams them all down."
+  }
+ },
+ "isa": {
+  "look": {
+   "skin": "#f4dccc",
+   "hair": "#14141e",
+   "hairStyle": "topknot",
+   "outfit": "robe",
+   "build": "slim",
+   "gender": "f",
+   "extras": [
+    "sash"
+   ],
+   "cloth": "#f4f1ea",
+   "trim": "#ef476f",
+   "dark": "#14141e"
+  },
+  "skills": {
+   "ink_bolt": {
+    "shape": "ink",
+    "scale": 0.9,
+    "note": "Brush flick of ink, thick head, dry streaks; splashes"
+   },
+   "brush_stroke": {
+    "shape": "ink",
+    "scale": 1.8,
+    "note": "One great tapering crescent of black ink, crimson rim"
+   },
+   "seal_circle": {
+    "shape": "ink",
+    "scale": 1.6,
+    "note": "Ring brushed round a vermilion seal; four columns of ink rise"
+   },
+   "binding_script": {
+    "shape": "ribbon",
+    "scale": 1.3,
+    "note": "Lines of written characters wrap the foe in a helix, burst"
+   },
+   "living_script": {
+    "shape": "spider",
+    "scale": 0.8,
+    "note": "Four ink characters scuttle along the floor on ink legs"
+   }
+  },
+  "ult": {
+   "theme": "giant",
+   "shape": "ink",
+   "note": "One huge character is brushed across the sky, sealed in red, and falls."
+  }
+ },
+ "garo": {
+  "look": {
+   "skin": "#c89070",
+   "hair": "#aab4c0",
+   "hairStyle": "helmet",
+   "outfit": "armor",
+   "build": "heavy",
+   "gender": "m",
+   "extras": [
+    "shoulderpads"
+   ],
+   "cloth": "#9aa4b4",
+   "trim": "#edf2f4",
+   "dark": "#5a6270"
+  },
+  "skills": {
+   "wheel_throw": {
+    "shape": "shuriken",
+    "scale": 1.8,
+    "note": "Chest-wide four-bladed forged shuriken spins out and back, sparks"
+   },
+   "iron_guard": {
+    "shape": "shuriken",
+    "scale": 2.0,
+    "note": "Shuriken held flat as a wall, then shoved forward"
+   },
+   "grind_wheel": {
+    "shape": "shuriken",
+    "scale": 1.8,
+    "note": "Shuriken rolls on its edge, a rooster-tail of floor sparks"
+   },
+   "meteor_wheel": {
+    "shape": "shuriken",
+    "scale": 2.0,
+    "note": "Hurled down red-hot; bursts and leaves a glowing crater"
+   },
+   "twin_wheels": {
+    "shape": "shuriken",
+    "scale": 1.6,
+    "note": "Two great shuriken, one high one low, spark trails"
+   }
+  },
+  "ult": {
+   "theme": "giant",
+   "shape": "shuriken",
+   "note": "Shuriken cross from every side, then a house-sized red-hot one comes down."
+  }
+ },
+ "mika": {
+  "look": {
+   "skin": "#f0d8c8",
+   "hair": "#e8ecff",
+   "hairStyle": "ponytail",
+   "outfit": "suit",
+   "build": "slim",
+   "gender": "f",
+   "extras": [
+    "belt"
+   ],
+   "cloth": "#3d348b",
+   "trim": "#b8c0ff",
+   "dark": "#2a2460"
+  },
+  "skills": {
+   "crescent_toss": {
+    "shape": "moon",
+    "scale": 0.9,
+    "note": "Two crescent moon-blades curve out and back, trailing moonlight"
+   },
+   "moon_vault": {
+    "shape": "blade",
+    "scale": 1.3,
+    "note": "Moonlight arc over the foe, then a downward crescent slash"
+   },
+   "twin_orbit": {
+    "shape": "moon",
+    "scale": 1.0,
+    "note": "Two moon blades orbit her, waxing and waning"
+   },
+   "lunar_dive": {
+    "shape": "moon",
+    "scale": 1.2,
+    "note": "Spiral dive leaving four crescent trails, a ring of moonlight"
+   },
+   "lunar_halo": {
+    "shape": "moon",
+    "scale": 1.0,
+    "note": "Four crescent blades circle her like moons, then fly out"
+   }
+  },
+  "ult": {
+   "theme": "slashes",
+   "shape": "moon",
+   "note": "Two moons rise in a dark sky; six silver crescent cuts cross the arena."
+  }
+ },
+ "oda": {
+  "look": {
+   "skin": "#c08860",
+   "hair": "#3a2410",
+   "hairStyle": "bald",
+   "outfit": "robe",
+   "build": "heavy",
+   "gender": "m",
+   "extras": [
+    "sash"
+   ],
+   "cloth": "#bc6c25",
+   "trim": "#fefae0",
+   "dark": "#6f4518"
+  },
+  "skills": {
+   "toll_wave": {
+    "shape": "wave",
+    "scale": 1.4,
+    "note": "Three nested bell-mouth rings of sound roll forward, growing"
+   },
+   "bell_drop": {
+    "shape": "bell",
+    "scale": 2.0,
+    "note": "Great bronze bell drops on its rope over foe, rings twice"
+   },
+   "resonance": {
+    "shape": "wave",
+    "scale": 1.6,
+    "note": "Floor strikes send bell-shaped sound ripples both ways"
+   },
+   "thunder_toll": {
+    "shape": "bell",
+    "scale": 1.2,
+    "note": "Hand-bell swung on its rope into the face; cone of rings"
+   },
+   "echo_chamber": {
+    "shape": "bell",
+    "scale": 1.4,
+    "note": "Ghost bells ring on the floor, each further ahead"
+   }
+  },
+  "ult": {
+   "theme": "giant",
+   "shape": "bell",
+   "note": "An arena-sized bronze bell hangs overhead; a striking log tolls it four times."
+  }
+ },
+ "convergence": {
+  "look": {
+   "skin": "#141020",
+   "hair": "#0a0812",
+   "hairStyle": "hood",
+   "outfit": "cloak",
+   "build": "tall",
+   "gender": "m",
+   "extras": [],
+   "cloth": "#141020",
+   "trim": "#b48cff",
+   "dark": "#0a0812"
+  },
+  "skills": {
+   "void_shard": {
+    "shape": "crystal",
+    "scale": 0.9,
+    "note": "Black shard with violet crack lines, leaving a scar in air"
+   },
+   "rift_step": {
+    "shape": "blade",
+    "scale": 1.2,
+    "note": "Reality cracks like glass; he steps out behind, cutting"
+   },
+   "world_rend_p": {
+    "shape": "crystal",
+    "scale": 1.8,
+    "note": "Black void columns tear up from the ground in two rows"
+   },
+   "engine_light": {
+    "shape": "wheel",
+    "scale": 1.8,
+    "note": "Engine wheel flares behind him; ring burst, shards off its spokes"
+   },
+   "engine_collapse": {
+    "shape": "orb",
+    "scale": 1.8,
+    "note": "A rift opens ahead, drags everything in, then collapses"
+   }
+  },
+  "ult": {
+   "theme": "eclipse",
+   "shape": "wheel",
+   "note": "Void columns rain; the Engine's great wheel spins to a blur and bursts outward."
+  }
+ },
+ "vex": {
+  "look": {
+   "skin": "#c89a78",
+   "hair": "#2a2a34",
+   "hairStyle": "short",
+   "outfit": "jacket",
+   "build": "normal",
+   "gender": "m",
+   "extras": [
+    "gloves"
+   ],
+   "cloth": "#3a2a2e",
+   "trim": "#e63946",
+   "dark": "#2b2d42"
+  },
+  "skills": {
+   "repel_shot": {
+    "shape": "orb",
+    "scale": 0.9,
+    "note": "Red plus-charge with field lines bursting out of it"
+   },
+   "attract": {
+    "shape": "wave",
+    "scale": 1.3,
+    "note": "Blue field lines curve in to his fist, iron filings streaming"
+   },
+   "iron_storm": {
+    "shape": "gear",
+    "scale": 1.5,
+    "note": "Three rings of real scrap, nuts, bolts, gears, spin out"
+   },
+   "lodestar": {
+    "shape": "boulder",
+    "scale": 1.2,
+    "note": "Black lodestone core, filings standing like fur; pulls, then blows"
+   },
+   "flux_flip": {
+    "shape": "wave",
+    "scale": 1.6,
+    "note": "Red ring pushes out, flips to blue and drags back"
+   }
+  },
+  "ult": {
+   "theme": "vortex",
+   "shape": "star",
+   "note": "He becomes a star of iron: everyone flung out, dragged back, crushed in scrap."
+  }
+ },
+ "zara": {
+  "look": {
+   "skin": "#e8c0a0",
+   "hair": "#1a1a24",
+   "hairStyle": "hat",
+   "outfit": "vest",
+   "build": "slim",
+   "gender": "f",
+   "extras": [
+    "belt"
+   ],
+   "cloth": "#7a0a1a",
+   "trim": "#ffd166",
+   "dark": "#1a1a24"
+  },
+  "skills": {
+   "card_toss": {
+    "shape": "card",
+    "scale": 0.8,
+    "note": "Three spinning gold-edged playing cards in a fan"
+   },
+   "shuffle_step": {
+    "shape": "card",
+    "scale": 0.9,
+    "note": "Riffle of cards arcs along her path; two trap cards left"
+   },
+   "house_of_cards": {
+    "shape": "card",
+    "scale": 2.0,
+    "note": "Tower of cards builds on the foe, falls in four waves"
+   },
+   "royal_flush": {
+    "shape": "card",
+    "scale": 0.9,
+    "note": "Fan of 10-J-Q-K-A; the five cards fly out homing"
+   },
+   "wild_card": {
+    "shape": "card",
+    "scale": 1.8,
+    "note": "Giant card turns face-up: fire, ice or heart, then shatters"
+   }
+  },
+  "ult": {
+   "theme": "meteor",
+   "shape": "card",
+   "note": "Giant gold-edged cards slam down on everyone; the last is the jackpot ten."
+  }
+ },
+ "coda": {
+  "look": {
+   "skin": "#f0c8b0",
+   "hair": "#9b5de5",
+   "hairStyle": "long",
+   "outfit": "dress",
+   "build": "slim",
+   "gender": "f",
+   "extras": [],
+   "cloth": "#f15bb5",
+   "trim": "#ffe0f3",
+   "dark": "#3a1a4a"
+  },
+  "skills": {
+   "ribbon_lash": {
+    "shape": "ribbon",
+    "scale": 1.3,
+    "note": "Pink silk ribbon whips out and cracks taut"
+   },
+   "pirouette": {
+    "shape": "ribbon",
+    "scale": 1.4,
+    "note": "Two ribbons spiral round her as she spins across"
+   },
+   "grand_jete": {
+    "shape": "ribbon",
+    "scale": 1.6,
+    "note": "A ribbon traces her leap; she lands in a ribbon burst"
+   },
+   "crescendo": {
+    "shape": "note",
+    "scale": 1.6,
+    "note": "Four widening ribbon rings carrying music notes"
+   },
+   "spotlight": {
+    "shape": "beam",
+    "scale": 1.6,
+    "note": "Stage lamp above throws a cone of light; it bursts"
+   }
+  },
+  "ult": {
+   "theme": "slashes",
+   "shape": "ribbon",
+   "note": "Ribbons fill the arena, cutting on every beat; then crimson curtains fall."
+  }
+ },
+ "vesna": {
+  "look": {
+   "skin": "#e8d0c8",
+   "hair": "#3a0008",
+   "hairStyle": "long",
+   "outfit": "coat",
+   "build": "slim",
+   "gender": "f",
+   "extras": [],
+   "cloth": "#2a0a0e",
+   "trim": "#d00000",
+   "dark": "#1a0608"
+  },
+  "skills": {
+   "blood_needle": {
+    "shape": "needle",
+    "scale": 1.2,
+    "note": "Long barbed lance of blood with a white core"
+   },
+   "crimson_step": {
+    "shape": "bat",
+    "scale": 0.8,
+    "note": "She breaks into a streak of bats, then one crescent cut"
+   },
+   "blood_moon_scythe": {
+    "shape": "blade",
+    "scale": 2.2,
+    "note": "Two great blood crescents from her scythe, front and back"
+   },
+   "hemorrhage": {
+    "shape": "blade",
+    "scale": 1.0,
+    "note": "Clawed wound opens on the foe; blood streams back to her"
+   },
+   "red_rain": {
+    "shape": "needle",
+    "scale": 1.0,
+    "note": "Spears of blood fall under a sliver of red moon"
+   }
+  },
+  "ult": {
+   "theme": "eclipse",
+   "shape": "moon",
+   "note": "The red moon is eclipsed; bats cross it and everyone's blood streams to her."
+  }
+ },
+ "apis": {
+  "look": {
+   "skin": "#7a5034",
+   "hair": "#1a1a1a",
+   "hairStyle": "bob",
+   "outfit": "jacket",
+   "build": "slim",
+   "gender": "f",
+   "extras": [
+    "headband"
+   ],
+   "cloth": "#fca311",
+   "trim": "#fff1b8",
+   "dark": "#1a1a1a"
+  },
+  "skills": {
+   "sting": {
+    "shape": "bee",
+    "scale": 0.8,
+    "note": "One hornet chases the nearest foe, a white stab"
+   },
+   "honey_trap": {
+    "shape": "wave",
+    "scale": 1.4,
+    "note": "Pool of honey over honeycomb; hornets drop in to sting"
+   },
+   "hive_burst": {
+    "shape": "bee",
+    "scale": 1.3,
+    "note": "Thrown spiked paper war-hive shatters; eight hornets pour out"
+   },
+   "royal_jelly": {
+    "shape": "bee",
+    "scale": 1.0,
+    "note": "Gold column heals her; the whole swarm flies at foe"
+   },
+   "waggle_dance": {
+    "shape": "bee",
+    "scale": 0.9,
+    "note": "Six hornets fly a figure-eight round the foe, stabbing"
+   }
+  },
+  "ult": {
+   "theme": "swarm",
+   "shape": "bee",
+   "note": "The sky goes dark with hornets; they find everyone, then the crowned queen."
+  }
+ },
+ "hex": {
+  "look": {
+   "skin": "#b8c8c0",
+   "hair": "#1b263b",
+   "hairStyle": "hood",
+   "outfit": "cloak",
+   "build": "slim",
+   "gender": "f",
+   "extras": [],
+   "cloth": "#1b263b",
+   "trim": "#80ffdb",
+   "dark": "#0d1b2a"
+  },
+  "skills": {
+   "hex_bolt": {
+    "shape": "skull",
+    "scale": 0.9,
+    "note": "Slow skull-faced ghost wisp trailing mint vapour, homing"
+   },
+   "soul_swap": {
+    "shape": "smoke",
+    "scale": 1.2,
+    "note": "Two ghosts cross in the middle as they trade places"
+   },
+   "voodoo_pins": {
+    "shape": "needle",
+    "scale": 1.2,
+    "note": "Six big round-headed pins rain down and stick"
+   },
+   "doom_mark": {
+    "shape": "puppet",
+    "scale": 1.0,
+    "note": "Stitched doll hangs over the foe; pins go in, then bursts"
+   },
+   "hollow": {
+    "shape": "smoke",
+    "scale": 1.2,
+    "note": "She turns see-through ghost and drifts through the foe"
+   }
+  },
+  "ult": {
+   "theme": "swarm",
+   "shape": "skull",
+   "note": "The dead sing: skull-faced ghosts pass through everyone; her hood looms beside them."
+  }
+ },
+ "lux": {
+  "look": {
+   "skin": "#f4dcc8",
+   "hair": "#e0f7ff",
+   "hairStyle": "long",
+   "outfit": "suit",
+   "build": "slim",
+   "gender": "f",
+   "extras": [
+    "belt"
+   ],
+   "cloth": "#1982c4",
+   "trim": "#ffca3a",
+   "dark": "#14213d"
+  },
+  "skills": {
+   "prism_shot": {
+    "shape": "beam",
+    "scale": 1.0,
+    "note": "White bolt with a rainbow fringe; fans into seven colours"
+   },
+   "split_beam": {
+    "shape": "beam",
+    "scale": 1.2,
+    "note": "White ray enters her crystal tip; three coloured rays leave"
+   },
+   "spectrum_lance": {
+    "shape": "beam",
+    "scale": 2.2,
+    "note": "Seven-banded lance of light with a white core"
+   },
+   "mirror_field": {
+    "shape": "crystal",
+    "scale": 1.2,
+    "note": "Two turning faceted prisms, each firing rainbow beams"
+   },
+   "blinding_flash": {
+    "shape": "star",
+    "scale": 1.8,
+    "note": "White starburst inside rings of the seven colours"
+   }
+  },
+  "ult": {
+   "theme": "beam",
+   "shape": "beam",
+   "note": "Rainbow beams cross the stage from every side, then meet in one white point."
+  }
+ },
+ "fumi": {
+  "look": {
+   "skin": "#d8b090",
+   "hair": "#14161a",
+   "hairStyle": "mask",
+   "outfit": "coat",
+   "build": "heavy",
+   "gender": "m",
+   "extras": [
+    "shoulderpads",
+    "belt"
+   ],
+   "cloth": "#2a2e34",
+   "trim": "#ced4da",
+   "dark": "#1e2226"
+  },
+  "skills": {
+   "steam_jet": {
+    "shape": "smoke",
+    "scale": 1.5,
+    "note": "Hard scalding steam jet from a brass nozzle, white-hot core"
+   },
+   "scald_step": {
+    "shape": "smoke",
+    "scale": 1.4,
+    "note": "He dashes on an exhaust jet, leaving a low scalding bank"
+   },
+   "boiler_burst": {
+    "shape": "smoke",
+    "scale": 2.0,
+    "note": "Gauge needle climbs into the red, then a steam ring bursts"
+   },
+   "geyser_field": {
+    "shape": "smoke",
+    "scale": 1.6,
+    "note": "Iron floor vents rattle open; three steam columns burst"
+   },
+   "whistle": {
+    "shape": "note",
+    "scale": 1.2,
+    "note": "Brass steam whistle: a plume and sharp chevrons of sound"
+   }
+  },
+  "ult": {
+   "theme": "inferno",
+   "shape": "smoke",
+   "note": "Every valve on a brass pipe blows; scalding steam fills the arena, then explodes."
+  }
+ },
+ "slick": {
+  "look": {
+   "skin": "#74c69d",
+   "hair": "#52b788",
+   "hairStyle": "bald",
+   "outfit": "vest",
+   "build": "heavy",
+   "gender": "m",
+   "extras": [],
+   "cloth": "#2d6a4f",
+   "trim": "#d8f3dc",
+   "dark": "#1b4332"
+  },
+  "skills": {
+   "slime_ball": {
+    "shape": "slime",
+    "scale": 0.9,
+    "note": "Wobbling ooze ball with his grin in it; splats to puddle"
+   },
+   "slide": {
+    "shape": "slime",
+    "scale": 1.0,
+    "note": "He flattens to a puddle, vest floating, and slides through"
+   },
+   "engulf": {
+    "shape": "slime",
+    "scale": 2.0,
+    "note": "Big see-through blob rolls forward, grinning, bubbles churning"
+   },
+   "split": {
+    "shape": "slime",
+    "scale": 0.8,
+    "note": "Two small grinning blobs bounce at the foe and pop"
+   },
+   "belly_flop": {
+    "shape": "slime",
+    "scale": 1.6,
+    "note": "Jump and land flat: a splash crown and wide puddle"
+   }
+  },
+  "ult": {
+   "theme": "flood",
+   "shape": "slime",
+   "note": "A grinning wave of green ooze rolls over the arena, sticks, and squeezes."
+  }
+ },
+ "kova": {
+  "look": {
+   "skin": "#c8906a",
+   "hair": "#ff6a2a",
+   "hairStyle": "spiky",
+   "outfit": "vest",
+   "build": "normal",
+   "gender": "m",
+   "extras": [
+    "facepaint",
+    "belt"
+   ],
+   "cloth": "#d87a30",
+   "trim": "#ffe8d6",
+   "dark": "#6a5a48"
+  },
+  "skills": {
+   "tiger_pounce": {
+    "shape": "tiger",
+    "scale": 1.3,
+    "note": "Spirit tiger pounces with him, rakes three claw marks"
+   },
+   "eagle_dive": {
+    "shape": "bird",
+    "scale": 1.4,
+    "note": "Spirit eagle carries him up, then stoops talons-first"
+   },
+   "tortoise_shell": {
+    "shape": "tortoise",
+    "scale": 1.4,
+    "note": "Spinning spiked jade shell round him tears along the ground"
+   },
+   "three_beasts": {
+    "shape": "tiger",
+    "scale": 1.5,
+    "note": "Tiger charge, eagle rise, tortoise shell crash, each in turn"
+   },
+   "pack_charge": {
+    "shape": "tiger",
+    "scale": 1.2,
+    "note": "Spirit tiger, eagle and tortoise charge out one after another"
+   }
+  },
+  "ult": {
+   "theme": "swarm",
+   "shape": "tiger",
+   "note": "Every beast at once: tiger claws, eagle talons, a falling shell, then the chimera."
+  }
+ },
+ "hart": {
+  "look": {
+   "skin": "#d8b090",
+   "hair": "#5a3a20",
+   "hairStyle": "hat",
+   "outfit": "coat",
+   "build": "slim",
+   "gender": "m",
+   "extras": [
+    "belt"
+   ],
+   "cloth": "#386641",
+   "trim": "#bc4749",
+   "dark": "#2a3a20"
+  },
+  "skills": {
+   "long_thrust": {
+    "shape": "spear",
+    "scale": 1.5,
+    "note": "Long ash spear with red tassel shoots out to full reach"
+   },
+   "pole_vault": {
+    "shape": "spear",
+    "scale": 1.4,
+    "note": "Spear planted and bending; he vaults over and stabs down"
+   },
+   "hundred_thrusts": {
+    "shape": "spear",
+    "scale": 1.2,
+    "note": "Fan of flickering spear tips, then one long thrust"
+   },
+   "skewer_rush": {
+    "shape": "spear",
+    "scale": 1.5,
+    "note": "Charge with the spear levelled, carrying the foe along"
+   },
+   "spear_throw": {
+    "shape": "spear",
+    "scale": 1.5,
+    "note": "Whole spear flies spinning through a line, then returns"
+   }
+  },
+  "ult": {
+   "theme": "meteor",
+   "shape": "spear",
+   "note": "Real spears rain across the whole arena, then one great spear through everyone."
+  }
+ },
+ "elixa": {
+  "look": {
+   "skin": "#f0d8c8",
+   "hair": "#9b5de5",
+   "hairStyle": "braid",
+   "outfit": "coat",
+   "build": "slim",
+   "gender": "f",
+   "extras": [
+    "belt"
+   ],
+   "cloth": "#f1e3ff",
+   "trim": "#9b5de5",
+   "dark": "#3a2a5a"
+  },
+  "skills": {
+   "red_flask": {
+    "shape": "flask",
+    "scale": 0.9,
+    "note": "Corked red flask; shatters in glass and fire smoke"
+   },
+   "blue_flask": {
+    "shape": "flask",
+    "scale": 0.9,
+    "note": "Corked blue flask; shatters into frost smoke"
+   },
+   "green_cauldron": {
+    "shape": "flask",
+    "scale": 1.8,
+    "note": "Iron cauldron tips; bubbling green acid spreads, skull bubbles rising"
+   },
+   "grand_experiment": {
+    "shape": "flask",
+    "scale": 1.1,
+    "note": "Red, blue and green flasks at one spot; reaction boils up"
+   },
+   "transmute": {
+    "shape": "disc",
+    "scale": 1.5,
+    "note": "Alchemy circle turns under the foe; their mark reacts"
+   }
+  },
+  "ult": {
+   "theme": "meteor",
+   "shape": "flask",
+   "note": "A great alembic hangs overhead raining flasks; everything reacts, a giant flask bursts."
+  }
+ },
+ "tor": {
+  "look": {
+   "skin": "#d8b090",
+   "hair": "#577590",
+   "hairStyle": "helmet",
+   "outfit": "armor",
+   "build": "heavy",
+   "gender": "m",
+   "extras": [
+    "shoulderpads"
+   ],
+   "cloth": "#577590",
+   "trim": "#e0f0ff",
+   "dark": "#2b3a4a"
+  },
+  "skills": {
+   "shield_toss": {
+    "shape": "shield",
+    "scale": 1.3,
+    "note": "Riveted round war shield spins flat out and back"
+   },
+   "shield_bash": {
+    "shape": "shield",
+    "scale": 1.5,
+    "note": "Charge behind the shield, sparks glancing off its face"
+   },
+   "bulwark_slam": {
+    "shape": "shield",
+    "scale": 1.6,
+    "note": "Shield rim hits the floor; crack and stone walls both ways"
+   },
+   "phalanx": {
+    "shape": "shield",
+    "scale": 1.8,
+    "note": "Ghost shields lock into a wall above and below his own"
+   },
+   "unbreakable": {
+    "shape": "shield",
+    "scale": 1.6,
+    "note": "Shield glows absorbing everything, then bursts in a ring of shields"
+   }
+  },
+  "ult": {
+   "theme": "flood",
+   "shape": "shield",
+   "note": "Wall after wall of shield-shaped force rolls out from him across the arena."
+  }
+ },
+ "opal": {
+  "look": {
+   "skin": "#f8e0d8",
+   "hair": "#ff99c8",
+   "hairStyle": "bun",
+   "outfit": "dress",
+   "build": "slim",
+   "gender": "f",
+   "extras": [],
+   "cloth": "#a9def9",
+   "trim": "#ff99c8",
+   "dark": "#5a4a7a"
+  },
+  "skills": {
+   "crystal_shard": {
+    "shape": "crystal",
+    "scale": 0.9,
+    "note": "Faceted pink shard; leaves a cluster of three small spires"
+   },
+   "geode_wall": {
+    "shape": "crystal",
+    "scale": 2.0,
+    "note": "Split geode wall: rock outside, tall crystal spires inside"
+   },
+   "crystal_bloom": {
+    "shape": "crystal",
+    "scale": 1.6,
+    "note": "Three spires open like flowers, small crystals splaying round"
+   },
+   "prism_prison": {
+    "shape": "crystal",
+    "scale": 1.8,
+    "note": "Great faceted crystal closes on the foe, cracks, bursts"
+   },
+   "shatter_song": {
+    "shape": "note",
+    "scale": 1.2,
+    "note": "One high note rings out; every crystal bursts to shards"
+   }
+  },
+  "ult": {
+   "theme": "freeze",
+   "shape": "crystal",
+   "note": "The air turns to crystal and shatters again and again; a great diamond rises."
+  }
+ },
+ "taro": {
+  "look": {
+   "skin": "#d8a878",
+   "hair": "#1a1a1a",
+   "hairStyle": "topknot",
+   "outfit": "bare",
+   "build": "heavy",
+   "gender": "m",
+   "extras": [
+    "belt"
+   ],
+   "cloth": "#1a1a1a",
+   "trim": "#e9c46a",
+   "dark": "#1a1a1a"
+  },
+  "skills": {
+   "palm_push": {
+    "shape": "palm",
+    "scale": 1.6,
+    "note": "Great gold palm slams out with each of three shoves"
+   },
+   "grab_throw": {
+    "shape": "palm",
+    "scale": 1.4,
+    "note": "Gold palm clamps the foe; throw arc over his shoulder"
+   },
+   "shiko_stomp": {
+    "shape": "boulder",
+    "scale": 1.6,
+    "note": "Leg raised high, stamp; the floor heaves up in slabs"
+   },
+   "belly_slam": {
+    "shape": "boulder",
+    "scale": 1.5,
+    "note": "Grab, leap and land on them: a crater of cracks"
+   },
+   "salt_toss": {
+    "shape": "crystal",
+    "scale": 0.7,
+    "note": "Fan of glittering salt crystals thrown from his fist"
+   }
+  },
+  "ult": {
+   "theme": "giant",
+   "shape": "palm",
+   "note": "He throws everyone one after another, then a gate-sized gold palm slams down."
+  }
+ },
+ "rue": {
+  "look": {
+   "skin": "#f8e0d8",
+   "hair": "#5a3a4a",
+   "hairStyle": "mask",
+   "outfit": "coat",
+   "build": "slim",
+   "gender": "f",
+   "extras": [],
+   "cloth": "#c8283c",
+   "trim": "#ffadad",
+   "dark": "#e8a0a0"
+  },
+  "skills": {
+   "copy_cat": {
+    "shape": "disc",
+    "scale": 0.9,
+    "note": "Copies the foe's last move; else throws a spinning porcelain mask"
+   },
+   "mirror_step": {
+    "shape": "mirror",
+    "scale": 1.2,
+    "note": "Her mask flips where she leaves and lands; pink cut"
+   },
+   "masquerade": {
+    "shape": "puppet",
+    "scale": 1.0,
+    "note": "Three masked copies of the enemy step out and strike"
+   },
+   "perfect_copy": {
+    "shape": "disc",
+    "scale": 1.0,
+    "note": "Enemy's last skill twice; else two porcelain masks thrown"
+   },
+   "echo_step": {
+    "shape": "puppet",
+    "scale": 1.0,
+    "note": "A masked echo of her appears and throws a mime shot"
+   }
+  },
+  "ult": {
+   "theme": "swarm",
+   "shape": "puppet",
+   "note": "Every face she ever copied steps in masked and strikes; the masks shatter."
+  }
+ },
+ "mako": {
+  "look": {
+   "skin": "#c89070",
+   "hair": "#5a6070",
+   "hairStyle": "helmet",
+   "outfit": "armor",
+   "build": "heavy",
+   "gender": "m",
+   "extras": [
+    "backpack",
+    "shoulderpads"
+   ],
+   "cloth": "#f8961e",
+   "trim": "#ffe8c2",
+   "dark": "#5a6070"
+  },
+  "skills": {
+   "arm_cannon": {
+    "shape": "bullet",
+    "scale": 1.3,
+    "note": "Red-striped brass-based shell from the arm cannon, bursts"
+   },
+   "thruster_dash": {
+    "shape": "flame",
+    "scale": 1.4,
+    "note": "Back thruster jets, blue core and orange edge; ram through"
+   },
+   "missile_pod": {
+    "shape": "bomb",
+    "scale": 0.8,
+    "note": "Six painted-fin missiles arc from the shoulder hatch on smoke"
+   },
+   "ground_pound": {
+    "shape": "wave",
+    "scale": 1.8,
+    "note": "Jet-drop the whole suit; floor plates crack and lift"
+   },
+   "field_repair": {
+    "shape": "gear",
+    "scale": 1.0,
+    "note": "Welding sparks and armour plates bolting back onto him"
+   }
+  },
+  "ult": {
+   "theme": "giant",
+   "shape": "bullet",
+   "note": "Tracers from every gun on the suit, then a shell the size of a car."
+  }
+ },
+ "sora": {
+  "look": {
+   "skin": "#f0d0b0",
+   "hair": "#ef476f",
+   "hairStyle": "spiky",
+   "outfit": "jacket",
+   "build": "slim",
+   "gender": "f",
+   "extras": [
+    "belt"
+   ],
+   "cloth": "#90e0ef",
+   "trim": "#ffffff",
+   "dark": "#0077b6"
+  },
+  "skills": {
+   "string_cut": {
+    "shape": "kite",
+    "scale": 1.0,
+    "note": "Painted kite shoots out on a taut, glinting, cutting string"
+   },
+   "updraft_kite": {
+    "shape": "kite",
+    "scale": 1.8,
+    "note": "Sail-sized kite catches a gust and hauls her up"
+   },
+   "kite_bomber": {
+    "shape": "kite",
+    "scale": 1.4,
+    "note": "Kite flies ahead, ribbons streaming, drops four fused parcels"
+   },
+   "dive_bomb": {
+    "shape": "kite",
+    "scale": 1.2,
+    "note": "She lets go; the kite tumbles away as she dives"
+   },
+   "gale_kite": {
+    "shape": "kite",
+    "scale": 1.6,
+    "note": "Kite beats the air: wind rings and a flurry of letters"
+   }
+  },
+  "ult": {
+   "theme": "meteor",
+   "shape": "kite",
+   "note": "Painted kites fill the sky, strings cut across everyone, then all dive at once."
+  }
+ },
+ "ryo": {
+  "look": {
+   "skin": "#6a4a34",
+   "hair": "#1a1a1a",
+   "hairStyle": "short",
+   "outfit": "gi",
+   "build": "normal",
+   "gender": "m",
+   "extras": [
+    "belt"
+   ],
+   "cloth": "#ffffff",
+   "trim": "#1a1a1a",
+   "dark": "#1a1a1a"
+  },
+  "skills": {
+   "light_palm": {
+    "shape": "palm",
+    "scale": 1.0,
+    "note": "White palm print with a small dark dot, light trail"
+   },
+   "light_step": {
+    "shape": "beam",
+    "scale": 1.2,
+    "note": "White streak through the foe, a black dot left behind"
+   },
+   "dark_palm": {
+    "shape": "palm",
+    "scale": 1.2,
+    "note": "Black palm print with a white dot, dragging the foe in"
+   },
+   "eclipse_palm": {
+    "shape": "orb",
+    "scale": 1.2,
+    "note": "White orb and black orb circle the foe, meet as taiji"
+   },
+   "taiji_turn": {
+    "shape": "disc",
+    "scale": 2.0,
+    "note": "Great turning yin-yang circle with a gold rim round him"
+   }
+  },
+  "ult": {
+   "theme": "vortex",
+   "shape": "disc",
+   "note": "A great taiji turns over the arena; its two halves close on everyone."
+  }
+ },
+ "itsuki": {
+  "look": {
+   "skin": "#d6c6cc",
+   "hair": "#ecebf4",
+   "hairStyle": "horns",
+   "outfit": "coat",
+   "build": "normal",
+   "gender": "m",
+   "extras": [
+    "belt"
+   ],
+   "cloth": "#3a1426",
+   "trim": "#ff2a4a",
+   "dark": "#1e1428"
+  },
+  "skills": {
+   "element_bolt": {
+    "shape": "fireball",
+    "scale": 0.9,
+    "note": "Three bright-cored fireballs in a fan, bursting into flame"
+   },
+   "element_step": {
+    "shape": "tornado",
+    "scale": 1.6,
+    "note": "He rushes in inside a cyclone; wind blades cut the seized"
+   },
+   "element_pillar": {
+    "shape": "bolt",
+    "scale": 1.8,
+    "note": "Three lightning strikes on the foe, then one great bolt"
+   },
+   "five_seals": {
+    "shape": "boulder",
+    "scale": 1.8,
+    "note": "Row of stone fangs tears toward foe; last is a mountain"
+   },
+   "wheel_turns": {
+    "shape": "wave",
+    "scale": 2.0,
+    "note": "Foam-crested flood wave breaks out on both sides of him"
+   }
+  },
+  "ult": {
+   "theme": "meteor",
+   "shape": "fireball",
+   "note": "Five calamities in turn: fire falls, storm wind, thunder, the earth breaks, flood."
+  }
+ },
+ "itsuki2": {
+  "look": {
+   "skin": "#d6c6cc",
+   "hair": "#ecebf4",
+   "hairStyle": "horns",
+   "outfit": "coat",
+   "build": "tall",
+   "gender": "m",
+   "extras": [
+    "belt"
+   ],
+   "cloth": "#2c1222",
+   "trim": "#9d4edd",
+   "dark": "#1e1428"
+  },
+  "skills": {
+   "its2_steam": {
+    "shape": "orb",
+    "scale": 1.0,
+    "note": "Boiling orb bursts into a scalding, blinding steam cloud"
+   },
+   "its2_tornado": {
+    "shape": "tornado",
+    "scale": 2.0,
+    "note": "Burning twister travels ahead, lifts foes, bursts into flame"
+   },
+   "its2_phoenix": {
+    "shape": "bird",
+    "scale": 2.0,
+    "note": "Burning crackling phoenix rises and dives; lightning and flame column"
+   },
+   "its2_swamp": {
+    "shape": "vine",
+    "scale": 1.8,
+    "note": "Ground turns to swamp; three thorned trees burst up"
+   },
+   "its2_gale": {
+    "shape": "iceshard",
+    "scale": 1.5,
+    "note": "Ice storm blows ahead and freezes whoever stays in it"
+   }
+  },
+  "ult": {
+   "theme": "vortex",
+   "shape": "orb",
+   "note": "A black hole opens over the enemy, pulls everything in, crushes it, explodes."
+  }
+ }
+}

@@ -17,9 +17,9 @@ H, A, C = d["heroes"], d["abilities"], d["combat"]
 STYLE, BY_HERO = d["skillfx"]["STYLE"], d["skillfx"]["BY_HERO"]
 CD, CD_FOR, TUNE = d["moves"]["CD"], d["moves"]["CD_FOR"], d.get("tune") or {}
 
-SLOT = {"U": "u", "S + U": "su", "I": "i", "S + I": "si", "W + O": "wo", "W + I (full energy)": "ult", "S + O": "mode", "O (awakening full)": "awaken"}
-SLOT_CD = {"u": CD["u"], "su": CD["su"], "i": CD["i"], "si": CD["si"], "wo": 360, "ult": 0, "mode": 0, "awaken": 0}
-SLOT_DEFAULT = {"u": "shot", "su": "rush", "i": "strike", "si": "area", "wo": "field", "ult": "ult", "mode": "buff", "awaken": "buff"}
+SLOT = {"W + U": "wu", "U": "u", "S + U": "su", "I": "i", "S + I": "si", "W + O": "wo", "W + I (full energy)": "ult", "S + O": "mode", "O (awakening full)": "awaken"}
+SLOT_CD = {"wu": 80, "u": CD["u"], "su": CD["su"], "i": CD["i"], "si": CD["si"], "wo": 360, "ult": 0, "mode": 0, "awaken": 0}
+SLOT_DEFAULT = {"wu": "rise", "u": "shot", "su": "rush", "i": "strike", "si": "area", "wo": "field", "ult": "ult", "mode": "buff", "awaken": "buff"}
 NUM = {"two": 2, "twice": 2, "double": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10, "twelve": 12, "hundred": 12, "thousand": 14}
 
 # ordered: the first rule whose words appear decides the kind
@@ -49,6 +49,8 @@ OVERRIDE = {                                   # read by hand where the words mi
 
 KINDS_FILE = os.path.join(SW3D, "data", "kinds.json")          # every attack skill read and classified one by one (2026-12-04); wins over the word rules
 READ = json.load(open(KINDS_FILE, encoding="utf-8")) if os.path.exists(KINDS_FILE) else {}
+LOOKS_FILE = os.path.join(SW3D, "data", "looks.json")          # how each hero is built, each skill's shape and each ultimate's theme (2026-12-04, from the 2D source)
+LOOKS = json.load(open(LOOKS_FILE, encoding="utf-8")) if os.path.exists(LOOKS_FILE) else {}
 
 
 def kind_of(aid, slot, desc):
@@ -114,7 +116,13 @@ for hid in d["heroOrder"]:
         skills[slot] = s
         kinds[kind] = kinds.get(kind, 0) + 1
         rows.append((h["name"], a["input"].replace(" (full energy)", "").replace(" (awakening full)", ""), a["name"], kind, why, a.get("dmg", 0), a.get("cost", 0), a.get("desc", "").replace("|", "/")))
+    lk = LOOKS.get(hid, {})
+    for sl, sk in skills.items():                                      # the shape of each skill, read from the 2D game's own files
+        e = lk.get("skills", {}).get(sk["id"])
+        if e:
+            sk["shape"] = e["shape"]; sk["scale"] = e.get("scale", 1)
     heroes.append({
+        "look": lk.get("look"), "ult": lk.get("ult"),
         "id": hid, "name": h["name"], "title": h.get("title", ""), "element": h.get("element", ""), "energy": h.get("energy", "Energy"),
         "color": h["color"], "colorHi": h["colorHi"], "style": BY_HERO.get(hid, ""), "fx": st["c"], "weapon": weapon_of(h), "tune": TUNE.get(hid, 1),
         "combo": [{k: a[k] for k in ("dur", "hitAt", "hitEnd", "box", "dmg", "kx", "ky", "stun", "heavy", "down") if k in a} for a in combo],
