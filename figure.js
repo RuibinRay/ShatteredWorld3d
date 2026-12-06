@@ -229,7 +229,7 @@ export class Figure {
     hair(head, L.hairStyle || 'short', mHair, mCloth, mTrim, mDark, r);
     if (hero.melee === 'claw') for (const s of [-1, 1]) { const ear = coneP(0.055, 0.15, L.hairStyle === 'hood' ? mCloth : mHair, s * 0.09, 0.33, -0.02, 4); ear.rotation.z = -s * 0.25; head.add(ear); }
     if (hero.style === 'feather') { const beak = coneP(0.035, 0.13, mat(0x2a2a30), 0, 0.19, r * 1.2, 4); beak.rotation.x = Math.PI / 2 + 0.4; head.add(beak); for (let k = -2; k <= 2; k++) { const fe = box(0.07, 0.34, 0.02, mat(0x16141c), k * 0.085, 0.14, -0.2); fe.rotation.set(-0.35, 0, k * 0.16); spine.add(fe); } }
-    if (L.build === 'heavy') { const belly = ball(0.21, mTop, 0, 0.13, 0.06); belly.scale.set(1.05, 0.95, 0.9); spine.add(belly); }
+    if (L.build === 'heavy' && outfit !== 'armor') { const belly = ball(0.21, mTop, 0, 0.13, 0.06); belly.scale.set(1.05, 0.95, 0.9); spine.add(belly); }
     if (ex.has('headband')) { const hb = tube(r * 1.03, r * 1.03, 0.035, mTrim, 0, 0.22, 0, 14); hb.scale.z = 0.98; head.add(hb); const t = box(0.035, 0.24, 0.012, mTrim, 0.05, 0.12, -r * 1.06); t.rotation.x = -0.4; head.add(t); }
     if (ex.has('beard')) head.add(box(0.14, 0.09, 0.06, mHair, 0, 0.045, r * 0.66, 1.04));
     if (ex.has('goggles')) for (const s of [-1, 1]) head.add(part(new THREE.TorusGeometry(0.035, 0.012, 5, 10), mDark, s * 0.058, 0.25, r * 0.86, 0));
