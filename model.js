@@ -29,13 +29,16 @@ export class ModelFigure {
     const skinC = new THREE.Color(L.skin || SKIN), hairC = new THREE.Color(L.hair || new THREE.Color(hero.color).multiplyScalar(0.3)), lum = (c) => 0.3 * c.r + 0.6 * c.g + 0.1 * c.b;
     if (lum(skinC) < 0.1 || Math.hypot(skinC.r - hairC.r, skinC.g - hairC.g, skinC.b - hairC.b) < 0.12) skinC.lerp(new THREE.Color(SKIN), 0.6);
     const toon = (c) => new THREE.MeshToonMaterial({ color: c, gradientMap: RAMP });
-    const slot = { skin: toon(skinC), hair: toon(hairC), cloth: toon(L.cloth || hero.color), trim: toon(L.trim || hero.colorHi), dark: toon(L.dark || 0x2c2e3c), metal: toon(0xaeb6c4),
+    const clothC = new THREE.Color(L.cloth || hero.color), trimC = new THREE.Color(L.trim || hero.colorHi), darkC = new THREE.Color(L.dark || 0x2c2e3c);
+    const slot = { skin: toon(skinC), hair: toon(hairC), cloth: toon(clothC), trim: toon(trimC), dark: toon(darkC), metal: toon(new THREE.Color(0xaeb6c4).lerp(clothC, 0.4)),
       eye: new THREE.MeshBasicMaterial({ color: 0x17141c }), white: new THREE.MeshBasicMaterial({ color: 0xffffff }) };
-    this.mats = Object.values(slot).filter((m) => m.emissive);
+    const boots = toon(trimC.clone().lerp(darkC, 0.5)), faceLine = new THREE.MeshBasicMaterial({ color: 0x1c1820 });
+    this.mats = [...Object.values(slot), boots].filter((m) => m.emissive);
     const ink = new THREE.MeshBasicMaterial({ color: 0x14121a, side: THREE.BackSide });
     ink.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_SKINNING\n  transformed += normalize( objectNormal ) * 0.011;\n#endif'); };
     // the parts this hero wears
-    const want = new Set(['body', 'head', 'face', 'legs_pants', 'legs_boots']);
+    const want = new Set(['body', 'head', 'face', 'legs_boots']);
+    if (outfit !== 'dress') want.add('legs_pants');
     for (const p of HAIR[L.hairStyle || 'short'] || HAIR.short) { const q = have(p); if (q) want.add(q); }
     if (outfit !== 'bare') { const q = have('out_' + outfit); if (q) want.add(q); }
     for (const e of ex) { const q = have('ex_' + e); if (q) want.add(q); }
@@ -44,27 +47,37 @@ export class ModelFigure {
     const b = { slim: [0.9, 1.02, 0.9], heavy: [1.32, 1.0, 1.28], small: [0.86, 0.82, 0.86], tall: [1.04, 1.12, 1.04] }[L.build] || [1, 1, 1];
     this.root.scale.set(...b);
     const inst = cloneSkinned(KIT); this.tilt.add(inst);
-    this.b = {}; const outlines = [];
+    this.b = {}; const outlines = [], drop = [];
     inst.traverse((o) => {
       if (o.isBone) this.b[o.name] = o;
       if (!o.isMesh) return;
       const [part, s] = o.name.split('__');
-      o.visible = want.has(part); if (!o.visible) return;
-      o.material = slot[s] || slot.cloth; o.castShadow = true; o.frustumCulled = false;
+      if (!want.has(part)) { drop.push(o); return; }
+      o.material = part === 'legs_boots' ? boots : part === 'face' && s === 'dark' ? faceLine : slot[s] || slot.cloth; o.castShadow = part !== 'face'; o.frustumCulled = false;
       if (o.isSkinnedMesh && part !== 'face') outlines.push(o);
     });
+    for (const o of drop) o.parent.remove(o);
     for (const o of outlines) { const ol = new THREE.SkinnedMesh(o.geometry, ink); ol.bind(o.skeleton, o.bindMatrix); ol.frustumCulled = false; o.parent.add(ol); ol.position.copy(o.position); ol.quaternion.copy(o.quaternion); ol.scale.copy(o.scale); }
-    this.rest = {}; for (const [k, bone] of Object.entries(this.b)) this.rest[k] = bone.position.clone();
+    for (const k of ['upperarm_l', 'upperarm_r']) if (this.b[k]) this.b[k].rotation.order = 'XZY';
+    if (L.gender === 'f' && this.b.chest && this.b.neck) { this.b.chest.scale.x = 0.9; this.b.neck.scale.x = 1 / 0.9; }
+    // the few things the kit has no part for, on the head and chest
+    const hb = this.b.head, cb = this.b.chest, put = (bone, geo, m, x, y, z, rx = 0, ry = 0, rz = 0) => { if (!bone) return; const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.castShadow = true; bone.add(o); return o; };
+    if (hero.melee === 'claw') for (const sd of [-1, 1]) put(hb, new THREE.ConeGeometry(0.04, 0.11, 4), L.hairStyle === 'hood' ? slot.cloth : slot.hair, sd * 0.065, 0.225, -0.01, 0, 0, -sd * 0.25);
+    if (hero.style === 'feather') { put(hb, new THREE.ConeGeometry(0.024, 0.09, 4), faceLine, 0, 0.07, 0.125, Math.PI / 2 + 0.3); for (let k = -2; k <= 2; k++) put(cb, new THREE.BoxGeometry(0.06, 0.32, 0.016), toon(0x16141c), k * 0.07, -0.02, -0.15, -0.3, 0, k * 0.16); }
+    if (ex.has('glasses')) for (const sd of [-1, 1]) put(hb, new THREE.TorusGeometry(0.027, 0.005, 4, 12), faceLine, sd * 0.04, 0.088, 0.1);
+    if (ex.has('facepaint')) for (const sd of [-1, 1]) put(hb, new THREE.BoxGeometry(0.009, 0.035, 0.006), slot.trim, sd * 0.058, 0.055, 0.086, 0, sd * 0.5, 0);
     // the weapon, in the hand as the code figure holds it
     const hi = new THREE.Color(L.weaponColor || L.trim || hero.colorHi), wp = hero.weapon, off = hero.offhand || 'none', two = ['twin', 'claw', 'claws', 'gauntlet', 'twinguns', 'tonfa', 'needles'].includes(wp);
-    const inHand = (bone, w) => { if (!bone) return; w.position.y = -0.07; bone.add(w); };
-    this.kind = wp;
+    const FIST = [1.12, 0.62, 1.3], openStyle = ['palm', 'caster', 'throw', 'claw'].includes(hero.melee);
+    const inHand = (bone, w) => { if (!bone) return; const k = new THREE.Group(); k.scale.set(1 / FIST[0], 1 / FIST[1], 1 / FIST[2]); k.position.y = -0.075; k.add(w); bone.add(k); };
+    this.kind = wp; this.held = { _r: !['none', 'bow', 'shield', 'kite'].includes(wp), _l: two || wp === 'bow' || (['dagger', 'gun', 'flask', 'lantern', 'book'].includes(off) && !two) };
     if (!['none', 'bow', 'shield', 'kite'].includes(wp)) { const w = weapon(wp, hi, fxc); inHand(this.b.hand_r, w); this.weapon = w; }
     if (two) inHand(this.b.hand_l, weapon(wp, hi, fxc));
     if (['dagger', 'gun', 'flask', 'lantern', 'book'].includes(off) && !two) inHand(this.b.hand_l, weapon(off, hi, fxc));
     if ((off === 'scabbard' || hero.melee === 'iai') && this.b.pelvis) { const sc = weapon('scabbard', hi, fxc); sc.position.set(0.17, 0.02, -0.1); sc.rotation.set(0.5, Math.PI, 0); this.b.pelvis.add(sc); }
     if ((wp === 'shield' || off === 'shield') && this.b.forearm_l) { const sd = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.05, 12), toon(0x8a909c)); sd.rotation.z = Math.PI / 2; sd.position.set(0.1, -0.12, 0); sd.castShadow = true; this.b.forearm_l.add(sd); }
     if (wp === 'bow' && this.b.hand_l) { const bw = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.02, 4, 14, Math.PI), toon(0x6a4a2c)); bw.rotation.set(0, Math.PI / 2, Math.PI / 2); inHand(this.b.hand_l, bw); }
+    for (const sfx of ['_l', '_r']) if (this.b['hand' + sfx] && (this.held[sfx] || !openStyle)) this.b['hand' + sfx].scale.set(...FIST);
     this.cur = {}; this.target = POSES.idle; this.rate = 14;
     this.bladed = ['blade', 'katana', 'great', 'greatsword', 'twin', 'spear', 'sickle', 'claw', 'claws', 'fan', 'shuriken', 'brush', 'hammer', 'club', 'ribbon', 'staff', 'scythe', 'axe', 'whip', 'chain', 'rapier', 'tonfa', 'nunchaku', 'bonesword', 'umbrella', 'wheel'].includes(wp);
     this.stance = STANCES[hero.stance] || POSES.idle;
@@ -82,7 +95,7 @@ export class ModelFigure {
     set(b.head, 0, s('head') * D, 0);
     for (const [key, sfx, m] of [['L', '_l', 1], ['R', '_r', -1]]) {
       const a0 = v('a' + key, 0), a1 = v('a' + key, 1), a2 = v('a' + key, 2), l0 = v('l' + key, 0), l1 = v('l' + key, 1), l2 = v('l' + key, 2);
-      set(b['upperarm' + sfx], -a0 * D, 0, m * a1 * D); set(b['forearm' + sfx], -a2 * D, 0, 0);
+      set(b['upperarm' + sfx], -a0 * D, -m * Math.min(15, Math.max(0, a2) * 0.14) * D, m * a1 * D); set(b['forearm' + sfx], -a2 * 0.86 * D, 0, 0);
       set(b['thigh' + sfx], -l0 * D, 0, m * l2 * D); set(b['shin' + sfx], l1 * D, 0, 0);
       set(b['foot' + sfx], Math.max(-0.9, Math.min(0.9, (l0 - l1) * D)), 0, 0);      // the sole stays near level
     }
