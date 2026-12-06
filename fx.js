@@ -327,6 +327,29 @@ const runeCache = new Map();
 // lessons from the tutorial digest (docs/sw3d_vfx_lessons.md): a dark copy under every bright shape so it reads on a bright
 // stage, and stretched triangles on every hit
 const under = (m, k = 1.08, o = 0.38) => { const d = new THREE.Mesh(m.geometry, new THREE.MeshBasicMaterial({ color: 0x0a0810, transparent: true, opacity: o, depthWrite: false, side: THREE.DoubleSide })); d.scale.setScalar(k); d.position.z = -0.02; d.renderOrder = 1; m.renderOrder = 3; m.add(d); return d; };
+const crackTex = [];
+// one shader for arcs that should look cut out of energy: the angle round the arc scrolls a noise, the outer edge is hot,
+// both ends taper, and uAge (0 to 1) raises a threshold that eats the shape away from its tail
+function erodeMat(color, inner, outer, mid, half) {
+  return new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false,
+    uniforms: { uColor: { value: new THREE.Color(color) }, uAge: { value: 0 }, uIn: { value: inner }, uOut: { value: outer }, uMid: { value: mid }, uHalf: { value: half }, uSeed: { value: Math.random() * 40 } },
+    vertexShader: 'varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `varying vec2 vP; uniform vec3 uColor; uniform float uAge, uIn, uOut, uMid, uHalf, uSeed;
+      float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
+      void main(){
+        float ang = atan(vP.y, vP.x), r = clamp((length(vP) - uIn) / (uOut - uIn), 0.0, 1.0), d = abs(ang - uMid) / uHalf;
+        float n = noise(vec2(ang * 5.0 - uAge * 7.0 + uSeed, r * 2.5)) * 0.65 + noise(vec2(ang * 13.0 + uSeed, r * 6.0 - uAge * 3.0)) * 0.35;
+        float shape = smoothstep(0.0, 0.5, r) * smoothstep(1.0, 0.94, r) * smoothstep(1.0, 0.45, d);
+        float cut = smoothstep(uAge * 1.25 - 0.15, uAge * 1.25 + 0.12, n * 0.7 + r * 0.45);
+        float a = shape * cut * (1.0 - uAge * uAge);
+        if (a < 0.01) discard;
+        vec3 c = mix(uColor, vec3(1.0), pow(r, 5.0) * 0.85) * (0.9 + 0.6 * pow(r, 3.0));
+        gl_FragColor = vec4(c, a);
+      }`,
+  });
+}
 const TRI = new THREE.BufferGeometry(); TRI.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, 0.35, 0, 0.5, 0.35, 0, 0, 1.6, 0], 3));
 const glowMat = (color, opacity = 1, mul = 1.25) => { const m = new THREE.MeshBasicMaterial({ color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }); m.color.multiplyScalar(mul); return m; };
 Object.assign(FX.prototype, {
@@ -350,14 +373,15 @@ Object.assign(FX.prototype, {
       this.add(0.16 + Math.random() * 0.08, (f) => { m.scale.set(0.16 * (1 - f) + 0.02, L * (0.45 + f), 1); m.material.opacity = 1 - f * f; }, () => { this.scene.remove(m); m.material.dispose(); });
     }
   },
-  // the visible arc of a swing: a crescent in the swing's plane, in front of the fighter
-  slash(at, yaw, radius, tilt, color, life = 0.16, arc = 2.6) {
-    const m = new THREE.Mesh(new THREE.RingGeometry(radius * 0.72, radius, 28, 1, -arc / 2, arc), glowMat(color, 0.9, 1.4));
+  // the visible arc of a swing: a crescent in the swing's plane, drawn with the eroding shader (hot leading edge, a tail
+  // that noise eats away as it ages) over a dark copy so it reads on a bright floor
+  slash(at, yaw, radius, tilt, color, life = 0.2, arc = 2.6) {
+    const m = new THREE.Mesh(new THREE.RingGeometry(radius * 0.5, radius, 36, 4, -arc / 2, arc), erodeMat(color, radius * 0.5, radius, 0, arc / 2));
     const holder = new THREE.Group(); holder.position.copy(at); holder.rotation.y = yaw; this.scene.add(holder);
     m.rotation.set(-Math.PI / 2, 0, Math.PI / 2);                    // flat, opening forward (+Z)
-    const dk = under(m, 1.06, 0.4);
+    const dk = under(m, 1.04, 0.3);
     const tip = new THREE.Group(); tip.rotation.z = tilt; tip.add(m); holder.add(tip);
-    this.add(life, (f) => { m.material.opacity = (1 - f) ** 1.5; dk.material.opacity = 0.4 * (1 - f); m.rotation.z = Math.PI / 2 - (f - 0.5) * 1.2; m.scale.setScalar(0.9 + f * 0.25); }, () => { this.scene.remove(holder); m.geometry.dispose(); m.material.dispose(); });
+    this.add(life, (f) => { m.material.uniforms.uAge.value = f; dk.material.opacity = 0.3 * (1 - f) ** 2; m.rotation.z = Math.PI / 2 - (f - 0.5) * 1.4; m.scale.setScalar(0.9 + f * 0.25); }, () => { this.scene.remove(holder); m.geometry.dispose(); m.material.dispose(); });
   },
   orb(color, r = 0.35) {                                             // a glowing ball to move about: returns the mesh
     const g = new THREE.Group();
@@ -385,9 +409,29 @@ Object.assign(FX.prototype, {
     const keep = this.runeTex[0]; this.runeTex[0] = runeCache.get(key);
     const o = this.rune(at, radius, 0, life, normal, spin); this.runeTex[0] = keep; return o;
   },
-  crescent(color, width = 4, height = 1.6) {                         // a travelling wave: returns a mesh facing +Z to move about
-    const m = new THREE.Mesh(new THREE.RingGeometry(width * 0.455, width * 0.5, 24, 1, Math.PI * 0.15, Math.PI * 0.7), glowMat(color, 0.8, 1.15));     // thin and not over-bright: a thick one bloomed into a white arch
-    under(m, 1.05, 0.3); m.scale.y = height / (width * 0.5); const g = new THREE.Group(); m.position.y = -width * 0.2 * m.scale.y; g.add(m); this.scene.add(g); return g;
+  crescent(color, width = 4, height = 1.6) {                         // a travelling wave: returns a group facing +Z; call group.userData.age(0..1) as it flies
+    const R = width * 0.5, m = new THREE.Mesh(new THREE.RingGeometry(R * 0.78, R, 32, 4, Math.PI * 0.12, Math.PI * 0.76), erodeMat(color, R * 0.78, R, Math.PI / 2, Math.PI * 0.38));
+    const dk = under(m, 1.04, 0.28); m.scale.y = height / R; const g = new THREE.Group(); m.position.y = -width * 0.2 * m.scale.y; g.add(m); this.scene.add(g);
+    g.userData.age = (f) => { m.material.uniforms.uAge.value = f * 0.85; dk.material.opacity = 0.28 * (1 - f); };
+    return g;
+  },
+  // cracks left in the floor where something heavy landed: they stay a while
+  crack(at, radius = 3, life = 14) {
+    if (!crackTex.length) for (let v = 0; v < 3; v++) {
+      const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.strokeStyle = '#0c0a08'; x.lineCap = 'round';
+      for (let k = 0; k < 11; k++) { let a = k / 11 * 6.283 + rnd(0.25), px = 128, py = 128, w = 5; x.beginPath(); x.moveTo(px, py); for (let st = 0; st < 7; st++) { a += rnd(0.5); px += Math.cos(a) * 17; py += Math.sin(a) * 17; x.lineWidth = w; x.lineTo(px, py); x.stroke(); x.beginPath(); x.moveTo(px, py); w *= 0.78; if (st === 3 && k % 2) { const b = a + 0.9; x.lineWidth = w * 0.7; x.lineTo(px + Math.cos(b) * 26, py + Math.sin(b) * 26); x.stroke(); x.beginPath(); x.moveTo(px, py); } } }
+      x.fillStyle = '#0c0a08'; x.beginPath(); x.arc(128, 128, 9, 0, 7); x.fill(); crackTex.push(new THREE.CanvasTexture(c));
+    }
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(radius * 2, radius * 2), new THREE.MeshBasicMaterial({ map: crackTex[Math.random() * 3 | 0], transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6 }));
+    m.rotation.set(-Math.PI / 2, 0, Math.random() * 6.28); m.position.copy(at).setY(0.03); this.scene.add(m);
+    this.add(life, (f) => { m.material.opacity = f < 0.04 ? f / 0.04 : f > 0.8 ? (1 - f) / 0.2 : 1; }, () => { this.scene.remove(m); m.geometry.dispose(); m.material.dispose(); });
+  },
+  // a plain mark on the floor (a ring and a fainter one inside): where a strike will land, the edge of a zone
+  mark(at, radius, color, life = 1, normal = new THREE.Vector3(0, 1, 0)) {
+    const g = new THREE.Group(), a = new THREE.Mesh(new THREE.RingGeometry(0.955, 1, 64), glowMat(color, 0.8, 1.1)), b = new THREE.Mesh(new THREE.RingGeometry(0.6, 0.615, 48), glowMat(color, 0.35, 1.0)), d = new THREE.Mesh(new THREE.CircleGeometry(1, 40), glowMat(color, 0.06, 1.0));
+    g.add(a, b, d); g.position.copy(at); g.lookAt(at.clone().add(normal)); g.scale.setScalar(radius); this.scene.add(g);
+    const o = this.add(life, (f) => { const k = Math.min(1, f * 8) * (f > 0.85 ? (1 - f) / 0.15 : 1); a.material.opacity = 0.8 * k; b.material.opacity = 0.35 * k * (0.7 + 0.3 * Math.sin(f * 50)); d.material.opacity = 0.06 * k; b.scale.setScalar(0.8 + 0.5 * ((f * 3) % 1)); }, () => { this.scene.remove(g); });
+    o.mesh = g; return o;
   },
   line(a, b, color, width = 0.12, life = 0.3) {                      // a rope, a thread, a pull
     const P = []; for (let i = 0; i <= 12; i++) P.push(a.clone().lerp(b, i / 12));

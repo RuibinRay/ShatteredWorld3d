@@ -10,7 +10,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import RAPIER from 'rapier';
 import { FX } from './fx.js';
-import { Figure, POSES, blend } from './figure.js';
+import { Figure, POSES, MOVES, blend } from './figure.js';
 import { castSkill } from './skills.js';
 
 await RAPIER.init();
@@ -223,7 +223,8 @@ class Fighter {
   dist(o) { return this.pos.distanceTo(o.pos); }
   dirTo(p) { const d = V(p.x - this.pos.x, 0, p.z - this.pos.z); return d.lengthSq() < 1e-4 ? V(Math.sin(this.yaw), 0, Math.cos(this.yaw)) : d.normalize(); }
   face(p) { const d = this.dirTo(p); this.yaw = Math.atan2(d.x, d.z); }
-  lock(sec, pose) { this.state = 'cast'; this.lockT = sec; this.atk = null; this.fig.setPose(pose, 24); }      // castId is raised by whoever starts the cast (castSkill), so timers made before or after the lock agree
+  lock(sec, pose) { this.state = 'cast'; this.lockT = sec; this.atk = null; if (MOVES[pose]) this.anim = { keys: MOVES[pose], t: 0, i: -1 }; else { this.anim = null; this.fig.setPose(pose, 24); } }      // castId is raised by whoever starts the cast (castSkill), so timers made before or after the lock agree
+  pose(p, rate = 30) { this.anim = null; this.fig.setPose(p, rate); }               // a skill takes the body over mid-move
   casting(id) { return this.state === 'cast' && (id === undefined || id === this.castId); }
   guarding() { return this.state === 'guard'; }
   launch(v) { this.vel.copy(v); this.onGround = false; this.state = this.alive ? 'air' : 'dead'; }
@@ -310,6 +311,8 @@ class Fighter {
       if ((a.hitDone && next && fr >= d.hitEnd + 1) || fr >= d.dur) { if (next) this.startAttack('combo', a.i + 1); else { this.atk = null; this.state = this.onGround ? 'move' : 'jump'; } }
       }
     }
+    if (this.state === 'cast' && this.anim) { const a = this.anim; a.t += dt; while (a.i + 1 < a.keys.length && a.keys[a.i + 1][0] <= a.t) { a.i++; this.fig.setPose(a.keys[a.i][1], a.keys[a.i][2]); } }
+    else if (this.anim) { this.anim = null; this.fig.unspin(); }
     if (this.state === 'guard') { this.guardT += dt; this.face(f.pos); }
     if (this.state === 'charge') { this.en = Math.min(this.enMax, this.en + 85 * dt); if (Math.random() < 0.6) fx.trail(this.pos.clone().add(V((Math.random() - 0.5) * 1.6, 0.1, (Math.random() - 0.5) * 1.6)), this.hero.fx, 0.5, 0.5); }
     // moving
@@ -528,7 +531,7 @@ window.__sw = {
   g, HEROES, start: startMatch,
   advance(sec, fight = true) { window.__manual = true; if (fight && g.phase === 'intro') { g.introT = 0; g.phase = 'fight'; } const n = Math.round(sec * 60); for (let i = 0; i < n; i++) { tick(1 / 60 * g.timeScale); cameraStep(1 / 60); } composer.render(); hud(); return n; },
   // a still of one skill: the hero casts it at a standing dummy 7 m away and the picture is taken `at` seconds in
-  async still(id, slot, at = 0.6, name) { startMatch(id, id === 'brakk' ? 'kael' : 'brakk', { dummy: true }); this.advance(0.3); const A = g.P[0]; A.en = 300; A.pos.set(-3.5, 0, 0); g.P[1].pos.set(3.5, 0, 0); this.advance(0.1); if (slot === 'j') { for (let k = 0; k < 4; k++) { this.tap('KeyJ'); this.advance(0.16); } } else A.trySkill(slot); this.advance(at); return this.save(name || id + '_' + slot); },
+  async still(id, slot, at = 0.6, name, close = false) { startMatch(id, id === 'brakk' ? 'kael' : 'brakk', { dummy: true }); this.advance(0.3); const A = g.P[0]; A.en = 300; A.pos.set(-3.5, 0, 0); g.P[1].pos.set(3.5, 0, 0); this.advance(0.1); if (slot === 'j') { for (let k = 0; k < 4; k++) { this.tap('KeyJ'); this.advance(0.16); } } else A.trySkill(slot); this.advance(at); if (close) { const f = V(Math.sin(A.yaw), 0, Math.cos(A.yaw)); camera.fov = 40; camera.updateProjectionMatrix(); camera.position.copy(A.pos).addScaledVector(f, 3.0).add(V(f.z * 2.6, 1.5, -f.x * 2.6)); camera.lookAt(A.pos.clone().setY(A.pos.y + 1.0)); composer.render(); } return this.save(name || id + '_' + slot); },
   // heroes standing in a row, close up: to judge the figures
   async lineup(ids, name = 'lineup', pose = 'idle') {
     window.__manual = true; showSelect(); $('select').style.display = 'none'; const figs = ids.map((id, i) => { const f = new Figure(HEROES[id]); f.root.position.set((i - (ids.length - 1) / 2) * 1.15, 0, 0); f.snap(pose); scene.add(f.root); return f; });

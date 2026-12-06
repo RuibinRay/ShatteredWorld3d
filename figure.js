@@ -38,10 +38,10 @@ export const POSES = {
   brace:  { hy: -0.1, twist: 40, bend: 8, aL: [70, -10, 120], aR: [10, 20, 60], lL: [26, 30, 8], lR: [-26, 26, 8] },
   win:    { head: 10, aR: [176, 10, 8], aL: [10, 20, 30], lL: [4, 6, 8], lR: [-4, 6, 8] },
   // attacks: wind-up (w) then strike (s); the game blends w -> s up to the hit frame and holds s after
-  a1w: { twist: 38, bend: 8, aR: [-30, 30, 110], aL: [60, 14, 100], lL: [26, 30, 8], lR: [-22, 24, 8] },
-  a1s: { twist: -42, bend: 12, hy: -0.06, aR: [92, 0, 4], aL: [20, 20, 110], lL: [-16, 22, 8], lR: [36, 34, 8] },
-  a2w: { twist: -38, bend: 8, aL: [-30, 30, 110], aR: [60, 14, 100], lL: [-20, 24, 8], lR: [28, 30, 8] },
-  a2s: { twist: 42, bend: 12, hy: -0.06, aL: [92, 0, 4], aR: [20, 20, 110], lL: [38, 34, 8], lR: [-18, 22, 8] },
+  a1w: { twist: 56, bend: 8, aR: [-30, 30, 110], aL: [60, 14, 100], lL: [26, 30, 8], lR: [-22, 24, 8] },
+  a1s: { twist: -58, bend: 14, hy: -0.1, aR: [92, 0, 4], aL: [20, 20, 110], lL: [-16, 22, 8], lR: [36, 34, 8] },
+  a2w: { twist: -56, bend: 8, aL: [-30, 30, 110], aR: [60, 14, 100], lL: [-20, 24, 8], lR: [28, 30, 8] },
+  a2s: { twist: 58, bend: 14, hy: -0.1, aL: [92, 0, 4], aR: [20, 20, 110], lL: [38, 34, 8], lR: [-18, 22, 8] },
   a3w: { twist: 30, bend: -6, aL: [40, 30, 90], aR: [20, 40, 90], lL: [10, 20, 8], lR: [-40, 100, 4] },
   a3s: { twist: -30, bend: -16, hy: 0.02, aL: [20, 50, 60], aR: [-20, 50, 50], lL: [-6, 14, 8], lR: [100, 4, 4] },
   a4w: { hy: 0.06, bend: -18, twist: 20, aR: [176, 10, 30], aL: [170, 10, 30], lL: [8, 14, 10], lR: [-10, 16, 10] },
@@ -56,6 +56,31 @@ export const POSES = {
   sws: { hy: -0.42, bend: 16, twist: -50, aL: [10, 60, 40], aR: [-30, 50, 30], lL: [80, 130, 0], lR: [86, 4, 34] },
   dvw: { bend: -10, aL: [-30, 50, 30], aR: [-30, 50, 30], lL: [50, 110, 6], lR: [50, 110, 6] },                                 // a diving kick
   dvs: { bend: -26, pitch: 24, aL: [-50, 40, 10], aR: [-50, 40, 10], lL: [40, 120, 6], lR: [64, 2, 0] },
+  // skills are cast with the body, not with a circle on the floor: a wind-up (w) and a release (s) for each kind.
+  // Proportions from measuring Unreal's template moveset (docs/sw3d_moves.md): the chest sweeps about 120 degrees between
+  // wind-up and release, the hips drop 6 to 13 cm on a blow and 30 to 40 on a heavy one, and the wind-up is a third of the move.
+  thw: { hy: -0.08, twist: 62, bend: -8, aR: [-70, 44, 105], aL: [78, 6, 20], lL: [34, 30, 8], lR: [-32, 34, 8] },                   // throw: arm cocked, lead hand at the target
+  ths: { hy: -0.14, twist: -58, bend: 24, aR: [84, -12, 4], aL: [-34, 30, 70], lL: [-22, 26, 8], lR: [44, 44, 8] },
+  coil: { hy: -0.32, bend: 38, aL: [-44, 20, 95], aR: [-44, 20, 95], lL: [54, 95, 10], lR: [-20, 84, 10] },                          // before a rush
+  pmw: { hy: -0.16, twist: 58, bend: 6, aR: [-34, 18, 124], aL: [10, -36, 118], lL: [32, 36, 8], lR: [-28, 32, 8] },                  // both hands drawn to the hip
+  pms: { hy: -0.18, twist: -32, bend: 16, aR: [88, -8, 4], aL: [88, -8, 4], lL: [-24, 28, 8], lR: [46, 46, 8] },                      // and thrust
+  slw: { hy: 0.04, bend: -14, twist: 24, aR: [176, 8, 8], aL: [24, 30, 44], lL: [10, 12, 10], lR: [-10, 12, 10] },                    // an arm to the sky
+  sls: { hy: -0.2, bend: 34, twist: -36, aR: [38, -12, 6], aL: [-26, 40, 56], lL: [34, 54, 10], lR: [-32, 44, 10] },                  // and chopped down
+  gdw: { hy: 0.06, bend: -12, twist: 30, aR: [172, 10, 44], aL: [44, 30, 84], lR: [74, 104, 6], lL: [0, 8, 8] },                      // fist and knee up
+  gds: { hy: -0.44, bend: 48, twist: -24, aR: [52, -6, 8], aL: [-32, 42, 74], lL: [84, 124, 10], lR: [-22, 104, 10] },                // fist to the floor
+  rhw: { yaw: -70, twist: 50, hy: -0.08, aL: [44, 30, 92], aR: [24, 40, 92], lL: [10, 22, 8], lR: [-34, 84, 4] },                     // roundhouse: turn away
+  rhs: { yaw: 190, twist: -36, bend: -16, lean: -14, aL: [10, 62, 40], aR: [-24, 62, 40], lR: [96, 4, 22], lL: [-6, 16, 8] },         // spin through, leg out
+  rhe: { yaw: 360, hy: -0.06, twist: 28, bend: 6, aL: [55, 12, 100], aR: [30, 14, 115], lL: [24, 28, 8], lR: [-20, 24, 8] },
+  bmw: { hy: -0.2, twist: 60, bend: 10, aR: [-14, 10, 112], aL: [28, -34, 112], lL: [36, 42, 12], lR: [-32, 38, 12] },                // gather at the hip
+  exw: { hy: -0.32, bend: 42, aL: [62, -22, 132], aR: [62, -22, 132], lL: [42, 84, 14], lR: [-10, 84, 14] },                          // curl in
+  exs: { hy: 0.05, bend: -24, head: 0, aL: [8, 98, 8], aR: [8, 98, 8], lL: [10, 14, 24], lR: [-10, 14, 24] },                         // and burst open
+  smw: { hy: -0.08, twist: 46, aR: [64, -54, 104], aL: [10, 22, 44], lL: [26, 28, 8], lR: [-22, 26, 8] },                             // arm across the chest
+  sms: { hy: -0.05, twist: -34, aR: [74, 62, 4], aL: [-12, 30, 54], lL: [-12, 18, 10], lR: [24, 24, 10] },                            // swept out: go
+  grw: { hy: -0.05, twist: -22, aR: [92, 10, 2], aL: [12, 24, 64], lL: [-14, 18, 8], lR: [22, 24, 8] },                               // reach
+  grs: { hy: -0.12, twist: 34, bend: 8, aR: [54, 22, 124], aL: [12, 24, 64], lL: [24, 30, 8], lR: [-22, 28, 8] },                     // clench and pull
+  pls: { hy: -0.12, twist: 64, bend: -10, aR: [-24, 30, 104], aL: [72, 0, 16], lL: [30, 30, 8], lR: [-30, 34, 8] },                   // yank
+  flex: { hy: 0.03, bend: -16, head: 0, aL: [22, 82, 112], aR: [22, 82, 112], lL: [6, 10, 22], lR: [-6, 10, 22] },
+  ult3: { hy: -0.06, twist: -34, bend: 4, aR: [92, 0, 0], aL: [-32, 30, 84], lL: [-18, 20, 10], lR: [30, 30, 10] },                   // point at them
   upw: { hy: -0.24, bend: 26, twist: 30, aR: [-20, 20, 100], aL: [50, 10, 100], lL: [30, 60, 10], lR: [-20, 60, 10] },   // launcher
   ups: { hy: 0.12, bend: -14, twist: -30, aR: [170, 4, 16], aL: [-20, 30, 40], lL: [-10, 10, 8], lR: [30, 50, 8] },
 };
@@ -182,7 +207,7 @@ export class Figure {
   _apply(p, k) {
     const c = this.cur, ch = (key, i, v) => { const id = key + i; c[id] = (c[id] ?? v) + (v - (c[id] ?? v)) * k; return c[id]; };
     const s = (key, d = 0) => ch(key, '', p[key] ?? d), v = (key, i) => ch(key, i, (p[key] || [0, 0, 0])[i] || 0);
-    this.tilt.position.y = s('hy'); this.tilt.rotation.x = s('pitch') * D;
+    this.tilt.position.y = s('hy'); this.tilt.rotation.set(s('pitch') * D, s('yaw') * D, s('lean') * D);
     this.spine.rotation.set(s('bend') * D, s('twist') * D, 0);
     this.head.rotation.set(0, s('head') * D, 0);
     for (const [side, key, m] of [[this.L, 'L', 1], [this.R, 'R', -1]]) {
@@ -192,7 +217,28 @@ export class Figure {
       side.kn.rotation.set(v('l' + key, 1) * D, 0, 0);
     }
   }
+  unspin() { if ((this.cur.yaw || 0) > 180) this.cur.yaw -= 360; }                // after a full turn, do not turn back
   hand(right = true) { return (right ? this.R : this.L).hand.getWorldPosition(new THREE.Vector3()); }
   tint(color, amount) { this.root.traverse((o) => { if (o.isMesh && o.material.emissive) { o.material = o.userData.m0 || (o.userData.m0 = o.material); if (amount > 0) { o.material = o.userData.m1 || (o.userData.m1 = o.material.clone()); o.material.emissive.set(color); o.material.emissiveIntensity = amount; } } }); }
 }
+// a move: [time in seconds, pose, how fast the body goes to it]. The game plays one while a skill is cast.
+export const MOVES = {
+  m_shot: [[0, 'thw', 26], [0.11, 'ths', 44], [0.3, 'idle', 10]],
+  m_airshot: [[0, 'thw', 34], [0.07, 'ths', 44]],
+  m_rush: [[0, 'coil', 34], [0.07, 'dash', 44]],
+  m_palm: [[0, 'pmw', 36], [0.1, 'pms', 54]],
+  m_dive: [[0, 'dvw', 30], [0.05, 'dvs', 40]],
+  m_strike: [[0, 'slw', 22], [0.36, 'sls', 46]],
+  m_pillar: [[0, 'gdw', 28], [0.12, 'gds', 52]],
+  m_wave: [[0, 'rhw', 30], [0.12, 'rhs', 22], [0.36, 'rhe', 26]],
+  m_slashwave: [[0, 's3w', 32], [0.12, 's3s', 54]],
+  m_beam: [[0, 'bmw', 22], [0.18, 'pms', 54]],
+  m_area: [[0, 'exw', 26], [0.18, 'exs', 54]],
+  m_field: [[0, 'gdw', 28], [0.14, 'gds', 46], [0.32, 'flex', 14]],
+  m_summon: [[0, 'smw', 28], [0.1, 'sms', 44]],
+  m_hold: [[0, 'grw', 26], [0.34, 'grs', 54]],
+  m_pull: [[0, 'thw', 32], [0.13, 'ths', 46], [0.33, 'pls', 44]],
+  m_buff: [[0, 'exw', 20], [0.2, 'flex', 44]],
+  m_ult: [[0, 'exw', 12], [0.5, 'flex', 12], [0.95, 'ult3', 30], [1.25, 'slw', 12], [3.5, 'sls', 40]],
+};
 export const blend = (a, b, k) => { const o = {}; for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) { const x = a[key] ?? (Array.isArray(b[key]) ? [0, 0, 0] : 0), y = b[key] ?? (Array.isArray(a[key]) ? [0, 0, 0] : 0); o[key] = Array.isArray(x) ? x.map((v, i) => v + ((y[i] || 0) - v) * k) : x + (y - x) * k; } return o; };
