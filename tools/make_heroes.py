@@ -51,6 +51,10 @@ KINDS_FILE = os.path.join(SW3D, "data", "kinds.json")          # every attack sk
 READ = json.load(open(KINDS_FILE, encoding="utf-8")) if os.path.exists(KINDS_FILE) else {}
 LOOKS_FILE = os.path.join(SW3D, "data", "looks.json")          # how each hero is built, each skill's shape and each ultimate's theme (2026-12-04, from the 2D source)
 LOOKS = json.load(open(LOOKS_FILE, encoding="utf-8")) if os.path.exists(LOOKS_FILE) else {}
+def _opt(name):
+    p = os.path.join(SW3D, "data", name)
+    return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
+STYLE_IN, COLS = _opt("style.json"), _opt("skillcolors.json")       # weapons and melee styles from the roster art; per-skill colours
 
 
 def kind_of(aid, slot, desc):
@@ -121,10 +125,35 @@ for hid in d["heroOrder"]:
         e = lk.get("skills", {}).get(sk["id"])
         if e:
             sk["shape"] = e["shape"]; sk["scale"] = e.get("scale", 1)
+    sty, sc = STYLE_IN.get(hid, {}), COLS.get(hid, {})                 # round 4: weapon, way of fighting, and skills with their own element's colours
+    look = dict(lk.get("look") or {}); look.update(sty.get("look") or {})
+    if sty.get("weaponColor"):
+        look["weaponColor"] = sty["weaponColor"]
+    ult = dict(lk.get("ult") or {})
+    for sl, sk in skills.items():
+        e = (sc.get("skills") or {}).get(sk["id"])
+        if e:
+            sk["col"] = e["col"]
+            if e.get("shape"):
+                sk["shape"] = e["shape"]
+    if sc.get("ult"):
+        for k2 in ("theme", "shape"):
+            if sc["ult"].get(k2):
+                ult[k2] = sc["ult"][k2]
+        if sc["ult"].get("col") and "ult" in skills:
+            skills["ult"]["col"] = sc["ult"]["col"]
+    extra = {k2: sty[k2] for k2 in ("offhand", "melee", "meleeShape", "stance", "finisher") if sty.get(k2)}
+    if sc.get("aura"):
+        extra["aura"] = sc["aura"]
+    if sc.get("melee"):
+        extra["meleeCol"] = sc["melee"].get("col")
+        if sc["melee"].get("shape"):
+            extra["meleeShape"] = sc["melee"]["shape"]
     heroes.append({
-        "look": lk.get("look"), "ult": lk.get("ult"),
+        **extra,
+        "look": look or None, "ult": ult or None,
         "id": hid, "name": h["name"], "title": h.get("title", ""), "element": h.get("element", ""), "energy": h.get("energy", "Energy"),
-        "color": h["color"], "colorHi": h["colorHi"], "style": BY_HERO.get(hid, ""), "fx": st["c"], "weapon": weapon_of(h), "tune": TUNE.get(hid, 1),
+        "color": h["color"], "colorHi": h["colorHi"], "style": BY_HERO.get(hid, ""), "fx": st["c"], "weapon": sty.get("weapon") or weapon_of(h), "tune": TUNE.get(hid, 1),
         "combo": [{k: a[k] for k in ("dur", "hitAt", "hitEnd", "box", "dmg", "kx", "ky", "stun", "heavy", "down") if k in a} for a in combo],
         "skills": skills,
     })

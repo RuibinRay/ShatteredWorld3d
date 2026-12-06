@@ -69,6 +69,7 @@ export class Particles {
     A.aCol0.array.set(c0, i * 4); A.aCol1.array.set(c1, i * 4); A.aSize.array.set(size, i * 2);
     this.dirty = true;
   }
+  reset() { const a = this.attr.aTime; for (let i = 0; i < this.max; i++) a.array[i * 4] = -1e9; a.needsUpdate = true; }      // every particle gone at once
   update(dt, camera) {
     this.time += dt;
     this.mat.uniforms.uTime.value = this.time;
@@ -402,7 +403,7 @@ Object.assign(FX.prototype, {
     const core = mk(width * 0.16, 0.9), halo = mk(width * 0.8, 0.2); core.material.color.set(0xffffff).multiplyScalar(1.3);      // a thick white core washed the whole frame out
     this.add(life, (f) => { const k = f < 0.15 ? f / 0.15 : 1 - (f - 0.15) / 0.85; core.scale.set(k, 1, k); halo.scale.set(0.6 + k * 0.6, 1, 0.6 + k * 0.6); halo.material.opacity = 0.2 * k; }, () => { this.scene.remove(core, halo); });
   },
-  clear() { for (const o of this.live) { try { o.done && o.done(); } catch (e) { /* already gone */ } } this.live = []; this.shake = 0; },     // between rounds: take every effect off the stage
+  clear() { for (const o of this.live) { try { o.done && o.done(); } catch (e) { /* already gone */ } } this.live = []; this.shake = 0; for (const p of [this.glow, this.sparks, this.smoke]) p.reset(); },     // between rounds: take every effect off the stage
   runeIn(at, radius, color, life = 1.5, spin = 1, normal = new THREE.Vector3(0, 1, 0)) {      // a rune circle in any colour
     const key = String(color);
     if (!runeCache.has(key)) runeCache.set(key, runeTexture(7 + runeCache.size * 13, typeof color === 'string' ? color : '#' + new THREE.Color(color).getHexString()));

@@ -1,0 +1,3721 @@
+{
+ "kael": {
+  "name": "Kael",
+  "title": "The Kid from the Trash",
+  "element": "Lightning",
+  "weapon": "none",
+  "look": {
+   "skin": "#9a6240",
+   "hair": "#eef0f6",
+   "hairStyle": "spiky",
+   "outfit": "vest",
+   "build": "slim",
+   "gender": "m",
+   "extras": [
+    "headband",
+    "scarf",
+    "bandages",
+    "belt"
+   ],
+   "cloth": "#3b4a6b",
+   "trim": "#d83a3a",
+   "dark": "#2b2f3a"
+  },
+  "ult": {
+   "theme": "storm",
+   "shape": "bolt",
+   "note": "Thunderheads roll in; the storm-eye opens and throws a heavy bolt at everyone."
+  },
+  "skills": {
+   "u": {
+    "name": "Spark Dart",
+    "kind": "shot",
+    "shape": "dart",
+    "desc": "Throw a charged dart. Works in mid-air."
+   },
+   "su": {
+    "name": "Thunder Totem",
+    "kind": "field",
+    "shape": "lantern",
+    "desc": "Plant a totem that zaps nearby enemies for 8 s."
+   },
+   "i": {
+    "name": "Breaker Rush",
+    "kind": "rush",
+    "shape": "bolt",
+    "desc": "Lightning shoulder-rush. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Rising Storm",
+    "kind": "rise",
+    "shape": "bolt",
+    "desc": "A rising lightning uppercut: four hits that carry enemies into the air with you. Follow it with an air combo."
+   },
+   "ult": {
+    "name": "Skyfall",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: lightning hammers every enemy on screen. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "nyra": {
+  "name": "Nyra",
+  "title": "Subject 31",
+  "element": "Ice blade",
+  "weapon": "blade",
+  "look": {
+   "skin": "#f0c8a8",
+   "hair": "#2c3a7a",
+   "hairStyle": "braid",
+   "outfit": "suit",
+   "build": "slim",
+   "gender": "f",
+   "extras": [
+    "belt"
+   ],
+   "cloth": "#d8dde6",
+   "trim": "#d9b45a",
+   "dark": "#b9c0ce"
+  },
+  "ult": {
+   "theme": "slashes",
+   "shape": "blade",
+   "note": "A frozen music staff crosses the arena; one ice-blade cut shatters it."
+  },
+  "skills": {
+   "u": {
+    "name": "Pulse Burst",
+    "kind": "area",
+    "shape": "iceshard",
+    "desc": "Short-range blast of Resonance. Hurts Husks."
+   },
+   "i": {
+    "name": "Shatterline",
+    "kind": "wave",
+    "shape": "iceshard",
+    "desc": "A cut that races along the ground. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Stilled Verse",
+    "kind": "beam",
+    "shape": "wave",
+    "desc": "Three breaths of winter, each reaching further than the last. The third freezes everything it touches solid."
+   },
+   "wo": {
+    "name": "Frost Bloom",
+    "kind": "pillar",
+    "shape": "crystal",
+    "desc": "Ice blooms out of the floor on both sides of her, ring after ring, and freezes whoever it catches."
+   },
+   "ult": {
+    "name": "Last Verse",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: one cut across the whole screen. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "fenn": {
+  "name": "Fenn",
+  "title": "The Storm Hound",
+  "element": "Thunder",
+  "weapon": "claw",
+  "look": {
+   "skin": "#3a3048",
+   "hair": "#8a8f9c",
+   "hairStyle": "hood",
+   "outfit": "armor",
+   "build": "slim",
+   "gender": "m",
+   "extras": [
+    "gloves",
+    "belt"
+   ],
+   "cloth": "#202a68",
+   "trim": "#a78bfa",
+   "dark": "#151c48"
+  },
+  "ult": {
+   "theme": "swarm",
+   "shape": "wolf",
+   "note": "A storm-eye opens in the sky and the lightning wolf pack runs everyone down."
+  },
+  "skills": {
+   "u": {
+    "name": "Chain Bolt",
+    "kind": "shot",
+    "shape": "bolt",
+    "desc": "Lightning that leaps between up to three enemies."
+   },
+   "su": {
+    "name": "Thunderclap",
+    "kind": "area",
+    "shape": "bolt",
+    "desc": "A shockwave around you that paralyses everything it hits."
+   },
+   "i": {
+    "name": "Thunder Wolf",
+    "kind": "summon",
+    "shape": "wolf",
+    "desc": "Summon a wolf of lightning that hunts enemies down. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Hound's Leap",
+    "kind": "rise",
+    "shape": "wolf",
+    "desc": "Leap in a long arc and come down like a thunderclap. Everything near the landing is thrown into the air."
+   },
+   "ult": {
+    "name": "Pack Howl",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: the pack strikes every enemy on screen. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "isolde": {
+  "name": "Isolde",
+  "title": "The Winter Falconer",
+  "element": "Ice",
+  "weapon": "blade",
+  "look": {
+   "skin": "#f4dcd0",
+   "hair": "#e6f4ff",
+   "hairStyle": "long",
+   "outfit": "coat",
+   "build": "slim",
+   "gender": "f",
+   "extras": [
+    "belt"
+   ],
+   "cloth": "#3e6ea8",
+   "trim": "#e6fbff",
+   "dark": "#27456e"
+  },
+  "ult": {
+   "theme": "freeze",
+   "shape": "bird",
+   "note": "Her ice falcon spreads its wings over the arena; everything freezes, then shatters."
+  },
+  "skills": {
+   "u": {
+    "name": "Ice Shards",
+    "kind": "shot",
+    "shape": "iceshard",
+    "desc": "A fan of three shards that chill what they hit. Hold W to aim up."
+   },
+   "su": {
+    "name": "Frost Nova",
+    "kind": "area",
+    "shape": "iceshard",
+    "desc": "Freeze every enemy around you solid."
+   },
+   "i": {
+    "name": "Ice Bird",
+    "kind": "summon",
+    "shape": "bird",
+    "desc": "A bird of ice that seeks out up to four enemies and freezes them. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Eyrie Spire",
+    "kind": "pillar",
+    "shape": "iceshard",
+    "desc": "A spire of ice bursts up under the nearest enemy and throws it skyward, frozen."
+   },
+   "ult": {
+    "name": "Absolute Zero",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: the whole screen freezes and shatters. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "brakk": {
+  "name": "Brakk",
+  "title": "The Mountain That Walks",
+  "element": "Earth",
+  "weapon": "club",
+  "look": {
+   "skin": "#5a3a28",
+   "hair": "#2a1a12",
+   "hairStyle": "bald",
+   "outfit": "armor",
+   "build": "heavy",
+   "gender": "m",
+   "extras": [
+    "gloves",
+    "shoulderpads",
+    "belt"
+   ],
+   "cloth": "#6e6a62",
+   "trim": "#c8a05a",
+   "dark": "#3a3530"
+  },
+  "ult": {
+   "theme": "quake",
+   "shape": "boulder",
+   "note": "Cracks cross the arena, ground erupts; a giant stone dragon bites down."
+  },
+  "skills": {
+   "u": {
+    "name": "Boulder Toss",
+    "kind": "shot",
+    "shape": "boulder",
+    "desc": "Lob a boulder in an arc. Knocks enemies flat. Hold W for a high lob."
+   },
+   "su": {
+    "name": "Quake",
+    "kind": "area",
+    "shape": "boulder",
+    "desc": "Stomp: shockwaves run both ways along the ground and launch enemies."
+   },
+   "i": {
+    "name": "Earth Dragon",
+    "kind": "summon",
+    "shape": "serpent",
+    "desc": "A stone dragon erupts and ploughs forward, hitting again and again. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Warden's Wall",
+    "kind": "wave",
+    "shape": "boulder",
+    "desc": "A slab of bedrock rises and ploughs forward, shoving everything ahead of it. Four hits. Smashes cracked walls."
+   },
+   "ult": {
+    "name": "World Breaker",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: the ground erupts under every enemy on screen. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "pyra": {
+  "name": "Pyra",
+  "title": "The Girl Who Burned the Lab",
+  "element": "Fire",
+  "weapon": "none",
+  "look": {
+   "skin": "#f0c090",
+   "hair": "#ff7043",
+   "hairStyle": "ponytail",
+   "outfit": "jacket",
+   "build": "slim",
+   "gender": "f",
+   "extras": [
+    "bandages",
+    "belt"
+   ],
+   "cloth": "#4a1f2a",
+   "trim": "#ffd24a",
+   "dark": "#2a1a22"
+  },
+  "ult": {
+   "theme": "meteor",
+   "shape": "bird",
+   "note": "A phoenix rises over the arena; firebirds dive like meteors on everyone."
+  },
+  "skills": {
+   "u": {
+    "name": "Fireball",
+    "kind": "shot",
+    "shape": "fireball",
+    "desc": "Explodes on impact and sets enemies burning. Hold W to aim up."
+   },
+   "su": {
+    "name": "Flame Ring",
+    "kind": "area",
+    "shape": "flame",
+    "desc": "A ring of fire bursts out around you."
+   },
+   "i": {
+    "name": "Sun Flare",
+    "kind": "shot",
+    "shape": "sun",
+    "desc": "A slow, huge fireball that burns through everything, then detonates. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Forge Breath",
+    "kind": "beam",
+    "shape": "flame",
+    "desc": "Breathe out the forge: a long gout of fire that hits again and again and leaves everything burning."
+   },
+   "ult": {
+    "name": "Supernova",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: fire rains on every enemy on screen. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "gale": {
+  "name": "Gale",
+  "title": "The Boy the Wind Carried",
+  "element": "Wind",
+  "weapon": "none",
+  "look": {
+   "skin": "#d8a878",
+   "hair": "#3fd6a8",
+   "hairStyle": "spiky",
+   "outfit": "vest",
+   "build": "slim",
+   "gender": "m",
+   "extras": [
+    "headband",
+    "sash",
+    "bandages"
+   ],
+   "cloth": "#e6f4e8",
+   "trim": "#7dffb2",
+   "dark": "#3a6a5a"
+  },
+  "ult": {
+   "theme": "vortex",
+   "shape": "tornado",
+   "note": "The sky goes green-grey; two giant leaf-filled funnels tear across the arena."
+  },
+  "skills": {
+   "u": {
+    "name": "Wind Blade",
+    "kind": "wave",
+    "shape": "blade",
+    "desc": "A fast crescent of wind that cuts through up to three enemies. Hold W to aim up."
+   },
+   "su": {
+    "name": "Updraft",
+    "kind": "pillar",
+    "shape": "tornado",
+    "desc": "A column of wind in front of you that throws enemies high into the air."
+   },
+   "i": {
+    "name": "Cyclone",
+    "kind": "wave",
+    "shape": "tornado",
+    "desc": "A tornado that travels forward, juggling everything it touches. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Downdraft Kick",
+    "kind": "rise",
+    "shape": "leaf",
+    "desc": "Ride the wind up and dive. The kick hits once, and the gust where you land throws enemies into the air."
+   },
+   "ult": {
+    "name": "Hurricane",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: twin giant tornadoes tear across the whole arena. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "ashka": {
+  "name": "Ashka",
+  "title": "The Furnace Heart",
+  "element": "Lava",
+  "weapon": "club",
+  "look": {
+   "skin": "#6a4030",
+   "hair": "#2a1a1a",
+   "hairStyle": "short",
+   "outfit": "armor",
+   "build": "heavy",
+   "gender": "f",
+   "extras": [
+    "gloves",
+    "shoulderpads"
+   ],
+   "cloth": "#2a2024",
+   "trim": "#ff5a1f",
+   "dark": "#1c1618"
+  },
+  "ult": {
+   "theme": "inferno",
+   "shape": "flame",
+   "note": "The floor cracks into glowing veins; lava geysers erupt everywhere, a furnace door blows."
+  },
+  "skills": {
+   "u": {
+    "name": "Magma Glob",
+    "kind": "shot",
+    "shape": "boulder",
+    "desc": "Lob molten rock in an arc. It leaves a burning pool. Hold W for a high lob."
+   },
+   "su": {
+    "name": "Lava Geyser",
+    "kind": "pillar",
+    "shape": "flame",
+    "desc": "Lava erupts from the ground in front of you, launching and burning."
+   },
+   "i": {
+    "name": "Molten Wave",
+    "kind": "wave",
+    "shape": "wave",
+    "desc": "A wave of lava runs along the ground and leaves a burning trail. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Caldera",
+    "kind": "pillar",
+    "shape": "flame",
+    "desc": "Stamp once. Columns of lava break out on both sides of you, each further off than the last, and throw what they catch straight up."
+   },
+   "ult": {
+    "name": "Meltdown",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: every valve opens at once: the arena fills with scalding steam, and then it all goes up. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "dyna": {
+  "name": "Dyna",
+  "title": "The Weapon Artist",
+  "element": "Bombs",
+  "weapon": "none",
+  "look": {
+   "skin": "#f0c8a0",
+   "hair": "#e8c860",
+   "hairStyle": "hat",
+   "outfit": "jacket",
+   "build": "normal",
+   "gender": "f",
+   "extras": [
+    "goggles",
+    "belt"
+   ],
+   "cloth": "#b49a6a",
+   "trim": "#f5c542",
+   "dark": "#6a5a40"
+  },
+  "ult": {
+   "theme": "meteor",
+   "shape": "bomb",
+   "note": "Festival night: rockets burst in colour while bombs rain across the whole arena."
+  },
+  "skills": {
+   "u": {
+    "name": "Grenade",
+    "kind": "shot",
+    "shape": "bomb",
+    "desc": "Bounces once, then explodes. Hold W for a high lob."
+   },
+   "su": {
+    "name": "Proximity Mine",
+    "kind": "field",
+    "shape": "bomb",
+    "desc": "Plant a mine that explodes when an enemy steps close. Up to three at once."
+   },
+   "i": {
+    "name": "Rocket",
+    "kind": "shot",
+    "shape": "bullet",
+    "desc": "A fast rocket with a big blast. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Recoil Blast",
+    "kind": "area",
+    "shape": "bomb",
+    "desc": "A shaped charge at arm's length. It throws enemies clear across the room and kicks you backwards. Smashes cracked walls."
+   },
+   "ult": {
+    "name": "Carpet Bomb",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: bombs rain across the whole arena. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "vesper": {
+  "name": "Vesper",
+  "title": "The Blade at Dusk",
+  "element": "Ninja",
+  "weapon": "twin",
+  "look": {
+   "skin": "#e8c0a0",
+   "hair": "#1c2440",
+   "hairStyle": "mask",
+   "outfit": "gi",
+   "build": "slim",
+   "gender": "f",
+   "extras": [
+    "scarf",
+    "belt"
+   ],
+   "cloth": "#1c2440",
+   "trim": "#e0283c",
+   "dark": "#141a30"
+  },
+  "ult": {
+   "theme": "slashes",
+   "shape": "blade",
+   "note": "She appears beside everyone at once, again and again; a lamp lights at each cut."
+  },
+  "skills": {
+   "u": {
+    "name": "Star Volley",
+    "kind": "shot",
+    "shape": "shuriken",
+    "desc": "Three fast throwing stars in a fan. Hold W to aim up."
+   },
+   "su": {
+    "name": "Smoke Step",
+    "kind": "blink",
+    "shape": "smoke",
+    "desc": "Vanish in smoke and reappear behind the nearest enemy with a cut."
+   },
+   "i": {
+    "name": "Phantom Rush",
+    "kind": "rush",
+    "shape": "blade",
+    "desc": "Flash straight through everything in your path, cutting again and again. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Pinned Shadow",
+    "kind": "hold",
+    "shape": "dart",
+    "desc": "Nail the nearest enemy's shadow to the floor. It cannot move. A moment later, the shadow bites."
+   },
+   "ult": {
+    "name": "Thousand Cuts",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: appear beside every enemy at once, over and over. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "orin": {
+  "name": "Orin",
+  "title": "The Door Between",
+  "element": "Rift",
+  "weapon": "none",
+  "look": {
+   "skin": "#c8a080",
+   "hair": "#2a1a3a",
+   "hairStyle": "spiky",
+   "outfit": "coat",
+   "build": "slim",
+   "gender": "m",
+   "extras": [
+    "bandages",
+    "belt"
+   ],
+   "cloth": "#3a2a5a",
+   "trim": "#e04dff",
+   "dark": "#1c1830"
+  },
+  "ult": {
+   "theme": "slashes",
+   "shape": "beam",
+   "note": "Magenta doorways open all round the target; a lance of light fires from each."
+  },
+  "skills": {
+   "u": {
+    "name": "Rift Bolt",
+    "kind": "shot",
+    "shape": "bolt",
+    "desc": "A bolt that skips between worlds: it passes through walls, bars and shields. Hold W to aim up."
+   },
+   "su": {
+    "name": "Fold",
+    "kind": "pull",
+    "shape": "mirror",
+    "desc": "Open a door and drag the nearest enemy through it to your feet, stunned."
+   },
+   "i": {
+    "name": "Gate Lance",
+    "kind": "beam",
+    "shape": "beam",
+    "desc": "A lance of rift-light across the whole screen. Hits twice. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Back Door",
+    "kind": "strike",
+    "shape": "mirror",
+    "desc": "Open a door behind the nearest enemy. What comes through it hits from the far side and knocks them back toward you."
+   },
+   "ult": {
+    "name": "Thousand Doors",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: a door opens beside every enemy, again and again. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "mira": {
+  "name": "Mira",
+  "title": "The Other Side of the Glass",
+  "element": "Mirror",
+  "weapon": "twin",
+  "look": {
+   "skin": "#e8d0c0",
+   "hair": "#5a6078",
+   "hairStyle": "mask",
+   "outfit": "coat",
+   "build": "slim",
+   "gender": "f",
+   "extras": [
+    "belt"
+   ],
+   "cloth": "#8a92b8",
+   "trim": "#ffffff",
+   "dark": "#5a6078"
+  },
+  "ult": {
+   "theme": "freeze",
+   "shape": "mirror",
+   "note": "The whole world cracks like a mirror; a great mirror rises and shatters."
+  },
+  "skills": {
+   "u": {
+    "name": "Glass Fan",
+    "kind": "shot",
+    "shape": "mirror",
+    "desc": "Three mirror shards that bounce once off walls. Hold W to aim up."
+   },
+   "su": {
+    "name": "Reflection",
+    "kind": "field",
+    "shape": "mirror",
+    "desc": "Step back and leave your reflection behind. It shatters after a moment, freezing what it cuts."
+   },
+   "i": {
+    "name": "Prism",
+    "kind": "beam",
+    "shape": "beam",
+    "desc": "One beam split into three. The middle ray smashes cracked walls."
+   },
+   "si": {
+    "name": "Hall of Mirrors",
+    "kind": "strike",
+    "shape": "mirror",
+    "desc": "Four mirrors close round the nearest enemy and each one fires. Then they all break at once."
+   },
+   "ult": {
+    "name": "Seven Years' Luck",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: the world cracks like a mirror, and every enemy is standing on a crack. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "noct": {
+  "name": "Noct",
+  "title": "The Blade That Isn't There",
+  "element": "Void blade",
+  "weapon": "blade",
+  "look": {
+   "skin": "#1a2428",
+   "hair": "#12181c",
+   "hairStyle": "hood",
+   "outfit": "cloak",
+   "build": "slim",
+   "gender": "m",
+   "extras": [
+    "belt"
+   ],
+   "cloth": "#162226",
+   "trim": "#5ad6c8",
+   "dark": "#0e1618"
+  },
+  "ult": {
+   "theme": "slashes",
+   "shape": "blade",
+   "note": "Blackout; one thin teal line splits the screen and the world slides off it."
+  },
+  "skills": {
+   "u": {
+    "name": "Unseen Cut",
+    "kind": "strike",
+    "shape": "blade",
+    "desc": "A cut that lands on the nearest enemy without crossing the space between. Shields do not stop it."
+   },
+   "su": {
+    "name": "Afterimage",
+    "kind": "strike",
+    "shape": "blade",
+    "desc": "Leave a cut hanging in the air. A moment later it opens twice and launches whatever is there."
+   },
+   "i": {
+    "name": "Null Crescent",
+    "kind": "wave",
+    "shape": "blade",
+    "desc": "A tall black crescent that passes through everything. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Lights Out",
+    "kind": "blink",
+    "shape": "eye",
+    "desc": "The light goes. When it comes back you are above the nearest enemy, blade first."
+   },
+   "ult": {
+    "name": "Last Light",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: one cut, and everything on the screen is on the wrong side of it. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "bando": {
+  "name": "Bando",
+  "title": "The Long Arm of Deepline",
+  "element": "Elastic",
+  "weapon": "none",
+  "look": {
+   "skin": "#d8a878",
+   "hair": "#3a2a20",
+   "hairStyle": "short",
+   "outfit": "vest",
+   "build": "tall",
+   "gender": "m",
+   "extras": [
+    "headband",
+    "bandages",
+    "belt"
+   ],
+   "cloth": "#2a6a5a",
+   "trim": "#b6e84a",
+   "dark": "#3a3a44"
+  },
+  "ult": {
+   "theme": "barrage",
+   "shape": "fist",
+   "note": "Stretched fists from every direction, then two giant rope arms clap together."
+  },
+  "skills": {
+   "u": {
+    "name": "Long Jab",
+    "kind": "shot",
+    "shape": "fist",
+    "desc": "Your fist crosses half the screen and snaps back. Reaches through bars. Hold W to punch upward."
+   },
+   "su": {
+    "name": "Slingshot",
+    "kind": "pull",
+    "shape": "fist",
+    "desc": "Grab on. Small enemies are yanked to you; anything too big to pull, you sling yourself into, boots first."
+   },
+   "i": {
+    "name": "Wind-Up",
+    "kind": "rush",
+    "shape": "fist",
+    "desc": "Three turns of the arm, then a fist the size of a door. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Reel In",
+    "kind": "pull",
+    "shape": "fist",
+    "desc": "The long arm goes out, takes hold of the first enemy it finds and drags it back to you for a second, harder hit."
+   },
+   "ult": {
+    "name": "Hundred Hands",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: fists from every direction at once, then both of them together. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "aldric": {
+  "name": "Aldric",
+  "title": "The Last Oath",
+  "element": "Greatsword",
+  "weapon": "great",
+  "look": {
+   "skin": "#d8b090",
+   "hair": "#c8ccd8",
+   "hairStyle": "helmet",
+   "outfit": "armor",
+   "build": "heavy",
+   "gender": "m",
+   "extras": [
+    "cape",
+    "shoulderpads",
+    "belt"
+   ],
+   "cloth": "#8a92a8",
+   "trim": "#8e2430",
+   "dark": "#4a5068"
+  },
+  "ult": {
+   "theme": "giant",
+   "shape": "sword",
+   "note": "Greatswords of gold light fall three times, then a vast one splits the sky."
+  },
+  "skills": {
+   "u": {
+    "name": "Earthcleave",
+    "kind": "wave",
+    "shape": "wave",
+    "desc": "An overhead chop that sends a shockwave along the ground and knocks enemies flat."
+   },
+   "su": {
+    "name": "Oathkeeper",
+    "kind": "counter",
+    "shape": "shield",
+    "desc": "Brace for a moment. If anything strikes you, you take a fraction of it and answer with the whole blade."
+   },
+   "i": {
+    "name": "Iron Tempest",
+    "kind": "rush",
+    "shape": "sword",
+    "desc": "Spin forward behind the greatsword, cutting again and again. Nothing stops you. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Vanguard",
+    "kind": "rush",
+    "shape": "boulder",
+    "desc": "Shoulder down and charge. Everything in the way is carried along, then cut loose with one great stroke. Smashes cracked walls."
+   },
+   "ult": {
+    "name": "Skysplitter",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: a blade of light falls on every enemy, three times. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "sen": {
+  "name": "Sen",
+  "title": "The Single Stroke",
+  "element": "Quick-draw",
+  "weapon": "blade",
+  "look": {
+   "skin": "#e8b48c",
+   "hair": "#16121c",
+   "hairStyle": "topknot",
+   "outfit": "kimono",
+   "build": "normal",
+   "gender": "m",
+   "extras": [
+    "sash"
+   ],
+   "cloth": "#ece8f2",
+   "trim": "#ff4f93",
+   "dark": "#8c80a6"
+  },
+  "ult": {
+   "theme": "timestop",
+   "shape": "blade",
+   "note": "A held breath, eight unseen passes, the blade sheathed; every cut arrives at once."
+  },
+  "skills": {
+   "u": {
+    "name": "Draw",
+    "kind": "rush",
+    "shape": "blade",
+    "desc": "Cut through everything in a short dash. Stand without attacking for a moment first and it is a TRUE DRAW: double damage, twice as far."
+   },
+   "su": {
+    "name": "Falling Leaf",
+    "kind": "rise",
+    "shape": "leaf",
+    "desc": "A rising cut that carries you and your enemy into the air together."
+   },
+   "i": {
+    "name": "Three Breaths",
+    "kind": "wave",
+    "shape": "blade",
+    "desc": "Three crescents, one after another. The third is the heavy one. Smashes cracked walls."
+   },
+   "si": {
+    "name": "After the Bell",
+    "kind": "rush",
+    "shape": "ink",
+    "desc": "Pass through everything in front of you. Nothing happens. Then you sheathe the blade, and it does."
+   },
+   "ult": {
+    "name": "The Single Stroke",
+    "kind": "ult",
+    "shape": null,
+    "desc": "a breath that holds everyone still, eight passes nobody sees, the blade sheathed, and then every cut arrives at once."
+   }
+  }
+ },
+ "vega": {
+  "name": "Vega",
+  "title": "The Weight of Stars",
+  "element": "Gravity",
+  "weapon": "none",
+  "look": {
+   "skin": "#6a4a34",
+   "hair": "#1a1438",
+   "hairStyle": "long",
+   "outfit": "robe",
+   "build": "normal",
+   "gender": "f",
+   "extras": [
+    "headband",
+    "belt"
+   ],
+   "cloth": "#2a1e5a",
+   "trim": "#f5c542",
+   "dark": "#1a1438"
+  },
+  "ult": {
+   "theme": "vortex",
+   "shape": "orb",
+   "note": "The stars come out; a great black sphere lifts everyone, then gravity slams them."
+  },
+  "skills": {
+   "u": {
+    "name": "Heavy Star",
+    "kind": "shot",
+    "shape": "star",
+    "desc": "A dense little star. It stops, drags nearby enemies into itself, then bursts. Hold W to throw it higher."
+   },
+   "su": {
+    "name": "Crush",
+    "kind": "area",
+    "shape": "orb",
+    "desc": "Everything around you weighs ten times as much. Enemies in the air are hit half again as hard."
+   },
+   "i": {
+    "name": "Singularity",
+    "kind": "field",
+    "shape": "orb",
+    "desc": "A slow black hole that pulls enemies in and grinds them, then collapses. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Fall Up",
+    "kind": "pillar",
+    "shape": "star",
+    "desc": "Turn gravity over in front of you. Enemies fall into the sky, hang there, and are thrown back down."
+   },
+   "ult": {
+    "name": "Event Horizon",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: every enemy is lifted off the ground. Then gravity remembers them. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "tessa": {
+  "name": "Tessa",
+  "title": "The Second Hand",
+  "element": "Time",
+  "weapon": "none",
+  "look": {
+   "skin": "#f0c8a8",
+   "hair": "#c8642a",
+   "hairStyle": "short",
+   "outfit": "vest",
+   "build": "slim",
+   "gender": "f",
+   "extras": [
+    "goggles",
+    "belt"
+   ],
+   "cloth": "#7a5a48",
+   "trim": "#e8a090",
+   "dark": "#3a3028"
+  },
+  "ult": {
+   "theme": "timestop",
+   "shape": "clock",
+   "note": "The world goes grey and still; only she moves among giant clock faces."
+  },
+  "skills": {
+   "u": {
+    "name": "Stopwatch",
+    "kind": "shot",
+    "shape": "dart",
+    "desc": "A dart that stops its target in time for two and a half seconds. Hold W to aim up."
+   },
+   "su": {
+    "name": "Rewind",
+    "kind": "buff",
+    "shape": "clock",
+    "desc": "Go back to where you stood three seconds ago, with the health you had then."
+   },
+   "i": {
+    "name": "Slow Hour",
+    "kind": "field",
+    "shape": "clock",
+    "desc": "A bubble of slow time: enemies inside keep freezing and their shots simply stop. It ends with a burst that smashes cracked walls."
+   },
+   "si": {
+    "name": "Second Hand",
+    "kind": "strike",
+    "shape": "clock",
+    "desc": "A clock hand as long as a room sweeps over your head and down in front of you. Whatever it catches loses a second or two."
+   },
+   "ult": {
+    "name": "The Stopped Clock",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: time stops for everyone else. You use it. Then it starts again. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "jax": {
+  "name": "Jax",
+  "title": "Six Shots",
+  "element": "Gunslinger",
+  "weapon": "gun",
+  "look": {
+   "skin": "#c89870",
+   "hair": "#3a2a20",
+   "hairStyle": "widehat",
+   "outfit": "cloak",
+   "build": "normal",
+   "gender": "m",
+   "extras": [
+    "beard",
+    "belt"
+   ],
+   "cloth": "#8a3a2a",
+   "trim": "#c86a3a",
+   "dark": "#3a3430"
+  },
+  "ult": {
+   "theme": "barrage",
+   "shape": "bullet",
+   "note": "High noon sun; red crosshairs lock on everyone, the bell tolls, six shots each."
+  },
+  "skills": {
+   "u": {
+    "name": "Quick Shot",
+    "kind": "shot",
+    "shape": "bullet",
+    "desc": "One fast bullet. Cheap. Every sixth shot is a DEAD-EYE: triple damage, straight through everything. Hold W to aim up."
+   },
+   "su": {
+    "name": "Trick Shot",
+    "kind": "shot",
+    "shape": "bullet",
+    "desc": "A bullet that banks off walls up to four times, turning toward the nearest enemy at every bounce."
+   },
+   "i": {
+    "name": "Fan the Hammer",
+    "kind": "shot",
+    "shape": "bullet",
+    "desc": "All six, as fast as the hammer falls. The last one explodes. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Lucky Coin",
+    "kind": "shot",
+    "shape": "coin",
+    "desc": "Flip a coin, shoot it out of the air, and five bullets come off it looking for the nearest enemies."
+   },
+   "ult": {
+    "name": "High Noon",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: every enemy is marked. The bell tolls. Six shots each. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "ferra": {
+  "name": "Ferra",
+  "title": "The Scrap Queen",
+  "element": "Magnet",
+  "weapon": "claw",
+  "look": {
+   "skin": "#b08060",
+   "hair": "#d83a3a",
+   "hairStyle": "mohawk",
+   "outfit": "jacket",
+   "build": "normal",
+   "gender": "f",
+   "extras": [
+    "gloves",
+    "shoulderpads"
+   ],
+   "cloth": "#4a5a6a",
+   "trim": "#d83a3a",
+   "dark": "#2e3440"
+  },
+  "ult": {
+   "theme": "giant",
+   "shape": "gear",
+   "note": "A comet of car doors and saw blades falls from very high up."
+  },
+  "skills": {
+   "u": {
+    "name": "Sawback",
+    "kind": "shot",
+    "shape": "disc",
+    "desc": "A saw blade that flies out and comes home, cutting both ways."
+   },
+   "su": {
+    "name": "Polarity",
+    "kind": "area",
+    "shape": "gear",
+    "desc": "A magnetic pulse. The first one PULLS every enemy in to you; the next one PUSHES them away, hard. It alternates."
+   },
+   "i": {
+    "name": "Scrap Halo",
+    "kind": "field",
+    "shape": "gear",
+    "desc": "Four blades of scrap orbit you for six seconds, cutting anything close. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Scrap Press",
+    "kind": "strike",
+    "shape": "gear",
+    "desc": "Two walls of scrap slam together on the nearest enemy. Smashes cracked walls."
+   },
+   "ult": {
+    "name": "Junkyard Comet",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: every loose piece of metal on the screen, in one ball, from very high up. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "kiri": {
+  "name": "Kiri",
+  "title": "The Paper Crane",
+  "element": "Paper",
+  "weapon": "twin",
+  "look": {
+   "skin": "#f0c8a8",
+   "hair": "#1c1a22",
+   "hairStyle": "bun",
+   "outfit": "kimono",
+   "build": "small",
+   "gender": "f",
+   "extras": [
+    "sash"
+   ],
+   "cloth": "#f4f1ea",
+   "trim": "#ff4d6d",
+   "dark": "#b01030"
+  },
+  "ult": {
+   "theme": "giant",
+   "shape": "serpent",
+   "note": "All the paper folds into one long horned dragon that winds through everyone."
+  },
+  "skills": {
+   "u": {
+    "name": "Paper Star",
+    "kind": "shot",
+    "shape": "shuriken",
+    "desc": "A folded star that cuts through two enemies. Your paper double throws a second one. Hold W to aim up."
+   },
+   "su": {
+    "name": "Fold Step",
+    "kind": "rush",
+    "shape": "paper",
+    "desc": "Step through everything in front of you, cutting as you pass. The double you leave behind bursts into scraps."
+   },
+   "i": {
+    "name": "Crane Flock",
+    "kind": "shot",
+    "shape": "bird",
+    "desc": "Six paper cranes weave forward, and your double sends three more. The last crane smashes cracked walls."
+   },
+   "si": {
+    "name": "Paper Gale",
+    "kind": "field",
+    "shape": "paper",
+    "desc": "A ring of paper blades turns round you: five cuts at everything close, and the last one lifts them off the floor."
+   },
+   "ult": {
+    "name": "Paper Dragon",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: every scrap of paper in the room becomes one long dragon, and it goes through everyone. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "tarn": {
+  "name": "Tarn",
+  "title": "The Long Road",
+  "element": "Momentum",
+  "weapon": "none",
+  "look": {
+   "skin": "#a8724c",
+   "hair": "#1a1a24",
+   "hairStyle": "short",
+   "outfit": "vest",
+   "build": "slim",
+   "gender": "m",
+   "extras": [
+    "headband",
+    "bandages"
+   ],
+   "cloth": "#2a5fd0",
+   "trim": "#cfe0ff",
+   "dark": "#2a3a5a"
+  },
+  "ult": {
+   "theme": "giant",
+   "shape": "fist",
+   "note": "The road unrolls to the horizon; one great blue fist reaches everyone."
+  },
+  "skills": {
+   "u": {
+    "name": "Step Kick",
+    "kind": "rush",
+    "shape": "wave",
+    "desc": "A flying kick that carries you through a whole line of enemies."
+   },
+   "su": {
+    "name": "Rising Knee",
+    "kind": "rise",
+    "shape": "wave",
+    "desc": "Go up knee-first and take whatever is in front of you into the air."
+   },
+   "i": {
+    "name": "Hundred Paces",
+    "kind": "rush",
+    "shape": "wave",
+    "desc": "Eight kicks faster than they can be counted, walking forward. The last one sends them flying and smashes cracked walls."
+   },
+   "si": {
+    "name": "Thousand Miles",
+    "kind": "blink",
+    "shape": "wave",
+    "desc": "Be on one side of the nearest enemy, then the other, then the first again. Three kicks, and a fourth that sends it up."
+   },
+   "ult": {
+    "name": "End of the Road",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: everything he has walked, in one punch. It reaches everyone. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "maren": {
+  "name": "Maren",
+  "title": "The Tide Doctor",
+  "element": "Water",
+  "weapon": "none",
+  "look": {
+   "skin": "#c89a78",
+   "hair": "#0e3a44",
+   "hairStyle": "long",
+   "outfit": "coat",
+   "build": "normal",
+   "gender": "f",
+   "extras": [
+    "belt"
+   ],
+   "cloth": "#e8f4f0",
+   "trim": "#2a9d8f",
+   "dark": "#1c5a58"
+  },
+  "ult": {
+   "theme": "flood",
+   "shape": "wave",
+   "note": "The sea comes in four times across the arena, then one great breaking wave."
+  },
+  "skills": {
+   "u": {
+    "name": "Brine Lash",
+    "kind": "beam",
+    "shape": "ribbon",
+    "desc": "A whip of sea water that hits up to three enemies and tugs them toward you. Hold W to lash upward."
+   },
+   "su": {
+    "name": "Tide Pool",
+    "kind": "field",
+    "shape": "wave",
+    "desc": "A pool at your feet for five seconds. Enemies standing in it are slowed and hurt; you, standing in it, heal."
+   },
+   "i": {
+    "name": "Undertow",
+    "kind": "wave",
+    "shape": "wave",
+    "desc": "A wave runs out, turns, and drags everything it caught back to you. Hits twice. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Brine Bubble",
+    "kind": "hold",
+    "shape": "bubble",
+    "desc": "Seal the nearest enemy in a ball of sea water. It hangs there, helpless, until the bubble bursts - and what bursts out of it mends you."
+   },
+   "ult": {
+    "name": "Spring Tide",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: the sea comes in, four times, through everyone. What it takes from them, it gives to you. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "yara": {
+  "name": "Yara",
+  "title": "The Far Shot",
+  "element": "Longbow",
+  "weapon": "bow",
+  "look": {
+   "skin": "#e0b088",
+   "hair": "#5a3418",
+   "hairStyle": "ponytail",
+   "outfit": "jacket",
+   "build": "slim",
+   "gender": "f",
+   "extras": [
+    "quiver",
+    "sash"
+   ],
+   "cloth": "#6b6a3a",
+   "trim": "#ffd60a",
+   "dark": "#4a4428"
+  },
+  "ult": {
+   "theme": "beam",
+   "shape": "arrow",
+   "note": "One long-drawn arrow becomes a beam of lamplight the length of the world."
+  },
+  "skills": {
+   "u": {
+    "name": "Long Arrow",
+    "kind": "shot",
+    "shape": "arrow",
+    "desc": "A fast arrow. It hits harder the further it flies, up to +80%. Hold W to aim up."
+   },
+   "su": {
+    "name": "Vault Shot",
+    "kind": "shot",
+    "shape": "arrow",
+    "desc": "Spring backward and shoot down as you go. The arrow pins what it hits to the floor."
+   },
+   "i": {
+    "name": "Arrow Rain",
+    "kind": "strike",
+    "shape": "arrow",
+    "desc": "Six arrows come down on the nearest enemy ahead. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Fan of Five",
+    "kind": "shot",
+    "shape": "arrow",
+    "desc": "Five arrows off one string, in a fan. Up close, all five find the same enemy."
+   },
+   "ult": {
+    "name": "Meridian",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: one arrow, drawn for a long breath, loosed along the whole length of the world. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "brann": {
+  "name": "Brann",
+  "title": "The Last Bear",
+  "element": "Fury",
+  "weapon": "hammer",
+  "look": {
+   "skin": "#b0805c",
+   "hair": "#4a2a1a",
+   "hairStyle": "long",
+   "outfit": "coat",
+   "build": "heavy",
+   "gender": "m",
+   "extras": [
+    "beard",
+    "sash"
+   ],
+   "cloth": "#5a3a2a",
+   "trim": "#c1121f",
+   "dark": "#3a2a20"
+  },
+  "ult": {
+   "theme": "giant",
+   "shape": "bear",
+   "note": "A great frost bear rears behind him and slams both paws down four times."
+  },
+  "skills": {
+   "u": {
+    "name": "Maul",
+    "kind": "rush",
+    "shape": "fist",
+    "desc": "Lunge with both paws: two heavy swipes that hit everything in front of you."
+   },
+   "su": {
+    "name": "Roar",
+    "kind": "area",
+    "shape": "bear",
+    "desc": "A roar that stops everything around you where it stands and knocks shots out of the air."
+   },
+   "i": {
+    "name": "Landslide",
+    "kind": "rush",
+    "shape": "bear",
+    "desc": "Charge on all fours, carrying enemies along, and finish by falling on them. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Bear Hug",
+    "kind": "rush",
+    "shape": "bear",
+    "desc": "Take hold of the nearest enemy in reach, squeeze three times, and throw what is left."
+   },
+   "ult": {
+    "name": "The Last Winter",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: he brings both fists down on the world three times. Then once more. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "rook": {
+  "name": "Rook",
+  "title": "The Crowd of One",
+  "element": "Clones",
+  "weapon": "none",
+  "look": {
+   "skin": "#e8b890",
+   "hair": "#1c3a3a",
+   "hairStyle": "spiky",
+   "outfit": "gi",
+   "build": "slim",
+   "gender": "m",
+   "extras": [
+    "headband",
+    "belt"
+   ],
+   "cloth": "#1c5a58",
+   "trim": "#2ec4b6",
+   "dark": "#22303a"
+  },
+  "ult": {
+   "theme": "swarm",
+   "shape": "puppet",
+   "note": "Waves of teal clones run over everyone, pile on, and vanish in one puff."
+  },
+  "skills": {
+   "u": {
+    "name": "Twin Rush",
+    "kind": "summon",
+    "shape": "puppet",
+    "desc": "A clone dashes ahead through everything in its way. Every U, S+U and I leaves a clone that fights beside you for three seconds."
+   },
+   "su": {
+    "name": "Swap Out",
+    "kind": "blink",
+    "shape": "smoke",
+    "desc": "Leave a clone where you stand and reappear behind the nearest enemy with a kick. The clone goes up in smoke."
+   },
+   "i": {
+    "name": "Pile-On",
+    "kind": "summon",
+    "shape": "puppet",
+    "desc": "Four clones charge in one after another. The last one throws them into the air and smashes cracked walls."
+   },
+   "si": {
+    "name": "Wheel Toss",
+    "kind": "summon",
+    "shape": "puppet",
+    "desc": "Two clones catch the nearest enemy, spin them, and throw them skyward."
+   },
+   "ult": {
+    "name": "A Thousand Rooks",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: wave after wave of clones runs over everyone on screen, then they all pile on. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "sable": {
+  "name": "Sable",
+  "title": "The Thunder Hand",
+  "element": "Lightning",
+  "weapon": "none",
+  "look": {
+   "skin": "#d8c0b0",
+   "hair": "#141018",
+   "hairStyle": "long",
+   "outfit": "suit",
+   "build": "slim",
+   "gender": "f",
+   "extras": [
+    "scarf",
+    "belt"
+   ],
+   "cloth": "#5a2e9a",
+   "trim": "#8f7bff",
+   "dark": "#2a1450"
+  },
+  "ult": {
+   "theme": "storm",
+   "shape": "bolt",
+   "note": "The sky closes in violet cloud, strikes everyone again and again, then one great bolt."
+  },
+  "skills": {
+   "u": {
+    "name": "Spark Kunai",
+    "kind": "shot",
+    "shape": "dart",
+    "desc": "A charged knife that shocks its target again a moment later. Skill hits build Static; at five, your next combo hit lets it all out. Hold W to aim up."
+   },
+   "su": {
+    "name": "Flash Step",
+    "kind": "blink",
+    "shape": "bolt",
+    "desc": "Blink forward through enemies, cutting everything you pass."
+   },
+   "i": {
+    "name": "Thunder Pierce",
+    "kind": "rush",
+    "shape": "bolt",
+    "desc": "Charge your hand for a breath, then lunge a long way with it. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Storm Call",
+    "kind": "strike",
+    "shape": "bolt",
+    "desc": "Three bolts come down on the nearest enemy ahead. The last one holds them in place."
+   },
+   "ult": {
+    "name": "Thunderhead",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: the sky closes over the arena and strikes everyone, again and again, then all at once. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "dune": {
+  "name": "Dune",
+  "title": "The Walking Desert",
+  "element": "Sand",
+  "weapon": "none",
+  "look": {
+   "skin": "#b08060",
+   "hair": "#d9a441",
+   "hairStyle": "hood",
+   "outfit": "cloak",
+   "build": "tall",
+   "gender": "f",
+   "extras": [
+    "scarf",
+    "belt"
+   ],
+   "cloth": "#c89a5a",
+   "trim": "#fff0c8",
+   "dark": "#8a6a3a"
+  },
+  "ult": {
+   "theme": "quake",
+   "shape": "boulder",
+   "note": "The buried city looms out of the dust; sand holds everyone, then falls."
+  },
+  "skills": {
+   "u": {
+    "name": "Sand Lance",
+    "kind": "pillar",
+    "shape": "spear",
+    "desc": "A spear of sand bursts out of the ground ahead, under the nearest enemy if one is close. Every hit you take adds a layer of sand; four make your next skill 50% stronger."
+   },
+   "su": {
+    "name": "Dune Grip",
+    "kind": "pillar",
+    "shape": "palm",
+    "desc": "A hand of sand rises under the nearest enemy, holds them still and squeezes."
+   },
+   "i": {
+    "name": "Sinking Sands",
+    "kind": "wave",
+    "shape": "wave",
+    "desc": "A mound of sand rolls forward, grinding whatever it covers, and bursts at the end. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Dune Sea",
+    "kind": "wave",
+    "shape": "wave",
+    "desc": "A wall of sand rises behind you and rolls across the floor, carrying enemies with it."
+   },
+   "ult": {
+    "name": "Buried City",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: sand rises over the whole arena and holds everyone in it, then the whole weight comes down. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "moro": {
+  "name": "Moro",
+  "title": "The Long Shadow",
+  "element": "Shadow",
+  "weapon": "none",
+  "look": {
+   "skin": "#d8b498",
+   "hair": "#1a1a24",
+   "hairStyle": "topknot",
+   "outfit": "jacket",
+   "build": "slim",
+   "gender": "m",
+   "extras": [
+    "belt"
+   ],
+   "cloth": "#4a4f78",
+   "trim": "#d0d2ff",
+   "dark": "#22243a"
+  },
+  "ult": {
+   "theme": "eclipse",
+   "shape": "palm",
+   "note": "The lamps go out one by one; shadow hands rise, a giant hand closes."
+  },
+  "skills": {
+   "u": {
+    "name": "Shade Dart",
+    "kind": "shot",
+    "shape": "palm",
+    "desc": "Your shadow darts along the floor and pins the first enemy it touches. Every third skill hit holds the target in place."
+   },
+   "su": {
+    "name": "Sink Step",
+    "kind": "blink",
+    "shape": "smoke",
+    "desc": "Sink into your shadow and come up behind the nearest enemy with an elbow that lifts them."
+   },
+   "i": {
+    "name": "Shadow Snare",
+    "kind": "field",
+    "shape": "palm",
+    "desc": "Shadows spread out on both sides of you, hold everyone they reach and squeeze four times."
+   },
+   "si": {
+    "name": "Night Spikes",
+    "kind": "pillar",
+    "shape": "fist",
+    "desc": "Three spikes of shadow burst out of the ground around the nearest enemy."
+   },
+   "ult": {
+    "name": "Long Night",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: the lights go out. Hands of shadow rise under everyone, then close. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "pell": {
+  "name": "Pell",
+  "title": "The Stringmaster",
+  "element": "Puppets",
+  "weapon": "none",
+  "look": {
+   "skin": "#c8a890",
+   "hair": "#2a1a2a",
+   "hairStyle": "mask",
+   "outfit": "coat",
+   "build": "slim",
+   "gender": "m",
+   "extras": [],
+   "cloth": "#4a1a44",
+   "trim": "#ffc8f0",
+   "dark": "#2a1428"
+  },
+  "ult": {
+   "theme": "swarm",
+   "shape": "puppet",
+   "note": "The curtains close; marionettes drop on strings everywhere, cut, and close in."
+  },
+  "skills": {
+   "u": {
+    "name": "Puppet Lunge",
+    "kind": "summon",
+    "shape": "puppet",
+    "desc": "Your puppet shoots forward on its strings, cutting everything on the way, and comes back. Left alone, it stabs at enemies in front of you."
+   },
+   "su": {
+    "name": "Venom Mist",
+    "kind": "field",
+    "shape": "smoke",
+    "desc": "The puppet breathes out a cloud of poison that burns whoever stands in it."
+   },
+   "i": {
+    "name": "Iron Cradle",
+    "kind": "summon",
+    "shape": "puppet",
+    "desc": "The puppet flies to the nearest enemy, opens, and shuts on them. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Hundred Strings",
+    "kind": "shot",
+    "shape": "needle",
+    "desc": "The puppet rises and fires a fan of twelve needles at the nearest enemy."
+   },
+   "ult": {
+    "name": "Grand Theatre",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: puppets drop on strings all over the stage, cut everyone, and close in together. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "hollis": {
+  "name": "Hollis",
+  "title": "The Mountain Sage",
+  "element": "Stone",
+  "weapon": "none",
+  "look": {
+   "skin": "#c89a78",
+   "hair": "#c8ccc0",
+   "hairStyle": "short",
+   "outfit": "robe",
+   "build": "heavy",
+   "gender": "m",
+   "extras": [
+    "beard",
+    "headband",
+    "sash"
+   ],
+   "cloth": "#4a6a3a",
+   "trim": "#6a994e",
+   "dark": "#3a3a2a"
+  },
+  "ult": {
+   "theme": "giant",
+   "shape": "tortoise",
+   "note": "A colossal spiked tortoise carrying a mountain rises behind him and stamps three times."
+  },
+  "skills": {
+   "u": {
+    "name": "Mountain Palm",
+    "kind": "shot",
+    "shape": "palm",
+    "desc": "A push of force that travels and shoves enemies back. Standing still gathers Stillness: each point makes your next skill 12% stronger, up to four."
+   },
+   "su": {
+    "name": "Mudslick",
+    "kind": "field",
+    "shape": "wave",
+    "desc": "Spill mud ahead of you for four seconds. Enemies in it trip and slow down."
+   },
+   "i": {
+    "name": "Old Shell",
+    "kind": "strike",
+    "shape": "tortoise",
+    "desc": "Call down a giant stone tortoise on the spot ahead. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Boulder Fall",
+    "kind": "strike",
+    "shape": "boulder",
+    "desc": "A boulder the size of a house drops on the nearest enemy ahead."
+   },
+   "ult": {
+    "name": "Elder Mountain",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: a stone guardian taller than the arena rises behind him and stamps three times. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "kestra": {
+  "name": "Kestra",
+  "title": "The Ember Fan",
+  "element": "Fire fan",
+  "weapon": "fan",
+  "look": {
+   "skin": "#f0c8a8",
+   "hair": "#8a1c0a",
+   "hairStyle": "ponytail",
+   "outfit": "jacket",
+   "build": "slim",
+   "gender": "f",
+   "extras": [
+    "belt"
+   ],
+   "cloth": "#3a1a14",
+   "trim": "#ff6b35",
+   "dark": "#2a1410"
+  },
+  "ult": {
+   "theme": "giant",
+   "shape": "sun",
+   "note": "A sun built of open fans gathers overhead, rains burning feathers, then falls."
+  },
+  "skills": {
+   "u": {
+    "name": "Ember Breath",
+    "kind": "shot",
+    "shape": "feather",
+    "desc": "Breathe three small fireballs in a spread. They set enemies alight, and your skills hit burning enemies 30% harder."
+   },
+   "su": {
+    "name": "Fan Gust",
+    "kind": "wave",
+    "shape": "flame",
+    "desc": "One sweep of the fan blows enemies back and fans any fire on them."
+   },
+   "i": {
+    "name": "Fire Wheel",
+    "kind": "wave",
+    "shape": "wheel",
+    "desc": "A wheel of flame rolls slowly forward, burning everything it passes. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Phoenix Dive",
+    "kind": "rise",
+    "shape": "bird",
+    "desc": "Leap up, then dive onto the nearest enemy wrapped in fire and explode."
+   },
+   "ult": {
+    "name": "Sunfall",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: a second sun gathers over the arena, rains fire on everyone, then falls. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "ivo": {
+  "name": "Ivo",
+  "title": "The Iron Pulse",
+  "element": "Martial arts",
+  "weapon": "none",
+  "look": {
+   "skin": "#c8906a",
+   "hair": "#1a1a1a",
+   "hairStyle": "mohawk",
+   "outfit": "vest",
+   "build": "normal",
+   "gender": "m",
+   "extras": [
+    "bandages",
+    "belt"
+   ],
+   "cloth": "#1a1a1a",
+   "trim": "#ffb703",
+   "dark": "#c88a00"
+  },
+  "ult": {
+   "theme": "barrage",
+   "shape": "fist",
+   "note": "Dawn sky; gold fists hit everyone from every side, a sun rising behind the last."
+  },
+  "skills": {
+   "u": {
+    "name": "Whirl Heel",
+    "kind": "rush",
+    "shape": "flame",
+    "desc": "A spinning kick that carries you forward and hits twice. Every combo hit you land takes a sixth of a second off your skill cooldowns."
+   },
+   "su": {
+    "name": "Sky Kick",
+    "kind": "rise",
+    "shape": "flame",
+    "desc": "Kick the enemy into the air and jump up after them."
+   },
+   "i": {
+    "name": "Fist Storm",
+    "kind": "rush",
+    "shape": "fist",
+    "desc": "Twelve punches in two seconds, walking forward. The last one knocks them down and smashes cracked walls."
+   },
+   "si": {
+    "name": "Meteor Heel",
+    "kind": "rise",
+    "shape": "sun",
+    "desc": "Leap high and bring your heel down. The landing sends a shockwave both ways."
+   },
+   "ult": {
+    "name": "Seventh Breath",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: he moves faster than the eye, hits everyone from every side, and finishes with one blow. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "nami": {
+  "name": "Nami",
+  "title": "The Drowned Blade",
+  "element": "Water blade",
+  "weapon": "blade",
+  "look": {
+   "skin": "#a8c0c8",
+   "hair": "#0e2a44",
+   "hairStyle": "spiky",
+   "outfit": "coat",
+   "build": "tall",
+   "gender": "f",
+   "extras": [
+    "belt"
+   ],
+   "cloth": "#0a3a5a",
+   "trim": "#caf0f8",
+   "dark": "#03045e"
+  },
+  "ult": {
+   "theme": "swarm",
+   "shape": "shark",
+   "note": "The arena floods; sharks tear through everyone, then a great shark surfaces."
+  },
+  "skills": {
+   "u": {
+    "name": "Water Bullet",
+    "kind": "shot",
+    "shape": "shark",
+    "desc": "A small shark shoots out, jaws snapping, and bites whatever it hits, knocking it back. Your skill hits steal energy from the enemy."
+   },
+   "su": {
+    "name": "Mist Veil",
+    "kind": "blink",
+    "shape": "smoke",
+    "desc": "Vanish in a mist for a moment, where nothing can hit you, then cut whoever is closest."
+   },
+   "i": {
+    "name": "Riptide Eel",
+    "kind": "summon",
+    "shape": "shark",
+    "desc": "A shark swims forward, turning toward enemies, and bites three times."
+   },
+   "si": {
+    "name": "Bubble Jail",
+    "kind": "hold",
+    "shape": "bubble",
+    "desc": "Trap the nearest enemy in a ball of water. It holds them, hurts them, and bursts."
+   },
+   "ult": {
+    "name": "Abyss Tide",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: the arena floods. Sharks tear through everyone, then a great shark comes up from the deep. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "lin": {
+  "name": "Lin",
+  "title": "The Open Palm",
+  "element": "Pressure points",
+  "weapon": "none",
+  "look": {
+   "skin": "#f4dcc8",
+   "hair": "#1a1a2a",
+   "hairStyle": "long",
+   "outfit": "gi",
+   "build": "slim",
+   "gender": "f",
+   "extras": [
+    "belt"
+   ],
+   "cloth": "#e8feff",
+   "trim": "#5ec8d8",
+   "dark": "#8a90a0"
+  },
+  "ult": {
+   "theme": "barrage",
+   "shape": "palm",
+   "note": "A hundred palm prints of air close in from every side as a sphere."
+  },
+  "skills": {
+   "u": {
+    "name": "Air Palm",
+    "kind": "shot",
+    "shape": "palm",
+    "desc": "A burst of air from your palm. Every fifth hit you land seals a pressure point: the enemy cannot use skills for two seconds."
+   },
+   "su": {
+    "name": "Turning Wall",
+    "kind": "area",
+    "shape": "tornado",
+    "desc": "Spin in place: nothing can touch you, enemies around you are thrown off, and their shots break."
+   },
+   "i": {
+    "name": "Palm Rain",
+    "kind": "rush",
+    "shape": "palm",
+    "desc": "Sixteen palm strikes in a blur. The last one throws them into the air."
+   },
+   "si": {
+    "name": "Heart Strike",
+    "kind": "rush",
+    "shape": "palm",
+    "desc": "One perfect palm that sends the enemy across the arena and seals them at once."
+   },
+   "ult": {
+    "name": "Hundred Palms",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: a hundred palms open around her and close on everyone at once. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "corvin": {
+  "name": "Corvin",
+  "title": "The Crow Eye",
+  "element": "Crows",
+  "weapon": "none",
+  "look": {
+   "skin": "#c8b0a8",
+   "hair": "#14101c",
+   "hairStyle": "hood",
+   "outfit": "cloak",
+   "build": "slim",
+   "gender": "m",
+   "extras": [],
+   "cloth": "#1c1428",
+   "trim": "#7209b7",
+   "dark": "#14101c"
+  },
+  "ult": {
+   "theme": "eclipse",
+   "shape": "bird",
+   "note": "Red sky, black eclipse; a storm of big crows goes through everyone."
+  },
+  "skills": {
+   "u": {
+    "name": "Crow Volley",
+    "kind": "summon",
+    "shape": "bird",
+    "desc": "Three crows fly out and hunt the nearest enemy. Once every six seconds, a hit that would land on you meets a crow instead, you reappear a few steps away and the crows strike back."
+   },
+   "su": {
+    "name": "Crow's Due",
+    "kind": "counter",
+    "shape": "bird",
+    "desc": "Brace among your crows for a moment. Whatever strikes you, even a throw or a shot, hits a crow instead: you reappear behind whoever did it and the flock tears through them. Nothing comes? The energy comes back."
+   },
+   "i": {
+    "name": "Black Flame",
+    "kind": "hold",
+    "shape": "flame",
+    "desc": "Black fire catches on the nearest enemy ahead and keeps burning for a while."
+   },
+   "si": {
+    "name": "Moon Gaze",
+    "kind": "hold",
+    "shape": "eye",
+    "desc": "An eye opens over the nearest enemy. When it looks at them, they cannot move."
+   },
+   "ult": {
+    "name": "Crow Eclipse",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: the sky turns red and a storm of crows goes through everyone, again and again. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "thorne": {
+  "name": "Thorne",
+  "title": "The Bone Garden",
+  "element": "Bone",
+  "weapon": "club",
+  "look": {
+   "skin": "#e0d8d0",
+   "hair": "#f4f0e0",
+   "hairStyle": "braid",
+   "outfit": "coat",
+   "build": "slim",
+   "gender": "m",
+   "extras": [],
+   "cloth": "#3a2a2a",
+   "trim": "#ece6cc",
+   "dark": "#2a1c1c"
+  },
+  "ult": {
+   "theme": "quake",
+   "shape": "bone",
+   "note": "The floor grows a garden of bone, and a cage of ribs closes."
+  },
+  "skills": {
+   "u": {
+    "name": "Finger Shards",
+    "kind": "shot",
+    "shape": "bone",
+    "desc": "Fire three shards of bone in a quick line. Anyone who hits you with a combo cuts themselves on you."
+   },
+   "su": {
+    "name": "Spine Whip",
+    "kind": "pull",
+    "shape": "bone",
+    "desc": "Lash out with a long whip of bone that hits on the way out and drags them in on the way back."
+   },
+   "i": {
+    "name": "Bone Grove",
+    "kind": "pillar",
+    "shape": "bone",
+    "desc": "A line of bone spikes bursts out of the floor ahead, one after another. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Marrow Lance",
+    "kind": "rush",
+    "shape": "spear",
+    "desc": "Grow a lance of bone and drive forward with it, drilling through the enemy."
+   },
+   "ult": {
+    "name": "Ossuary",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: bone bursts up from the whole floor, again and again, and a cage of ribs closes on everyone. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "ume": {
+  "name": "Ume",
+  "title": "The Poison Garden",
+  "element": "Spores",
+  "weapon": "none",
+  "look": {
+   "skin": "#f0d0b0",
+   "hair": "#38b000",
+   "hairStyle": "bun",
+   "outfit": "jacket",
+   "build": "slim",
+   "gender": "f",
+   "extras": [
+    "belt"
+   ],
+   "cloth": "#2d6a4f",
+   "trim": "#c77dff",
+   "dark": "#1b4332"
+  },
+  "ult": {
+   "theme": "quake",
+   "shape": "petal",
+   "note": "Nightshades open across the whole floor, breathe spores, then all burst at once."
+  },
+  "skills": {
+   "u": {
+    "name": "Spore Puff",
+    "kind": "field",
+    "shape": "smoke",
+    "desc": "A slow cloud of spores drifts forward. Your skill hits stack Blight, up to five: each stack drains 1 health a second for four seconds."
+   },
+   "su": {
+    "name": "Vine Snap",
+    "kind": "pillar",
+    "shape": "vine",
+    "desc": "A vine whips up out of the ground ahead, catches the enemy and lifts them."
+   },
+   "i": {
+    "name": "Bloom Field",
+    "kind": "field",
+    "shape": "petal",
+    "desc": "Plant three flowers ahead of you. They open a moment later and puff spores for a few seconds."
+   },
+   "si": {
+    "name": "Corpse Flower",
+    "kind": "pillar",
+    "shape": "petal",
+    "desc": "A giant flower opens under the nearest enemy and snaps shut on them three times."
+   },
+   "ult": {
+    "name": "Last Spring",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: flowers open across the whole floor and fill the air with spores, then all burst at once. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "tarek": {
+  "name": "Tarek",
+  "title": "The Long Chain",
+  "element": "Chain sickle",
+  "weapon": "sickle",
+  "look": {
+   "skin": "#b07850",
+   "hair": "#2a1a10",
+   "hairStyle": "short",
+   "outfit": "vest",
+   "build": "tall",
+   "gender": "m",
+   "extras": [
+    "headband",
+    "belt"
+   ],
+   "cloth": "#3a2e1a",
+   "trim": "#c9a227",
+   "dark": "#2a2418"
+  },
+  "ult": {
+   "theme": "vortex",
+   "shape": "chain",
+   "note": "Chains shoot in from both sides, wrap everyone, and he slams them all down."
+  },
+  "skills": {
+   "u": {
+    "name": "Chain Lash",
+    "kind": "shot",
+    "shape": "chain",
+    "desc": "Throw the weighted end of your chain a long way and snap it back. Skill hits from a few steps away reel the enemy toward you."
+   },
+   "su": {
+    "name": "Hook Pull",
+    "kind": "pull",
+    "shape": "chain",
+    "desc": "Hook the nearest enemy ahead with the sickle, yank them to your feet and knee them into the air."
+   },
+   "i": {
+    "name": "Iron Cyclone",
+    "kind": "rush",
+    "shape": "chain",
+    "desc": "Swing the chain around you in a wide circle while you walk forward. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Chain Drop",
+    "kind": "strike",
+    "shape": "chain",
+    "desc": "Throw the chain high; it falls in a loop around the nearest enemy, binds them, and pulls tight."
+   },
+   "ult": {
+    "name": "Chain Prison",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: chains shoot in from both sides of the arena, wrap everyone, and he swings them all into the floor. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "isa": {
+  "name": "Isa",
+  "title": "The Ink Scholar",
+  "element": "Ink",
+  "weapon": "brush",
+  "look": {
+   "skin": "#f4dccc",
+   "hair": "#14141e",
+   "hairStyle": "topknot",
+   "outfit": "robe",
+   "build": "slim",
+   "gender": "f",
+   "extras": [
+    "sash"
+   ],
+   "cloth": "#f4f1ea",
+   "trim": "#ef476f",
+   "dark": "#14141e"
+  },
+  "ult": {
+   "theme": "giant",
+   "shape": "ink",
+   "note": "One huge character is brushed across the sky, sealed in red, and falls."
+  },
+  "skills": {
+   "u": {
+    "name": "Ink Bolt",
+    "kind": "shot",
+    "shape": "ink",
+    "desc": "Flick a bolt of ink from your brush. Every U, S+U and I leaves a glyph on the floor that bursts when an enemy steps on it (three at most)."
+   },
+   "su": {
+    "name": "Brush Stroke",
+    "kind": "wave",
+    "shape": "ink",
+    "desc": "One great stroke of the brush cuts a wide arc in front of you."
+   },
+   "i": {
+    "name": "Seal Circle",
+    "kind": "field",
+    "shape": "ink",
+    "desc": "Draw a seal on the floor ahead. It wakes a moment later and strikes four times. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Binding Script",
+    "kind": "hold",
+    "shape": "ribbon",
+    "desc": "Lines of script wrap around the nearest enemy and hold them, then every letter bursts."
+   },
+   "ult": {
+    "name": "The Final Word",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: she writes one enormous word across the sky, and it falls on everyone. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "garo": {
+  "name": "Garo",
+  "title": "The Iron Wheel",
+  "element": "Giant shuriken",
+  "weapon": "shuriken",
+  "look": {
+   "skin": "#c89070",
+   "hair": "#aab4c0",
+   "hairStyle": "helmet",
+   "outfit": "armor",
+   "build": "heavy",
+   "gender": "m",
+   "extras": [
+    "shoulderpads"
+   ],
+   "cloth": "#9aa4b4",
+   "trim": "#edf2f4",
+   "dark": "#5a6270"
+  },
+  "ult": {
+   "theme": "giant",
+   "shape": "shuriken",
+   "note": "Shuriken cross from every side, then a house-sized red-hot one comes down."
+  },
+  "skills": {
+   "u": {
+    "name": "Wheel Throw",
+    "kind": "shot",
+    "shape": "shuriken",
+    "desc": "Hurl your giant shuriken. It flies out, comes back, and hits on both ways. Catching it gives back 10 energy."
+   },
+   "su": {
+    "name": "Iron Guard",
+    "kind": "counter",
+    "shape": "shuriken",
+    "desc": "Hold the shuriken in front of you as a wall: nothing gets through for half a second, then you shove it forward."
+   },
+   "i": {
+    "name": "Grind Wheel",
+    "kind": "wave",
+    "shape": "shuriken",
+    "desc": "Roll the shuriken along the floor. It grinds whatever it meets and rolls back to you. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Meteor Wheel",
+    "kind": "strike",
+    "shape": "shuriken",
+    "desc": "Leap and hurl the shuriken down at the floor ahead. It bursts on impact, then flies back to you."
+   },
+   "ult": {
+    "name": "A Thousand Wheels",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: shuriken cross the arena from every side, then one the size of a house comes down. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "mika": {
+  "name": "Mika",
+  "title": "The Twin Moons",
+  "element": "Twin blades",
+  "weapon": "twin",
+  "look": {
+   "skin": "#f0d8c8",
+   "hair": "#e8ecff",
+   "hairStyle": "ponytail",
+   "outfit": "suit",
+   "build": "slim",
+   "gender": "f",
+   "extras": [
+    "belt"
+   ],
+   "cloth": "#3d348b",
+   "trim": "#b8c0ff",
+   "dark": "#2a2460"
+  },
+  "ult": {
+   "theme": "slashes",
+   "shape": "moon",
+   "note": "Two moons rise in a dark sky; six silver crescent cuts cross the arena."
+  },
+  "skills": {
+   "u": {
+    "name": "Crescent Toss",
+    "kind": "shot",
+    "shape": "moon",
+    "desc": "Throw both blades in a cross; they curve back to your hands. Hits in the air deal 25% more and give your air jumps back."
+   },
+   "su": {
+    "name": "Moon Vault",
+    "kind": "rush",
+    "shape": "blade",
+    "desc": "Somersault up and over the enemy, cutting down at them as you pass."
+   },
+   "i": {
+    "name": "Twin Orbit",
+    "kind": "field",
+    "shape": "moon",
+    "desc": "Two moon blades circle you for three seconds, cutting anything that comes close."
+   },
+   "si": {
+    "name": "Lunar Dive",
+    "kind": "rise",
+    "shape": "moon",
+    "desc": "Leap above the nearest enemy and spin down through them, cutting four times."
+   },
+   "ult": {
+    "name": "Moonfall",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: two moons rise, and she cuts across the whole arena six times by their light. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "oda": {
+  "name": "Oda",
+  "title": "The Temple Bell",
+  "element": "Sound",
+  "weapon": "none",
+  "look": {
+   "skin": "#c08860",
+   "hair": "#3a2410",
+   "hairStyle": "bald",
+   "outfit": "robe",
+   "build": "heavy",
+   "gender": "m",
+   "extras": [
+    "sash"
+   ],
+   "cloth": "#bc6c25",
+   "trim": "#fefae0",
+   "dark": "#6f4518"
+  },
+  "ult": {
+   "theme": "giant",
+   "shape": "bell",
+   "note": "An arena-sized bronze bell hangs overhead; a striking log tolls it four times."
+  },
+  "skills": {
+   "u": {
+    "name": "Toll Wave",
+    "kind": "wave",
+    "shape": "wave",
+    "desc": "A ring of sound rolls forward, growing as it goes. A perfect block rings your bell: your skill cooldowns reset and the attacker is thrown back."
+   },
+   "su": {
+    "name": "Bell Drop",
+    "kind": "strike",
+    "shape": "bell",
+    "desc": "A bronze bell drops over the nearest enemy ahead, traps them, and rings twice."
+   },
+   "i": {
+    "name": "Resonance",
+    "kind": "area",
+    "shape": "wave",
+    "desc": "Strike the floor three times; each blow sends rings of sound out both ways. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Thunder Toll",
+    "kind": "area",
+    "shape": "bell",
+    "desc": "Strike the bell right in the enemy's face: a blast of sound that throws them back and leaves them reeling."
+   },
+   "ult": {
+    "name": "The Last Toll",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: a bell as big as the arena hangs over it, and tolls four times. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "convergence": {
+  "name": "Convergence",
+  "title": "What He Became",
+  "element": "Convergence",
+  "weapon": "blade",
+  "look": {
+   "skin": "#141020",
+   "hair": "#0a0812",
+   "hairStyle": "hood",
+   "outfit": "cloak",
+   "build": "tall",
+   "gender": "m",
+   "extras": [],
+   "cloth": "#141020",
+   "trim": "#b48cff",
+   "dark": "#0a0812"
+  },
+  "ult": {
+   "theme": "eclipse",
+   "shape": "wheel",
+   "note": "Void columns rain; the Engine's great wheel spins to a blur and bursts outward."
+  },
+  "skills": {
+   "u": {
+    "name": "Void Shard",
+    "kind": "shot",
+    "shape": "crystal",
+    "desc": "Throw a shard of void that cuts through the first thing it meets. W + U throws it upward."
+   },
+   "su": {
+    "name": "Rift Step",
+    "kind": "blink",
+    "shape": "blade",
+    "desc": "Step through a rift and come out behind the nearest foe, cutting."
+   },
+   "i": {
+    "name": "World Rend",
+    "kind": "pillar",
+    "shape": "crystal",
+    "desc": "Void columns burst out of the ground ahead, a first row and then a second that fills its gaps."
+   },
+   "si": {
+    "name": "Engine Light",
+    "kind": "area",
+    "shape": "wheel",
+    "desc": "Rise, gather the Engine's light and burst it outward in a ring, with shards flying in every direction."
+   },
+   "ult": {
+    "name": "World's End",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: void columns rain on every foe, then the Engine bursts in one huge ring. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "vex": {
+  "name": "Vex",
+  "title": "The Iron Pull",
+  "element": "Magnetism",
+  "weapon": "none",
+  "look": {
+   "skin": "#c89a78",
+   "hair": "#2a2a34",
+   "hairStyle": "short",
+   "outfit": "jacket",
+   "build": "normal",
+   "gender": "m",
+   "extras": [
+    "gloves"
+   ],
+   "cloth": "#3a2a2e",
+   "trim": "#e63946",
+   "dark": "#2b2d42"
+  },
+  "ult": {
+   "theme": "vortex",
+   "shape": "star",
+   "note": "He becomes a star of iron: everyone flung out, dragged back, crushed in scrap."
+  },
+  "skills": {
+   "u": {
+    "name": "Repel Shot",
+    "kind": "shot",
+    "shape": "orb",
+    "desc": "A red charge that throws the enemy back (+). His skills push (+) or pull (-): the other charge within 2.5 s snaps for 40% more."
+   },
+   "su": {
+    "name": "Attract",
+    "kind": "pull",
+    "shape": "wave",
+    "desc": "A blue pulse that drags the nearest enemy in front of you to your fists (-)."
+   },
+   "i": {
+    "name": "Iron Storm",
+    "kind": "area",
+    "shape": "gear",
+    "desc": "Scrap metal gathers round you and flies out in three rings (+). Smashes cracked walls."
+   },
+   "si": {
+    "name": "Lodestar",
+    "kind": "field",
+    "shape": "boulder",
+    "desc": "Plant a magnetic core ahead: it pulls everything to it for a second and a half, then blows (-)."
+   },
+   "ult": {
+    "name": "Magnetar",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: he becomes a star of iron: everyone is thrown away and dragged back, again and again, then crushed together. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "zara": {
+  "name": "Zara",
+  "title": "The House Edge",
+  "element": "Cards",
+  "weapon": "none",
+  "look": {
+   "skin": "#e8c0a0",
+   "hair": "#1a1a24",
+   "hairStyle": "hat",
+   "outfit": "vest",
+   "build": "slim",
+   "gender": "f",
+   "extras": [
+    "belt"
+   ],
+   "cloth": "#7a0a1a",
+   "trim": "#ffd166",
+   "dark": "#1a1a24"
+  },
+  "ult": {
+   "theme": "meteor",
+   "shape": "card",
+   "note": "Giant gold-edged cards slam down on everyone; the last is the jackpot ten."
+  },
+  "skills": {
+   "u": {
+    "name": "Card Toss",
+    "kind": "shot",
+    "shape": "card",
+    "desc": "Three cards in a fan. Every skill draws a card from 1 to 10 that makes it weaker or stronger; a 10 is a jackpot, double damage. Hold W to aim up."
+   },
+   "su": {
+    "name": "Shuffle Step",
+    "kind": "field",
+    "shape": "card",
+    "desc": "Flick forward and back in a blur, leaving two cards on the floor that burst when an enemy comes close."
+   },
+   "i": {
+    "name": "House of Cards",
+    "kind": "strike",
+    "shape": "card",
+    "desc": "A tower of cards builds itself on the enemy ahead and falls on them in four waves. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Royal Flush",
+    "kind": "shot",
+    "shape": "card",
+    "desc": "Five royal cards fly out one by one and hunt the nearest enemy."
+   },
+   "ult": {
+    "name": "All In",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: she bets everything: giant cards slam down on everyone, and the last one is always the jackpot. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "coda": {
+  "name": "Coda",
+  "title": "The Ribbon Dance",
+  "element": "Ribbon",
+  "weapon": "ribbon",
+  "look": {
+   "skin": "#f0c8b0",
+   "hair": "#9b5de5",
+   "hairStyle": "long",
+   "outfit": "dress",
+   "build": "slim",
+   "gender": "f",
+   "extras": [],
+   "cloth": "#f15bb5",
+   "trim": "#ffe0f3",
+   "dark": "#3a1a4a"
+  },
+  "ult": {
+   "theme": "slashes",
+   "shape": "ribbon",
+   "note": "Ribbons fill the arena, cutting on every beat; then crimson curtains fall."
+  },
+  "skills": {
+   "u": {
+    "name": "Ribbon Lash",
+    "kind": "beam",
+    "shape": "ribbon",
+    "desc": "A ribbon cracks out in front of you. A beat pulses under your feet: skills thrown on it hit 35% harder and give back 10 energy."
+   },
+   "su": {
+    "name": "Pirouette",
+    "kind": "rush",
+    "shape": "ribbon",
+    "desc": "Spin across the floor, ribbons out, cutting everything you pass three times."
+   },
+   "i": {
+    "name": "Grand Jete",
+    "kind": "rise",
+    "shape": "ribbon",
+    "desc": "Leap far forward and land in a ring of ribbons that throws everyone up. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Crescendo",
+    "kind": "area",
+    "shape": "note",
+    "desc": "Four rings of ribbon spread from you, each wider and harder than the last."
+   },
+   "ult": {
+    "name": "Finale",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: the music swells: ribbons fill the arena and cut everyone on every beat, then the curtain falls. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "vesna": {
+  "name": "Vesna",
+  "title": "The Bloodprice",
+  "element": "Blood",
+  "weapon": "none",
+  "look": {
+   "skin": "#e8d0c8",
+   "hair": "#3a0008",
+   "hairStyle": "long",
+   "outfit": "coat",
+   "build": "slim",
+   "gender": "f",
+   "extras": [],
+   "cloth": "#2a0a0e",
+   "trim": "#d00000",
+   "dark": "#1a0608"
+  },
+  "ult": {
+   "theme": "eclipse",
+   "shape": "moon",
+   "note": "The red moon is eclipsed; bats cross it and everyone's blood streams to her."
+  },
+  "skills": {
+   "u": {
+    "name": "Blood Needle",
+    "kind": "shot",
+    "shape": "needle",
+    "desc": "A needle of blood that goes through two enemies. Skills cost 4% of your health, but you hit 20% harder and every hit heals you for 15% of it."
+   },
+   "su": {
+    "name": "Crimson Step",
+    "kind": "rush",
+    "shape": "bat",
+    "desc": "Dash through the enemy in a spray of red."
+   },
+   "i": {
+    "name": "Blood Moon Scythe",
+    "kind": "area",
+    "shape": "blade",
+    "desc": "Two great sweeps of a scythe of blood, front and back. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Hemorrhage",
+    "kind": "hold",
+    "shape": "blade",
+    "desc": "Open a wound on the nearest enemy: it bleeds four times over two seconds, and every drop comes back to you."
+   },
+   "ult": {
+    "name": "Crimson Eclipse",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: the moon turns red: everyone bleeds again and again, and everything they lose flows into her. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "apis": {
+  "name": "Apis",
+  "title": "The Hive Mind",
+  "element": "Bees",
+  "weapon": "none",
+  "look": {
+   "skin": "#7a5034",
+   "hair": "#1a1a1a",
+   "hairStyle": "bob",
+   "outfit": "jacket",
+   "build": "slim",
+   "gender": "f",
+   "extras": [
+    "headband"
+   ],
+   "cloth": "#fca311",
+   "trim": "#fff1b8",
+   "dark": "#1a1a1a"
+  },
+  "ult": {
+   "theme": "swarm",
+   "shape": "bee",
+   "note": "The sky goes dark with hornets; they find everyone, then the crowned queen."
+  },
+  "skills": {
+   "u": {
+    "name": "Sting",
+    "kind": "summon",
+    "shape": "bee",
+    "desc": "Send one bee after the nearest enemy. Every hit you land adds a bee to your swarm; at eight, they all attack."
+   },
+   "su": {
+    "name": "Honey Trap",
+    "kind": "field",
+    "shape": "wave",
+    "desc": "Pour honey on the floor ahead for four seconds. Enemies in it are stuck fast and stung."
+   },
+   "i": {
+    "name": "Hive Burst",
+    "kind": "summon",
+    "shape": "bee",
+    "desc": "Throw a hive: it breaks where it lands and eight bees pour out and chase. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Royal Jelly",
+    "kind": "summon",
+    "shape": "bee",
+    "desc": "Heal 10% of your health, and your whole swarm, plus four new bees, flies at the enemy."
+   },
+   "ult": {
+    "name": "Killer Swarm",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: the sky goes dark with bees, and they find everyone. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "hex": {
+  "name": "Hex",
+  "title": "The Delayed Doom",
+  "element": "Curse",
+  "weapon": "none",
+  "look": {
+   "skin": "#b8c8c0",
+   "hair": "#1b263b",
+   "hairStyle": "hood",
+   "outfit": "cloak",
+   "build": "slim",
+   "gender": "f",
+   "extras": [],
+   "cloth": "#1b263b",
+   "trim": "#80ffdb",
+   "dark": "#0d1b2a"
+  },
+  "ult": {
+   "theme": "swarm",
+   "shape": "skull",
+   "note": "The dead sing: skull-faced ghosts pass through everyone; her hood looms beside them."
+  },
+  "skills": {
+   "u": {
+    "name": "Hex Bolt",
+    "kind": "shot",
+    "shape": "skull",
+    "desc": "A slow ghostly bolt that turns after the enemy. 30% of all the damage you deal hits again two seconds later."
+   },
+   "su": {
+    "name": "Soul Swap",
+    "kind": "blink",
+    "shape": "smoke",
+    "desc": "Change places with the nearest enemy, and leave them dizzy where you stood."
+   },
+   "i": {
+    "name": "Voodoo Pins",
+    "kind": "strike",
+    "shape": "needle",
+    "desc": "Six pins rain down on the nearest enemy ahead. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Doom Mark",
+    "kind": "strike",
+    "shape": "puppet",
+    "desc": "Brand the nearest enemy. Three seconds later the mark goes off, whatever they do."
+   },
+   "ult": {
+    "name": "Requiem",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: the dead sing: ghosts pass through everyone again and again, and every wound opens twice. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "lux": {
+  "name": "Lux",
+  "title": "The Prism Lance",
+  "element": "Prism",
+  "weapon": "none",
+  "look": {
+   "skin": "#f4dcc8",
+   "hair": "#e0f7ff",
+   "hairStyle": "long",
+   "outfit": "suit",
+   "build": "slim",
+   "gender": "f",
+   "extras": [
+    "belt"
+   ],
+   "cloth": "#1982c4",
+   "trim": "#ffca3a",
+   "dark": "#14213d"
+  },
+  "ult": {
+   "theme": "beam",
+   "shape": "beam",
+   "note": "Rainbow beams cross the stage from every side, then meet in one white point."
+  },
+  "skills": {
+   "u": {
+    "name": "Prism Shot",
+    "kind": "beam",
+    "shape": "beam",
+    "desc": "A fast beam of colour. Your beams bounce once off the edge of the screen and hit 50% harder after the bounce. Hold W to aim up."
+   },
+   "su": {
+    "name": "Split Beam",
+    "kind": "beam",
+    "shape": "beam",
+    "desc": "Three beams at once, high, straight and low."
+   },
+   "i": {
+    "name": "Spectrum Lance",
+    "kind": "beam",
+    "shape": "beam",
+    "desc": "A lance of light reaches across most of the screen and burns along its length four times. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Mirror Field",
+    "kind": "field",
+    "shape": "crystal",
+    "desc": "Set two prisms ahead of you. For three seconds each one fires a beam at the nearest enemy every half second."
+   },
+   "ult": {
+    "name": "Rainbow Road",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: beams of every colour cross the screen from every side, again and again, then meet in one point. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "fumi": {
+  "name": "Fumi",
+  "title": "The Pressure Valve",
+  "element": "Steam",
+  "weapon": "none",
+  "look": {
+   "skin": "#d8b090",
+   "hair": "#14161a",
+   "hairStyle": "mask",
+   "outfit": "coat",
+   "build": "heavy",
+   "gender": "m",
+   "extras": [
+    "shoulderpads",
+    "belt"
+   ],
+   "cloth": "#2a2e34",
+   "trim": "#ced4da",
+   "dark": "#1e2226"
+  },
+  "ult": {
+   "theme": "inferno",
+   "shape": "smoke",
+   "note": "Every valve on a brass pipe blows; scalding steam fills the arena, then explodes."
+  },
+  "skills": {
+   "u": {
+    "name": "Steam Jet",
+    "kind": "beam",
+    "shape": "smoke",
+    "desc": "A scalding jet of steam that pushes twice. Blocking and taking hits build pressure; full, your next skill vents for 60% more."
+   },
+   "su": {
+    "name": "Scald Step",
+    "kind": "rush",
+    "shape": "smoke",
+    "desc": "Dash forward in a cloud of steam, leaving a scalding cloud behind for two seconds."
+   },
+   "i": {
+    "name": "Boiler Burst",
+    "kind": "area",
+    "shape": "smoke",
+    "desc": "Hold it in for a breath, then blow: a ring of steam bursts out all around you. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Geyser Field",
+    "kind": "pillar",
+    "shape": "smoke",
+    "desc": "Three geysers burst up along the floor ahead, one after another."
+   },
+   "ult": {
+    "name": "Meltdown",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: every valve opens at once: the arena fills with scalding steam, and then it all goes up. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "slick": {
+  "name": "Slick",
+  "title": "The Living Puddle",
+  "element": "Slime",
+  "weapon": "none",
+  "look": {
+   "skin": "#74c69d",
+   "hair": "#52b788",
+   "hairStyle": "bald",
+   "outfit": "vest",
+   "build": "heavy",
+   "gender": "m",
+   "extras": [],
+   "cloth": "#2d6a4f",
+   "trim": "#d8f3dc",
+   "dark": "#1b4332"
+  },
+  "ult": {
+   "theme": "flood",
+   "shape": "slime",
+   "note": "A grinning wave of green ooze rolls over the arena, sticks, and squeezes."
+  },
+  "skills": {
+   "u": {
+    "name": "Slime Ball",
+    "kind": "shot",
+    "shape": "slime",
+    "desc": "Lob a ball of slime that splats where it lands. Your hits leave slime under the enemy: it slows them, and heals you and speeds you up when you stand in it."
+   },
+   "su": {
+    "name": "Slide",
+    "kind": "rush",
+    "shape": "slime",
+    "desc": "Flatten into a puddle and slide under and through the enemy."
+   },
+   "i": {
+    "name": "Engulf",
+    "kind": "rush",
+    "shape": "slime",
+    "desc": "Roll forward as a big blob, swallowing whatever you meet and chewing four times. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Split",
+    "kind": "summon",
+    "shape": "slime",
+    "desc": "Two blobs of you split off and bounce at the enemy, then pop into slime."
+   },
+   "ult": {
+    "name": "Tidal Goo",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: a wave of slime rolls over the arena, sticks to everyone, and squeezes. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "kova": {
+  "name": "Kova",
+  "title": "The Shapeshifter",
+  "element": "Beast forms",
+  "weapon": "none",
+  "look": {
+   "skin": "#c8906a",
+   "hair": "#ff6a2a",
+   "hairStyle": "spiky",
+   "outfit": "vest",
+   "build": "normal",
+   "gender": "m",
+   "extras": [
+    "facepaint",
+    "belt"
+   ],
+   "cloth": "#d87a30",
+   "trim": "#ffe8d6",
+   "dark": "#6a5a48"
+  },
+  "ult": {
+   "theme": "swarm",
+   "shape": "tiger",
+   "note": "Every beast at once: tiger claws, eagle talons, a falling shell, then the chimera."
+  },
+  "skills": {
+   "u": {
+    "name": "Tiger Pounce",
+    "kind": "rush",
+    "shape": "tiger",
+    "desc": "Pounce on the enemy ahead with both claws. Each skill changes your form: tiger (+20% damage), eagle (+20% speed), tortoise (30% less damage taken)."
+   },
+   "su": {
+    "name": "Eagle Dive",
+    "kind": "rise",
+    "shape": "bird",
+    "desc": "Leap up as an eagle and dive down onto the nearest enemy, talons first."
+   },
+   "i": {
+    "name": "Tortoise Shell",
+    "kind": "rush",
+    "shape": "tortoise",
+    "desc": "Pull into a shell of stone, roll forward through everything and stop with a crash. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Three Beasts",
+    "kind": "rush",
+    "shape": "tiger",
+    "desc": "All three at once: a tiger charge, an eagle's rise, and a tortoise crashing down."
+   },
+   "ult": {
+    "name": "Primal Parade",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: he becomes every beast at once: claws, talons and a falling shell, over and over. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "hart": {
+  "name": "Hart",
+  "title": "The Long Spear",
+  "element": "Spear",
+  "weapon": "spear",
+  "look": {
+   "skin": "#d8b090",
+   "hair": "#5a3a20",
+   "hairStyle": "hat",
+   "outfit": "coat",
+   "build": "slim",
+   "gender": "m",
+   "extras": [
+    "belt"
+   ],
+   "cloth": "#386641",
+   "trim": "#bc4749",
+   "dark": "#2a3a20"
+  },
+  "ult": {
+   "theme": "meteor",
+   "shape": "spear",
+   "note": "Real spears rain across the whole arena, then one great spear through everyone."
+  },
+  "skills": {
+   "u": {
+    "name": "Long Thrust",
+    "kind": "rush",
+    "shape": "spear",
+    "desc": "One long thrust that reaches far ahead. When an enemy steps into your reach while you are not attacking, you thrust by yourself."
+   },
+   "su": {
+    "name": "Pole Vault",
+    "kind": "rush",
+    "shape": "spear",
+    "desc": "Plant the spear and vault over the enemy, striking down at them on the way."
+   },
+   "i": {
+    "name": "Hundred Thrusts",
+    "kind": "rush",
+    "shape": "spear",
+    "desc": "Ten thrusts too fast to see, then one that sends them flying. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Skewer Rush",
+    "kind": "rush",
+    "shape": "spear",
+    "desc": "Charge with the spear down, carry the enemy along, and drive them into whatever is behind them."
+   },
+   "ult": {
+    "name": "A Thousand Spears",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: spears rain down across the whole arena, then he drives one through everyone at once. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "elixa": {
+  "name": "Elixa",
+  "title": "The Mad Alchemist",
+  "element": "Alchemy",
+  "weapon": "none",
+  "look": {
+   "skin": "#f0d8c8",
+   "hair": "#9b5de5",
+   "hairStyle": "braid",
+   "outfit": "coat",
+   "build": "slim",
+   "gender": "f",
+   "extras": [
+    "belt"
+   ],
+   "cloth": "#f1e3ff",
+   "trim": "#9b5de5",
+   "dark": "#3a2a5a"
+  },
+  "ult": {
+   "theme": "meteor",
+   "shape": "flask",
+   "note": "A great alembic hangs overhead raining flasks; everything reacts, a giant flask bursts."
+  },
+  "skills": {
+   "u": {
+    "name": "Red Flask",
+    "kind": "shot",
+    "shape": "flask",
+    "desc": "Lob a flask of fire that burns. Potions mark what they hit; a different colour on a marked enemy sets off a reaction."
+   },
+   "su": {
+    "name": "Blue Flask",
+    "kind": "shot",
+    "shape": "flask",
+    "desc": "Lob a flask of frost that holds the enemy still."
+   },
+   "i": {
+    "name": "Green Cauldron",
+    "kind": "field",
+    "shape": "flask",
+    "desc": "Tip a cauldron of acid across the floor ahead: it eats at whoever stands in it and marks them green. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Grand Experiment",
+    "kind": "shot",
+    "shape": "flask",
+    "desc": "Throw red, blue and green one after another at the same spot, and stand back."
+   },
+   "ult": {
+    "name": "Magnum Opus",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: the great work: every potion she has ever made rains on the arena, and everything reacts with everything. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "tor": {
+  "name": "Tor",
+  "title": "The Last Wall",
+  "element": "Shield",
+  "weapon": "shield",
+  "look": {
+   "skin": "#d8b090",
+   "hair": "#577590",
+   "hairStyle": "helmet",
+   "outfit": "armor",
+   "build": "heavy",
+   "gender": "m",
+   "extras": [
+    "shoulderpads"
+   ],
+   "cloth": "#577590",
+   "trim": "#e0f0ff",
+   "dark": "#2b3a4a"
+  },
+  "ult": {
+   "theme": "flood",
+   "shape": "shield",
+   "note": "Wall after wall of shield-shaped force rolls out from him across the arena."
+  },
+  "skills": {
+   "u": {
+    "name": "Shield Toss",
+    "kind": "shot",
+    "shape": "shield",
+    "desc": "Throw your shield: it flies out and comes back, hitting both ways. While you guard, shots that reach your shield are thrown back."
+   },
+   "su": {
+    "name": "Shield Bash",
+    "kind": "rush",
+    "shape": "shield",
+    "desc": "Charge behind your shield: nothing can hurt you from the front, and whoever you hit is stunned."
+   },
+   "i": {
+    "name": "Bulwark Slam",
+    "kind": "area",
+    "shape": "shield",
+    "desc": "Bring the shield down on the floor: a shockwave runs out both ways. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Phalanx",
+    "kind": "counter",
+    "shape": "shield",
+    "desc": "Become a wall for a second and a half: nothing gets through from the front, every shot comes back, and then you bash."
+   },
+   "ult": {
+    "name": "Last Stand",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: he plants himself in the middle of the arena: wall after wall of force rolls out from his shield through everyone. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "opal": {
+  "name": "Opal",
+  "title": "The Crystal Garden",
+  "element": "Crystal",
+  "weapon": "none",
+  "look": {
+   "skin": "#f8e0d8",
+   "hair": "#ff99c8",
+   "hairStyle": "bun",
+   "outfit": "dress",
+   "build": "slim",
+   "gender": "f",
+   "extras": [],
+   "cloth": "#a9def9",
+   "trim": "#ff99c8",
+   "dark": "#5a4a7a"
+  },
+  "ult": {
+   "theme": "freeze",
+   "shape": "crystal",
+   "note": "The air turns to crystal and shatters again and again; a great diamond rises."
+  },
+  "skills": {
+   "u": {
+    "name": "Crystal Shard",
+    "kind": "shot",
+    "shape": "crystal",
+    "desc": "A spike of crystal that grows a crystal where it lands. Hitting an enemy near one of your crystals shatters it for 10 more damage."
+   },
+   "su": {
+    "name": "Geode Wall",
+    "kind": "pillar",
+    "shape": "crystal",
+    "desc": "Raise a wall of crystal in front of you for two seconds. Shots break on it; whoever is in its way is thrown back."
+   },
+   "i": {
+    "name": "Crystal Bloom",
+    "kind": "pillar",
+    "shape": "crystal",
+    "desc": "Three spires of crystal burst up in a row ahead, and each leaves a crystal behind. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Prism Prison",
+    "kind": "hold",
+    "shape": "crystal",
+    "desc": "Lock the nearest enemy in crystal for a second, then shatter it."
+   },
+   "ult": {
+    "name": "Diamond Dust",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: the air itself turns to crystal and breaks, again and again, through everyone. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "taro": {
+  "name": "Taro",
+  "title": "The Unmovable",
+  "element": "Sumo",
+  "weapon": "none",
+  "look": {
+   "skin": "#d8a878",
+   "hair": "#1a1a1a",
+   "hairStyle": "topknot",
+   "outfit": "bare",
+   "build": "heavy",
+   "gender": "m",
+   "extras": [
+    "belt"
+   ],
+   "cloth": "#1a1a1a",
+   "trim": "#e9c46a",
+   "dark": "#1a1a1a"
+  },
+  "ult": {
+   "theme": "giant",
+   "shape": "palm",
+   "note": "He throws everyone one after another, then a gate-sized gold palm slams down."
+  },
+  "skills": {
+   "u": {
+    "name": "Palm Push",
+    "kind": "rush",
+    "shape": "palm",
+    "desc": "Three open-hand shoves while you walk forward. Combo hits cannot knock you off balance, and your throws go through any guard."
+   },
+   "su": {
+    "name": "Grab and Throw",
+    "kind": "rush",
+    "shape": "palm",
+    "desc": "Grab the enemy in front of you and throw them over your shoulder. It cannot be guarded."
+   },
+   "i": {
+    "name": "Shiko Stomp",
+    "kind": "area",
+    "shape": "boulder",
+    "desc": "Raise one leg high and stamp: the floor jumps under everyone near you. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Belly Slam",
+    "kind": "rise",
+    "shape": "boulder",
+    "desc": "Grab the nearest enemy, leap with them, and land on them. It cannot be guarded."
+   },
+   "ult": {
+    "name": "Grand Champion",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: he throws everyone in the arena, one after another, and then lands on all of them. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "rue": {
+  "name": "Rue",
+  "title": "The Copycat",
+  "element": "Mimicry",
+  "weapon": "none",
+  "look": {
+   "skin": "#f8e0d8",
+   "hair": "#5a3a4a",
+   "hairStyle": "mask",
+   "outfit": "coat",
+   "build": "slim",
+   "gender": "f",
+   "extras": [],
+   "cloth": "#c8283c",
+   "trim": "#ffadad",
+   "dark": "#e8a0a0"
+  },
+  "ult": {
+   "theme": "swarm",
+   "shape": "puppet",
+   "note": "Every face she ever copied steps in masked and strikes; the masks shatter."
+  },
+  "skills": {
+   "u": {
+    "name": "Copy",
+    "kind": "buff",
+    "shape": "disc",
+    "desc": "Use the last U, S+U or I the enemy used, 20% stronger. If they have used none yet, a plain mime shot."
+   },
+   "su": {
+    "name": "Mirror Step",
+    "kind": "blink",
+    "shape": "mirror",
+    "desc": "Step through to the mirror side of the nearest enemy, facing them, and strike."
+   },
+   "i": {
+    "name": "Masquerade",
+    "kind": "summon",
+    "shape": "puppet",
+    "desc": "Three copies of the enemy themself step out of the air and strike them. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Perfect Copy",
+    "kind": "buff",
+    "shape": "disc",
+    "desc": "Use the enemy's last skill twice in a row, 20% stronger each time."
+   },
+   "ult": {
+    "name": "Masquerade Ball",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: every face she has ever copied steps into the arena, and each of them strikes. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "mako": {
+  "name": "Mako",
+  "title": "The Walking Tank",
+  "element": "Mech",
+  "weapon": "gauntlet",
+  "look": {
+   "skin": "#c89070",
+   "hair": "#5a6070",
+   "hairStyle": "helmet",
+   "outfit": "armor",
+   "build": "heavy",
+   "gender": "m",
+   "extras": [
+    "backpack",
+    "shoulderpads"
+   ],
+   "cloth": "#f8961e",
+   "trim": "#ffe8c2",
+   "dark": "#5a6070"
+  },
+  "ult": {
+   "theme": "giant",
+   "shape": "bullet",
+   "note": "Tracers from every gun on the suit, then a shell the size of a car."
+  },
+  "skills": {
+   "u": {
+    "name": "Arm Cannon",
+    "kind": "shot",
+    "shape": "bullet",
+    "desc": "A shell from the arm cannon that bursts where it hits. Your plating soaks 30 damage before your health and rebuilds when you have not been hit for three seconds."
+   },
+   "su": {
+    "name": "Thruster Dash",
+    "kind": "rush",
+    "shape": "flame",
+    "desc": "Fire the back thrusters and ram straight through the enemy."
+   },
+   "i": {
+    "name": "Missile Pod",
+    "kind": "shot",
+    "shape": "bomb",
+    "desc": "Six small missiles arc up out of the shoulder pod and come down on the nearest enemy. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Ground Pound",
+    "kind": "area",
+    "shape": "wave",
+    "desc": "Jump on the jets and drop the whole suit on the floor: a shockwave that throws everyone near you up."
+   },
+   "ult": {
+    "name": "Full Barrage",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: every gun on the suit opens up at once, and the last shell is the size of a car. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "sora": {
+  "name": "Sora",
+  "title": "The Kite Rider",
+  "element": "Kite",
+  "weapon": "none",
+  "look": {
+   "skin": "#f0d0b0",
+   "hair": "#ef476f",
+   "hairStyle": "spiky",
+   "outfit": "jacket",
+   "build": "slim",
+   "gender": "f",
+   "extras": [
+    "belt"
+   ],
+   "cloth": "#90e0ef",
+   "trim": "#ffffff",
+   "dark": "#0077b6"
+  },
+  "ult": {
+   "theme": "meteor",
+   "shape": "kite",
+   "note": "Painted kites fill the sky, strings cut across everyone, then all dive at once."
+  },
+  "skills": {
+   "u": {
+    "name": "String Cut",
+    "kind": "beam",
+    "shape": "kite",
+    "desc": "Whip the kite string out like a blade, ahead and a little up. Hold jump while falling to glide."
+   },
+   "su": {
+    "name": "Kite Lift",
+    "kind": "rise",
+    "shape": "kite",
+    "desc": "The kite catches a gust and lifts you high, cutting anything above you on the way up."
+   },
+   "i": {
+    "name": "Kite Bomber",
+    "kind": "strike",
+    "shape": "kite",
+    "desc": "Your kite flies out ahead and drops four bombs as it goes. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Dive Bomb",
+    "kind": "rise",
+    "shape": "kite",
+    "desc": "Climb, then let go of the kite and dive onto the nearest enemy."
+   },
+   "ult": {
+    "name": "A Thousand Kites",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: the sky fills with kites, their strings cut across everyone, and they all come down at once. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "ryo": {
+  "name": "Ryo",
+  "title": "The Balance",
+  "element": "Yin and yang",
+  "weapon": "none",
+  "look": {
+   "skin": "#6a4a34",
+   "hair": "#1a1a1a",
+   "hairStyle": "short",
+   "outfit": "gi",
+   "build": "normal",
+   "gender": "m",
+   "extras": [
+    "belt"
+   ],
+   "cloth": "#ffffff",
+   "trim": "#1a1a1a",
+   "dark": "#1a1a1a"
+  },
+  "ult": {
+   "theme": "vortex",
+   "shape": "disc",
+   "note": "A great taiji turns over the arena; its two halves close on everyone."
+  },
+  "skills": {
+   "u": {
+    "name": "Light Palm",
+    "kind": "shot",
+    "shape": "palm",
+    "desc": "A palm of white light (light). U and S+U are light, I and S+I dark: switching sides builds Balance, +12% damage each, up to three; using the same side twice loses it."
+   },
+   "su": {
+    "name": "Light Step",
+    "kind": "rush",
+    "shape": "beam",
+    "desc": "Flash forward in white light, striking through the enemy and healing a little (light)."
+   },
+   "i": {
+    "name": "Dark Palm",
+    "kind": "shot",
+    "shape": "palm",
+    "desc": "A palm of black that drags the enemy in before it bursts (dark). Smashes cracked walls."
+   },
+   "si": {
+    "name": "Eclipse",
+    "kind": "strike",
+    "shape": "orb",
+    "desc": "A white orb and a black orb circle the nearest enemy and crash together on them (dark)."
+   },
+   "ult": {
+    "name": "Harmony",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: light and dark turn together over the arena, and everything caught between them is set right, hard. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "itsuki": {
+  "name": "Itsuki",
+  "title": "Champion of the Hollow Crown",
+  "element": "Five elements",
+  "weapon": "none",
+  "look": {
+   "skin": "#d6c6cc",
+   "hair": "#ecebf4",
+   "hairStyle": "horns",
+   "outfit": "coat",
+   "build": "normal",
+   "gender": "m",
+   "extras": [
+    "belt"
+   ],
+   "cloth": "#3a1426",
+   "trim": "#ff2a4a",
+   "dark": "#1e1428"
+  },
+  "ult": {
+   "theme": "meteor",
+   "shape": "fireball",
+   "note": "Five calamities in turn: fire falls, storm wind, thunder, the earth breaks, flood."
+  },
+  "skills": {
+   "u": {
+    "name": "Hellfire",
+    "kind": "shot",
+    "shape": "fireball",
+    "desc": "Three fireballs in a fan. Each bursts into flame and sets the enemy burning."
+   },
+   "su": {
+    "name": "Storm Seize",
+    "kind": "rush",
+    "shape": "tornado",
+    "desc": "He rushes in inside a cyclone. In Versus whoever it reaches is seized by the storm: no guard, perfect block or break gets them out, wind blades cut them five times and the storm throws them away. If it reaches no one, the cyclone forms where he stops."
+   },
+   "i": {
+    "name": "Heaven's Thunder",
+    "kind": "strike",
+    "shape": "bolt",
+    "desc": "Lightning strikes the nearest enemy ahead three times, then one great bolt stuns them. Smashes cracked walls."
+   },
+   "si": {
+    "name": "Mountain Fang",
+    "kind": "pillar",
+    "shape": "boulder",
+    "desc": "A row of stone fangs tears out of the ground toward the enemy. The last one is a mountain that throws them into the air."
+   },
+   "ult": {
+    "name": "Five Calamities",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: all five at once, one after another: fire falls, a storm wind blows, thunder strikes, the earth breaks, and the flood comes in. Costs all three bars, or one while awakened."
+   }
+  }
+ },
+ "itsuki2": {
+  "name": "Itsuki · Awakened",
+  "title": "Champion of the Hollow Crown",
+  "element": "Combined elements",
+  "weapon": "none",
+  "look": {
+   "skin": "#d6c6cc",
+   "hair": "#ecebf4",
+   "hairStyle": "horns",
+   "outfit": "coat",
+   "build": "tall",
+   "gender": "m",
+   "extras": [
+    "belt"
+   ],
+   "cloth": "#2c1222",
+   "trim": "#9d4edd",
+   "dark": "#1e1428"
+  },
+  "ult": {
+   "theme": "vortex",
+   "shape": "orb",
+   "note": "A black hole opens over the enemy, pulls everything in, crushes it, explodes."
+  },
+  "skills": {
+   "u": {
+    "name": "Scalding Steam",
+    "kind": "shot",
+    "shape": "orb",
+    "desc": "Fire and water: a boiling orb bursts into a cloud of steam that scalds, slows and blinds. No perfect block inside it. W + U throws it upward."
+   },
+   "su": {
+    "name": "Fire Tornado",
+    "kind": "wave",
+    "shape": "tornado",
+    "desc": "Wind and fire: a burning twister travels ahead, drags in and lifts whoever it catches, then bursts into flame."
+   },
+   "i": {
+    "name": "Thunder Phoenix",
+    "kind": "summon",
+    "shape": "bird",
+    "desc": "Thunder and fire: a burning, crackling phoenix rises and dives through the enemy. Lightning and a column of flame where it lands."
+   },
+   "si": {
+    "name": "Thornwood Swamp",
+    "kind": "pillar",
+    "shape": "vine",
+    "desc": "Water and earth: the ground ahead turns to sucking swamp and three thorned trees burst up through it. The last one throws the enemy into the air."
+   },
+   "ult": {
+    "name": "Event Horizon",
+    "kind": "ult",
+    "shape": null,
+    "desc": "Ultimate: a black hole opens over the enemy, pulls everything in, crushes it and explodes. Costs all three bars, or one while awakened."
+   }
+  }
+ }
+}

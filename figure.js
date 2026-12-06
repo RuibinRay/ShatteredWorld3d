@@ -81,6 +81,34 @@ export const POSES = {
   pls: { hy: -0.12, twist: 64, bend: -10, aR: [-24, 30, 104], aL: [72, 0, 16], lL: [30, 30, 8], lR: [-30, 34, 8] },                   // yank
   flex: { hy: 0.03, bend: -16, head: 0, aL: [22, 82, 112], aR: [22, 82, 112], lL: [6, 10, 22], lR: [-6, 10, 22] },
   ult3: { hy: -0.06, twist: -34, bend: 4, aR: [92, 0, 0], aL: [-32, 30, 84], lL: [-18, 20, 10], lR: [30, 30, 10] },                   // point at them
+  // round 4: melee by style. Each hero fights one of the STYLES below with their own weapon.
+  k2w: { twist: -30, bend: -6, aL: [20, 40, 90], aR: [40, 30, 90], lR: [10, 20, 8], lL: [-40, 100, 4] },                       // left front kick
+  k2s: { twist: 30, bend: -16, hy: 0.02, aR: [20, 50, 60], aL: [-20, 50, 50], lR: [-6, 14, 8], lL: [100, 4, 4] },
+  rkw: { yaw: -50, twist: 40, hy: -0.06, aL: [44, 30, 92], aR: [24, 40, 92], lL: [10, 22, 8], lR: [-34, 84, 4] },              // spinning kick, all the way round
+  rks: { yaw: 310, twist: -30, bend: -16, lean: -12, aL: [10, 62, 40], aR: [-24, 62, 40], lR: [96, 4, 22], lL: [-6, 16, 8] },
+  akw: { bend: -22, hy: 0.04, aL: [30, 40, 60], aR: [30, 40, 60], lR: [150, 8, 0], lL: [-6, 10, 8] },                           // axe kick: the leg up, then down
+  aks: { bend: 30, hy: -0.2, aL: [-30, 40, 40], aR: [-30, 40, 40], lR: [36, 6, 0], lL: [-30, 50, 8] },
+  elw: { twist: 54, hy: -0.06, aR: [50, 70, 140], aL: [50, 14, 100], lL: [26, 30, 8], lR: [-24, 26, 8] },                        // elbow
+  els: { twist: -72, hy: -0.16, bend: 12, aR: [84, 30, 150], aL: [10, 26, 100], lL: [-22, 26, 8], lR: [46, 46, 8] },
+  hmw: { twist: 84, bend: -10, aR: [-44, 84, 56], aL: [64, 18, 94], lL: [30, 30, 8], lR: [-28, 30, 8] },                         // haymaker, right then left
+  hms: { twist: -84, bend: 22, hy: -0.14, aR: [72, -34, 38], aL: [-24, 40, 84], lL: [-20, 26, 8], lR: [44, 44, 8] },
+  hlw: { twist: -84, bend: -10, aL: [-44, 84, 56], aR: [64, 18, 94], lL: [-26, 30, 8], lR: [30, 30, 8] },
+  hls: { twist: 84, bend: 22, hy: -0.14, aL: [72, -34, 38], aR: [-24, 40, 84], lL: [44, 44, 8], lR: [-20, 26, 8] },
+  hbw: { bend: -30, hy: 0.02, aL: [-34, 40, 60], aR: [-34, 40, 60], lL: [10, 14, 8], lR: [-10, 14, 8] },                         // headbutt
+  hbs: { bend: 54, hy: -0.18, aL: [-64, 30, 30], aR: [-64, 30, 30], lL: [34, 44, 8], lR: [-32, 34, 8] },
+  hsw: { twist: 84, hy: -0.1, aR: [72, 62, 28], aL: [82, -42, 62], lL: [30, 34, 10], lR: [-28, 32, 10] },                        // two-handed flat swing
+  hss: { twist: -84, hy: -0.16, bend: 10, aR: [82, -52, 8], aL: [72, -72, 42], lL: [-22, 28, 10], lR: [46, 46, 10] },
+  spn: { yaw: 360, twist: -60, hy: -0.12, aR: [80, 70, 6], aL: [80, 70, 6], lL: [20, 30, 14], lR: [-20, 30, 14] },                // a full turn, arms out
+  xw: { hy: -0.1, bend: 10, aL: [84, -52, 62], aR: [84, -52, 62], lL: [26, 32, 8], lR: [-24, 30, 8] },                           // blades crossed, then cut apart
+  xs: { hy: -0.14, bend: 16, aL: [58, 74, 8], aR: [58, 74, 8], lL: [-20, 28, 8], lR: [44, 44, 8] },
+  spw: { twist: 62, hy: -0.1, aR: [-34, 20, 104], aL: [62, -22, 62], lL: [34, 34, 8], lR: [-30, 34, 8] },                         // spear thrust
+  sps: { twist: -44, hy: -0.18, bend: 14, aR: [84, -10, 6], aL: [86, -22, 18], lL: [-26, 28, 8], lR: [52, 50, 8] },
+  gnw: { twist: 20, aR: [60, 10, 70], aL: [20, 20, 60], lL: [16, 20, 8], lR: [-14, 18, 8] },                                      // gun: raise, fire with a kick back
+  gns: { twist: -24, bend: -6, aR: [96, 0, 0], aL: [30, 20, 70], lL: [-10, 16, 8], lR: [18, 20, 8] },
+  g2s: { twist: 24, bend: -6, aL: [96, 0, 0], aR: [30, 20, 70], lL: [18, 20, 8], lR: [-10, 16, 8] },
+  iaw: { hy: -0.2, twist: 64, bend: 16, aR: [30, -50, 70], aL: [10, 10, 80], lL: [40, 44, 10], lR: [-36, 40, 10] },               // quick-draw: hand on the hilt, low
+  ias: { hy: -0.14, twist: -70, bend: 8, aR: [84, 64, 4], aL: [-20, 30, 60], lL: [-24, 28, 10], lR: [50, 48, 10] },
+  getup: { hy: -0.4, bend: 44, aL: [40, 20, 60], aR: [-20, 30, 60], lL: [80, 120, 10], lR: [-10, 100, 10] },
   upw: { hy: -0.24, bend: 26, twist: 30, aR: [-20, 20, 100], aL: [50, 10, 100], lL: [30, 60, 10], lR: [-20, 60, 10] },   // launcher
   ups: { hy: 0.12, bend: -14, twist: -30, aR: [170, 4, 16], aL: [-20, 30, 40], lL: [-10, 10, 8], lR: [30, 50, 8] },
 };
@@ -101,6 +129,35 @@ function weapon(kind, hi, fxc) {
   else if (kind === 'brush') { g.add(box(0.04, 0.04, 1.2, mat(WOOD), 0, 0, 0.4)); g.add(box(0.1, 0.1, 0.22, mat(0x15151a), 0, 0, 1.08)); }
   else if (kind === 'ribbon') { g.add(box(0.03, 0.03, 0.5, mat(WOOD), 0, 0, 0.2)); g.add(box(0.01, 0.1, 1.0, new THREE.MeshStandardMaterial({ color: hi, emissive: hi, emissiveIntensity: 0.3 }), 0, -0.1, 0.9)); }
   else if (kind === 'gauntlet') g.add(box(0.2, 0.2, 0.26, mat(0x70757f, { metalness: 0.6, roughness: 0.4 }), 0, 0, 0.02));
+  // round 4: every weapon the roster carries (data/style.json)
+  const rod = (len, r = 0.022, z0 = -0.2, m = mat(WOOD)) => { const c = part(new THREE.CylinderGeometry(r, r, len, 6), m, 0, 0, z0 + len / 2); c.rotation.x = Math.PI / 2; g.add(c); return c; };
+  const steel = mat(0xaeb6c4);
+  if (kind === 'katana') blade(1.0, 0.055, 0.018);
+  else if (kind === 'greatsword') blade(1.5, 0.2, 0.045);
+  else if (kind === 'rapier') { blade(1.05, 0.025, 0.02); g.add(part(new THREE.TorusGeometry(0.07, 0.012, 4, 10), mat(hi), 0, 0, 0.1, 0)); }
+  else if (kind === 'bonesword') { g.add(box(0.05, 0.13, 1.05, mat(0xece4d2), 0, 0, 0.62)); for (let k = 0; k < 4; k++) g.add(coneP(0.05, 0.14, mat(0xece4d2), 0, 0.1, 0.3 + k * 0.24, 4)); g.add(box(0.04, 0.05, 0.22, mat(0x3a2c24), 0, 0, -0.02)); }
+  else if (kind === 'claws') for (const x of [-0.045, 0, 0.045]) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.015, 0.34, 4), glow); c.rotation.x = Math.PI / 2; c.position.set(x, 0, 0.24); g.add(c); }
+  else if (kind === 'twinguns') { g.add(box(0.05, 0.1, 0.28, mat(0x30323a), 0, 0.02, 0.16)); g.add(box(0.04, 0.12, 0.05, mat(WOOD), 0, -0.06, 0.04)); }
+  else if (kind === 'staff') { rod(1.9, 0.024, -0.75); g.add(ball(0.075, glow, 0, 0, 1.2)); g.add(part(new THREE.TorusGeometry(0.11, 0.014, 4, 12), mat(hi), 0, 0, 1.2, 0)); }
+  else if (kind === 'scythe') { rod(1.9, 0.024, -0.7); const b = part(new THREE.TorusGeometry(0.42, 0.03, 4, 12, Math.PI * 0.7), glow, 0, -0.38, 1.15, 0); b.rotation.set(0, Math.PI / 2, 0.3); g.add(b); }
+  else if (kind === 'axe') { rod(1.0, 0.026, -0.15); g.add(box(0.03, 0.34, 0.3, steel, 0, 0.14, 0.74)); g.add(box(0.035, 0.1, 0.1, mat(hi), 0, -0.04, 0.74)); }
+  else if (kind === 'whip' || kind === 'chain') { rod(0.3, 0.026, -0.1); for (let k = 0; k < 7; k++) g.add(ball(kind === 'chain' ? 0.035 : 0.022, kind === 'chain' ? steel : mat(hi), Math.sin(k * 0.9) * 0.07, -k * 0.035, 0.26 + k * 0.13, 1.1)); if (kind === 'chain') g.add(coneP(0.06, 0.18, glow, 0, -0.28, 1.2, 4)); }
+  else if (kind === 'needles') for (const x of [-0.035, 0, 0.035]) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.008, 0.36, 4), glow); c.rotation.x = Math.PI / 2; c.position.set(x, 0, 0.22); g.add(c); }
+  else if (kind === 'cards') for (let k = -1; k <= 1; k++) { const c = box(0.11, 0.004, 0.17, mat(k ? 0xf6f2e6 : hi), k * 0.05, 0, 0.14, 1.06); c.rotation.y = -k * 0.3; g.add(c); }
+  else if (kind === 'bell') { rod(0.3, 0.02, -0.1); const b = coneP(0.11, 0.2, mat(0xc8962a), 0, -0.06, 0.26, 10); b.rotation.x = 0; g.add(b); }
+  else if (kind === 'flask') { g.add(ball(0.075, glow, 0, 0, 0.1)); g.add(tube(0.025, 0.025, 0.08, mat(0xd8dee8), 0, 0.08, 0.1, 6)); }
+  else if (kind === 'wheel') { const w = part(new THREE.TorusGeometry(0.42, 0.045, 5, 16), glow, 0, 0, 0.5, 1.05); w.rotation.y = Math.PI / 2; g.add(w); g.add(box(0.03, 0.03, 0.84, mat(hi), 0, 0, 0.5)); g.add(box(0.03, 0.84, 0.03, mat(hi), 0, 0, 0.5)); }
+  else if (kind === 'umbrella') { rod(1.0, 0.02, -0.15); const c = coneP(0.3, 0.3, mat(hi), 0, 0, 0.8, 10); c.rotation.x = Math.PI / 2; g.add(c); }
+  else if (kind === 'tonfa') { g.add(box(0.045, 0.045, 0.6, mat(0x3a2c24), 0, 0.06, -0.12)); g.add(box(0.04, 0.12, 0.04, mat(0x3a2c24), 0, 0, 0.02)); }
+  else if (kind === 'nunchaku') { g.add(box(0.04, 0.04, 0.34, mat(WOOD), 0, 0, 0.14)); g.add(box(0.04, 0.34, 0.04, mat(WOOD), 0, -0.22, 0.36)); g.add(ball(0.02, steel, 0, -0.03, 0.34, 0)); }
+  else if (kind === 'mecharm') g.add(box(0.26, 0.26, 0.34, mat(0x70757f), 0, 0, 0.03)), g.add(box(0.1, 0.1, 0.12, glow, 0, 0.12, 0.05, 0));
+  else if (kind === 'puppet') { g.add(box(0.3, 0.02, 0.03, mat(WOOD), 0, 0, 0.06)); g.add(box(0.03, 0.02, 0.3, mat(WOOD), 0, 0, 0.06)); }
+  else if (kind === 'book') { g.add(box(0.2, 0.05, 0.26, mat(hi), 0, 0, 0.1)); g.add(box(0.18, 0.04, 0.24, mat(0xf4ecd8), 0.012, 0, 0.1, 0)); }
+  else if (kind === 'lantern') { rod(0.22, 0.014, -0.02); g.add(box(0.13, 0.17, 0.13, glow, 0, -0.14, 0.22)); }
+  else if (kind === 'mirror') { const m = tube(0.2, 0.2, 0.025, mat(0xdfeeff), 0, 0, 0.3, 14); m.rotation.z = Math.PI / 2; g.add(m); rod(0.2, 0.02, -0.05); }
+  else if (kind === 'hourglass') { g.add(coneP(0.09, 0.16, glow, 0, 0.08, 0.1, 8)); const c = coneP(0.09, 0.16, glow, 0, -0.08, 0.1, 8); c.rotation.x = Math.PI; g.add(c); }
+  else if (kind === 'dagger') blade(0.36, 0.045, 0.018);
+  else if (kind === 'scabbard') g.add(box(0.035, 0.07, 0.9, mat(0x26202a), 0, 0, 0.2));
   return g;
 }
 
@@ -191,15 +248,19 @@ export class Figure {
       return { th, kn };
     };
     this.L = { ...arm(1), ...leg(1) }; this.R = { ...arm(-1), ...leg(-1) };
-    const hi = new THREE.Color(L.trim || hero.colorHi);
-    this.kind = hero.weapon;
-    if (hero.weapon !== 'none' && hero.weapon !== 'bow' && hero.weapon !== 'shield') { const w = weapon(hero.weapon, hi, fxc); this.R.hand.add(w); this.weapon = w; }
-    if (hero.weapon === 'twin' || hero.weapon === 'claw' || hero.weapon === 'gauntlet') this.L.hand.add(weapon(hero.weapon, hi, fxc));
-    if (hero.weapon === 'bow') { const bw = part(new THREE.TorusGeometry(0.55, 0.02, 4, 14, Math.PI), mat(WOOD), 0, 0, 0, 0); bw.rotation.set(0, Math.PI / 2, Math.PI / 2); this.L.hand.add(bw); }
-    if (hero.weapon === 'shield') { const sd = tube(0.42, 0.42, 0.05, mat(0x8a909c), 0.1, -0.1, 0, 10); sd.rotation.z = Math.PI / 2; this.L.el.add(sd); sd.add(box(0.06, 0.06, 0.5, mTrim, 0, 0.03, 0, 0)); }
+    const hi = new THREE.Color(L.weaponColor || L.trim || hero.colorHi);
+    const wp = hero.weapon, off = hero.offhand || 'none', two = ['twin', 'claw', 'claws', 'gauntlet', 'twinguns', 'tonfa', 'needles'].includes(wp);
+    this.kind = wp;
+    if (!['none', 'bow', 'shield', 'kite'].includes(wp)) { const w = weapon(wp, hi, fxc); this.R.hand.add(w); this.weapon = w; }
+    if (two) this.L.hand.add(weapon(wp, hi, fxc));
+    if (wp === 'bow') { const bw = part(new THREE.TorusGeometry(0.55, 0.02, 4, 14, Math.PI), mat(WOOD), 0, 0, 0, 0); bw.rotation.set(0, Math.PI / 2, Math.PI / 2); this.L.hand.add(bw); }
+    if (wp === 'shield' || off === 'shield') { const sd = tube(0.42, 0.42, 0.05, mat(0x8a909c), 0.1, -0.1, 0, 10); sd.rotation.z = Math.PI / 2; this.L.el.add(sd); sd.add(box(0.06, 0.06, 0.5, mTrim, 0, 0.03, 0, 0)); }
+    if (['dagger', 'gun', 'flask', 'lantern', 'book'].includes(off) && !two) this.L.hand.add(weapon(off, hi, fxc));
+    if (off === 'scabbard' || hero.melee === 'iai') { const sc = weapon('scabbard', hi, fxc); sc.position.set(0.17, 0.02, -0.1); sc.rotation.set(0.5, Math.PI, 0); hips.add(sc); }
     this.cur = {}; this.target = POSES.idle; this.rate = 14;
-    this.bladed = ['blade', 'great', 'twin', 'spear', 'sickle', 'claw', 'fan', 'shuriken', 'brush', 'hammer', 'club', 'ribbon'].includes(hero.weapon);
-    this.snap(POSES.idle);
+    this.bladed = ['blade', 'katana', 'great', 'greatsword', 'twin', 'spear', 'sickle', 'claw', 'claws', 'fan', 'shuriken', 'brush', 'hammer', 'club', 'ribbon', 'staff', 'scythe', 'axe', 'whip', 'chain', 'rapier', 'tonfa', 'nunchaku', 'bonesword', 'umbrella', 'wheel'].includes(wp);
+    this.stance = STANCES[hero.stance] || POSES.idle;
+    this.snap(this.stance);
   }
   setPose(p, rate = 14) { this.target = typeof p === 'string' ? POSES[p] : p; this.rate = rate; }
   snap(p) { this.target = typeof p === 'string' ? POSES[p] : p; this._apply(this.target, 1); }
@@ -221,6 +282,37 @@ export class Figure {
   hand(right = true) { return (right ? this.R : this.L).hand.getWorldPosition(new THREE.Vector3()); }
   tint(color, amount) { this.root.traverse((o) => { if (o.isMesh && o.material.emissive) { o.material = o.userData.m0 || (o.userData.m0 = o.material); if (amount > 0) { o.material = o.userData.m1 || (o.userData.m1 = o.material.clone()); o.material.emissive.set(color); o.material.emissiveIntensity = amount; } } }); }
 }
+// how a hero stands when nothing is happening (data/style.json `stance`)
+export const STANCES = {
+  fighter: POSES.idle,
+  sword: { hy: -0.06, twist: 34, bend: 6, head: -24, aR: [48, 6, 62], aL: [30, 16, 100], lL: [26, 28, 8], lR: [-22, 24, 8] },
+  sheathed: { hy: -0.14, twist: 44, bend: 12, head: -30, aR: [24, -44, 74], aL: [6, 8, 84], lL: [34, 38, 10], lR: [-30, 34, 10] },
+  heavy: { hy: -0.04, twist: 16, head: -10, aR: [150, 20, 96], aL: [14, 16, 30], lL: [16, 16, 12], lR: [-14, 16, 12] },
+  low: { hy: -0.3, bend: 34, twist: 12, head: 0, aL: [40, 30, 70], aR: [36, 30, 70], lL: [50, 84, 16], lR: [-10, 76, 16] },
+  casual: { hy: 0, twist: 10, head: -6, aL: [4, 8, 14], aR: [4, 8, 20], lL: [6, 6, 8], lR: [-6, 6, 8] },
+  guard: { hy: -0.12, twist: -34, bend: 10, head: 24, aL: [70, -16, 100], aR: [20, 24, 80], lL: [-20, 28, 10], lR: [26, 32, 10] },
+  dancer: { hy: 0.02, twist: 30, head: -22, aL: [60, 40, 40], aR: [-10, 50, 50], lL: [30, 16, 6], lR: [-16, 30, 6] },
+  caster: { hy: -0.02, twist: 22, head: -16, aR: [84, 16, 50], aL: [10, 20, 40], lL: [14, 14, 8], lR: [-12, 14, 8] },
+};
+// the four hits of J J J J for each way of fighting: [wind-up pose, strike pose, tilt of the arc, extra]
+// extra: spin (a full turn), far (the hit reaches: guns, thrown things, bursts), fast (a quicker snap)
+export const STYLES = {
+  fist: [['a1w', 'a1s', 0.2], ['a2w', 'a2s', -0.2], ['hmw', 'hms', 0.1], ['a4w', 'a4s', 1.45]],
+  kick: [['a3w', 'a3s', 1.2], ['k2w', 'k2s', -1.2], ['rkw', 'rks', 0.1, { spin: 1 }], ['akw', 'aks', 1.5]],
+  palm: [['a1w', 'a1s', 0.2], ['elw', 'els', -0.3], ['a2w', 'a2s', 0.2], ['pmw', 'pms', 0]],
+  brawl: [['hmw', 'hms', 0.2], ['hlw', 'hls', -0.2], ['hbw', 'hbs', 1.4], ['a4w', 'a4s', 1.45]],
+  claw: [['hmw', 'hms', 0.5], ['hlw', 'hls', -0.5], ['xw', 'xs', 0], ['upw', 'ups', 1.5]],
+  sword: [['s1w', 's1s', 0.9], ['s2w', 's2s', -0.9], ['s3w', 's3s', 0.12], ['a4w', 'a4s', 1.45]],
+  iai: [['iaw', 'ias', 0.1, { fast: 1 }], ['s2w', 's2s', -0.9, { fast: 1 }], ['iaw', 'ias', -0.25, { fast: 1 }], ['iaw', 'ias', 0.05, { fast: 1, far: 1.5 }]],
+  great: [['a4w', 'a4s', 1.45], ['hsw', 'hss', 0.1], ['hsw', 'spn', 0.05, { spin: 1 }], ['gdw', 'gds', 1.5]],
+  twin: [['a1w', 'a1s', 0.4], ['a2w', 'a2s', -0.4], ['xw', 'xs', 0], ['xw', 'spn', 0.1, { spin: 1 }]],
+  spear: [['spw', 'sps', 0], ['spw', 'sps', 0.15], ['hsw', 'hss', 0.1], ['a4w', 'a4s', 1.45]],
+  hammer: [['a4w', 'a4s', 1.45], ['hsw', 'hss', 0.1], ['upw', 'ups', 1.5], ['gdw', 'gds', 1.5]],
+  gun: [['gnw', 'gns', 0, { far: 4 }], ['gnw', 'g2s', 0, { far: 4 }], ['a3w', 'a3s', 1.2], ['gnw', 'gns', 0, { far: 5 }]],
+  sweep: [['hsw', 'hss', 0.15], ['s2w', 's2s', -0.9], ['s1w', 's1s', 0.9], ['hsw', 'spn', 0.05, { spin: 1 }]],
+  caster: [['a1w', 'a1s', 0, { far: 1.5 }], ['a2w', 'a2s', 0, { far: 1.5 }], ['pmw', 'pms', 0, { far: 2 }], ['exw', 'exs', 0, { far: 2 }]],
+  throw: [['thw', 'ths', 0, { far: 3.5 }], ['a2w', 'a2s', 0], ['thw', 'ths', 0, { far: 3.5 }], ['hsw', 'hss', 0.1, { far: 4 }]],
+};
 // a move: [time in seconds, pose, how fast the body goes to it]. The game plays one while a skill is cast.
 export const MOVES = {
   m_shot: [[0, 'thw', 26], [0.11, 'ths', 44], [0.3, 'idle', 10]],

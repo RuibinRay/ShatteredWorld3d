@@ -291,7 +291,7 @@ export const KINDS = {
     const total = t.hpMax * 0.47, theme = (c.hero.ult && c.hero.ult.theme) || 'storm', shape = (c.hero.ult && c.hero.ult.shape) || 'bolt', T1 = 1.25, T2 = 2.6, a0 = rgb(col[0]), a2 = rgb(col[2]);
     c.lock(T1 + T2 + 0.5, 'm_ult'); c.invuln = Math.max(c.invuln, T1 + T2 + 0.5);
     g.cine = { who: c, until: g.now + T1, name: s.name }; g.sky(1, c.hero.color);
-    g.banner(s.name, c.hero.name, c.hero.color);
+    g.banner(s.name, c.hero.name, c.hero.color, 'assets/heroes/ult_' + c.hero.id + '.png');
     for (let k = 0; k < 4; k++) g.after(k * 0.25, () => g.fx.ring(c.pos.clone().setY(c.pos.y + 0.2), 3.2, 0.4, 0.5, col[0], UP, 0.05));      // rings closing in on the caster (a light column here filled the close-up with white)
     g.fx.mark(V(t.pos.x, 0.08, t.pos.z), 13, col[0], T1 + T2); g.fx.mark(V(t.pos.x, 0.08, t.pos.z), 7, col[0], T1 + T2);
     g.each(T1, () => { for (let k = 0; k < 3; k++) { const a = Math.random() * 6.28, r = 2 + Math.random() * 5; g.fx.glow.emit(c.center().add(V(Math.cos(a) * r, rnd(2), Math.sin(a) * r)), V(-Math.cos(a) * r * 2, 1, -Math.sin(a) * r * 2), 0.45, [0.5, 0.05], [...a0, 0.5], [...a2, 0], 0.5); } });
@@ -339,7 +339,7 @@ const THEMES = {
 
 export function castSkill(g, c, slot) {
   const s = c.hero.skills[slot]; if (!s) return false;
-  const t = c.foe, n = Math.max(1, Math.min(12, s.n || 1)), total = g.skillDmg(c, s), col = c.hero.fx;
+  const t = c.foe, n = Math.max(1, Math.min(12, s.n || 1)), total = g.skillDmg(c, s), col = s.col || c.hero.fx;      // a skill may have its own element's colours (data/skillcolors.json)
   const opts = (o = {}) => Object.assign({ stun: 26, kx: 4, ky: 2, heavy: false, fx: s.fx || [], skill: true }, o);
   c.face(t.pos); c.castId++;
   g.fx.dust(c.pos, 3, 0.9);
