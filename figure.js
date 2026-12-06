@@ -113,7 +113,7 @@ export const POSES = {
   ups: { hy: 0.12, bend: -14, twist: -30, aR: [170, 4, 16], aL: [-20, 30, 40], lL: [-10, 10, 8], lR: [30, 50, 8] },
 };
 
-function weapon(kind, hi, fxc) {
+export function weapon(kind, hi, fxc) {
   const g = new THREE.Group(), glow = new THREE.MeshToonMaterial({ color: STEEL, gradientMap: RAMP, emissive: fxc, emissiveIntensity: 0.3 });
   const blade = (len, w, t) => { g.add(box(t, w, len, glow, 0, 0, len / 2 + 0.1)); g.add(box(0.03, 0.04, 0.22, mat(WOOD), 0, 0, -0.02)); g.add(box(0.14, 0.03, 0.03, mat(hi), 0, 0, 0.1)); };
   if (kind === 'blade') blade(0.95, 0.06, 0.02);
