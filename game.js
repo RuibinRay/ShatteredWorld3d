@@ -45,7 +45,7 @@ const sun = new THREE.DirectionalLight(0xffe6c4, 2.4); sun.position.set(-30, 46,
 sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -36, right: 36, top: 36, bottom: -36, far: 140 }); scene.add(sun);
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.55, 0.5, 0.92));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.42, 0.5, 0.94));
 composer.addPass(new OutputPass());
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
 const fx = new FX(scene, camera); fx.runeGain = 0.6; fx.ringGain = 0.45;
@@ -162,9 +162,9 @@ const g = {
       return 'block';
     }
     const scale = Math.max(0.35, 0.93 ** def.comboTaken), dealt = dmg * scale * (att.buff && !o.skill ? att.buff.dmg : 1);
-    def.comboTaken++; def.hp -= dealt; att.combo++; att.comboT = 1.6; def.flashT = o.heavy ? 0.1 : 0.06;
+    def.comboTaken++; def.hp -= dealt; att.combo++; att.comboT = 1.6; def.flashT = o.heavy ? 0.07 : 0.045;
     att.en = Math.min(att.enMax, att.en + dealt * 0.45); def.en = Math.min(def.enMax, def.en + dealt * 0.2);
-    fx.hitSpark(at, att.hero.fx, !!o.heavy); this.text(def, String(Math.max(1, Math.round(dealt))), o.heavy ? '#ffb040' : '#ffe9a8', !!o.heavy);
+    fx.hitSpark(at, att.hero.fx, !!o.heavy && !o.small); this.text(def, String(Math.max(1, Math.round(dealt))), o.heavy ? '#ffb040' : '#ffe9a8', !!o.heavy);
     this.freeze = Math.max(this.freeze, o.soft ? 0 : o.heavy ? 0.09 : 0.045);
     const armored = def.armor > 0 || (def.buff && def.buff.armor);
     if (!armored) {
@@ -286,7 +286,7 @@ class Fighter {
     if (this.burn && g.now >= this.burn.next && this.alive) { this.burn.next += 0.5; g.damage(this.burn.by, this, 2.5, true); fx.burst(this.center(), ['#ff9a40', '#ffd24a', '#ff4d1f'], 8, 2, [0.6, 0.05], 0.5, 2.5); if (--this.burn.n <= 0) this.burn = null; }
     if (!this.alive) inp = NONE;
     this.inp = inp; this.blockT -= dt;
-    if (this.flashT > 0) { this.flashT -= dt; if (!this.lit) { this.lit = true; this.fig.tint(0xffffff, 0.85); } } else if (this.lit) { this.lit = false; this.fig.tint(0, 0); }      // struck: white for a few frames
+    if (this.flashT > 0) { this.flashT -= dt; if (!this.lit) { this.lit = true; this.fig.tint(0xffffff, 0.4); } } else if (this.lit) { this.lit = false; this.fig.tint(0, 0); }      // struck: white for a few frames
     { const away = inp.move.lengthSq() > 0.02 && inp.move.dot(this.dirTo(f.pos)) < -0.45; this.backT = away ? this.backT + dt : 9; if (!away) this.backT = 9; else if (this.backT > 9) this.backT = 0; }     // holding away from them is a guard; just pressed, a perfect one
     const want = inp.move, moving = want.lengthSq() > 0.02;
     // leaving states
@@ -584,7 +584,7 @@ window.__sw = {
   },
   // heroes standing in a row, close up: to judge the figures
   async lineup(ids, name = 'lineup', pose = 'idle') {
-    window.__manual = true; showSelect(); $('select').style.display = 'none'; for (const t of g.timers) { try { t.done && t.done(); } catch (e) { /* gone */ } } g.timers = []; fx.clear(); g.sky(0); g.dim = 0.01; g.skyStep(1); const figs = ids.map((id, i) => { const f = new Figure(HEROES[id]); f.root.position.set((i - (ids.length - 1) / 2) * 1.15, 0, 0); f.snap(pose); scene.add(f.root); return f; });
+    window.__manual = true; showSelect(); $('select').style.display = 'none'; buildStage(); for (const t of g.timers) { try { t.done && t.done(); } catch (e) { /* gone */ } } g.timers = []; fx.clear(); g.sky(0); g.dim = 0.01; g.skyStep(1); const figs = ids.map((id, i) => { const f = new Figure(HEROES[id]); f.root.position.set((i - (ids.length - 1) / 2) * 1.15, 0, 0); f.snap(pose); scene.add(f.root); return f; });
     const w = ids.length * 1.15; camera.fov = 30; camera.updateProjectionMatrix(); camera.position.set(w * 0.12, 1.5, Math.max(4.6, w * 1.25)); camera.lookAt(0, 0.98, 0); composer.render();
     const r = await this.save(name); figs.forEach((f) => scene.remove(f.root)); return r;
   },

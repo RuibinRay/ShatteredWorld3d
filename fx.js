@@ -355,7 +355,7 @@ const TRI = new THREE.BufferGeometry(); TRI.setAttribute('position', new THREE.F
 const glowMat = (color, opacity = 1, mul = 1.25) => { const m = new THREE.MeshBasicMaterial({ color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }); m.color.multiplyScalar(mul); return m; };
 Object.assign(FX.prototype, {
   // a puff of light in the hero's colours: c = [light, core, deep] hex strings
-  burst(at, c, n = 30, speed = 8, size = [0.6, 0.05], life = 0.5, up = 1.5, alpha = 0.2) {
+  burst(at, c, n = 30, speed = 8, size = [0.6, 0.05], life = 0.5, up = 1.5, alpha = 0.15) {
     const a = rgb(c[0]), b = rgb(c[2]);
     for (let i = 0; i < n; i++) { const v = sphere(speed * (0.4 + Math.random() * 0.6)); v.y = v.y * 0.6 + up; this.glow.emit(at, v, life * (0.6 + Math.random() * 0.7), size, [...a, alpha], [...b, 0], 3, rnd(3)); }
   },
@@ -363,7 +363,7 @@ Object.assign(FX.prototype, {
   trail(at, c, size = 0.5, life = 0.35) { const a = rgb(c[0]), b = rgb(c[2]); this.glow.emit(at.clone().add(sphere(size * 0.3)), sphere(0.6), life, [size, 0.05], [...a, 0.3], [...b, 0], 1, rnd(2)); },
   dust(at, n = 10, size = 1.2) { for (let i = 0; i < n; i++) { const v = sphere(2.5); v.y = Math.abs(v.y) * 0.5 + 0.3; const g = 0.55 + Math.random() * 0.15; this.smoke.emit(at.clone().add(sphere(0.4)), v, 0.9 + Math.random() * 0.6, [size * 0.5, size * 1.8], [g, g * 0.95, g * 0.85, 0.35], [g, g, g, 0], 1.5, rnd(0.6)); } },
   hitSpark(at, c, heavy) {
-    this.burst(at, c, heavy ? 22 : 10, heavy ? 9 : 6, [heavy ? 0.9 : 0.5, 0.05], 0.28, 0.5, 0.4);
+    this.burst(at, c, heavy ? 14 : 8, heavy ? 9 : 6, [heavy ? 0.8 : 0.5, 0.05], 0.26, 0.5, 0.28);
     this.embers(at, c, heavy ? 16 : 6, heavy ? 10 : 7);
     if (heavy) this.ring(at, 0.2, 3.2, 0.28, c[0], this.camera.position.clone().sub(at).normalize(), 0.12);
     this.shake = Math.max(this.shake, heavy ? 0.25 : 0.08);
@@ -415,6 +415,14 @@ Object.assign(FX.prototype, {
     const dk = under(m, 1.04, 0.28); m.scale.y = height / R; const g = new THREE.Group(); m.position.y = -width * 0.2 * m.scale.y; g.add(m); this.scene.add(g);
     g.userData.age = (f) => { m.material.uniforms.uAge.value = f * 0.85; dk.material.opacity = 0.28 * (1 - f); };
     return g;
+  },
+  // a line that follows two moving ends: a chain, a whip, a stretched arm, a tracer, or (jagged) a bolt from the hand
+  tether(color, width = 0.14, life = 0.5, jagged = 0) {
+    const P = []; for (let i = 0; i <= 10; i++) P.push(new THREE.Vector3());
+    const m = ribbon(P, width, color); m.visible = false; this.scene.add(m);
+    const o = this.add(life, (f) => { m.material.opacity = f > 0.7 ? (1 - f) / 0.3 : 1; }, () => this.scene.remove(m));
+    o.set = (a, b) => { m.visible = true; for (let i = 0; i <= 10; i++) { P[i].copy(a).lerp(b, i / 10); if (jagged && i > 0 && i < 10) P[i].add(sphere(jagged)); } };
+    return o;
   },
   // cracks left in the floor where something heavy landed: they stay a while
   crack(at, radius = 3, life = 14) {

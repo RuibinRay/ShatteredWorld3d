@@ -276,7 +276,7 @@
   "weapon": "none",
   "weaponColor": "#fff8ee",
   "offhand": "none",
-  "melee": "throw",
+  "melee": "sweep",
   "meleeShape": "paper",
   "finisher": "Flicks a razor paper crane; her paper double repeats it a beat later.",
   "stance": "dancer",
@@ -769,7 +769,9 @@
   "meleeShape": "palm",
   "finisher": "Great open-palm shove of gold light; salt crystals fly, the floor heaves.",
   "stance": "low",
-  "look": {},
+  "look": {
+   "build": "heavy"
+  },
   "notes": "Sumo champion, black topknot, bare chest, black mawashi with gold rope belt, crouched low, throwing salt."
  },
  "rue": {

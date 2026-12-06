@@ -172,10 +172,10 @@ function hair(head, style, mHair, mCloth, mTrim, mDark, r) {
   if (style === 'spiky') for (let k = 0; k < 7; k++) { const a = k / 7 * 6.283, s = coneP(0.05, 0.2, mHair, Math.cos(a) * 0.09, y + 0.15, Math.sin(a) * 0.09 - 0.02, 4); s.rotation.set(Math.sin(a) * 0.7 - 0.3, 0, -Math.cos(a) * 0.7); head.add(s); }
   else if (style === 'long') { const bk = part(new THREE.CylinderGeometry(r * 0.98, r * 0.7, 0.62, 10, 1, false, Math.PI * 0.5, Math.PI), mHair, 0, y - 0.24, -0.02); head.add(bk); for (const s of [-1, 1]) head.add(box(0.045, 0.34, 0.07, mHair, s * r * 0.96, y - 0.1, 0.03)); }
   else if (style === 'bob') { head.add(box(r * 2.05, 0.2, 0.1, mHair, 0, y - 0.03, -r * 0.8)); for (const s of [-1, 1]) head.add(box(0.05, 0.2, 0.2, mHair, s * r * 0.98, y - 0.02, -0.01)); }
-  else if (style === 'ponytail') { head.add(ball(0.055, mTrim, 0, y + 0.07, -r * 1.05)); const t = coneP(0.07, 0.46, mHair, 0, y - 0.14, -r * 1.25, 5); t.rotation.x = Math.PI + 0.25; head.add(t); }
+  else if (style === 'ponytail') { head.add(ball(0.06, mTrim, 0, y + 0.13, -r * 0.95)); const t = coneP(0.085, 0.4, mHair, 0, y + 0.02, -r * 1.42, 6); t.rotation.x = Math.PI + 0.75; head.add(t); const t2 = coneP(0.07, 0.42, mHair, 0, y - 0.3, -r * 1.6, 6); t2.rotation.x = Math.PI + 0.12; head.add(t2); }
   else if (style === 'bun') head.add(ball(0.075, mHair, 0, y + 0.1, -r * 1.02));
   else if (style === 'topknot') { head.add(ball(0.06, mHair, 0, y + r * 1.12, -0.03)); head.add(box(0.13, 0.03, 0.03, mTrim, 0, y + r * 1.02, -0.03)); }
-  else if (style === 'braid') for (let k = 0; k < 5; k++) head.add(ball(0.05 - k * 0.005, mHair, 0, y - 0.02 - k * 0.085, -r * 1.05 - k * 0.01));
+  else if (style === 'braid') { for (let k = 0; k < 8; k++) head.add(ball(0.062 - k * 0.004, mHair, Math.sin(k * 1.6) * 0.012, y - 0.02 - k * 0.085, -r * 1.02 - k * 0.012)); head.add(ball(0.035, mTrim, 0, y - 0.72, -r * 1.12)); for (const s of [-1, 1]) head.add(box(0.04, 0.2, 0.06, mHair, s * r * 0.95, y - 0.03, 0.04)); }
   else if (style === 'mohawk') for (let k = 0; k < 5; k++) { const s = coneP(0.04, 0.2, mTrim, 0, y + 0.17 - Math.abs(k - 2) * 0.012, 0.1 - k * 0.055, 4); head.add(s); }
   else if (style === 'hat') { head.add(tube(0.2, 0.2, 0.025, mCloth, 0, y + 0.1, 0, 14)); head.add(tube(0.12, 0.13, 0.11, mCloth, 0, y + 0.16, 0, 12)); head.add(tube(0.132, 0.132, 0.03, mTrim, 0, y + 0.125, 0, 12)); }
   else if (style === 'widehat') { const h = coneP(0.34, 0.16, mat(0xd8c48a), 0, y + 0.17, 0, 14); head.add(h); }
@@ -186,7 +186,9 @@ function hair(head, style, mHair, mCloth, mTrim, mDark, r) {
 export class Figure {
   constructor(hero) {
     const L = hero.look || {}, fxc = new THREE.Color(hero.fx[0]), ex = new Set(L.extras || []), outfit = L.outfit || 'gi', fem = L.gender === 'f';
-    const mCloth = mat(L.cloth || hero.color), mTrim = mat(L.trim || hero.colorHi), mSkin = mat(L.skin || SKIN), mDark = mat(L.dark || DARK), mHair = mat(L.hair || new THREE.Color(hero.color).multiplyScalar(0.3));
+    const skinC = new THREE.Color(L.skin || SKIN), hairC = new THREE.Color(L.hair || new THREE.Color(hero.color).multiplyScalar(0.3)), lum = (c) => 0.3 * c.r + 0.6 * c.g + 0.1 * c.b;
+    if (lum(skinC) < 0.1 || Math.hypot(skinC.r - hairC.r, skinC.g - hairC.g, skinC.b - hairC.b) < 0.12) skinC.lerp(new THREE.Color(SKIN), 0.6);      // a face must not be the colour of the hair, nor black
+    const mCloth = mat(L.cloth || hero.color), mTrim = mat(L.trim || hero.colorHi), mSkin = mat(skinC), mDark = mat(L.dark || DARK), mHair = mat(L.hair || new THREE.Color(hero.color).multiplyScalar(0.3));
     const mEye = new THREE.MeshBasicMaterial({ color: 0x17141c }), mWhite = new THREE.MeshBasicMaterial({ color: 0xffffff });
     const bare = outfit === 'bare', sleeves = !['vest', 'bare', 'gi'].includes(outfit), skirt = ['robe', 'kimono', 'dress', 'coat', 'cloak'].includes(outfit), mTop = bare ? mSkin : mCloth;
     const sw = fem ? 0.21 : 0.245;                                 // half the shoulder width
