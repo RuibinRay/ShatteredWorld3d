@@ -15,7 +15,7 @@ const shapeOf = (s) => s.shape || DEFAULT[s.kind] || 'orb';
 const rgb = (hex) => new THREE.Color(hex).toArray();
 const RUSH = { sword: 'ias', iai: 'ias', great: 'hss', twin: 'xs', spear: 'sps', kick: 'a3s', palm: 'pms', caster: 'pms', brawl: 'hbs', hammer: 'hss', fist: 'a1s', claw: 'xs', gun: 'a3s', throw: 'a1s', sweep: 'hss' };      // the pose a hero rushes in: a thrust, a kick, a palm, a shoulder
 // things that stay joined to the hand while they fly: [line width, jaggedness, from the hand (1) or from where it was thrown (0)]
-const TETHER = { chain: [0.12, 0, 1], kite: [0.04, 0, 1], ribbon: [0.14, 0, 1], fist: [0.3, 0, 1], vine: [0.14, 0, 1], web: [0.05, 0, 1], bullet: [0.05, 0, 0], arrow: [0.04, 0, 0], needle: [0.03, 0, 0], bolt: [0.2, 0.28, 1] };
+const TETHER = { chain: [0.3, 0, 1], kite: [0.09, 0, 1], ribbon: [0.3, 0, 1], fist: [0.5, 0, 1], palm: [0.4, 0, 1], vine: [0.3, 0, 1], web: [0.1, 0, 1], bullet: [0.13, 0, 0], arrow: [0.1, 0, 0], needle: [0.08, 0, 0], dart: [0.08, 0, 0], bolt: [0.42, 0.36, 1] };
 
 function thing(g, shape, col, scale = 1) { const m = make(shape, col); m.scale.setScalar(scale); g.scene.add(m); return m; }
 // something that flies and hits: any shape. It homes, leaves a trail in the hero's colours, and bursts on what it meets
@@ -39,11 +39,11 @@ function projectile(g, c, t, o) {
   return m;
 }
 const strikeAt = (g, c, at, col, style, big, shape) => {
-  const fx = g.fx, obj = shape && !['bolt', 'beam', 'orb'].includes(shape), fall = big ? 0.32 : 0.16;
+  const fx = g.fx, obj = shape && !['bolt', 'beam', 'orb'].includes(shape), fall = big ? 0.32 : 0.24;
   if (obj) {                                                          // the thing itself comes down, large
-    const m = thing(g, shape, col, big ? 5 : 2.6), from = at.clone().add(V(rnd(3), big ? 16 : 26, rnd(3)));
+    const sc = big ? 5 : 3.4, m = thing(g, shape, col, sc), from = at.clone().add(V(rnd(3), 16, rnd(3))), rest = at.clone().setY(at.y + sc * 0.42);
     m.position.copy(from); m.lookAt(at);
-    g.each(fall, (time, dt, f) => { m.position.lerpVectors(from, at, f * f); if (m.userData.tick) m.userData.tick(time); fx.trail(m.position, col, 1.4); }, () => g.scene.remove(m));
+    g.each(fall, (time, dt, f) => { m.position.lerpVectors(from, rest, f * f); if (m.userData.tick) m.userData.tick(time); fx.trail(m.position, col, 1.4); }, () => { m.rotation.set(0, Math.random() * 6, 0); g.each(0.55, (t2, dt, f) => { m.position.y = rest.y - f * f * sc * 0.5; if (m.userData.tick) m.userData.tick(t2); }, () => g.scene.remove(m)); });
   } else if (SKYBOLT.has(style) || shape === 'bolt') fx.bolt(at.clone().add(V(rnd(6), 45, rnd(6))), at, col[0], 0.35, big ? 0.6 : 0.34, 3);
   else fx.beamLine(at.clone().setY(40), at, col[0], big ? 1.8 : 1.0, 0.35);
   g.after(obj ? fall - 0.01 : 0, () => {
@@ -73,7 +73,7 @@ export const KINDS = {
       if (fan && n > 1) dir.applyAxisAngle(UP, (i - (n - 1) / 2) * 0.17);
       g.fx.burst(from, col, 8, 4, [0.6, 0.05], 0.25, 0.3);
       const pm = projectile(g, c, t, { mesh: thing(g, shape, col, sc), scale: sc, from, dir, speed: 24, r: 0.34 * sc, life: 2.4, homing: n > 1 ? 2 : 1, col, dmg: per, ground: GROUND.has(shape), opts: opts({ kx: 5, ky: 1.5, stun: 24, heavy: n === 1 }) });
-      if (TETHER[shape]) { const [w, jag, hand] = TETHER[shape], rope = g.fx.tether(col[0], w, 2.4, jag); g.each(2.4, () => { if (!pm.parent) { rope.t = rope.life; return false; } rope.set(hand ? c.fig.hand() : from, pm.position); }); }
+      if (TETHER[shape]) { const [w, jag, hand] = TETHER[shape], rope = g.fx.tether(col[0], w, 2.4, jag); g.each(2.4, () => { if (!pm.parent) { rope.t = Math.max(rope.t, rope.life - 0.3); return false; } rope.set(hand ? c.fig.hand() : from, pm.position); }); }
     });
   },
   airshot({ g, c, t, s, n, per, col, opts }) {                       // U in the air: thrown down at them, the caster hanging a moment
@@ -86,7 +86,7 @@ export const KINDS = {
   },
   rush({ g, c, t, n, per, col, opts }) {
     const dir = c.dirTo(t.pos), dist = Math.min(26, c.dist(t)), multi = n >= 4;
-    const dur = 0.14 + dist / 60, go = multi ? Math.max(0, dist - 1.3) : dist + 3, start = c.pos.clone(), id = c.castId;
+    const dur = 0.14 + dist / 60, go = Math.max(0, dist - 1.5), start = c.pos.clone(), id = c.castId;
     c.lock(dur + (multi ? n * 0.075 + 0.2 : 0.22), 'm_rush'); c.armor = Math.max(c.armor, dur + 0.1);
     const line = g.fx.tether(col[0], 0.14, dur + 0.3), y0 = c.pos.y + 1.05;
     g.after(0.07, () => { if (c.casting(id)) c.pose(RUSH[c.hero.melee] || 'a1s', 46); });
@@ -98,7 +98,7 @@ export const KINDS = {
         const last = k === n - 1;
         if (multi) c.pose(['a1s', 'a2s', 'a3s'][k % 3], 30);
         if (multi) g.fx.slash(t.center(), c.yaw + (k % 2 ? 0.5 : -0.5), 1.2, (k % 2 ? 1 : -1) * 0.9, col[0], 0.12, 1.6);
-        if (c.dist(t) < 3.6) g.hit(c, t, per, opts({ kx: last ? 10 : 0.6, ky: last ? 4.5 : 0.6, stun: last ? 34 : 22, heavy: last, down: last, small: true }));
+        if (c.dist(t) < 3.6) g.hit(c, t, per, opts({ kx: last ? 10 : 0.6, ky: last ? 4.5 : 0.6, stun: last ? 34 : 22, heavy: last, down: last, small: true, noflash: true }));
       });
     };
     g.each(dur, (time, dt, f) => {
@@ -149,7 +149,7 @@ export const KINDS = {
     for (let i = 0; i < n; i++) g.after(0.42 + i * 0.16, () => {
       const at = i === 0 ? at0 : flat(t.pos).add(V(rnd(1.2), 0, rnd(1.2)));
       const last = i === n - 1; strikeAt(g, c, at, col, c.hero.style, last, shape);
-      g.after(late ? (last ? 0.31 : 0.15) : 0, () => { if (flat(t.pos).distanceTo(at) < 2.9 && t.pos.y < 5) g.hit(c, t, per, opts({ kx: last ? 5 : 0.5, ky: last ? 5 : 1, stun: last ? 40 : 24, heavy: last }), at); });
+      g.after(late ? (last ? 0.31 : 0.23) : 0, () => { if (flat(t.pos).distanceTo(at) < 2.9 && t.pos.y < 5) g.hit(c, t, per, opts({ kx: last ? 5 : 0.5, ky: last ? 5 : 1, stun: last ? 40 : 24, heavy: last }), at); });
     });
   },
   pillar({ g, c, t, s, n, total, col, opts }) {
@@ -258,7 +258,7 @@ export const KINDS = {
     const id = c.castId; c.lock(0.75, 'm_pull');
     g.after(0.15, () => {
       if (!c.casting(id) || c.dist(t) > 34) return;
-      const rope = g.fx.tether(col[0], 0.18, 0.75); g.each(0.7, () => { rope.set(c.fig.hand(), t.center()); });
+      const rope = g.fx.tether(col[0], 0.36, 0.95); g.each(0.9, () => { rope.set(c.fig.hand(), t.center()); });
       const head = thing(g, shapeOf(s), col, 1.3); head.position.copy(t.center()); g.each(0.45, () => { head.position.copy(t.center()); }, () => g.scene.remove(head));
       if (g.hit(c, t, total * 0.3, opts({ kx: 0, ky: 0, stun: 44 }), t.center()) !== 'hit') return;
       const from = t.pos.clone(), to = c.pos.clone().addScaledVector(c.dirTo(t.pos), 1.5);

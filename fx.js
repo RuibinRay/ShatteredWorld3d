@@ -419,9 +419,10 @@ Object.assign(FX.prototype, {
   // a line that follows two moving ends: a chain, a whip, a stretched arm, a tracer, or (jagged) a bolt from the hand
   tether(color, width = 0.14, life = 0.5, jagged = 0) {
     const P = []; for (let i = 0; i <= 10; i++) P.push(new THREE.Vector3());
-    const m = ribbon(P, width, color); m.visible = false; this.scene.add(m);
-    const o = this.add(life, (f) => { m.material.opacity = f > 0.7 ? (1 - f) / 0.3 : 1; }, () => this.scene.remove(m));
-    o.set = (a, b) => { m.visible = true; for (let i = 0; i <= 10; i++) { P[i].copy(a).lerp(b, i / 10); if (jagged && i > 0 && i < 10) P[i].add(sphere(jagged)); } };
+    const m = ribbon(P, width, color), dk = ribbon(P, width * 2.2, 0x000000); m.visible = dk.visible = false; m.renderOrder = 3; dk.renderOrder = 2;
+    dk.material.blending = THREE.NormalBlending; dk.material.opacity = 0.4; this.scene.add(dk, m);
+    const o = this.add(life, (f) => { const k = f > 0.7 ? (1 - f) / 0.3 : 1; m.material.opacity = k; dk.material.opacity = 0.4 * k; }, () => this.scene.remove(m, dk));
+    o.set = (a, b) => { m.visible = dk.visible = true; for (let i = 0; i <= 10; i++) { P[i].copy(a).lerp(b, i / 10); if (jagged && i > 0 && i < 10) P[i].add(sphere(jagged)); } };
     return o;
   },
   // cracks left in the floor where something heavy landed: they stay a while

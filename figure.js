@@ -165,12 +165,12 @@ function hair(head, style, mHair, mCloth, mTrim, mDark, r) {
   const top = (m = mHair, k = 1.1, tilt = -0.3) => { const c = part(new THREE.SphereGeometry(r * k, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.56), m, 0, 0.16, -0.008); c.rotation.x = tilt; head.add(c); return c; };
   const y = 0.16;
   if (style === 'bald') return;
-  if (style === 'hood') { const h = part(new THREE.SphereGeometry(r * 1.22, 16, 12, Math.PI * 0.62, Math.PI * 1.76), mCloth, 0, y + 0.015, -0.012); h.material.side = THREE.DoubleSide; head.add(h); const pk = coneP(0.09, 0.22, mCloth, 0, y + 0.13, -0.19, 6); pk.rotation.x = -0.9; head.add(pk); const cowl = part(new THREE.CylinderGeometry(0.13, 0.27, 0.16, 12, 1, true), mCloth, 0, y - 0.19, -0.01, 1.04); cowl.material.side = THREE.DoubleSide; head.add(cowl); head.add(box(r * 1.5, 0.05, 0.03, mDark, 0, y + 0.1, r * 0.86, 0)); return; }
+  if (style === 'hood') { const h = part(new THREE.SphereGeometry(r * 1.22, 16, 12, Math.PI * 0.62, Math.PI * 1.76), mCloth, 0, y + 0.015, -0.012); h.material.side = THREE.DoubleSide; head.add(h); const pk = coneP(0.09, 0.22, mCloth, 0, y + 0.13, -0.19, 6); pk.rotation.x = -0.9; head.add(pk); const cowl = part(new THREE.CylinderGeometry(0.13, 0.27, 0.16, 12, 1, true), mCloth, 0, y - 0.19, -0.01, 1.04); cowl.material.side = THREE.DoubleSide; head.add(cowl); head.add(box(r * 1.5, 0.05, 0.03, mDark, 0, y + 0.1, r * 0.86, 0)); const brim = part(new THREE.TorusGeometry(r * 1.08, 0.035, 5, 14, Math.PI * 1.25), mCloth, 0, y + 0.02, r * 0.5, 1.05); brim.rotation.z = -Math.PI * 0.125; head.add(brim); for (const s of [-1, 1]) head.add(box(0.07, 0.3, 0.09, mCloth, s * r * 0.9, y - 0.16, r * 0.45)); return; }
   if (style === 'helmet') { top(mat(0x9aa2b0), 1.12, -0.1); head.add(box(0.03, 0.14, 0.26, mTrim, 0, y + 0.19, -0.02)); head.add(box(0.3, 0.05, 0.05, mat(0x9aa2b0), 0, y + 0.03, 0.14)); return; }
   top();
   head.add(box(r * 1.5, 0.05, 0.06, mHair, 0, y + 0.085, r * 0.82, 1.05));                                  // the fringe
   if (style === 'spiky') for (let k = 0; k < 7; k++) { const a = k / 7 * 6.283, s = coneP(0.05, 0.2, mHair, Math.cos(a) * 0.09, y + 0.15, Math.sin(a) * 0.09 - 0.02, 4); s.rotation.set(Math.sin(a) * 0.7 - 0.3, 0, -Math.cos(a) * 0.7); head.add(s); }
-  else if (style === 'long') { const bk = part(new THREE.CylinderGeometry(r * 0.98, r * 0.7, 0.62, 10, 1, false, Math.PI * 0.5, Math.PI), mHair, 0, y - 0.24, -0.02); head.add(bk); for (const s of [-1, 1]) head.add(box(0.045, 0.34, 0.07, mHair, s * r * 0.96, y - 0.1, 0.03)); }
+  else if (style === 'long') { const bk = part(new THREE.CylinderGeometry(r * 0.98, r * 0.7, 0.62, 10, 1, false, Math.PI * 0.5, Math.PI), mHair, 0, y - 0.24, -0.02); head.add(bk); for (const s of [-1, 1]) { head.add(box(0.05, 0.36, 0.08, mHair, s * r * 0.96, y - 0.1, 0.03)); const lock = box(0.06, 0.34, 0.05, mHair, s * r * 0.8, y - 0.36, r * 0.55); lock.rotation.z = s * 0.12; head.add(lock); } }
   else if (style === 'bob') { head.add(box(r * 2.05, 0.2, 0.1, mHair, 0, y - 0.03, -r * 0.8)); for (const s of [-1, 1]) head.add(box(0.05, 0.2, 0.2, mHair, s * r * 0.98, y - 0.02, -0.01)); }
   else if (style === 'ponytail') { head.add(ball(0.06, mTrim, 0, y + 0.13, -r * 0.95)); const t = coneP(0.085, 0.4, mHair, 0, y + 0.02, -r * 1.42, 6); t.rotation.x = Math.PI + 0.75; head.add(t); const t2 = coneP(0.07, 0.42, mHair, 0, y - 0.3, -r * 1.6, 6); t2.rotation.x = Math.PI + 0.12; head.add(t2); }
   else if (style === 'bun') head.add(ball(0.075, mHair, 0, y + 0.1, -r * 1.02));
@@ -227,6 +227,9 @@ export class Figure {
       const brow = new THREE.Mesh(new THREE.BoxGeometry(0.058, 0.014, 0.012), mEye); brow.position.set(s * 0.058, 0.212, r * 0.93); brow.rotation.z = -s * 0.32; head.add(brow);
     }
     hair(head, L.hairStyle || 'short', mHair, mCloth, mTrim, mDark, r);
+    if (hero.melee === 'claw') for (const s of [-1, 1]) { const ear = coneP(0.055, 0.15, L.hairStyle === 'hood' ? mCloth : mHair, s * 0.09, 0.33, -0.02, 4); ear.rotation.z = -s * 0.25; head.add(ear); }
+    if (hero.style === 'feather') { const beak = coneP(0.035, 0.13, mat(0x2a2a30), 0, 0.19, r * 1.2, 4); beak.rotation.x = Math.PI / 2 + 0.4; head.add(beak); for (let k = -2; k <= 2; k++) { const fe = box(0.07, 0.34, 0.02, mat(0x16141c), k * 0.085, 0.14, -0.2); fe.rotation.set(-0.35, 0, k * 0.16); spine.add(fe); } }
+    if (L.build === 'heavy') { const belly = ball(0.21, mTop, 0, 0.13, 0.06); belly.scale.set(1.05, 0.95, 0.9); spine.add(belly); }
     if (ex.has('headband')) { const hb = tube(r * 1.03, r * 1.03, 0.035, mTrim, 0, 0.22, 0, 14); hb.scale.z = 0.98; head.add(hb); const t = box(0.035, 0.24, 0.012, mTrim, 0.05, 0.12, -r * 1.06); t.rotation.x = -0.4; head.add(t); }
     if (ex.has('beard')) head.add(box(0.14, 0.09, 0.06, mHair, 0, 0.045, r * 0.66, 1.04));
     if (ex.has('goggles')) for (const s of [-1, 1]) head.add(part(new THREE.TorusGeometry(0.035, 0.012, 5, 10), mDark, s * 0.058, 0.25, r * 0.86, 0));

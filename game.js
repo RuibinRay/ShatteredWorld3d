@@ -162,7 +162,7 @@ const g = {
       return 'block';
     }
     const scale = Math.max(0.35, 0.93 ** def.comboTaken), dealt = dmg * scale * (att.buff && !o.skill ? att.buff.dmg : 1);
-    def.comboTaken++; def.hp -= dealt; att.combo++; att.comboT = 1.6; def.flashT = o.heavy ? 0.07 : 0.045;
+    def.comboTaken++; def.hp -= dealt; att.combo++; att.comboT = 1.6; if (!o.noflash) def.flashT = o.heavy ? 0.07 : 0.045;
     att.en = Math.min(att.enMax, att.en + dealt * 0.45); def.en = Math.min(def.enMax, def.en + dealt * 0.2);
     fx.hitSpark(at, att.hero.fx, !!o.heavy && !o.small); this.text(def, String(Math.max(1, Math.round(dealt))), o.heavy ? '#ffb040' : '#ffe9a8', !!o.heavy);
     this.freeze = Math.max(this.freeze, o.soft ? 0 : o.heavy ? 0.09 : 0.045);
@@ -493,6 +493,7 @@ g.cineLock = () => g.cine && g.now < g.cine.until && !g.cine.wide;
 
 // ───────── the camera: behind you, both fighters in view ─────────
 const camPos = V(0, 5, 17), camLook = V(0, 1.2, 0), camDir = V(-1, 0, 0);
+let castK = 0;      // while a skill is cast the camera swings out to the side, so what crosses between the fighters is seen across the picture
 function cameraStep(dt) {
   if (g.phase === 'select') { const a = performance.now() / 9000; camera.position.set(Math.cos(a) * 30, 9, Math.sin(a) * 30); camera.lookAt(0, 3, 0); return; }
   const [A, B] = g.P, p = A.pos, q = B.pos;
@@ -503,9 +504,10 @@ function cameraStep(dt) {
     if (g.cine.wide) { const R = g.cine.high ? 14 : 11; want = w.pos.clone().add(V(Math.cos(a * 0.5) * R, g.cine.high ? 8 : 6, Math.sin(a * 0.5) * R)); look = w.center().setY(g.cine.high ? 3.2 : w.pos.y + 1); fov = g.cine.high ? 58 : 46; }
     else { const fwd = V(Math.sin(w.yaw), 0, Math.cos(w.yaw)); want = w.center().addScaledVector(fwd, 3.4).add(V(fwd.z * 1.2, -0.3, -fwd.x * 1.2)); look = w.center().setY(w.pos.y + 1.35); fov = 36; }
   } else {
-    const side = V(camDir.z, 0, -camDir.x), back = 3.5 + Math.min(8, sep * 0.3);
-    want = p.clone().addScaledVector(camDir, back).addScaledVector(side, 1.35).setY(2.0 + sep * 0.09 + p.y * 0.6);
-    look = p.clone().lerp(q, 0.42).setY(1.25 + (p.y + q.y) * 0.3);
+    castK += ((A.state === 'cast' || B.state === 'cast' ? 1 : 0) - castK) * Math.min(1, dt * (A.state === 'cast' || B.state === 'cast' ? 9 : 2.2));
+    const side = V(camDir.z, 0, -camDir.x), back = 3.5 + Math.min(8, sep * 0.3) - 0.6 * castK;
+    want = p.clone().addScaledVector(camDir, back).addScaledVector(side, 1.35 + 3.3 * castK).setY(2.0 + sep * 0.09 + p.y * 0.6 + 0.5 * castK);
+    look = p.clone().lerp(q, 0.42 + 0.08 * castK).setY(1.25 + (p.y + q.y) * 0.3);
     const r = Math.hypot(want.x, want.z); if (r > ARENA + 12) { want.x *= (ARENA + 12) / r; want.z *= (ARENA + 12) / r; }
     if (r > 19) want.y += Math.min(2.2, (r - 19) * 0.4);                 // over the low walls at the edge
     for (const pl of pillars) if (pl.alive) {                              // a pillar between the camera and you: step the camera round it
@@ -576,7 +578,7 @@ window.__sw = {
   async still(id, slot, at = 0.6, name, close = false) { startMatch(id, id === 'brakk' ? 'kael' : 'brakk', { dummy: true }); this.advance(0.3); const A = g.P[0]; A.en = 300; A.pos.set(-3.5, 0, 0); g.P[1].pos.set(3.5, 0, 0); this.advance(0.1); if (slot === 'j') { for (let k = 0; k < 4; k++) { this.tap('KeyJ'); this.advance(0.16); } } else A.trySkill(slot); this.advance(at); if (close) { const f = V(Math.sin(A.yaw), 0, Math.cos(A.yaw)); camera.fov = 40; camera.updateProjectionMatrix(); camera.position.copy(A.pos).addScaledVector(f, 3.0).add(V(f.z * 2.6, 1.5, -f.x * 2.6)); camera.lookAt(A.pos.clone().setY(A.pos.y + 1.0)); composer.render(); } return this.save(name || id + '_' + slot); },
   // one hero's review set: look, melee, four skills and the ultimate, saved as r_<id>_0 .. r_<id>_7
   async review(id) {
-    const T = { shot: 0.3, rush: 0.22, rise: 0.42, strike: 0.62, pillar: 0.55, wave: 0.5, beam: 0.42, area: 0.3, field: 1.2, summon: 0.6, hold: 0.6, pull: 0.3, blink: 0.3, counter: 0.4, buff: 0.4 }, k = HEROES[id].skills, out = [];
+    const T = { shot: 0.3, rush: 0.22, rise: 0.42, strike: 0.8, pillar: 0.55, wave: 0.5, beam: 0.42, area: 0.3, field: 1.2, summon: 0.6, hold: 0.6, pull: 0.3, blink: 0.3, counter: 0.4, buff: 0.4 }, k = HEROES[id].skills, out = [];
     await this.lineup([id], 'r_' + id + '_0'); camera.fov = 50; camera.updateProjectionMatrix();
     startMatch(id, id === 'brakk' ? 'kael' : 'brakk', { dummy: true }); this.advance(0.3); g.P[0].pos.set(-1.6, 0, 0); g.P[1].pos.set(1.6, 0, 0); this.advance(0.1); for (let i = 0; i < 3; i++) { this.tap('KeyJ'); this.advance(0.17); } this.tap('KeyJ'); this.advance(0.12); await this.save('r_' + id + '_1');
     let n = 2; for (const s of ['u', 'su', 'i', 'si', 'wo']) { if (!k[s] || n > 5) continue; await this.still(id, s, T[k[s].kind] || 0.4, 'r_' + id + '_' + n); out.push(s + ':' + k[s].kind); n++; }
@@ -584,7 +586,7 @@ window.__sw = {
   },
   // heroes standing in a row, close up: to judge the figures
   async lineup(ids, name = 'lineup', pose = 'idle') {
-    window.__manual = true; showSelect(); $('select').style.display = 'none'; buildStage(); for (const t of g.timers) { try { t.done && t.done(); } catch (e) { /* gone */ } } g.timers = []; fx.clear(); g.sky(0); g.dim = 0.01; g.skyStep(1); const figs = ids.map((id, i) => { const f = new Figure(HEROES[id]); f.root.position.set((i - (ids.length - 1) / 2) * 1.15, 0, 0); f.snap(pose); scene.add(f.root); return f; });
+    window.__manual = true; showSelect(); $('select').style.display = 'none'; buildStage(); for (const t of g.timers) { try { t.done && t.done(); } catch (e) { /* gone */ } } g.timers = []; fx.clear(); g.sky(0); g.dim = 0.01; g.skyStep(1); const figs = ids.map((id, i) => { const f = new Figure(HEROES[id]); f.root.position.set((i - (ids.length - 1) / 2) * 1.15, 0, 0); f.root.rotation.y = -0.5; f.snap(pose); scene.add(f.root); return f; });
     const w = ids.length * 1.15; camera.fov = 30; camera.updateProjectionMatrix(); camera.position.set(w * 0.12, 1.5, Math.max(4.6, w * 1.25)); camera.lookAt(0, 0.98, 0); composer.render();
     const r = await this.save(name); figs.forEach((f) => scene.remove(f.root)); return r;
   },
