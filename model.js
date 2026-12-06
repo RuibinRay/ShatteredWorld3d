@@ -30,7 +30,7 @@ export class ModelFigure {
     if (lum(skinC) < 0.1 || Math.hypot(skinC.r - hairC.r, skinC.g - hairC.g, skinC.b - hairC.b) < 0.12) skinC.lerp(new THREE.Color(SKIN), 0.6);
     const toon = (c) => new THREE.MeshToonMaterial({ color: c, gradientMap: RAMP });
     const clothC = new THREE.Color(L.cloth || hero.color), trimC = new THREE.Color(L.trim || hero.colorHi), darkC = new THREE.Color(L.dark || 0x2c2e3c);
-    const slot = { skin: toon(skinC), hair: toon(hairC), cloth: toon(clothC), trim: toon(trimC), dark: toon(darkC), metal: toon(new THREE.Color(0xaeb6c4).lerp(clothC, 0.4)),
+    const slot = { skin: toon(skinC), hair: toon(hairC), cloth: toon(clothC), trim: toon(trimC), dark: toon(darkC), metal: toon(clothC.clone().lerp(new THREE.Color(0xaeb6c4), 0.22)),
       eye: new THREE.MeshBasicMaterial({ color: 0x17141c }), white: new THREE.MeshBasicMaterial({ color: 0xffffff }) };
     const boots = toon(trimC.clone().lerp(darkC, 0.5)), faceLine = new THREE.MeshBasicMaterial({ color: 0x1c1820 });
     this.mats = [...Object.values(slot), boots].filter((m) => m.emissive);
@@ -43,6 +43,10 @@ export class ModelFigure {
     if (outfit !== 'bare') { const q = have('out_' + outfit); if (q) want.add(q); }
     for (const e of ex) { const q = have('ex_' + e); if (q) want.add(q); }
     if (outfit === 'gi' || outfit === 'kimono') { const q = have('ex_sash'); if (q) want.add(q); }
+    const under = new Set(), fem = L.gender === 'f';
+    if (outfit === 'cloak') under.add('out_jacket__cloth');
+    if (outfit === 'cloak' || (fem && ['vest', 'jacket', 'gi'].includes(outfit))) under.add('out_suit__white');
+    const maskM = toon(Math.max(darkC.r, darkC.g, darkC.b) > 0.3 ? 0xf2efe8 : darkC);
     this.root = new THREE.Group(); this.tilt = new THREE.Group(); this.root.add(this.tilt);
     const b = { slim: [0.9, 1.02, 0.9], heavy: [1.32, 1.0, 1.28], small: [0.86, 0.82, 0.86], tall: [1.04, 1.12, 1.04] }[L.build] || [1, 1, 1];
     this.root.scale.set(...b);
@@ -52,18 +56,23 @@ export class ModelFigure {
       if (o.isBone) this.b[o.name] = o;
       if (!o.isMesh) return;
       const [part, s] = o.name.split('__');
-      if (!want.has(part)) { drop.push(o); return; }
-      o.material = part === 'legs_boots' ? boots : part === 'face' && s === 'dark' ? faceLine : slot[s] || slot.cloth; o.castShadow = part !== 'face'; o.frustumCulled = false;
+      if (!want.has(part) && !under.has(o.name)) { drop.push(o); return; }
+      o.material = under.has(o.name) ? slot.dark : part === 'legs_boots' ? boots : part === 'head_mask' ? maskM : part === 'face' && s === 'dark' ? faceLine : slot[s] || slot.cloth; o.castShadow = part !== 'face'; o.frustumCulled = false;
       if (o.isSkinnedMesh && part !== 'face') outlines.push(o);
     });
     for (const o of drop) o.parent.remove(o);
     for (const o of outlines) { const ol = new THREE.SkinnedMesh(o.geometry, ink); ol.bind(o.skeleton, o.bindMatrix); ol.frustumCulled = false; o.parent.add(ol); ol.position.copy(o.position); ol.quaternion.copy(o.quaternion); ol.scale.copy(o.scale); }
     for (const k of ['upperarm_l', 'upperarm_r']) if (this.b[k]) this.b[k].rotation.order = 'XZY';
-    if (L.gender === 'f' && this.b.chest && this.b.neck) { this.b.chest.scale.x = 0.9; this.b.neck.scale.x = 1 / 0.9; }
+    if (this.b.spine && this.b.chest && this.b.neck && this.b.head) {
+      const heavy = L.build === 'heavy', plate = outfit === 'armor';
+      const sp = heavy ? (plate ? [1.1, 1.14] : [1.16, 1.5]) : [1, 1], ch = heavy ? (plate ? [1.16, 1.2] : [1.08, 1.16]) : fem ? [0.9, 1] : [1, 1];
+      this.b.spine.scale.set(sp[0], 1, sp[1]); this.b.chest.scale.set(ch[0] / sp[0], 1, ch[1] / sp[1]); this.b.neck.scale.set(1 / ch[0], 1, 1 / ch[1]);
+      this.b.head.scale.setScalar(1.16);
+    }
     // the few things the kit has no part for, on the head and chest
     const hb = this.b.head, cb = this.b.chest, put = (bone, geo, m, x, y, z, rx = 0, ry = 0, rz = 0) => { if (!bone) return; const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.castShadow = true; bone.add(o); return o; };
-    if (hero.melee === 'claw') for (const sd of [-1, 1]) put(hb, new THREE.ConeGeometry(0.04, 0.11, 4), L.hairStyle === 'hood' ? slot.cloth : slot.hair, sd * 0.065, 0.225, -0.01, 0, 0, -sd * 0.25);
-    if (hero.style === 'feather') { put(hb, new THREE.ConeGeometry(0.024, 0.09, 4), faceLine, 0, 0.07, 0.125, Math.PI / 2 + 0.3); for (let k = -2; k <= 2; k++) put(cb, new THREE.BoxGeometry(0.06, 0.32, 0.016), toon(0x16141c), k * 0.07, -0.02, -0.15, -0.3, 0, k * 0.16); }
+    if (hero.melee === 'claw') for (const sd of [-1, 1]) put(hb, new THREE.ConeGeometry(0.05, 0.15, 4), L.hairStyle === 'hood' ? slot.cloth : slot.hair, sd * 0.075, 0.27, -0.005, 0, 0, -sd * 0.3);
+    if (hero.style === 'feather') { put(hb, new THREE.ConeGeometry(0.034, 0.16, 4), toon(0x2a2a30), 0, 0.075, 0.15, Math.PI / 2 + 0.25); for (let k = -2; k <= 2; k++) put(cb, new THREE.BoxGeometry(0.06, 0.32, 0.016), toon(0x16141c), k * 0.07, -0.02, -0.15, -0.3, 0, k * 0.16); }
     if (ex.has('glasses')) for (const sd of [-1, 1]) put(hb, new THREE.TorusGeometry(0.027, 0.005, 4, 12), faceLine, sd * 0.04, 0.088, 0.1);
     if (ex.has('facepaint')) for (const sd of [-1, 1]) put(hb, new THREE.BoxGeometry(0.009, 0.035, 0.006), slot.trim, sd * 0.058, 0.055, 0.086, 0, sd * 0.5, 0);
     // the weapon, in the hand as the code figure holds it
@@ -75,7 +84,7 @@ export class ModelFigure {
     if (two) inHand(this.b.hand_l, weapon(wp, hi, fxc));
     if (['dagger', 'gun', 'flask', 'lantern', 'book'].includes(off) && !two) inHand(this.b.hand_l, weapon(off, hi, fxc));
     if ((off === 'scabbard' || hero.melee === 'iai') && this.b.pelvis) { const sc = weapon('scabbard', hi, fxc); sc.position.set(0.17, 0.02, -0.1); sc.rotation.set(0.5, Math.PI, 0); this.b.pelvis.add(sc); }
-    if ((wp === 'shield' || off === 'shield') && this.b.forearm_l) { const sd = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.05, 12), toon(0x8a909c)); sd.rotation.z = Math.PI / 2; sd.position.set(0.1, -0.12, 0); sd.castShadow = true; this.b.forearm_l.add(sd); }
+    if ((wp === 'shield' || off === 'shield') && this.b.forearm_l) { const sd = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.04, 14), slot.metal); sd.rotation.z = Math.PI / 2; sd.position.set(0.09, -0.13, 0); sd.castShadow = true; this.b.forearm_l.add(sd); const boss = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 6), slot.trim); boss.position.y = -0.02; sd.add(boss); }
     if (wp === 'bow' && this.b.hand_l) { const bw = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.02, 4, 14, Math.PI), toon(0x6a4a2c)); bw.rotation.set(0, Math.PI / 2, Math.PI / 2); inHand(this.b.hand_l, bw); }
     for (const sfx of ['_l', '_r']) if (this.b['hand' + sfx] && (this.held[sfx] || !openStyle)) this.b['hand' + sfx].scale.set(...FIST);
     this.cur = {}; this.target = POSES.idle; this.rate = 14;

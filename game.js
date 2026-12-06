@@ -590,7 +590,7 @@ window.__sw = {
   },
   // heroes standing in a row, close up: to judge the figures
   async lineup(ids, name = 'lineup', pose = 'idle') {
-    window.__manual = true; showSelect(); $('select').style.display = 'none'; buildStage(); for (const t of g.timers) { try { t.done && t.done(); } catch (e) { /* gone */ } } g.timers = []; fx.clear(); g.sky(0); g.dim = 0.01; g.skyStep(1); const figs = ids.map((id, i) => { const f = makeFigure(HEROES[id]); f.root.position.set((i - (ids.length - 1) / 2) * 1.15, 0, 0); f.root.rotation.y = -0.5; f.snap(pose); scene.add(f.root); return f; });
+    window.__manual = true; showSelect(); $('select').style.display = 'none'; buildStage(); for (const t of g.timers) { try { t.done && t.done(); } catch (e) { /* gone */ } } g.timers = []; fx.clear(); g.sky(0); g.dim = 0.01; g.skyStep(1); const figs = ids.map((id, i) => { const f = makeFigure(HEROES[id]); f.root.position.set((i - (ids.length - 1) / 2) * 1.15, 0, 0); f.root.rotation.y = -0.5; f.snap(pose === 'idle' ? f.stance : pose); scene.add(f.root); return f; });
     const w = ids.length * 1.15; camera.fov = 30; camera.updateProjectionMatrix(); camera.position.set(w * 0.12, 1.5, Math.max(4.6, w * 1.25)); camera.lookAt(0, 0.98, 0); composer.render();
     const r = await this.save(name); figs.forEach((f) => scene.remove(f.root)); return r;
   },
