@@ -1,0 +1,844 @@
+{
+ "kael": {
+  "weapon": "none",
+  "weaponColor": "#ffa726",
+  "offhand": "none",
+  "melee": "fist",
+  "meleeShape": "bolt",
+  "finisher": "Rising uppercut; amber lightning forks up from the fist.",
+  "stance": "fighter",
+  "look": {
+   "cloth": "#6e76b7"
+  },
+  "notes": "White spiky hair, cyan headband, long red scarf, torn blue vest, bandaged fists crackling amber."
+ },
+ "nyra": {
+  "weapon": "katana",
+  "weaponColor": "#9fd4ff",
+  "offhand": "none",
+  "melee": "sword",
+  "meleeShape": "iceshard",
+  "finisher": "Ringing downward cut that leaves a halo of ice needles, then shatters.",
+  "stance": "sword",
+  "look": {},
+  "notes": "Long navy braid, white test suit with gold trim, slim straight blade of blue ice."
+ },
+ "fenn": {
+  "weapon": "claws",
+  "weaponColor": "#c9b6ff",
+  "offhand": "none",
+  "melee": "claw",
+  "meleeShape": "wolf",
+  "finisher": "Double claw rake; a violet lightning wolf lunges through the target.",
+  "stance": "low",
+  "look": {
+   "hair": "#cfc6e6",
+   "cloth": "#33309a",
+   "dark": "#141151",
+   "build": "normal",
+   "extras": [
+    "gloves",
+    "shoulderpads",
+    "belt"
+   ]
+  },
+  "notes": "Pale wolf-pelt hood over a shadowed face, indigo plate armour, clawed gauntlets, storm-wolf beside him."
+ },
+ "isolde": {
+  "weapon": "staff",
+  "weaponColor": "#a8e4ff",
+  "offhand": "none",
+  "melee": "spear",
+  "meleeShape": "bird",
+  "finisher": "Staff sweep; her ice falcon dives off her hand and bursts into frost.",
+  "stance": "caster",
+  "look": {
+   "cloth": "#2c3caf",
+   "dark": "#1a236c"
+  },
+  "notes": "Long white hair, royal blue high-collar coat, jagged ice staff, small ice falcon on her hand."
+ },
+ "brakk": {
+  "weapon": "gauntlet",
+  "weaponColor": "#8a857a",
+  "offhand": "none",
+  "melee": "brawl",
+  "meleeShape": "boulder",
+  "finisher": "Two-fist overhead slam; the stone dragon head bursts from the ground.",
+  "stance": "fighter",
+  "look": {},
+  "notes": "Bald dark-skinned giant, gold jaw plate, carved stone harness and fists, stone dragon over his shoulder."
+ },
+ "pyra": {
+  "weapon": "none",
+  "weaponColor": "#ff7043",
+  "offhand": "none",
+  "melee": "caster",
+  "meleeShape": "fireball",
+  "finisher": "Palm thrust point-blank; a blue-hearted fireball bursts into a phoenix flare.",
+  "stance": "caster",
+  "look": {
+   "cloth": "#8a1a36",
+   "dark": "#4a192e"
+  },
+  "notes": "Hair of living orange flame, crimson high-collar jacket with gold phoenix crest, one arm wrapped and burning."
+ },
+ "gale": {
+  "weapon": "none",
+  "weaponColor": "#7dffb2",
+  "offhand": "none",
+  "melee": "palm",
+  "meleeShape": "tornado",
+  "finisher": "Spinning open-palm push; a small leaf-filled funnel lifts the target.",
+  "stance": "dancer",
+  "look": {
+   "extras": [
+    "headband",
+    "scarf",
+    "sash",
+    "bandages"
+   ]
+  },
+  "notes": "Teal swept hair, white headband, sleeveless white robe, long pale-green sashes streaming, wind round an open hand."
+ },
+ "ashka": {
+  "weapon": "none",
+  "weaponColor": "#ff5a1f",
+  "offhand": "none",
+  "melee": "brawl",
+  "meleeShape": "flame",
+  "finisher": "Ground punch; a cracked-rock vent erupts lava under the target.",
+  "stance": "fighter",
+  "look": {
+   "build": "normal"
+  },
+  "notes": "Cropped black hair, dark skin, spiked obsidian armour cracked with glowing lava veins, dripping molten fist."
+ },
+ "dyna": {
+  "weapon": "none",
+  "weaponColor": "#f5c542",
+  "offhand": "none",
+  "melee": "fist",
+  "meleeShape": "bomb",
+  "finisher": "Shoves a lit round bomb into them; it pops as a gold firework.",
+  "stance": "casual",
+  "look": {},
+  "notes": "Yellow hard hat with goggles, messy blond hair, big grin, khaki jacket with orange patches, bomb bandolier."
+ },
+ "vesper": {
+  "weapon": "katana",
+  "weaponColor": "#c8ccd8",
+  "offhand": "none",
+  "melee": "sword",
+  "meleeShape": "shuriken",
+  "finisher": "Reverse-grip slash, then a fan of black stars; the red scarf trails.",
+  "stance": "low",
+  "look": {},
+  "notes": "Navy cloth head to toe, only eyes showing, long crimson scarf, short straight blade held in reverse grip."
+ },
+ "orin": {
+  "weapon": "staff",
+  "weaponColor": "#e04dff",
+  "offhand": "none",
+  "melee": "spear",
+  "meleeShape": "mirror",
+  "finisher": "Key thrust; a magenta door snaps open on the target, light pouring out.",
+  "stance": "casual",
+  "look": {
+   "outfit": "vest",
+   "hair": "#7a3ad0"
+  },
+  "notes": "Purple spiky hair, sleeveless indigo high-collar top, glowing magenta arm wraps, spear-long gate key, magenta doorway."
+ },
+ "mira": {
+  "weapon": "katana",
+  "weaponColor": "#dfe8ff",
+  "offhand": "none",
+  "melee": "sword",
+  "meleeShape": "mirror",
+  "finisher": "Glass sabre arc; the air shatters into flashing mirror triangles.",
+  "stance": "sword",
+  "look": {
+   "hairStyle": "long",
+   "hair": "#a9a9c0",
+   "cloth": "#4a4a5c",
+   "dark": "#2e2a34",
+   "extras": [
+    "belt",
+    "glasses"
+   ]
+  },
+  "notes": "Very long silver-grey hair, black mirror visor over the eyes, slate high-collar coat, mirror-glass sabre."
+ },
+ "noct": {
+  "weapon": "katana",
+  "weaponColor": "#5ad6c8",
+  "offhand": "none",
+  "melee": "sword",
+  "meleeShape": "blade",
+  "finisher": "A thin teal line appears on the target, then opens into a black crescent.",
+  "stance": "sword",
+  "look": {},
+  "notes": "Featureless black hooded cloak, one glowing teal eye, long blade that is only a teal outline."
+ },
+ "bando": {
+  "weapon": "none",
+  "weaponColor": "#b6e84a",
+  "offhand": "none",
+  "melee": "fist",
+  "meleeShape": "fist",
+  "finisher": "Arm coils like rope, then fires a crate-sized fist far past reach.",
+  "stance": "fighter",
+  "look": {
+   "hairStyle": "spiky",
+   "hair": "#5a3a28",
+   "cloth": "#4a86a0"
+  },
+  "notes": "Lime bandana, cocky grin, teal sleeveless work vest, bandaged forearms, an arm that stretches like mooring rope."
+ },
+ "aldric": {
+  "weapon": "greatsword",
+  "weaponColor": "#a09888",
+  "offhand": "none",
+  "melee": "great",
+  "meleeShape": "sword",
+  "finisher": "Overhead cleave; a column of gold light and flagstone chips.",
+  "stance": "heavy",
+  "look": {},
+  "notes": "Closed steel helm with gold visor glow, full plate, dark red cape, door-length greatsword on the shoulder."
+ },
+ "sen": {
+  "weapon": "katana",
+  "weaponColor": "#2a2230",
+  "offhand": "scabbard",
+  "melee": "iai",
+  "meleeShape": "petal",
+  "finisher": "Quick-draw: a hairline crosses the target, then opens; petals scatter.",
+  "stance": "sheathed",
+  "look": {},
+  "notes": "Black topknot, white kimono, pink sash across the chest, hand resting on a sheathed ink-black katana."
+ },
+ "vega": {
+  "weapon": "staff",
+  "weaponColor": "#2a1e5a",
+  "offhand": "none",
+  "melee": "caster",
+  "meleeShape": "orb",
+  "finisher": "Rings of weight close in; a tiny black hole swallows the light.",
+  "stance": "caster",
+  "look": {
+   "cloth": "#6a2a9a",
+   "hair": "#24206a"
+  },
+  "notes": "Long midnight-blue hair, gold circlet, brown skin, violet robe, ringed black sphere above her raised hand."
+ },
+ "tessa": {
+  "weapon": "rapier",
+  "weaponColor": "#c9a24a",
+  "offhand": "none",
+  "melee": "sword",
+  "meleeShape": "clock",
+  "finisher": "Thrust; a dial of twelve ticks sweeps round and the hand stops.",
+  "stance": "sword",
+  "look": {},
+  "notes": "Copper hair with brass goggles pushed up, white shirt, brown waistcoat, pocket watch, clock-hand rapier."
+ },
+ "jax": {
+  "weapon": "gun",
+  "weaponColor": "#7a7f8a",
+  "offhand": "none",
+  "melee": "gun",
+  "meleeShape": "bullet",
+  "finisher": "Spin and fan the hammer: three point-blank shots, brass casings flying.",
+  "stance": "casual",
+  "look": {
+   "cloth": "#c8553f"
+  },
+  "notes": "Brown wide-brim hat over the eyes, stubble, rust-red poncho, long-barrelled revolver raised and smoking."
+ },
+ "ferra": {
+  "weapon": "axe",
+  "weaponColor": "#7a8494",
+  "offhand": "none",
+  "melee": "sword",
+  "meleeShape": "gear",
+  "finisher": "Cleaver slam; magnetic field lines snap shut, sparks and bolts fly.",
+  "stance": "heavy",
+  "look": {
+   "outfit": "armor",
+   "cloth": "#3a55b0",
+   "dark": "#151b49",
+   "hair": "#e8284a"
+  },
+  "notes": "Tall red mohawk, blue plate armour, one big red gauntlet, scrap orbiting her hand, saw-backed junk cleaver."
+ },
+ "kiri": {
+  "weapon": "none",
+  "weaponColor": "#fff8ee",
+  "offhand": "none",
+  "melee": "throw",
+  "meleeShape": "paper",
+  "finisher": "Flicks a razor paper crane; her paper double repeats it a beat later.",
+  "stance": "dancer",
+  "look": {
+   "trim": "#b01a40"
+  },
+  "notes": "Black bun with a white paper flower, white kimono, wide crimson sash, folded cranes swirling round her."
+ },
+ "tarn": {
+  "weapon": "none",
+  "weaponColor": "#4a8aff",
+  "offhand": "none",
+  "melee": "kick",
+  "meleeShape": "none",
+  "finisher": "Flying knee into a heel kick; a blue boot-print stamps the target.",
+  "stance": "fighter",
+  "look": {},
+  "notes": "Blue headband, short black hair, royal blue sleeveless top, white hand wraps, knee raised, blue speed streaks."
+ },
+ "maren": {
+  "weapon": "spear",
+  "weaponColor": "#dff3ec",
+  "offhand": "none",
+  "melee": "spear",
+  "meleeShape": "wave",
+  "finisher": "Trident sweep; a breaker rears up and crashes over the target.",
+  "stance": "caster",
+  "look": {
+   "hair": "#3f8f9c",
+   "skin": "#a87050"
+  },
+  "notes": "Long teal hair, brown skin, white doctor coat with sea-green trim, water coiling round her arm, coral trident."
+ },
+ "yara": {
+  "weapon": "bow",
+  "weaponColor": "#e8c98a",
+  "offhand": "none",
+  "melee": "kick",
+  "meleeShape": "arrow",
+  "finisher": "Kicks them back, then a point-blank arrow tipped with lamp flame.",
+  "stance": "dancer",
+  "look": {},
+  "notes": "Long auburn ponytail, olive-khaki jacket, yellow sash, pale longbow at full draw, arrow glowing gold."
+ },
+ "brann": {
+  "weapon": "none",
+  "weaponColor": "#c1121f",
+  "offhand": "none",
+  "melee": "brawl",
+  "meleeShape": "bear",
+  "finisher": "Two-handed overhead maul; a frost bear rears up and swipes with him.",
+  "stance": "fighter",
+  "look": {
+   "cloth": "#6a3a30"
+  },
+  "notes": "Huge bearded man, long brown hair, fur-collared coat frosted at the shoulders, dark red sash, steaming breath."
+ },
+ "rook": {
+  "weapon": "tonfa",
+  "weaponColor": "#2ec4b6",
+  "offhand": "none",
+  "melee": "fist",
+  "meleeShape": "smoke",
+  "finisher": "Three teal clones burst from smoke and strike from three sides.",
+  "stance": "fighter",
+  "look": {
+   "cloth": "#28727e",
+   "hair": "#1a2228"
+  },
+  "notes": "Dark spiky hair, steel-plate headband, wide grin, open teal jacket, see-through teal copies of himself behind."
+ },
+ "sable": {
+  "weapon": "none",
+  "weaponColor": "#b8b0d8",
+  "offhand": "dagger",
+  "melee": "twin",
+  "meleeShape": "bolt",
+  "finisher": "Reverse-grip stab, then a violet lightning arc leaps from her free hand.",
+  "stance": "low",
+  "look": {},
+  "notes": "Long black hair, violet scarf over the mouth, purple bodysuit, reversed kunai, violet static in the other hand."
+ },
+ "dune": {
+  "weapon": "none",
+  "weaponColor": "#d9a441",
+  "offhand": "none",
+  "melee": "brawl",
+  "meleeShape": "wave",
+  "finisher": "Heavy sand-wrapped swing; a wave of sand runs along the ground.",
+  "stance": "casual",
+  "look": {},
+  "notes": "Tall hooded and veiled figure in sand-coloured wraps, pale gold eyes, thick ropes of sand round her arms."
+ },
+ "moro": {
+  "weapon": "none",
+  "weaponColor": "#8a8fd0",
+  "offhand": "none",
+  "melee": "caster",
+  "meleeShape": "palm",
+  "finisher": "A clawed shadow hand rises under the foe and pins them.",
+  "stance": "casual",
+  "look": {
+   "outfit": "coat"
+  },
+  "notes": "Tired pale face, black hair in a high knot, long slate coat, fist in palm, shadow hands reaching."
+ },
+ "pell": {
+  "weapon": "puppet",
+  "weaponColor": "#9a6a48",
+  "offhand": "none",
+  "melee": "caster",
+  "meleeShape": "puppet",
+  "finisher": "Fingers twitch; the blade-armed marionette lunges and a string jerks the foe.",
+  "stance": "caster",
+  "look": {
+   "cloth": "#b82275",
+   "dark": "#4f123d"
+  },
+  "notes": "White porcelain mask, dark wavy hair, long magenta-plum coat, pink threads from his fingers to a marionette."
+ },
+ "hollis": {
+  "weapon": "none",
+  "weaponColor": "#8a9a80",
+  "offhand": "none",
+  "melee": "palm",
+  "meleeShape": "fist",
+  "finisher": "Slow palm push; a fist of stone bursts from the ground ahead.",
+  "stance": "fighter",
+  "look": {
+   "hairStyle": "bald",
+   "cloth": "#5e6e52"
+  },
+  "notes": "Old sage, big white beard, green knit cap, moss-green robe, grey rope belt, pebbles floating round his palm."
+ },
+ "kestra": {
+  "weapon": "fan",
+  "weaponColor": "#b3243a",
+  "offhand": "none",
+  "melee": "sweep",
+  "meleeShape": "flame",
+  "finisher": "Snaps the war fan open; a fan of fire sets them burning.",
+  "stance": "dancer",
+  "look": {
+   "hair": "#c02a3c",
+   "cloth": "#a62146",
+   "trim": "#ff8a3a",
+   "dark": "#55152c"
+  },
+  "notes": "High crimson ponytail, crimson jacket trimmed orange, great folding war fan with flames curling off its edge."
+ },
+ "ivo": {
+  "weapon": "none",
+  "weaponColor": "#ffb703",
+  "offhand": "none",
+  "melee": "fist",
+  "meleeShape": "sun",
+  "finisher": "Three blows in a heartbeat, then an uppercut with a gold sunrise.",
+  "stance": "fighter",
+  "look": {},
+  "notes": "Tall crest of black spiked hair, black sleeveless top, gold-wrapped fists, gold trousers, golden steam off his shoulders."
+ },
+ "nami": {
+  "weapon": "greatsword",
+  "weaponColor": "#1f4fb8",
+  "offhand": "none",
+  "melee": "great",
+  "meleeShape": "shark",
+  "finisher": "Heavy cleaver sweep; a water whip lashes out and a shark bites.",
+  "stance": "heavy",
+  "look": {},
+  "notes": "Shaggy dark-blue hair over pale blue skin, deep blue coat, huge notched cleaver on her shoulder, dripping water."
+ },
+ "lin": {
+  "weapon": "none",
+  "weaponColor": "#5ec8d8",
+  "offhand": "none",
+  "melee": "palm",
+  "meleeShape": "palm",
+  "finisher": "One exact palm to a pressure point; air rings ripple, the foe locks.",
+  "stance": "fighter",
+  "look": {},
+  "notes": "Long straight black hair, white wrap top, grey skirt, one open palm glowing pale cyan with air rings."
+ },
+ "corvin": {
+  "weapon": "sickle",
+  "weaponColor": "#2a1840",
+  "offhand": "none",
+  "melee": "sword",
+  "meleeShape": "bird",
+  "finisher": "Diving wing-sweep with talon rakes; three crows take off ahead.",
+  "stance": "casual",
+  "look": {},
+  "notes": "Beaked black hood, one violet eye, cloak of black feathers, gold clasp, hooked raven-talon dagger, violet aura."
+ },
+ "thorne": {
+  "weapon": "bonesword",
+  "weaponColor": "#ece6cc",
+  "offhand": "none",
+  "melee": "sword",
+  "meleeShape": "bone",
+  "finisher": "Low cut; a row of bone spikes erupts one after another.",
+  "stance": "sword",
+  "look": {
+   "cloth": "#682635",
+   "dark": "#321b1f"
+  },
+  "notes": "Long pale braided hair, maroon high-collar coat, serrated white bone sword, long bone claws on the other hand."
+ },
+ "ume": {
+  "weapon": "none",
+  "weaponColor": "#c77dff",
+  "offhand": "none",
+  "melee": "caster",
+  "meleeShape": "petal",
+  "finisher": "Blows across her palm; a glowing spore cloud hangs and stings.",
+  "stance": "casual",
+  "look": {
+   "hair": "#9be36a"
+  },
+  "notes": "Lime-green hair in a bun with a violet flower, cheerful smile, green jacket, violet blooms in her palm."
+ },
+ "tarek": {
+  "weapon": "chain",
+  "weaponColor": "#6c757d",
+  "offhand": "dagger",
+  "melee": "sweep",
+  "meleeShape": "chain",
+  "finisher": "Whirls the chain overhead, then it snaps out to full length.",
+  "stance": "low",
+  "look": {},
+  "notes": "Grey bandana, tall lean raider, brown leather vest with brass buckles, long iron chain, brass weight, short sickle."
+ },
+ "isa": {
+  "weapon": "brush",
+  "weaponColor": "#1a1a24",
+  "offhand": "none",
+  "melee": "sword",
+  "meleeShape": "ink",
+  "finisher": "Brush flick; a blot of black ink arcs out and splashes.",
+  "stance": "dancer",
+  "look": {
+   "hairStyle": "bun",
+   "outfit": "kimono"
+  },
+  "notes": "Black top bun, white kimono, crimson sash, long ink brush, ribbons of black ink and crimson glyphs."
+ },
+ "garo": {
+  "weapon": "shuriken",
+  "weaponColor": "#c8d0dc",
+  "offhand": "none",
+  "melee": "great",
+  "meleeShape": "shuriken",
+  "finisher": "Hurls the giant shuriken; it spins out and comes back through them.",
+  "stance": "heavy",
+  "look": {},
+  "notes": "Silver knight in a closed helm, heavy plate, four-bladed shuriken as wide as his chest held like a shield."
+ },
+ "mika": {
+  "weapon": "twin",
+  "weaponColor": "#e8ecff",
+  "offhand": "none",
+  "melee": "twin",
+  "meleeShape": "moon",
+  "finisher": "Airborne spin; twin silver crescents fly, one high, one low.",
+  "stance": "dancer",
+  "look": {},
+  "notes": "Very long silver-white ponytail, indigo bodysuit, two curved crescent blades, pale moons behind her, always mid-leap."
+ },
+ "oda": {
+  "weapon": "bell",
+  "weaponColor": "#b8843a",
+  "offhand": "none",
+  "melee": "palm",
+  "meleeShape": "bell",
+  "finisher": "Tolls the bell; a bronze ring of sound throws everything back.",
+  "stance": "casual",
+  "look": {
+   "cloth": "#e8a050"
+  },
+  "notes": "Bald silent monk, broad build, ochre-orange robe, rope belt, small bronze temple bell hanging from one hand."
+ },
+ "convergence": {
+  "weapon": "katana",
+  "weaponColor": "#b48cff",
+  "offhand": "none",
+  "melee": "sword",
+  "meleeShape": "wheel",
+  "finisher": "Void slash; the Engine wheel flares behind him and violet cracks spread.",
+  "stance": "casual",
+  "look": {},
+  "notes": "Man-shaped black void cracked with violet light, white eyes, the Engine wheel turning slowly behind him."
+ },
+ "vex": {
+  "weapon": "gauntlet",
+  "weaponColor": "#9aa0ac",
+  "offhand": "none",
+  "melee": "fist",
+  "meleeShape": "orb",
+  "finisher": "Red fist then blue; a repulse ring blows out, filings snap back.",
+  "stance": "fighter",
+  "look": {},
+  "notes": "Short black hair, black high-collar jacket, steel gauntlets, one fist glowing red, the other pale blue."
+ },
+ "zara": {
+  "weapon": "cards",
+  "weaponColor": "#fff8e8",
+  "offhand": "none",
+  "melee": "throw",
+  "meleeShape": "card",
+  "finisher": "Fans the deck and flicks the drawn card, spinning edge-on.",
+  "stance": "casual",
+  "look": {
+   "outfit": "jacket",
+   "cloth": "#a8242c",
+   "trim": "#e8b84a"
+  },
+  "notes": "Black top hat tipped over one eye, black bob, red tailcoat with gold trim, a fan of cards."
+ },
+ "coda": {
+  "weapon": "ribbon",
+  "weaponColor": "#f15bb5",
+  "offhand": "none",
+  "melee": "sweep",
+  "meleeShape": "ribbon",
+  "finisher": "Pirouette; the pink ribbon cracks out in a wide spiral.",
+  "stance": "dancer",
+  "look": {
+   "extras": [
+    "gloves"
+   ]
+  },
+  "notes": "Long violet hair, pink dancer dress, white gloves, long pink silk ribbons looping round her mid-spin."
+ },
+ "vesna": {
+  "weapon": "scythe",
+  "weaponColor": "#d00000",
+  "offhand": "none",
+  "melee": "great",
+  "meleeShape": "bat",
+  "finisher": "Tall crescent sweep of blood, white-hot edge; drops rise, bats scatter.",
+  "stance": "heavy",
+  "look": {
+   "hair": "#8f0d39"
+  },
+  "notes": "Long dark-crimson hair, black-red coat, huge scythe with a blade of liquid blood, red drops floating upward."
+ },
+ "apis": {
+  "weapon": "rapier",
+  "weaponColor": "#fca311",
+  "offhand": "none",
+  "melee": "sword",
+  "meleeShape": "bee",
+  "finisher": "Three quick stings; a spiral of glowing bees bursts from the blade.",
+  "stance": "sword",
+  "look": {},
+  "notes": "Small gold crown, short black hair, bright smile, orange-and-black striped jumper, cloud of glowing bees, amber stinger."
+ },
+ "hex": {
+  "weapon": "needles",
+  "weaponColor": "#80ffdb",
+  "offhand": "none",
+  "melee": "throw",
+  "meleeShape": "needle",
+  "finisher": "Drives a pin in; a ring of ghost pins answers a moment later.",
+  "stance": "caster",
+  "look": {},
+  "notes": "Deep navy hood, grey-green skin, mint ghost-light edging her cloak, long voodoo pins between her fingers."
+ },
+ "lux": {
+  "weapon": "spear",
+  "weaponColor": "#dff6ff",
+  "offhand": "none",
+  "melee": "spear",
+  "meleeShape": "crystal",
+  "finisher": "Lance thrust; one white beam splits into seven hard colour bands.",
+  "stance": "sword",
+  "look": {
+   "skin": "#b98562",
+   "cloth": "#2f52c4",
+   "trim": "#f0b43a",
+   "extras": [
+    "belt",
+    "pauldron"
+   ]
+  },
+  "notes": "Long wavy white hair, tan skin, blue suit with gold armour trim, thin crystal lance, rainbow off its tip."
+ },
+ "fumi": {
+  "weapon": "none",
+  "weaponColor": "#ced4da",
+  "offhand": "none",
+  "melee": "brawl",
+  "meleeShape": "smoke",
+  "finisher": "Holds, then vents: a heavy shove in a blast of scalding steam.",
+  "stance": "casual",
+  "look": {
+   "outfit": "gi",
+   "trim": "#c9a24a",
+   "extras": [
+    "shoulderpads",
+    "belt",
+    "backpack"
+   ]
+  },
+  "notes": "Big masked ninja in dark grey, arms crossed, brass boiler valves on his shoulders, white steam pouring off."
+ },
+ "slick": {
+  "weapon": "none",
+  "weaponColor": "#52b788",
+  "offhand": "none",
+  "melee": "fist",
+  "meleeShape": "slime",
+  "finisher": "Arm stretches into a wet slap; he splats and re-forms grinning.",
+  "stance": "casual",
+  "look": {
+   "build": "slim",
+   "skin": "#b8e070"
+  },
+  "notes": "Lanky see-through green slime man, round bald head, huge toothy grin, dark green vest, dripping, hands on hips."
+ },
+ "kova": {
+  "weapon": "none",
+  "weaponColor": "#ff7a2a",
+  "offhand": "none",
+  "melee": "claw",
+  "meleeShape": "tiger",
+  "finisher": "Pouncing double swipe; a roaring spirit tiger rakes through the target.",
+  "stance": "low",
+  "look": {},
+  "notes": "Wild orange hair, brown skin striped like a tiger, white feather collar, fang pendant, spirit beasts behind him."
+ },
+ "hart": {
+  "weapon": "spear",
+  "weaponColor": "#c8ccd4",
+  "offhand": "none",
+  "melee": "spear",
+  "meleeShape": "spear",
+  "finisher": "Full-reach thrust; the long leaf blade shoots out, red tassel snapping.",
+  "stance": "sword",
+  "look": {},
+  "notes": "Green cap with a red band, green caravan coat, very long spear held on the diagonal, tip glinting."
+ },
+ "elixa": {
+  "weapon": "flask",
+  "weaponColor": "#e84a5f",
+  "offhand": "flask",
+  "melee": "throw",
+  "meleeShape": "flask",
+  "finisher": "Smashes two flasks together; red, blue and green smoke boils up.",
+  "stance": "caster",
+  "look": {},
+  "notes": "Long violet braid, manic grin, white-and-lilac lab coat, bubbling red, blue and green flasks held high."
+ },
+ "tor": {
+  "weapon": "shield",
+  "weaponColor": "#577590",
+  "offhand": "none",
+  "melee": "brawl",
+  "meleeShape": "shield",
+  "finisher": "Steps in behind the shield and rams; a wall of light knocks them back.",
+  "stance": "guard",
+  "look": {},
+  "notes": "Steel-blue plate and closed helm, huge round riveted shield held in front, arrows and shards bouncing off."
+ },
+ "opal": {
+  "weapon": "none",
+  "weaponColor": "#ff99c8",
+  "offhand": "none",
+  "melee": "caster",
+  "meleeShape": "crystal",
+  "finisher": "Touches them; pink and mint crystal spires bloom, then shatter.",
+  "stance": "caster",
+  "look": {
+   "outfit": "jacket",
+   "cloth": "#dfe0f4",
+   "dark": "#f09ac8",
+   "hair": "#f27ac2",
+   "extras": [
+    "gloves",
+    "sash"
+   ]
+  },
+  "notes": "Pink hair in a side bun, puffy white-lavender jacket with pink trim, black gloves, crystals growing at her feet."
+ },
+ "taro": {
+  "weapon": "none",
+  "weaponColor": "#e9c46a",
+  "offhand": "none",
+  "melee": "palm",
+  "meleeShape": "palm",
+  "finisher": "Great open-palm shove of gold light; salt crystals fly, the floor heaves.",
+  "stance": "low",
+  "look": {},
+  "notes": "Sumo champion, black topknot, bare chest, black mawashi with gold rope belt, crouched low, throwing salt."
+ },
+ "rue": {
+  "weapon": "none",
+  "weaponColor": "#ffadad",
+  "offhand": "none",
+  "melee": "fist",
+  "meleeShape": "disc",
+  "finisher": "Copies the last blow as a ghost, then spins her porcelain mask out.",
+  "stance": "casual",
+  "look": {},
+  "notes": "White theatre mask with a painted smile, dark hair, red coat, pink trousers, spare mask in hand."
+ },
+ "mako": {
+  "weapon": "mecharm",
+  "weaponColor": "#f8761e",
+  "offhand": "none",
+  "melee": "hammer",
+  "meleeShape": "bullet",
+  "finisher": "Overhead piston smash, then the shoulder cannon fires a striped shell.",
+  "stance": "heavy",
+  "look": {},
+  "notes": "Orange and grey mech suit, face behind a glass bubble visor, thruster pack, cannon arm, hand-painted stripes."
+ },
+ "sora": {
+  "weapon": "kite",
+  "weaponColor": "#f4f8ff",
+  "offhand": "none",
+  "melee": "sweep",
+  "meleeShape": "kite",
+  "finisher": "Swings the sail-kite in a wide arc; its string cuts, ribbons trail.",
+  "stance": "dancer",
+  "look": {
+   "build": "small",
+   "cloth": "#5a78d0"
+  },
+  "notes": "Small girl, spiky pink hair, blue hooded coat, white-and-blue kite the size of a sail overhead."
+ },
+ "ryo": {
+  "weapon": "none",
+  "weaponColor": "#f5f3fa",
+  "offhand": "none",
+  "melee": "palm",
+  "meleeShape": "disc",
+  "finisher": "Light palm then dark palm together; a turning taiji disc bursts.",
+  "stance": "fighter",
+  "look": {},
+  "notes": "Short black hair, dark skin, gi white on one side and black on the other, one palm glowing white."
+ },
+ "itsuki": {
+  "weapon": "none",
+  "weaponColor": "#ff2a4a",
+  "offhand": "none",
+  "melee": "palm",
+  "meleeShape": "star",
+  "finisher": "Palm strike lands all five elements at once as a five-pointed burst.",
+  "stance": "caster",
+  "look": {},
+  "notes": "Long white hair, dark curved horns, red eyes, black coat lined crimson, five elements turning over his palm."
+ },
+ "itsuki2": {
+  "weapon": "none",
+  "weaponColor": "#9d4edd",
+  "offhand": "none",
+  "melee": "palm",
+  "meleeShape": "orb",
+  "finisher": "Both palms merge the elements into one violet singularity that detonates.",
+  "stance": "caster",
+  "look": {},
+  "notes": "Itsuki grown taller: white hair, horns, black coat lined violet, a small singularity turning over his hand."
+ }
+}

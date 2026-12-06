@@ -28,7 +28,7 @@ function projectile(g, c, t, o) {
     p.addScaledVector(v, dt); if (ground) p.y = 0.5 * sc + Math.abs(Math.sin(time * 14)) * 0.15;
     m.position.copy(p); m.lookAt(p.clone().add(v));
     if (m.userData.tick) m.userData.tick(time);
-    fx.trail(p, o.col, o.r * 1.5); if (ground && Math.random() < 0.4) fx.dust(p.clone().setY(0.1), 1, 0.8);
+    fx.trail(p, o.col, o.r * 1.5); fx.trail(p.clone().addScaledVector(v, -0.02), o.col, o.r * 1.1, 0.5); if (ground && Math.random() < 0.4) fx.dust(p.clone().setY(0.1), 1, 0.8);
     if (p.y < 0.12) { end(true); return false; }
     if (g.stageHit(p, o.r)) { end(true); return false; }
     if (t.alive && p.distanceTo(t.center()) < o.r + 0.8) { const r = g.hit(c, t, o.dmg, o.opts, p); if (r !== 'miss') { end(true); return false; } }
@@ -62,14 +62,14 @@ const columnAt = (g, at, col, style, h, r, shape) => {
 
 export const KINDS = {
   shot({ g, c, t, s, n, per, col, opts }) {
-    const fan = n <= 5, shape = shapeOf(s), sc = (s.scale || 1) * 1.25;
+    const fan = n <= 5, shape = shapeOf(s), sc = (s.scale || 1) * 2.0;
     c.lock(0.34 + (fan ? 0 : n * 0.07), 'm_shot');
     for (let i = 0; i < n; i++) g.after(0.12 + (fan ? 0 : i * 0.07), () => {
       if (!c.casting()) return;
       const from = c.fig.hand(), dir = t.center().sub(from).normalize();
       if (fan && n > 1) dir.applyAxisAngle(UP, (i - (n - 1) / 2) * 0.17);
       g.fx.burst(from, col, 8, 4, [0.6, 0.05], 0.25, 0.3);
-      projectile(g, c, t, { mesh: thing(g, shape, col, sc), scale: sc, from, dir, speed: 34, r: 0.45 * sc, life: 1.8, homing: n > 1 ? 2 : 1, col, dmg: per, ground: GROUND.has(shape), opts: opts({ kx: 5, ky: 1.5, stun: 24, heavy: n === 1 }) });
+      projectile(g, c, t, { mesh: thing(g, shape, col, sc), scale: sc, from, dir, speed: 24, r: 0.34 * sc, life: 2.4, homing: n > 1 ? 2 : 1, col, dmg: per, ground: GROUND.has(shape), opts: opts({ kx: 5, ky: 1.5, stun: 24, heavy: n === 1 }) });
     });
   },
   airshot({ g, c, t, s, n, per, col, opts }) {                       // U in the air: thrown down at them, the caster hanging a moment
@@ -91,7 +91,7 @@ export const KINDS = {
         if (!c.casting(id)) return;
         const last = k === n - 1;
         if (multi) c.pose(['a1s', 'a2s', 'a3s'][k % 3], 30);
-        g.fx.slash(t.center(), c.yaw + (k % 2 ? 0.5 : -0.5), 2.1, (k % 2 ? 1 : -1) * 0.9, col[0]);
+        g.fx.slash(t.center(), c.yaw + (k % 2 ? 0.5 : -0.5), 1.4, (k % 2 ? 1 : -1) * 0.9, col[0], 0.14, 1.8);
         if (c.dist(t) < 3.6) g.hit(c, t, per, opts({ kx: last ? 10 : 0.6, ky: last ? 4.5 : 0.6, stun: last ? 34 : 22, heavy: last, down: last }));
       });
     };
@@ -102,7 +102,7 @@ export const KINDS = {
       if (Math.random() < 0.5) g.fx.dust(c.pos, 1, 1);
       if (!met && flat(c.pos).distanceTo(flat(t.pos)) < 2.1 && Math.abs(c.pos.y - t.pos.y) < 2.4) meet();
     });
-    g.fx.ring(c.center(), 0.3, 3, 0.25, col[0], dir, 0.1); g.fx.dust(c.pos, 8, 1.4);
+    g.fx.dust(c.pos, 8, 1.4);
   },
   palm({ g, c, t, total, col, opts }) {                              // J + I: a point-blank burst
     const id = c.castId, dir = c.dirTo(t.pos); c.lock(0.42, 'm_palm');
@@ -290,7 +290,7 @@ export const KINDS = {
   ult({ g, c, t, s, col }) {
     const total = t.hpMax * 0.47, theme = (c.hero.ult && c.hero.ult.theme) || 'storm', shape = (c.hero.ult && c.hero.ult.shape) || 'bolt', T1 = 1.25, T2 = 2.6, a0 = rgb(col[0]), a2 = rgb(col[2]);
     c.lock(T1 + T2 + 0.5, 'm_ult'); c.invuln = Math.max(c.invuln, T1 + T2 + 0.5);
-    g.cine = { who: c, until: g.now + T1, name: s.name }; g.sky(1, c.hero.color);
+    g.cine = { who: c, until: g.now + T1, name: s.name }; g.sky(1, c.hero.color); g.bars(true);
     g.banner(s.name, c.hero.name, c.hero.color, 'assets/heroes/ult_' + c.hero.id + '.png');
     for (let k = 0; k < 4; k++) g.after(k * 0.25, () => g.fx.ring(c.pos.clone().setY(c.pos.y + 0.2), 3.2, 0.4, 0.5, col[0], UP, 0.05));      // rings closing in on the caster (a light column here filled the close-up with white)
     g.fx.mark(V(t.pos.x, 0.08, t.pos.z), 13, col[0], T1 + T2); g.fx.mark(V(t.pos.x, 0.08, t.pos.z), 7, col[0], T1 + T2);
@@ -302,12 +302,14 @@ export const KINDS = {
       (THEMES[theme] || THEMES.storm)({ g, c, t, at, col, shape, T: T2 });
       for (let k = 0; k < hits; k++) g.after(0.25 + k * (T2 - 0.4) / hits, () => { if (landed && t.alive && g.phase === 'fight') { g.damage(c, t, total * blocked / hits, true); g.fx.hitSpark(t.center(), col, k % 3 === 0); t.stunT = Math.max(t.stunT, 0.5); } });
       g.after(T2, () => {                                              // the last beat
-        const p = flat(t.pos); g.impact('#ffffff', 110); g.fx.explosion(p, 2.4);
+        const p = flat(t.pos); g.negative(80); g.after(0.08, () => g.impact('#ffffff', 110));
+        { const big = thing(g, shape === 'bolt' || shape === 'beam' ? 'star' : shape, col, 2); big.position.copy(p).setY(3); big.lookAt(g.camPos()); g.each(0.8, (time, dt, f) => { big.scale.setScalar(2 + 14 * ease(f)); big.position.y = 3 + f * 5; if (big.userData.tick) big.userData.tick(time); big.traverse((o) => { if (o.material && o.material.transparent !== undefined) { o.material.transparent = true; o.material.opacity = Math.min(o.material.opacity, 1 - f * f); } }); }, () => g.scene.remove(big)); }
+        for (let k = 0; k < 40; k++) g.fx.smoke.emit(p.clone().add(V(rnd(4), 0.5, rnd(4))), V(rnd(5), 2 + Math.random() * 4, rnd(5)), 2.5 + Math.random() * 2, [3, 9], [0.2, 0.2, 0.22, 0.6], [0.3, 0.3, 0.32, 0], 1.2, rnd(0.5));
         for (let k = 0; k < 3; k++) g.after(k * 0.12, () => g.fx.ring(p.clone().setY(0.3 + k * 0.6), 1, 26 + k * 8, 0.9, col[0], UP, 0.06));
-        g.fx.burst(p.clone().setY(2), col, 120, 26, [2.4, 0.2], 1.0, 4, 0.25); g.fx.embers(p, col, 80, 26); g.fx.column(p, 40, 4, col[0], 0.9, 'cyl'); g.fx.decal(p, 9, 0x100d0a, 20, 0.6); g.fx.crack(p, 12, 25);
+        g.fx.burst(p.clone().setY(2), col, 160, 28, [2.6, 0.2], 1.0, 4, 0.3); g.fx.embers(p, col, 110, 28); g.fx.column(p, 30, 2.2, col[0], 0.6, 'cyl'); g.fx.decal(p, 9, 0x100d0a, 20, 0.6); g.fx.crack(p, 12, 25);
         g.fx.flash(p.clone().setY(8), col[0], 600, 0.6, 120); g.fx.shake = 1.1; g.blast(p, 30, 95, true);
         if (landed && t.alive) t.launch(c.dirTo(t.pos).multiplyScalar(10).setY(11));
-        g.after(0.5, () => g.sky(0));
+        g.after(0.5, () => { g.sky(0); g.bars(false); });
       });
     });
   },
@@ -319,8 +321,8 @@ const spot = (at, r) => at.clone().add(V(rnd(r), 0, rnd(r)));
 const THEMES = {
   meteor({ g, c, at, col, shape, T }) { rain(g, T - 0.2, 14, (k) => strikeAt(g, c, spot(at, k % 3 ? 7 : 2), col, '', true, shape === 'bolt' ? 'boulder' : shape)); },
   giant({ g, at, col, shape, T }) {
-    const m = thing(g, shape === 'bolt' ? 'fist' : shape, col, 14), from = at.clone().add(V(6, 60, -6)); m.position.copy(from); m.lookAt(at);
-    g.each(T, (time, dt, f) => { m.position.lerpVectors(from, at.clone().setY(5), f ** 3); if (m.userData.tick) m.userData.tick(time); for (let k = 0; k < 3; k++) g.fx.trail(m.position.clone().add(V(rnd(4), rnd(4), rnd(4))), col, 3, 0.6); }, () => g.scene.remove(m));
+    const m = thing(g, shape === 'bolt' ? 'fist' : shape, col, 14), from = at.clone().add(V(4, 38, -4)); m.position.copy(from); m.lookAt(at);
+    g.each(T, (time, dt, f) => { m.position.lerpVectors(from, at.clone().setY(5), f ** 1.5); if (m.userData.tick) m.userData.tick(time); for (let k = 0; k < 3; k++) g.fx.trail(m.position.clone().add(V(rnd(4), rnd(4), rnd(4))), col, 3, 0.6); }, () => g.scene.remove(m));
     rain(g, T, 6, () => g.fx.ring(at.clone().setY(0.2), 12, 1, 0.5, col[0], UP, 0.05));
   },
   storm({ g, at, col, T }) { g.fx.beamLine(at.clone().setY(70), at, col[0], 3, T); rain(g, T - 0.2, 20, (k) => { const p = spot(at, k % 4 ? 12 : 2); g.fx.bolt(p.clone().add(V(rnd(8), 50, rnd(8))), p, col[0], 0.35, k % 4 ? 0.5 : 0.9, 4); g.fx.flash(p.clone().setY(4), col[0], 200, 0.2, 50); g.fx.ring(p.clone().setY(0.15), 0.3, 5, 0.35, col[0]); g.fx.embers(p, col, 14); g.blast(p, 4, 30, true); g.fx.shake = Math.max(g.fx.shake, 0.35); }); },

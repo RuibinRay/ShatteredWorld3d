@@ -17,9 +17,10 @@
     "bandages",
     "belt"
    ],
-   "cloth": "#3b4a6b",
+   "cloth": "#6e76b7",
    "trim": "#d83a3a",
-   "dark": "#2b2f3a"
+   "dark": "#2b2f3a",
+   "weaponColor": "#ffa726"
   },
   "ult": {
    "theme": "storm",
@@ -63,7 +64,7 @@
   "name": "Nyra",
   "title": "Subject 31",
   "element": "Ice blade",
-  "weapon": "blade",
+  "weapon": "katana",
   "look": {
    "skin": "#f0c8a8",
    "hair": "#2c3a7a",
@@ -76,7 +77,8 @@
    ],
    "cloth": "#d8dde6",
    "trim": "#d9b45a",
-   "dark": "#b9c0ce"
+   "dark": "#b9c0ce",
+   "weaponColor": "#9fd4ff"
   },
   "ult": {
    "theme": "slashes",
@@ -120,21 +122,23 @@
   "name": "Fenn",
   "title": "The Storm Hound",
   "element": "Thunder",
-  "weapon": "claw",
+  "weapon": "claws",
   "look": {
    "skin": "#3a3048",
-   "hair": "#8a8f9c",
+   "hair": "#cfc6e6",
    "hairStyle": "hood",
    "outfit": "armor",
-   "build": "slim",
+   "build": "normal",
    "gender": "m",
    "extras": [
     "gloves",
+    "shoulderpads",
     "belt"
    ],
-   "cloth": "#202a68",
+   "cloth": "#33309a",
    "trim": "#a78bfa",
-   "dark": "#151c48"
+   "dark": "#141151",
+   "weaponColor": "#c9b6ff"
   },
   "ult": {
    "theme": "swarm",
@@ -178,7 +182,7 @@
   "name": "Isolde",
   "title": "The Winter Falconer",
   "element": "Ice",
-  "weapon": "blade",
+  "weapon": "staff",
   "look": {
    "skin": "#f4dcd0",
    "hair": "#e6f4ff",
@@ -189,9 +193,10 @@
    "extras": [
     "belt"
    ],
-   "cloth": "#3e6ea8",
+   "cloth": "#2c3caf",
    "trim": "#e6fbff",
-   "dark": "#27456e"
+   "dark": "#1a236c",
+   "weaponColor": "#a8e4ff"
   },
   "ult": {
    "theme": "freeze",
@@ -235,7 +240,7 @@
   "name": "Brakk",
   "title": "The Mountain That Walks",
   "element": "Earth",
-  "weapon": "club",
+  "weapon": "gauntlet",
   "look": {
    "skin": "#5a3a28",
    "hair": "#2a1a12",
@@ -250,7 +255,8 @@
    ],
    "cloth": "#6e6a62",
    "trim": "#c8a05a",
-   "dark": "#3a3530"
+   "dark": "#3a3530",
+   "weaponColor": "#8a857a"
   },
   "ult": {
    "theme": "quake",
@@ -306,9 +312,10 @@
     "bandages",
     "belt"
    ],
-   "cloth": "#4a1f2a",
+   "cloth": "#8a1a36",
    "trim": "#ffd24a",
-   "dark": "#2a1a22"
+   "dark": "#4a192e",
+   "weaponColor": "#ff7043"
   },
   "ult": {
    "theme": "meteor",
@@ -362,12 +369,14 @@
    "gender": "m",
    "extras": [
     "headband",
+    "scarf",
     "sash",
     "bandages"
    ],
    "cloth": "#e6f4e8",
    "trim": "#7dffb2",
-   "dark": "#3a6a5a"
+   "dark": "#3a6a5a",
+   "weaponColor": "#7dffb2"
   },
   "ult": {
    "theme": "vortex",
@@ -411,13 +420,13 @@
   "name": "Ashka",
   "title": "The Furnace Heart",
   "element": "Lava",
-  "weapon": "club",
+  "weapon": "none",
   "look": {
    "skin": "#6a4030",
    "hair": "#2a1a1a",
    "hairStyle": "short",
    "outfit": "armor",
-   "build": "heavy",
+   "build": "normal",
    "gender": "f",
    "extras": [
     "gloves",
@@ -425,7 +434,8 @@
    ],
    "cloth": "#2a2024",
    "trim": "#ff5a1f",
-   "dark": "#1c1618"
+   "dark": "#1c1618",
+   "weaponColor": "#ff5a1f"
   },
   "ult": {
    "theme": "inferno",
@@ -483,7 +493,8 @@
    ],
    "cloth": "#b49a6a",
    "trim": "#f5c542",
-   "dark": "#6a5a40"
+   "dark": "#6a5a40",
+   "weaponColor": "#f5c542"
   },
   "ult": {
    "theme": "meteor",
@@ -527,7 +538,7 @@
   "name": "Vesper",
   "title": "The Blade at Dusk",
   "element": "Ninja",
-  "weapon": "twin",
+  "weapon": "katana",
   "look": {
    "skin": "#e8c0a0",
    "hair": "#1c2440",
@@ -541,7 +552,8 @@
    ],
    "cloth": "#1c2440",
    "trim": "#e0283c",
-   "dark": "#141a30"
+   "dark": "#141a30",
+   "weaponColor": "#c8ccd8"
   },
   "ult": {
    "theme": "slashes",
@@ -585,12 +597,12 @@
   "name": "Orin",
   "title": "The Door Between",
   "element": "Rift",
-  "weapon": "none",
+  "weapon": "staff",
   "look": {
    "skin": "#c8a080",
-   "hair": "#2a1a3a",
+   "hair": "#7a3ad0",
    "hairStyle": "spiky",
-   "outfit": "coat",
+   "outfit": "vest",
    "build": "slim",
    "gender": "m",
    "extras": [
@@ -599,7 +611,8 @@
    ],
    "cloth": "#3a2a5a",
    "trim": "#e04dff",
-   "dark": "#1c1830"
+   "dark": "#1c1830",
+   "weaponColor": "#e04dff"
   },
   "ult": {
    "theme": "slashes",
@@ -643,20 +656,22 @@
   "name": "Mira",
   "title": "The Other Side of the Glass",
   "element": "Mirror",
-  "weapon": "twin",
+  "weapon": "katana",
   "look": {
    "skin": "#e8d0c0",
-   "hair": "#5a6078",
-   "hairStyle": "mask",
+   "hair": "#a9a9c0",
+   "hairStyle": "long",
    "outfit": "coat",
    "build": "slim",
    "gender": "f",
    "extras": [
-    "belt"
+    "belt",
+    "glasses"
    ],
-   "cloth": "#8a92b8",
+   "cloth": "#4a4a5c",
    "trim": "#ffffff",
-   "dark": "#5a6078"
+   "dark": "#2e2a34",
+   "weaponColor": "#dfe8ff"
   },
   "ult": {
    "theme": "freeze",
@@ -700,7 +715,7 @@
   "name": "Noct",
   "title": "The Blade That Isn't There",
   "element": "Void blade",
-  "weapon": "blade",
+  "weapon": "katana",
   "look": {
    "skin": "#1a2428",
    "hair": "#12181c",
@@ -713,7 +728,8 @@
    ],
    "cloth": "#162226",
    "trim": "#5ad6c8",
-   "dark": "#0e1618"
+   "dark": "#0e1618",
+   "weaponColor": "#5ad6c8"
   },
   "ult": {
    "theme": "slashes",
@@ -760,8 +776,8 @@
   "weapon": "none",
   "look": {
    "skin": "#d8a878",
-   "hair": "#3a2a20",
-   "hairStyle": "short",
+   "hair": "#5a3a28",
+   "hairStyle": "spiky",
    "outfit": "vest",
    "build": "tall",
    "gender": "m",
@@ -770,9 +786,10 @@
     "bandages",
     "belt"
    ],
-   "cloth": "#2a6a5a",
+   "cloth": "#4a86a0",
    "trim": "#b6e84a",
-   "dark": "#3a3a44"
+   "dark": "#3a3a44",
+   "weaponColor": "#b6e84a"
   },
   "ult": {
    "theme": "barrage",
@@ -816,7 +833,7 @@
   "name": "Aldric",
   "title": "The Last Oath",
   "element": "Greatsword",
-  "weapon": "great",
+  "weapon": "greatsword",
   "look": {
    "skin": "#d8b090",
    "hair": "#c8ccd8",
@@ -831,7 +848,8 @@
    ],
    "cloth": "#8a92a8",
    "trim": "#8e2430",
-   "dark": "#4a5068"
+   "dark": "#4a5068",
+   "weaponColor": "#a09888"
   },
   "ult": {
    "theme": "giant",
@@ -875,7 +893,7 @@
   "name": "Sen",
   "title": "The Single Stroke",
   "element": "Quick-draw",
-  "weapon": "blade",
+  "weapon": "katana",
   "look": {
    "skin": "#e8b48c",
    "hair": "#16121c",
@@ -888,7 +906,8 @@
    ],
    "cloth": "#ece8f2",
    "trim": "#ff4f93",
-   "dark": "#8c80a6"
+   "dark": "#8c80a6",
+   "weaponColor": "#2a2230"
   },
   "ult": {
    "theme": "timestop",
@@ -932,10 +951,10 @@
   "name": "Vega",
   "title": "The Weight of Stars",
   "element": "Gravity",
-  "weapon": "none",
+  "weapon": "staff",
   "look": {
    "skin": "#6a4a34",
-   "hair": "#1a1438",
+   "hair": "#24206a",
    "hairStyle": "long",
    "outfit": "robe",
    "build": "normal",
@@ -944,9 +963,10 @@
     "headband",
     "belt"
    ],
-   "cloth": "#2a1e5a",
+   "cloth": "#6a2a9a",
    "trim": "#f5c542",
-   "dark": "#1a1438"
+   "dark": "#1a1438",
+   "weaponColor": "#2a1e5a"
   },
   "ult": {
    "theme": "vortex",
@@ -990,7 +1010,7 @@
   "name": "Tessa",
   "title": "The Second Hand",
   "element": "Time",
-  "weapon": "none",
+  "weapon": "rapier",
   "look": {
    "skin": "#f0c8a8",
    "hair": "#c8642a",
@@ -1004,7 +1024,8 @@
    ],
    "cloth": "#7a5a48",
    "trim": "#e8a090",
-   "dark": "#3a3028"
+   "dark": "#3a3028",
+   "weaponColor": "#c9a24a"
   },
   "ult": {
    "theme": "timestop",
@@ -1060,9 +1081,10 @@
     "beard",
     "belt"
    ],
-   "cloth": "#8a3a2a",
+   "cloth": "#c8553f",
    "trim": "#c86a3a",
-   "dark": "#3a3430"
+   "dark": "#3a3430",
+   "weaponColor": "#7a7f8a"
   },
   "ult": {
    "theme": "barrage",
@@ -1106,21 +1128,22 @@
   "name": "Ferra",
   "title": "The Scrap Queen",
   "element": "Magnet",
-  "weapon": "claw",
+  "weapon": "axe",
   "look": {
    "skin": "#b08060",
-   "hair": "#d83a3a",
+   "hair": "#e8284a",
    "hairStyle": "mohawk",
-   "outfit": "jacket",
+   "outfit": "armor",
    "build": "normal",
    "gender": "f",
    "extras": [
     "gloves",
     "shoulderpads"
    ],
-   "cloth": "#4a5a6a",
+   "cloth": "#3a55b0",
    "trim": "#d83a3a",
-   "dark": "#2e3440"
+   "dark": "#151b49",
+   "weaponColor": "#7a8494"
   },
   "ult": {
    "theme": "giant",
@@ -1164,7 +1187,7 @@
   "name": "Kiri",
   "title": "The Paper Crane",
   "element": "Paper",
-  "weapon": "twin",
+  "weapon": "none",
   "look": {
    "skin": "#f0c8a8",
    "hair": "#1c1a22",
@@ -1176,8 +1199,9 @@
     "sash"
    ],
    "cloth": "#f4f1ea",
-   "trim": "#ff4d6d",
-   "dark": "#b01030"
+   "trim": "#b01a40",
+   "dark": "#b01030",
+   "weaponColor": "#fff8ee"
   },
   "ult": {
    "theme": "giant",
@@ -1235,7 +1259,8 @@
    ],
    "cloth": "#2a5fd0",
    "trim": "#cfe0ff",
-   "dark": "#2a3a5a"
+   "dark": "#2a3a5a",
+   "weaponColor": "#4a8aff"
   },
   "ult": {
    "theme": "giant",
@@ -1279,10 +1304,10 @@
   "name": "Maren",
   "title": "The Tide Doctor",
   "element": "Water",
-  "weapon": "none",
+  "weapon": "spear",
   "look": {
-   "skin": "#c89a78",
-   "hair": "#0e3a44",
+   "skin": "#a87050",
+   "hair": "#3f8f9c",
    "hairStyle": "long",
    "outfit": "coat",
    "build": "normal",
@@ -1292,7 +1317,8 @@
    ],
    "cloth": "#e8f4f0",
    "trim": "#2a9d8f",
-   "dark": "#1c5a58"
+   "dark": "#1c5a58",
+   "weaponColor": "#dff3ec"
   },
   "ult": {
    "theme": "flood",
@@ -1350,7 +1376,8 @@
    ],
    "cloth": "#6b6a3a",
    "trim": "#ffd60a",
-   "dark": "#4a4428"
+   "dark": "#4a4428",
+   "weaponColor": "#e8c98a"
   },
   "ult": {
    "theme": "beam",
@@ -1394,7 +1421,7 @@
   "name": "Brann",
   "title": "The Last Bear",
   "element": "Fury",
-  "weapon": "hammer",
+  "weapon": "none",
   "look": {
    "skin": "#b0805c",
    "hair": "#4a2a1a",
@@ -1406,9 +1433,10 @@
     "beard",
     "sash"
    ],
-   "cloth": "#5a3a2a",
+   "cloth": "#6a3a30",
    "trim": "#c1121f",
-   "dark": "#3a2a20"
+   "dark": "#3a2a20",
+   "weaponColor": "#c1121f"
   },
   "ult": {
    "theme": "giant",
@@ -1452,10 +1480,10 @@
   "name": "Rook",
   "title": "The Crowd of One",
   "element": "Clones",
-  "weapon": "none",
+  "weapon": "tonfa",
   "look": {
    "skin": "#e8b890",
-   "hair": "#1c3a3a",
+   "hair": "#1a2228",
    "hairStyle": "spiky",
    "outfit": "gi",
    "build": "slim",
@@ -1464,9 +1492,10 @@
     "headband",
     "belt"
    ],
-   "cloth": "#1c5a58",
+   "cloth": "#28727e",
    "trim": "#2ec4b6",
-   "dark": "#22303a"
+   "dark": "#22303a",
+   "weaponColor": "#2ec4b6"
   },
   "ult": {
    "theme": "swarm",
@@ -1524,7 +1553,8 @@
    ],
    "cloth": "#5a2e9a",
    "trim": "#8f7bff",
-   "dark": "#2a1450"
+   "dark": "#2a1450",
+   "weaponColor": "#b8b0d8"
   },
   "ult": {
    "theme": "storm",
@@ -1582,7 +1612,8 @@
    ],
    "cloth": "#c89a5a",
    "trim": "#fff0c8",
-   "dark": "#8a6a3a"
+   "dark": "#8a6a3a",
+   "weaponColor": "#d9a441"
   },
   "ult": {
    "theme": "quake",
@@ -1631,7 +1662,7 @@
    "skin": "#d8b498",
    "hair": "#1a1a24",
    "hairStyle": "topknot",
-   "outfit": "jacket",
+   "outfit": "coat",
    "build": "slim",
    "gender": "m",
    "extras": [
@@ -1639,7 +1670,8 @@
    ],
    "cloth": "#4a4f78",
    "trim": "#d0d2ff",
-   "dark": "#22243a"
+   "dark": "#22243a",
+   "weaponColor": "#8a8fd0"
   },
   "ult": {
    "theme": "eclipse",
@@ -1683,7 +1715,7 @@
   "name": "Pell",
   "title": "The Stringmaster",
   "element": "Puppets",
-  "weapon": "none",
+  "weapon": "puppet",
   "look": {
    "skin": "#c8a890",
    "hair": "#2a1a2a",
@@ -1692,9 +1724,10 @@
    "build": "slim",
    "gender": "m",
    "extras": [],
-   "cloth": "#4a1a44",
+   "cloth": "#b82275",
    "trim": "#ffc8f0",
-   "dark": "#2a1428"
+   "dark": "#4f123d",
+   "weaponColor": "#9a6a48"
   },
   "ult": {
    "theme": "swarm",
@@ -1742,7 +1775,7 @@
   "look": {
    "skin": "#c89a78",
    "hair": "#c8ccc0",
-   "hairStyle": "short",
+   "hairStyle": "bald",
    "outfit": "robe",
    "build": "heavy",
    "gender": "m",
@@ -1751,9 +1784,10 @@
     "headband",
     "sash"
    ],
-   "cloth": "#4a6a3a",
+   "cloth": "#5e6e52",
    "trim": "#6a994e",
-   "dark": "#3a3a2a"
+   "dark": "#3a3a2a",
+   "weaponColor": "#8a9a80"
   },
   "ult": {
    "theme": "giant",
@@ -1800,7 +1834,7 @@
   "weapon": "fan",
   "look": {
    "skin": "#f0c8a8",
-   "hair": "#8a1c0a",
+   "hair": "#c02a3c",
    "hairStyle": "ponytail",
    "outfit": "jacket",
    "build": "slim",
@@ -1808,9 +1842,10 @@
    "extras": [
     "belt"
    ],
-   "cloth": "#3a1a14",
-   "trim": "#ff6b35",
-   "dark": "#2a1410"
+   "cloth": "#a62146",
+   "trim": "#ff8a3a",
+   "dark": "#55152c",
+   "weaponColor": "#b3243a"
   },
   "ult": {
    "theme": "giant",
@@ -1868,7 +1903,8 @@
    ],
    "cloth": "#1a1a1a",
    "trim": "#ffb703",
-   "dark": "#c88a00"
+   "dark": "#c88a00",
+   "weaponColor": "#ffb703"
   },
   "ult": {
    "theme": "barrage",
@@ -1912,7 +1948,7 @@
   "name": "Nami",
   "title": "The Drowned Blade",
   "element": "Water blade",
-  "weapon": "blade",
+  "weapon": "greatsword",
   "look": {
    "skin": "#a8c0c8",
    "hair": "#0e2a44",
@@ -1925,7 +1961,8 @@
    ],
    "cloth": "#0a3a5a",
    "trim": "#caf0f8",
-   "dark": "#03045e"
+   "dark": "#03045e",
+   "weaponColor": "#1f4fb8"
   },
   "ult": {
    "theme": "swarm",
@@ -1982,7 +2019,8 @@
    ],
    "cloth": "#e8feff",
    "trim": "#5ec8d8",
-   "dark": "#8a90a0"
+   "dark": "#8a90a0",
+   "weaponColor": "#5ec8d8"
   },
   "ult": {
    "theme": "barrage",
@@ -2026,7 +2064,7 @@
   "name": "Corvin",
   "title": "The Crow Eye",
   "element": "Crows",
-  "weapon": "none",
+  "weapon": "sickle",
   "look": {
    "skin": "#c8b0a8",
    "hair": "#14101c",
@@ -2037,7 +2075,8 @@
    "extras": [],
    "cloth": "#1c1428",
    "trim": "#7209b7",
-   "dark": "#14101c"
+   "dark": "#14101c",
+   "weaponColor": "#2a1840"
   },
   "ult": {
    "theme": "eclipse",
@@ -2081,7 +2120,7 @@
   "name": "Thorne",
   "title": "The Bone Garden",
   "element": "Bone",
-  "weapon": "club",
+  "weapon": "bonesword",
   "look": {
    "skin": "#e0d8d0",
    "hair": "#f4f0e0",
@@ -2090,9 +2129,10 @@
    "build": "slim",
    "gender": "m",
    "extras": [],
-   "cloth": "#3a2a2a",
+   "cloth": "#682635",
    "trim": "#ece6cc",
-   "dark": "#2a1c1c"
+   "dark": "#321b1f",
+   "weaponColor": "#ece6cc"
   },
   "ult": {
    "theme": "quake",
@@ -2139,7 +2179,7 @@
   "weapon": "none",
   "look": {
    "skin": "#f0d0b0",
-   "hair": "#38b000",
+   "hair": "#9be36a",
    "hairStyle": "bun",
    "outfit": "jacket",
    "build": "slim",
@@ -2149,7 +2189,8 @@
    ],
    "cloth": "#2d6a4f",
    "trim": "#c77dff",
-   "dark": "#1b4332"
+   "dark": "#1b4332",
+   "weaponColor": "#c77dff"
   },
   "ult": {
    "theme": "quake",
@@ -2193,7 +2234,7 @@
   "name": "Tarek",
   "title": "The Long Chain",
   "element": "Chain sickle",
-  "weapon": "sickle",
+  "weapon": "chain",
   "look": {
    "skin": "#b07850",
    "hair": "#2a1a10",
@@ -2207,7 +2248,8 @@
    ],
    "cloth": "#3a2e1a",
    "trim": "#c9a227",
-   "dark": "#2a2418"
+   "dark": "#2a2418",
+   "weaponColor": "#6c757d"
   },
   "ult": {
    "theme": "vortex",
@@ -2255,8 +2297,8 @@
   "look": {
    "skin": "#f4dccc",
    "hair": "#14141e",
-   "hairStyle": "topknot",
-   "outfit": "robe",
+   "hairStyle": "bun",
+   "outfit": "kimono",
    "build": "slim",
    "gender": "f",
    "extras": [
@@ -2264,7 +2306,8 @@
    ],
    "cloth": "#f4f1ea",
    "trim": "#ef476f",
-   "dark": "#14141e"
+   "dark": "#14141e",
+   "weaponColor": "#1a1a24"
   },
   "ult": {
    "theme": "giant",
@@ -2321,7 +2364,8 @@
    ],
    "cloth": "#9aa4b4",
    "trim": "#edf2f4",
-   "dark": "#5a6270"
+   "dark": "#5a6270",
+   "weaponColor": "#c8d0dc"
   },
   "ult": {
    "theme": "giant",
@@ -2378,7 +2422,8 @@
    ],
    "cloth": "#3d348b",
    "trim": "#b8c0ff",
-   "dark": "#2a2460"
+   "dark": "#2a2460",
+   "weaponColor": "#e8ecff"
   },
   "ult": {
    "theme": "slashes",
@@ -2422,7 +2467,7 @@
   "name": "Oda",
   "title": "The Temple Bell",
   "element": "Sound",
-  "weapon": "none",
+  "weapon": "bell",
   "look": {
    "skin": "#c08860",
    "hair": "#3a2410",
@@ -2433,9 +2478,10 @@
    "extras": [
     "sash"
    ],
-   "cloth": "#bc6c25",
+   "cloth": "#e8a050",
    "trim": "#fefae0",
-   "dark": "#6f4518"
+   "dark": "#6f4518",
+   "weaponColor": "#b8843a"
   },
   "ult": {
    "theme": "giant",
@@ -2479,7 +2525,7 @@
   "name": "Convergence",
   "title": "What He Became",
   "element": "Convergence",
-  "weapon": "blade",
+  "weapon": "katana",
   "look": {
    "skin": "#141020",
    "hair": "#0a0812",
@@ -2490,7 +2536,8 @@
    "extras": [],
    "cloth": "#141020",
    "trim": "#b48cff",
-   "dark": "#0a0812"
+   "dark": "#0a0812",
+   "weaponColor": "#b48cff"
   },
   "ult": {
    "theme": "eclipse",
@@ -2534,7 +2581,7 @@
   "name": "Vex",
   "title": "The Iron Pull",
   "element": "Magnetism",
-  "weapon": "none",
+  "weapon": "gauntlet",
   "look": {
    "skin": "#c89a78",
    "hair": "#2a2a34",
@@ -2547,7 +2594,8 @@
    ],
    "cloth": "#3a2a2e",
    "trim": "#e63946",
-   "dark": "#2b2d42"
+   "dark": "#2b2d42",
+   "weaponColor": "#9aa0ac"
   },
   "ult": {
    "theme": "vortex",
@@ -2591,20 +2639,21 @@
   "name": "Zara",
   "title": "The House Edge",
   "element": "Cards",
-  "weapon": "none",
+  "weapon": "cards",
   "look": {
    "skin": "#e8c0a0",
    "hair": "#1a1a24",
    "hairStyle": "hat",
-   "outfit": "vest",
+   "outfit": "jacket",
    "build": "slim",
    "gender": "f",
    "extras": [
     "belt"
    ],
-   "cloth": "#7a0a1a",
-   "trim": "#ffd166",
-   "dark": "#1a1a24"
+   "cloth": "#a8242c",
+   "trim": "#e8b84a",
+   "dark": "#1a1a24",
+   "weaponColor": "#fff8e8"
   },
   "ult": {
    "theme": "meteor",
@@ -2656,10 +2705,13 @@
    "outfit": "dress",
    "build": "slim",
    "gender": "f",
-   "extras": [],
+   "extras": [
+    "gloves"
+   ],
    "cloth": "#f15bb5",
    "trim": "#ffe0f3",
-   "dark": "#3a1a4a"
+   "dark": "#3a1a4a",
+   "weaponColor": "#f15bb5"
   },
   "ult": {
    "theme": "slashes",
@@ -2703,10 +2755,10 @@
   "name": "Vesna",
   "title": "The Bloodprice",
   "element": "Blood",
-  "weapon": "none",
+  "weapon": "scythe",
   "look": {
    "skin": "#e8d0c8",
-   "hair": "#3a0008",
+   "hair": "#8f0d39",
    "hairStyle": "long",
    "outfit": "coat",
    "build": "slim",
@@ -2714,7 +2766,8 @@
    "extras": [],
    "cloth": "#2a0a0e",
    "trim": "#d00000",
-   "dark": "#1a0608"
+   "dark": "#1a0608",
+   "weaponColor": "#d00000"
   },
   "ult": {
    "theme": "eclipse",
@@ -2758,7 +2811,7 @@
   "name": "Apis",
   "title": "The Hive Mind",
   "element": "Bees",
-  "weapon": "none",
+  "weapon": "rapier",
   "look": {
    "skin": "#7a5034",
    "hair": "#1a1a1a",
@@ -2771,7 +2824,8 @@
    ],
    "cloth": "#fca311",
    "trim": "#fff1b8",
-   "dark": "#1a1a1a"
+   "dark": "#1a1a1a",
+   "weaponColor": "#fca311"
   },
   "ult": {
    "theme": "swarm",
@@ -2815,7 +2869,7 @@
   "name": "Hex",
   "title": "The Delayed Doom",
   "element": "Curse",
-  "weapon": "none",
+  "weapon": "needles",
   "look": {
    "skin": "#b8c8c0",
    "hair": "#1b263b",
@@ -2826,7 +2880,8 @@
    "extras": [],
    "cloth": "#1b263b",
    "trim": "#80ffdb",
-   "dark": "#0d1b2a"
+   "dark": "#0d1b2a",
+   "weaponColor": "#80ffdb"
   },
   "ult": {
    "theme": "swarm",
@@ -2870,20 +2925,22 @@
   "name": "Lux",
   "title": "The Prism Lance",
   "element": "Prism",
-  "weapon": "none",
+  "weapon": "spear",
   "look": {
-   "skin": "#f4dcc8",
+   "skin": "#b98562",
    "hair": "#e0f7ff",
    "hairStyle": "long",
    "outfit": "suit",
    "build": "slim",
    "gender": "f",
    "extras": [
-    "belt"
+    "belt",
+    "pauldron"
    ],
-   "cloth": "#1982c4",
-   "trim": "#ffca3a",
-   "dark": "#14213d"
+   "cloth": "#2f52c4",
+   "trim": "#f0b43a",
+   "dark": "#14213d",
+   "weaponColor": "#dff6ff"
   },
   "ult": {
    "theme": "beam",
@@ -2932,16 +2989,18 @@
    "skin": "#d8b090",
    "hair": "#14161a",
    "hairStyle": "mask",
-   "outfit": "coat",
+   "outfit": "gi",
    "build": "heavy",
    "gender": "m",
    "extras": [
     "shoulderpads",
-    "belt"
+    "belt",
+    "backpack"
    ],
    "cloth": "#2a2e34",
-   "trim": "#ced4da",
-   "dark": "#1e2226"
+   "trim": "#c9a24a",
+   "dark": "#1e2226",
+   "weaponColor": "#ced4da"
   },
   "ult": {
    "theme": "inferno",
@@ -2987,16 +3046,17 @@
   "element": "Slime",
   "weapon": "none",
   "look": {
-   "skin": "#74c69d",
+   "skin": "#b8e070",
    "hair": "#52b788",
    "hairStyle": "bald",
    "outfit": "vest",
-   "build": "heavy",
+   "build": "slim",
    "gender": "m",
    "extras": [],
    "cloth": "#2d6a4f",
    "trim": "#d8f3dc",
-   "dark": "#1b4332"
+   "dark": "#1b4332",
+   "weaponColor": "#52b788"
   },
   "ult": {
    "theme": "flood",
@@ -3054,7 +3114,8 @@
    ],
    "cloth": "#d87a30",
    "trim": "#ffe8d6",
-   "dark": "#6a5a48"
+   "dark": "#6a5a48",
+   "weaponColor": "#ff7a2a"
   },
   "ult": {
    "theme": "swarm",
@@ -3111,7 +3172,8 @@
    ],
    "cloth": "#386641",
    "trim": "#bc4749",
-   "dark": "#2a3a20"
+   "dark": "#2a3a20",
+   "weaponColor": "#c8ccd4"
   },
   "ult": {
    "theme": "meteor",
@@ -3155,7 +3217,7 @@
   "name": "Elixa",
   "title": "The Mad Alchemist",
   "element": "Alchemy",
-  "weapon": "none",
+  "weapon": "flask",
   "look": {
    "skin": "#f0d8c8",
    "hair": "#9b5de5",
@@ -3168,7 +3230,8 @@
    ],
    "cloth": "#f1e3ff",
    "trim": "#9b5de5",
-   "dark": "#3a2a5a"
+   "dark": "#3a2a5a",
+   "weaponColor": "#e84a5f"
   },
   "ult": {
    "theme": "meteor",
@@ -3225,7 +3288,8 @@
    ],
    "cloth": "#577590",
    "trim": "#e0f0ff",
-   "dark": "#2b3a4a"
+   "dark": "#2b3a4a",
+   "weaponColor": "#577590"
   },
   "ult": {
    "theme": "flood",
@@ -3272,15 +3336,19 @@
   "weapon": "none",
   "look": {
    "skin": "#f8e0d8",
-   "hair": "#ff99c8",
+   "hair": "#f27ac2",
    "hairStyle": "bun",
-   "outfit": "dress",
+   "outfit": "jacket",
    "build": "slim",
    "gender": "f",
-   "extras": [],
-   "cloth": "#a9def9",
+   "extras": [
+    "gloves",
+    "sash"
+   ],
+   "cloth": "#dfe0f4",
    "trim": "#ff99c8",
-   "dark": "#5a4a7a"
+   "dark": "#f09ac8",
+   "weaponColor": "#ff99c8"
   },
   "ult": {
    "theme": "freeze",
@@ -3337,7 +3405,8 @@
    ],
    "cloth": "#1a1a1a",
    "trim": "#e9c46a",
-   "dark": "#1a1a1a"
+   "dark": "#1a1a1a",
+   "weaponColor": "#e9c46a"
   },
   "ult": {
    "theme": "giant",
@@ -3392,7 +3461,8 @@
    "extras": [],
    "cloth": "#c8283c",
    "trim": "#ffadad",
-   "dark": "#e8a0a0"
+   "dark": "#e8a0a0",
+   "weaponColor": "#ffadad"
   },
   "ult": {
    "theme": "swarm",
@@ -3436,7 +3506,7 @@
   "name": "Mako",
   "title": "The Walking Tank",
   "element": "Mech",
-  "weapon": "gauntlet",
+  "weapon": "mecharm",
   "look": {
    "skin": "#c89070",
    "hair": "#5a6070",
@@ -3450,7 +3520,8 @@
    ],
    "cloth": "#f8961e",
    "trim": "#ffe8c2",
-   "dark": "#5a6070"
+   "dark": "#5a6070",
+   "weaponColor": "#f8761e"
   },
   "ult": {
    "theme": "giant",
@@ -3494,20 +3565,21 @@
   "name": "Sora",
   "title": "The Kite Rider",
   "element": "Kite",
-  "weapon": "none",
+  "weapon": "kite",
   "look": {
    "skin": "#f0d0b0",
    "hair": "#ef476f",
    "hairStyle": "spiky",
    "outfit": "jacket",
-   "build": "slim",
+   "build": "small",
    "gender": "f",
    "extras": [
     "belt"
    ],
-   "cloth": "#90e0ef",
+   "cloth": "#5a78d0",
    "trim": "#ffffff",
-   "dark": "#0077b6"
+   "dark": "#0077b6",
+   "weaponColor": "#f4f8ff"
   },
   "ult": {
    "theme": "meteor",
@@ -3564,7 +3636,8 @@
    ],
    "cloth": "#ffffff",
    "trim": "#1a1a1a",
-   "dark": "#1a1a1a"
+   "dark": "#1a1a1a",
+   "weaponColor": "#f5f3fa"
   },
   "ult": {
    "theme": "vortex",
@@ -3621,11 +3694,12 @@
    ],
    "cloth": "#3a1426",
    "trim": "#ff2a4a",
-   "dark": "#1e1428"
+   "dark": "#1e1428",
+   "weaponColor": "#ff2a4a"
   },
   "ult": {
    "theme": "meteor",
-   "shape": "fireball",
+   "shape": "orb",
    "note": "Five calamities in turn: fire falls, storm wind, thunder, the earth breaks, flood."
   },
   "skills": {
@@ -3678,7 +3752,8 @@
    ],
    "cloth": "#2c1222",
    "trim": "#9d4edd",
-   "dark": "#1e1428"
+   "dark": "#1e1428",
+   "weaponColor": "#9d4edd"
   },
   "ult": {
    "theme": "vortex",
@@ -3689,7 +3764,7 @@
    "u": {
     "name": "Scalding Steam",
     "kind": "shot",
-    "shape": "orb",
+    "shape": "smoke",
     "desc": "Fire and water: a boiling orb bursts into a cloud of steam that scalds, slows and blinds. No perfect block inside it. W + U throws it upward."
    },
    "su": {

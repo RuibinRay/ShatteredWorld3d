@@ -9,7 +9,7 @@ const D = Math.PI / 180;
 const SKIN = 0xe0b088, DARK = 0x2c2e3c, STEEL = 0xcfd6e2, WOOD = 0x6a4a2c;
 const RAMP = new THREE.DataTexture(new Uint8Array([105, 105, 105, 255, 185, 185, 185, 255, 255, 255, 255, 255]), 3, 1); RAMP.minFilter = RAMP.magFilter = THREE.NearestFilter; RAMP.needsUpdate = true;
 const INK = new THREE.MeshBasicMaterial({ color: 0x14121a, side: THREE.BackSide });
-const mat = (c, o = {}) => new THREE.MeshToonMaterial(Object.assign({ color: c, gradientMap: RAMP }, o));       // three flat tones, like a cel
+const mat = (c, o = {}) => { const { metalness, roughness, ...rest } = o; return new THREE.MeshToonMaterial(Object.assign({ color: c, gradientMap: RAMP }, rest)); };       // three flat tones, like a cel
 // a part: the mesh and, round it, the same shape a little bigger, drawn inside out in ink (the outline)
 function part(geo, m, x = 0, y = 0, z = 0, line = 1.07) { const b = new THREE.Mesh(geo, m); b.position.set(x, y, z); b.castShadow = true; if (line) { const o = new THREE.Mesh(geo, INK); o.scale.setScalar(line); b.add(o); } return b; }
 function box(w, h, d, m, x = 0, y = 0, z = 0, line = 1.07) { return part(new THREE.BoxGeometry(w, h, d), m, x, y, z, line); }
@@ -165,12 +165,12 @@ function hair(head, style, mHair, mCloth, mTrim, mDark, r) {
   const top = (m = mHair, k = 1.1, tilt = -0.3) => { const c = part(new THREE.SphereGeometry(r * k, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.56), m, 0, 0.16, -0.008); c.rotation.x = tilt; head.add(c); return c; };
   const y = 0.16;
   if (style === 'bald') return;
-  if (style === 'hood') { const h = part(new THREE.SphereGeometry(r * 1.18, 14, 10, Math.PI * 0.68, Math.PI * 1.64), mCloth, 0, y + 0.01, -0.01); head.add(h); head.add(coneP(0.07, 0.16, mCloth, 0, y + 0.1, -0.2, 5)); return; }
+  if (style === 'hood') { const h = part(new THREE.SphereGeometry(r * 1.22, 16, 12, Math.PI * 0.62, Math.PI * 1.76), mCloth, 0, y + 0.015, -0.012); h.material.side = THREE.DoubleSide; head.add(h); const pk = coneP(0.09, 0.22, mCloth, 0, y + 0.13, -0.19, 6); pk.rotation.x = -0.9; head.add(pk); const cowl = part(new THREE.CylinderGeometry(0.13, 0.27, 0.16, 12, 1, true), mCloth, 0, y - 0.19, -0.01, 1.04); cowl.material.side = THREE.DoubleSide; head.add(cowl); head.add(box(r * 1.5, 0.05, 0.03, mDark, 0, y + 0.1, r * 0.86, 0)); return; }
   if (style === 'helmet') { top(mat(0x9aa2b0), 1.12, -0.1); head.add(box(0.03, 0.14, 0.26, mTrim, 0, y + 0.19, -0.02)); head.add(box(0.3, 0.05, 0.05, mat(0x9aa2b0), 0, y + 0.03, 0.14)); return; }
   top();
   head.add(box(r * 1.5, 0.05, 0.06, mHair, 0, y + 0.085, r * 0.82, 1.05));                                  // the fringe
   if (style === 'spiky') for (let k = 0; k < 7; k++) { const a = k / 7 * 6.283, s = coneP(0.05, 0.2, mHair, Math.cos(a) * 0.09, y + 0.15, Math.sin(a) * 0.09 - 0.02, 4); s.rotation.set(Math.sin(a) * 0.7 - 0.3, 0, -Math.cos(a) * 0.7); head.add(s); }
-  else if (style === 'long') head.add(box(r * 1.9, 0.42, 0.09, mHair, 0, y - 0.14, -r * 0.82));
+  else if (style === 'long') { const bk = part(new THREE.CylinderGeometry(r * 0.98, r * 0.7, 0.62, 10, 1, false, Math.PI * 0.5, Math.PI), mHair, 0, y - 0.24, -0.02); head.add(bk); for (const s of [-1, 1]) head.add(box(0.045, 0.34, 0.07, mHair, s * r * 0.96, y - 0.1, 0.03)); }
   else if (style === 'bob') { head.add(box(r * 2.05, 0.2, 0.1, mHair, 0, y - 0.03, -r * 0.8)); for (const s of [-1, 1]) head.add(box(0.05, 0.2, 0.2, mHair, s * r * 0.98, y - 0.02, -0.01)); }
   else if (style === 'ponytail') { head.add(ball(0.055, mTrim, 0, y + 0.07, -r * 1.05)); const t = coneP(0.07, 0.46, mHair, 0, y - 0.14, -r * 1.25, 5); t.rotation.x = Math.PI + 0.25; head.add(t); }
   else if (style === 'bun') head.add(ball(0.075, mHair, 0, y + 0.1, -r * 1.02));
@@ -192,7 +192,7 @@ export class Figure {
     const sw = fem ? 0.21 : 0.245;                                 // half the shoulder width
     this.root = new THREE.Group();
     this.tilt = grp(this.root);
-    const b = { slim: [0.9, 1, 0.9], heavy: [1.26, 0.98, 1.22], small: [0.86, 0.84, 0.86], tall: [1, 1.08, 1] }[L.build] || [1, 1, 1];
+    const b = { slim: [0.86, 1.02, 0.86], heavy: [1.38, 1.0, 1.32], small: [0.84, 0.8, 0.84], tall: [1.04, 1.14, 1.04] }[L.build] || [1, 1, 1];      // body types that read apart at a glance
     this.root.scale.set(...b);
     const hips = this.hips = grp(this.tilt, 0, 0.9, 0);
     const pel = tube(0.15, fem ? 0.165 : 0.15, 0.17, mDark, 0, 0, 0); pel.scale.z = 0.72; hips.add(pel);
@@ -202,7 +202,12 @@ export class Figure {
     if (ex.has('tail')) { const t = coneP(0.06, 0.6, mHair, 0, -0.1, -0.3, 5); t.rotation.x = -2.2; hips.add(t); }
     const spine = this.spine = grp(hips, 0, 0.1, 0);
     const torso = tube(sw - 0.045, 0.14, 0.44, mTop, 0, 0.23, 0); torso.scale.z = fem ? 0.66 : 0.62; spine.add(torso);
-    if (!bare) { for (const s of [-1, 1]) { const lap = box(0.05, 0.36, 0.02, mTrim, s * 0.045, 0.27, 0.118 * (fem ? 1.05 : 1), 1.03); lap.rotation.z = -s * 0.26; spine.add(lap); } }
+    const fz = 0.118 * (fem ? 1.05 : 1);
+    if (['gi', 'kimono', 'robe'].includes(outfit)) for (const s of [-1, 1]) { const lap = box(0.05, 0.36, 0.02, mTrim, s * 0.045, 0.27, fz, 1.03); lap.rotation.z = -s * 0.26; spine.add(lap); }     // crossed lapels
+    if (['coat', 'jacket', 'cloak'].includes(outfit)) { for (const s of [-1, 1]) { const col = box(0.1, 0.11, 0.03, mCloth, s * 0.075, 0.45, 0.06); col.rotation.set(-0.3, 0, -s * 0.5); spine.add(col); } spine.add(box(0.012, 0.36, 0.012, mDark, 0, 0.22, fz + 0.004, 0)); for (let k = 0; k < 3; k++) spine.add(ball(0.014, mTrim, 0.03, 0.34 - k * 0.1, fz + 0.006, 0)); }
+    if (outfit === 'vest') { spine.add(box(0.11, 0.4, 0.012, mSkin, 0, 0.25, fz, 0)); for (const s of [-1, 1]) spine.add(box(0.02, 0.4, 0.016, mTrim, s * 0.06, 0.25, fz + 0.004, 0)); }
+    if (outfit === 'suit') { spine.add(box(0.12, 0.2, 0.012, mat(0xf2efe8), 0, 0.36, fz, 0)); spine.add(box(0.03, 0.22, 0.014, mTrim, 0, 0.33, fz + 0.006, 0)); }
+    if (outfit === 'dress' || outfit === 'robe') spine.add(tube(0.15, 0.16, 0.06, mTrim, 0, 0.04, 0, 12));
     if (outfit === 'armor') { const pl = tube(sw - 0.03, 0.15, 0.3, mat(0x9aa2b0), 0, 0.3, 0.01); pl.scale.z = 0.7; spine.add(pl); spine.add(box(0.08, 0.26, 0.03, mTrim, 0, 0.3, 0.125)); }
     if (outfit === 'suit' || outfit === 'jacket') spine.add(box(0.035, 0.26, 0.02, mTrim, 0, 0.24, 0.128, 1.03));
     spine.add(tube(0.05, 0.055, 0.08, mSkin, 0, 0.475, 0, 8));                                      // the neck

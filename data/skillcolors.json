@@ -1,0 +1,950 @@
+{
+ "itsuki": {
+  "aura": [
+   "#ff2a4a",
+   "#ffd6de",
+   "#5a1424"
+  ],
+  "melee": {
+   "col": [
+    "#ff2a4a",
+    "#ffd6de",
+    "#5a1424"
+   ],
+   "shape": "palm",
+   "cycle": [
+    "#ff6b35",
+    "#7dffb2",
+    "#ffe066",
+    "#c8a05a",
+    "#4cc9f0"
+   ],
+   "note": "Open palms; each hit marked in the next element, the last all five."
+  },
+  "skills": {
+   "element_bolt": {
+    "col": [
+     "#ff6b35",
+     "#ffd24a",
+     "#ff4d1f"
+    ],
+    "shape": "fireball",
+    "element": "fire",
+    "note": "Three orange fireballs with yellow hearts in a fan; each bursts in a flame ring."
+   },
+   "element_step": {
+    "col": [
+     "#7dffb2",
+     "#eafff4",
+     "#3fbf86"
+    ],
+    "shape": "tornado",
+    "element": "wind",
+    "note": "He rushes inside a mint-green funnel; wind blades cut, the cyclone throws the foe."
+   },
+   "element_pillar": {
+    "col": [
+     "#ffe066",
+     "#ffffff",
+     "#ffb840"
+    ],
+    "shape": "bolt",
+    "element": "bolt",
+    "note": "Three yellow-white bolts from the sky on the foe, then one great bolt."
+   },
+   "five_seals": {
+    "col": [
+     "#c8a05a",
+     "#fff1e6",
+     "#6a5040"
+    ],
+    "shape": "boulder",
+    "element": "rock",
+    "note": "A row of tan stone fangs, each taller; the last a mountain spike that launches."
+   },
+   "wheel_turns": {
+    "col": [
+     "#4cc9f0",
+     "#ffffff",
+     "#1b6e9e"
+    ],
+    "shape": "wave",
+    "element": "water",
+    "note": "Blue waves with white foam crests roll out on both sides; he heals."
+   },
+   "its_rising_five": {
+    "col": [
+     "#ff2a4a",
+     "#fff1e6",
+     "#5a1424"
+    ],
+    "shape": "orb",
+    "element": "impact",
+    "cycle": [
+     "#ff6b35",
+     "#7dffb2",
+     "#ffe066",
+     "#c8a05a",
+     "#4cc9f0"
+    ],
+    "note": "Five homing shots, one per element, spiral upward one after another."
+   }
+  },
+  "ult": {
+   "col": [
+    "#ff2a4a",
+    "#ffffff",
+    "#5a1424"
+   ],
+   "theme": "meteor",
+   "shape": "orb",
+   "cycle": [
+    "#ff6b35",
+    "#7dffb2",
+    "#ffe066",
+    "#c8a05a",
+    "#4cc9f0"
+   ],
+   "note": "Five strikes each in its own colour, then five element orbs spiral in, collide: white core, crimson shockwave."
+  }
+ },
+ "itsuki2": {
+  "aura": [
+   "#9d4edd",
+   "#f0d6ff",
+   "#3a0a6a"
+  ],
+  "melee": {
+   "col": [
+    "#9d4edd",
+    "#f0d6ff",
+    "#2a0a4a"
+   ],
+   "shape": "palm",
+   "cycle": [
+    "#e8eaf2",
+    "#ff8a1a",
+    "#ffe866",
+    "#7ab84a",
+    "#bfefff"
+   ],
+   "note": "Violet palms; each hit marked steam, fire-wind, thunder, thornwood or ice in turn."
+  },
+  "skills": {
+   "its2_steam": {
+    "col": [
+     "#c8ccd8",
+     "#eef0f6",
+     "#6c7088"
+    ],
+    "shape": "smoke",
+    "element": "steam",
+    "note": "Blue water orb with a fire heart bursts into a grey-white steam cloud, orange underneath."
+   },
+   "its2_tornado": {
+    "col": [
+     "#ff7a1a",
+     "#ffe27a",
+     "#a81e08"
+    ],
+    "shape": "tornado",
+    "element": "fire",
+    "note": "Burning funnel, white-hot root to red smoking crown; drags in, lifts, then bursts."
+   },
+   "its2_phoenix": {
+    "col": [
+     "#ffc23a",
+     "#ffffff",
+     "#e2460e"
+    ],
+    "shape": "bird",
+    "element": "bolt",
+    "note": "Orange fire-bird with yellow-white lightning wings rises, dives; bolts and a flame column land."
+   },
+   "its2_swamp": {
+    "col": [
+     "#7ab84a",
+     "#9ed06a",
+     "#6e4622"
+    ],
+    "shape": "vine",
+    "element": "thorns",
+    "note": "Dark green mire spreads; three brown thorned trees with leaf crowns burst up."
+   },
+   "its2_gale": {
+    "col": [
+     "#7fd8ff",
+     "#ffffff",
+     "#2a6a9a"
+    ],
+    "shape": "iceshard",
+    "element": "ice",
+    "note": "Pale blue white-out of wind streaks, ice shards and snow; freezes the foe solid."
+   }
+  },
+  "ult": {
+   "col": [
+    "#9d4edd",
+    "#f0d6ff",
+    "#2a0a4a"
+   ],
+   "theme": "vortex",
+   "shape": "orb",
+   "cycle": [
+    "#fff3c0",
+    "#ff8a3a",
+    "#c81e3a",
+    "#9d4edd"
+   ],
+   "note": "Black hole with a violet rim and white-gold to crimson disc pulls everything in, collapses, explodes violet-white."
+  }
+ },
+ "ryo": {
+  "skills": {
+   "light_palm": {
+    "col": [
+     "#ffffff",
+     "#fff8e8",
+     "#d4a017"
+    ],
+    "element": "light",
+    "note": "White palm print with a small dark dot, trailing light."
+   },
+   "light_step": {
+    "col": [
+     "#ffffff",
+     "#fff8e8",
+     "#d4a017"
+    ],
+    "element": "light",
+    "note": "A white streak; a faint black dot left where he stood."
+   },
+   "dark_palm": {
+    "col": [
+     "#3a3a44",
+     "#ffffff",
+     "#1a1a1a"
+    ],
+    "element": "shadow",
+    "note": "Black palm print, white dot, gold rim; lines of air pulled in toward it."
+   },
+   "eclipse_palm": {
+    "col": [
+     "#ffffff",
+     "#ffe08a",
+     "#1a1a1a"
+    ],
+    "element": "taiji",
+    "cycle": [
+     "#ffffff",
+     "#1a1a1a"
+    ],
+    "note": "A white orb and a black orb circle the foe, meet as a yin-yang, flare gold."
+   },
+   "taiji_turn": {
+    "col": [
+     "#ffffff",
+     "#ffe08a",
+     "#1a1a1a"
+    ],
+    "element": "taiji",
+    "note": "A full turning yin-yang disc with a thin gold rim."
+   }
+  }
+ },
+ "elixa": {
+  "skills": {
+   "red_flask": {
+    "col": [
+     "#ef476f",
+     "#ff8fa3",
+     "#8a1a30"
+    ],
+    "element": "fire",
+    "note": "Corked glass flask of red liquid; shatters into red fire-smoke."
+   },
+   "blue_flask": {
+    "col": [
+     "#4cc9f0",
+     "#b8f0ff",
+     "#1a5a80"
+    ],
+    "element": "ice",
+    "note": "Flask of blue liquid; shatters into blue frost vapour."
+   },
+   "green_cauldron": {
+    "col": [
+     "#80ed99",
+     "#c8ffd0",
+     "#2a7a3a"
+    ],
+    "element": "slime",
+    "note": "Iron cauldron tips; green acid spreads bubbling, skull-shaped bubbles rising."
+   },
+   "grand_experiment": {
+    "col": [
+     "#fee440",
+     "#ffffff",
+     "#9b5de5"
+    ],
+    "element": "alchemy",
+    "cycle": [
+     "#ef476f",
+     "#4cc9f0",
+     "#80ed99"
+    ],
+    "note": "Red, blue, green flasks in turn; the three colours boil up round a gold sigil."
+   },
+   "transmute": {
+    "col": [
+     "#fee440",
+     "#ffffff",
+     "#9b5de5"
+    ],
+    "element": "alchemy",
+    "note": "A gold alchemy circle turns flat under the foe."
+   }
+  }
+ },
+ "lux": {
+  "skills": {
+   "prism_shot": {
+    "col": [
+     "#ffffff",
+     "#ffffff",
+     "#2ec4ff"
+    ],
+    "element": "prism",
+    "cycle": [
+     "#ff3b4a",
+     "#ff8c1a",
+     "#ffd23a",
+     "#5ad65a",
+     "#2ec4ff",
+     "#3a5cff",
+     "#9b4dff"
+    ],
+    "note": "White bolt with a thin rainbow fringe; after a bounce it fans into seven colours."
+   },
+   "split_beam": {
+    "col": [
+     "#ffffff",
+     "#ffffff",
+     "#9b4dff"
+    ],
+    "element": "prism",
+    "cycle": [
+     "#ff3b4a",
+     "#5ad65a",
+     "#9b4dff"
+    ],
+    "note": "One white ray enters the crystal tip; red, green and violet rays leave."
+   },
+   "spectrum_lance": {
+    "col": [
+     "#ffffff",
+     "#ffffff",
+     "#ff3b4a"
+    ],
+    "element": "prism",
+    "cycle": [
+     "#ff3b4a",
+     "#ff8c1a",
+     "#ffd23a",
+     "#5ad65a",
+     "#2ec4ff",
+     "#3a5cff",
+     "#9b4dff"
+    ],
+    "note": "Seven stacked colour bands round a white core, pulses running along it."
+   },
+   "mirror_field": {
+    "col": [
+     "#4cc9f0",
+     "#bfefff",
+     "#1982c4"
+    ],
+    "element": "crystal",
+    "note": "Two faceted blue crystal prisms turn; each throws a rainbow when it fires."
+   },
+   "blinding_flash": {
+    "col": [
+     "#ffffff",
+     "#ffffff",
+     "#ffd23a"
+    ],
+    "element": "light",
+    "cycle": [
+     "#ff3b4a",
+     "#ff8c1a",
+     "#ffd23a",
+     "#5ad65a",
+     "#2ec4ff",
+     "#3a5cff",
+     "#9b4dff"
+    ],
+    "note": "White eight-point starburst inside seven expanding colour rings."
+   }
+  },
+  "ult": {
+   "col": [
+    "#ffffff",
+    "#ffffff",
+    "#2ec4ff"
+   ],
+   "cycle": [
+    "#ff3b4a",
+    "#ff8c1a",
+    "#ffd23a",
+    "#5ad65a",
+    "#2ec4ff",
+    "#3a5cff",
+    "#9b4dff"
+   ],
+   "note": "A white beam splits in a crystal into seven colour roads that meet in one white point."
+  }
+ },
+ "opal": {
+  "skills": {
+   "crystal_shard": {
+    "col": [
+     "#ff99c8",
+     "#ffd0e4",
+     "#b04a8a"
+    ],
+    "element": "crystal",
+    "cycle": [
+     "#ff99c8",
+     "#8fdcc8",
+     "#a9def9"
+    ],
+    "note": "Faceted shard; leaves a cluster of three spires in pink, mint and blue."
+   },
+   "geode_wall": {
+    "col": [
+     "#a9def9",
+     "#dcf2ff",
+     "#5a4a7a"
+    ],
+    "element": "crystal",
+    "note": "A split geode: slate rock outside, crystal inside, tall spires through it."
+   },
+   "crystal_bloom": {
+    "col": [
+     "#8fdcc8",
+     "#d0f4de",
+     "#3a9aa8"
+    ],
+    "element": "crystal",
+    "cycle": [
+     "#ff99c8",
+     "#8fdcc8",
+     "#a9def9"
+    ],
+    "note": "Spires open like flowers, smaller pink, mint and blue crystals splaying round each."
+   }
+  }
+ },
+ "kova": {
+  "skills": {
+   "tiger_pounce": {
+    "col": [
+     "#ff9d33",
+     "#ffd67a",
+     "#9a2e0c"
+    ],
+    "element": "fire",
+    "note": "A roaring tiger of orange spirit fire pounces with him; three claw marks."
+   },
+   "eagle_dive": {
+    "col": [
+     "#78aeec",
+     "#c4e2ff",
+     "#1b3476"
+    ],
+    "element": "wind",
+    "note": "An eagle of sky-blue light carries him up and stoops talons first."
+   },
+   "tortoise_shell": {
+    "col": [
+     "#35a056",
+     "#d6ffd0",
+     "#0d3520"
+    ],
+    "element": "rock",
+    "note": "A spinning spiked jade-green war-shell tears along the ground and crashes."
+   },
+   "three_beasts": {
+    "col": [
+     "#ff9d33",
+     "#ffd67a",
+     "#9a2e0c"
+    ],
+    "element": "beast",
+    "cycle": [
+     "#ff9d33",
+     "#78aeec",
+     "#35a056"
+    ],
+    "note": "Orange tiger charge, blue eagle rise, jade shell crash, each in turn."
+   },
+   "pack_charge": {
+    "col": [
+     "#ff9d33",
+     "#ffd67a",
+     "#9a2e0c"
+    ],
+    "element": "beast",
+    "cycle": [
+     "#ff9d33",
+     "#78aeec",
+     "#35a056"
+    ],
+    "note": "The three spirits themselves run, fly and spin out ahead."
+   }
+  }
+ },
+ "vex": {
+  "skills": {
+   "repel_shot": {
+    "col": [
+     "#e63946",
+     "#ff8a8a",
+     "#6a0a14"
+    ],
+    "element": "magnet",
+    "note": "A red plus charge in a crackling shell, field lines bursting out."
+   },
+   "attract": {
+    "col": [
+     "#a8dadc",
+     "#e8fbff",
+     "#2a5a6a"
+    ],
+    "element": "magnet",
+    "note": "Pale blue field lines curve in to his fist, iron filings streaming along them."
+   },
+   "iron_storm": {
+    "col": [
+     "#8d99ae",
+     "#e0e6f0",
+     "#2b2d42"
+    ],
+    "element": "metal",
+    "note": "Three rings of grey iron scrap, nuts, bolts, plates and gears, spin out."
+   },
+   "lodestar": {
+    "col": [
+     "#5a6070",
+     "#a8dadc",
+     "#1a1a22"
+    ],
+    "element": "magnet",
+    "note": "A black lodestone core furred with filings, blue field lines pulling in."
+   },
+   "flux_flip": {
+    "col": [
+     "#e63946",
+     "#ffffff",
+     "#a8dadc"
+    ],
+    "element": "magnet",
+    "cycle": [
+     "#e63946",
+     "#a8dadc"
+    ],
+    "note": "A red ring pushes out, then the field flips and blue lines drag in."
+   }
+  }
+ },
+ "zara": {
+  "skills": {
+   "wild_card": {
+    "col": [
+     "#ffd166",
+     "#f8f4e8",
+     "#b01a2a"
+    ],
+    "cycle": [
+     "#ff7a1a",
+     "#4aa8d8",
+     "#e63946"
+    ],
+    "note": "A giant gold-edged ivory card turns up fire, ice or a red heart, then shatters."
+   }
+  }
+ },
+ "tessa": {
+  "skills": {
+   "stopwatch": {
+    "col": [
+     "#d9b45a",
+     "#fff3d8",
+     "#8a6a28"
+    ],
+    "element": "time",
+    "note": "An ornate brass clock hand flies as the dart; the target wears a stopped dial."
+   },
+   "rewind": {
+    "col": [
+     "#d9b45a",
+     "#fff3d8",
+     "#8a6a28"
+    ],
+    "element": "time",
+    "note": "Small brass dials along the way she came, their hands running backward."
+   },
+   "slow_hour": {
+    "col": [
+     "#d9b45a",
+     "#fff3d8",
+     "#8a6a28"
+    ],
+    "element": "time",
+    "note": "The bubble is a clock face, ticks round its rim, a ticking second hand."
+   },
+   "second_hand": {
+    "col": [
+     "#d9b45a",
+     "#fff3d8",
+     "#8a6a28"
+    ],
+    "element": "time",
+    "note": "A great brass hand sweeps over a ring of tick marks and strikes."
+   },
+   "time_bomb": {
+    "col": [
+     "#d9b45a",
+     "#fff3d8",
+     "#8a6a28"
+    ],
+    "element": "time",
+    "note": "A brass alarm clock on the floor, its bells shaking as it rings."
+   }
+  }
+ },
+ "brann": {
+  "skills": {
+   "maul": {
+    "col": [
+     "#a6cbe6",
+     "#e2f3ff",
+     "#3a5c80"
+    ],
+    "element": "ice",
+    "note": "A frost-blue spirit bear's foreleg rakes twice, white claws, frost flying."
+   },
+   "roar": {
+    "col": [
+     "#a6cbe6",
+     "#e2f3ff",
+     "#3a5c80"
+    ],
+    "element": "ice",
+    "note": "The frost bear's head roars over him: a blast of frozen breath."
+   },
+   "landslide": {
+    "col": [
+     "#a6cbe6",
+     "#e2f3ff",
+     "#3a5c80"
+    ],
+    "element": "ice",
+    "note": "The frost bear charges on all fours, rears and slams down."
+   },
+   "bear_hug": {
+    "col": [
+     "#a6cbe6",
+     "#e2f3ff",
+     "#3a5c80"
+    ],
+    "element": "ice",
+    "note": "The frost bear rears behind him; its forelegs close on the foe."
+   },
+   "feral_pounce": {
+    "col": [
+     "#a6cbe6",
+     "#e2f3ff",
+     "#3a5c80"
+    ],
+    "element": "ice",
+    "note": "The frost bear leaps with him and rakes on every maul."
+   }
+  },
+  "ult": {
+   "col": [
+    "#a6cbe6",
+    "#e2f3ff",
+    "#3a5c80"
+   ],
+   "note": "A great frost-blue bear with red slit eyes rears and slams both paws down."
+  }
+ },
+ "sen": {
+  "skills": {
+   "draw": {
+    "col": [
+     "#f4ecdc",
+     "#ffffff",
+     "#16121c"
+    ],
+    "element": "ink",
+    "note": "One clean paper-white brush line with a black ink edge along the dash."
+   },
+   "falling_leaf": {
+    "col": [
+     "#f2a23a",
+     "#f4ecdc",
+     "#8a2a10"
+    ],
+    "element": "petal",
+    "note": "A rising brush crescent; an orange autumn leaf spirals down cut in two."
+   },
+   "three_breaths": {
+    "col": [
+     "#f4ecdc",
+     "#ffffff",
+     "#16121c"
+    ],
+    "element": "ink",
+    "note": "Three brush-stroke crescents, the third heavier, flicking black ink spatter."
+   },
+   "after_the_bell": {
+    "col": [
+     "#f4ecdc",
+     "#ffffff",
+     "#16121c"
+    ],
+    "element": "ink",
+    "note": "A bell ripple, a still ink line where he passed, then crossed cuts."
+   }
+  }
+ },
+ "ume": {
+  "skills": {
+   "bloom_field": {
+    "col": [
+     "#c77dff",
+     "#e8ff7a",
+     "#4a1470"
+    ],
+    "element": "spore",
+    "note": "Three violet nightshade lilies with toxic-green throats unfurl and breathe spores."
+   },
+   "corpse_flower": {
+    "col": [
+     "#c0303a",
+     "#f0e6c8",
+     "#7a1020"
+    ],
+    "element": "spore",
+    "note": "A giant flower of red flesh, petals as toothed jaws, snaps shut three times."
+   }
+  }
+ },
+ "dyna": {
+  "skills": {
+   "mine": {
+    "col": [
+     "#e63946",
+     "#fff3c0",
+     "#9a1a20"
+    ],
+    "element": "blast",
+    "note": "Half-buried black bomb, blinking red cap; goes off as a string of firecrackers."
+   },
+   "cluster_bomb": {
+    "col": [
+     "#ffd24a",
+     "#fff3c0",
+     "#e63946"
+    ],
+    "element": "blast",
+    "cycle": [
+     "#e63946",
+     "#52d273",
+     "#ffd24a",
+     "#4cc9f0"
+    ],
+    "note": "The bomb and its four bomblets burst red, green, gold and blue."
+   }
+  }
+ },
+ "fenn": {
+  "aura": [
+   "#a78bfa",
+   "#ffffff",
+   "#6e46d6"
+  ]
+ },
+ "sable": {
+  "aura": [
+   "#8f7bff",
+   "#e6e0ff",
+   "#6c5aff"
+  ]
+ },
+ "noct": {
+  "aura": [
+   "#5ad6c8",
+   "#d8fff8",
+   "#1f6a64"
+  ]
+ },
+ "mira": {
+  "skills": {
+   "prism": {
+    "col": [
+     "#c8d4f0",
+     "#ffffff",
+     "#22d3ee"
+    ],
+    "element": "glass",
+    "note": "A silver beam passes a glass prism and splits in three, a cyan fringe on each."
+   }
+  }
+ },
+ "convergence": {
+  "skills": {
+   "engine_light": {
+    "col": [
+     "#e8d8ff",
+     "#ffffff",
+     "#b48cff"
+    ],
+    "element": "light",
+    "note": "He rises, white light gathers, then bursts in white and violet rings with pale shards."
+   }
+  }
+ },
+ "rue": {
+  "skills": {
+   "copy_cat": {
+    "col": [
+     "#fbf6f0",
+     "#ffffff",
+     "#c81d4a"
+    ],
+    "note": "White porcelain mask, hollow black eyes, red painted smile; the copied move keeps its owner's look."
+   },
+   "perfect_copy": {
+    "col": [
+     "#fbf6f0",
+     "#ffffff",
+     "#c81d4a"
+    ],
+    "note": "The porcelain mask over her both times; with nothing to copy, two masks thrown."
+   }
+  }
+ },
+ "corvin": {
+  "skills": {
+   "moon_gaze": {
+    "col": [
+     "#e0c3fc",
+     "#ffffff",
+     "#7209b7"
+    ],
+    "note": "A pale moon opens into an eye with a violet iris and looks down."
+   }
+  },
+  "ult": {
+   "col": [
+    "#c1121f",
+    "#e0c3fc",
+    "#241a36"
+   ],
+   "note": "A red sky and a black eclipse; big black crows with a violet sheen cross it."
+  }
+ },
+ "vesper": {
+  "skills": {
+   "star_volley": {
+    "col": [
+     "#7a8098",
+     "#ffd24a",
+     "#1a1a2e"
+    ],
+    "element": "metal",
+    "note": "Black-steel throwing stars, spinning, a lamp-gold glint on each."
+   },
+   "phantom_rush": {
+    "col": [
+     "#ff4d7a",
+     "#ffd0dc",
+     "#8a1030"
+    ],
+    "note": "A long crimson scarf drawn through everyone she passes."
+   }
+  }
+ },
+ "garo": {
+  "skills": {
+   "meteor_wheel": {
+    "col": [
+     "#ff8a3a",
+     "#ffd166",
+     "#e0401a"
+    ],
+    "element": "magma",
+    "note": "The shuriken comes down red-hot like fresh forged metal; leaves a glowing crater."
+   }
+  }
+ },
+ "mako": {
+  "skills": {
+   "thruster_dash": {
+    "col": [
+     "#f8961e",
+     "#c8f4ff",
+     "#4cc9f0"
+    ],
+    "element": "fire",
+    "note": "Back jets burning blue at the core and orange at the edge, a heat trail."
+   }
+  }
+ },
+ "ferra": {
+  "skills": {
+   "polarity": {
+    "col": [
+     "#7ab0ff",
+     "#ffffff",
+     "#2c6fbf"
+    ],
+    "element": "magnet",
+    "cycle": [
+     "#2c6fbf",
+     "#c0392b"
+    ],
+    "note": "A pull is blue field lines curving in; a push red lines bursting out."
+   }
+  }
+ },
+ "pell": {
+  "skills": {
+   "iron_cradle": {
+    "col": [
+     "#8a90a0",
+     "#e8ecf4",
+     "#4a4e5c"
+    ],
+    "element": "metal",
+    "note": "A spiked grey iron coffin with a porcelain mask face shuts on the target."
+   }
+  }
+ },
+ "coda": {
+  "skills": {
+   "spotlight": {
+    "col": [
+     "#ffe0f3",
+     "#ffffff",
+     "#f15bb5"
+    ],
+    "element": "light",
+    "note": "A stage lamp above throws a pale cone of light with dust in it; it bursts."
+   }
+  }
+ }
+}

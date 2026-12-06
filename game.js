@@ -15,7 +15,7 @@ import { make } from './shapes.js';
 import { castSkill } from './skills.js';
 
 await RAPIER.init();
-const DATA = await (await fetch('./heroes.json')).json();
+const DATA = await (await fetch('./heroes.json', { cache: 'no-store' })).json();      // the browser kept an old copy, so new looks and colours did not show
 // moves every hero has on top of the 2D kit, in their own element: J+U, J+I, W+U, and U and I in the air
 for (const h of DATA.heroes) {
   const k = h.skills, e = h.energy || 'Spirit', sh = (k.u && k.u.shape) || 'orb';
@@ -200,6 +200,8 @@ const g = {
   dim: 0, dimTo: 0, dimCol: new THREE.Color(0x101020),
   sky(k, color) { this.dimTo = k; if (color) this.dimCol.set(color).multiplyScalar(0.16).add(new THREE.Color(0x06060c)); },
   skyStep(dt) { if (Math.abs(this.dim - this.dimTo) < 0.002) return; this.dim += (this.dimTo - this.dim) * Math.min(1, dt * 5); scene.background.lerpColors(SKY0, this.dimCol, this.dim); scene.fog.color.lerpColors(FOG0, this.dimCol, this.dim); hemi.intensity = 1.0 - 0.7 * this.dim; sun.intensity = 2.4 - 1.8 * this.dim; },
+  negative(ms = 70) { const c = renderer.domElement; c.style.filter = 'invert(1) contrast(1.4)'; setTimeout(() => { c.style.filter = ''; }, ms); },      // the 2D game's negative impact frame
+  bars(on) { document.body.classList.toggle('cine', on); },
   impact(color = '#ffffff', ms = 90) { const el = $('flash'); el.style.transition = 'none'; el.style.background = color; el.style.opacity = 0.9; requestAnimationFrame(() => { el.style.transition = `opacity ${ms * 3}ms ease-out`; el.style.opacity = 0; }); },
   // the look of one swing, by weapon and style: an arc for anything swung, a shot line for a gun, a burst for bare hands
   swing(f, a) {
@@ -458,7 +460,7 @@ function newRound() {
   const [a, b] = g.heroes; clearFighters(); buildStage();
   for (const t of g.timers) { try { t.done && t.done(); } catch (e) { /* its fighter is gone */ } } fx.clear();
   g.P = [new Fighter(HEROES[a], 0), new Fighter(HEROES[b], 1)]; g.P[0].foe = g.P[1]; g.P[1].foe = g.P[0];
-  g.timers = []; g.freeze = 0; g.timeScale = 1; g.cine = null; g.sky(0); g.dim = 0.01; g.skyStep(1); g.phase = 'intro'; g.introT = 1.3; g.clock = 99;
+  g.timers = []; g.freeze = 0; g.timeScale = 1; g.cine = null; g.bars(false); g.sky(0); g.dim = 0.01; g.skyStep(1); g.phase = 'intro'; g.introT = 1.3; g.clock = 99;
   g.banner('ROUND ' + g.round, 'Fight!'); hudNames(); camPos.set(0, 5, 17); camLook.set(0, 1.2, 0);
 }
 function startMatch(a, b, o = {}) {
@@ -498,11 +500,11 @@ function cameraStep(dt) {
   let want, look, fov = 50;
   if (g.cine && g.now < g.cine.until) {
     const w = g.cine.who, a = g.now * 0.9;
-    if (g.cine.wide) { const R = g.cine.high ? 19 : 11; want = w.pos.clone().add(V(Math.cos(a * 0.5) * R, g.cine.high ? 12 : 6, Math.sin(a * 0.5) * R)); look = w.center().setY(g.cine.high ? 3.5 : w.pos.y + 1); fov = g.cine.high ? 58 : 46; }
+    if (g.cine.wide) { const R = g.cine.high ? 14 : 11; want = w.pos.clone().add(V(Math.cos(a * 0.5) * R, g.cine.high ? 8 : 6, Math.sin(a * 0.5) * R)); look = w.center().setY(g.cine.high ? 3.2 : w.pos.y + 1); fov = g.cine.high ? 58 : 46; }
     else { const fwd = V(Math.sin(w.yaw), 0, Math.cos(w.yaw)); want = w.center().addScaledVector(fwd, 3.4).add(V(fwd.z * 1.2, -0.3, -fwd.x * 1.2)); look = w.center().setY(w.pos.y + 1.35); fov = 36; }
   } else {
-    const side = V(camDir.z, 0, -camDir.x), back = 4.4 + Math.min(9, sep * 0.36);
-    want = p.clone().addScaledVector(camDir, back).addScaledVector(side, 1.5).setY(2.2 + sep * 0.1 + p.y * 0.6);
+    const side = V(camDir.z, 0, -camDir.x), back = 3.5 + Math.min(8, sep * 0.3);
+    want = p.clone().addScaledVector(camDir, back).addScaledVector(side, 1.35).setY(2.0 + sep * 0.09 + p.y * 0.6);
     look = p.clone().lerp(q, 0.42).setY(1.25 + (p.y + q.y) * 0.3);
     const r = Math.hypot(want.x, want.z); if (r > ARENA + 12) { want.x *= (ARENA + 12) / r; want.z *= (ARENA + 12) / r; }
     if (r > 19) want.y += Math.min(2.2, (r - 19) * 0.4);                 // over the low walls at the edge
