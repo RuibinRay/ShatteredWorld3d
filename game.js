@@ -612,9 +612,17 @@ function cameraStep(dt) {
     else { const fwd = V(Math.sin(w.yaw), 0, Math.cos(w.yaw)); want = w.center().addScaledVector(fwd, 3.4).add(V(fwd.z * 1.2, -0.3, -fwd.x * 1.2)); look = w.center().setY(w.pos.y + 1.35); fov = 36; }
   } else {
     castK += ((A.state === 'cast' || B.state === 'cast' ? 1 : 0) - castK) * Math.min(1, dt * (A.state === 'cast' || B.state === 'cast' ? 9 : 2.2));
-    const side = V(camDir.z, 0, -camDir.x), back = 3.5 + Math.min(8, sep * 0.3) - 0.6 * castK;
-    want = p.clone().addScaledVector(camDir, back).addScaledVector(side, 1.35 + 3.3 * castK).setY(2.0 + sep * 0.09 + p.y * 0.6 + 0.5 * castK);
-    look = p.clone().lerp(q, 0.42 + 0.08 * castK).setY(1.25 + (p.y + q.y) * 0.3);
+    const side = V(camDir.z, 0, -camDir.x), back = 3.5 + Math.min(8, sep * 0.3);
+    want = p.clone().addScaledVector(camDir, back).addScaledVector(side, 1.35).setY(2.0 + sep * 0.09 + p.y * 0.6);
+    look = p.clone().lerp(q, 0.42).setY(1.25 + (p.y + q.y) * 0.3);
+    // the skill camera (Ray, round 15: "closer skill camera"): while a skill is cast it comes in to the side of the two
+    // fighters, about 6.5 m from the middle of them at 7 m apart, so the caster, the target and what crosses between
+    // them fill the picture. Past 18 m apart it stays out wide
+    const k = castK * (sep < 18 ? 1 : Math.max(0, 1 - (sep - 18) / 6));
+    if (k > 0.001) {
+      const mid = p.clone().lerp(q, 0.5), cw = mid.clone().addScaledVector(camDir, sep * 0.5 + 1.2).addScaledVector(side, 2.2 + sep * 0.35).setY(2.2 + sep * 0.05 + p.y * 0.6);
+      want.lerp(cw, k); look.lerp(mid.setY(1.35 + (p.y + q.y) * 0.3), k); fov = 50 - 3 * k;
+    }
     const r = Math.hypot(want.x, want.z); if (r > ARENA + 12) { want.x *= (ARENA + 12) / r; want.z *= (ARENA + 12) / r; }
     if (r > 19) want.y += Math.min(2.2, (r - 19) * 0.4);                 // over the low walls at the edge
     for (const hs of houses) if (hs.alive) for (let k = 0; k <= 8; k++) {   // a shrine between the camera and you: rise over its roof
