@@ -561,18 +561,19 @@ function tick(dt) {
 g.cineLock = () => g.cine && g.now < g.cine.until && !g.cine.wide;
 
 // ───────── what is drawn: a big thing on the lens or in front of a fighter shrinks for that frame only ─────────
-const clrP = V(), clrC = V();
+const clrP = V(), clrC = V(), clrBox = new THREE.Box3(), clrS = new THREE.Sphere();
 function draw() {
   const kept = [];
   if (g.bigs && g.bigs.length) {
     g.bigs = g.bigs.filter((m) => m.parent);
     for (const m of g.bigs) {
       if (!m.visible) continue;
-      const r = m.scale.x * 0.55, p = m.getWorldPosition(clrP), d = camera.position.distanceTo(p);
-      let k = Math.min(1, Math.max(0.3, (d - 2.5) / Math.max(r, 0.01)));
+      clrBox.setFromObject(m).getBoundingSphere(clrS);                 // its true size and middle: a dragon's head is not where its body is
+      const r = Math.max(clrS.radius, 0.01), p = clrS.center, d = camera.position.distanceTo(p);
+      let k = Math.min(1, Math.max(0.25, (d - 2.5) / r));
       for (const f of g.P) {                                        // between the camera and a fighter: shrink it so the fighter shows
         const c = f.center(), ab = clrC.copy(c).sub(camera.position), L2 = ab.lengthSq(), t = Math.max(0, Math.min(1, p.clone().sub(camera.position).dot(ab) / L2));
-        if (t > 0.05 && t < 0.92) { const off = camera.position.clone().addScaledVector(ab, t).distanceTo(p); k = Math.min(k, Math.max(0.5, off / Math.max(r, 0.01))); }
+        if (t > 0.05 && t < 0.92) { const off = camera.position.clone().addScaledVector(ab, t).distanceTo(p); k = Math.min(k, Math.max(0.45, off / r)); }
       }
       if (k < 0.999) { kept.push([m, m.scale.clone()]); m.scale.multiplyScalar(k); }
     }
