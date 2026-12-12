@@ -392,6 +392,7 @@ class Fighter {
     else if (this.state === 'down' || this.state === 'dead') fig.setPose(this.onGround ? 'down' : 'air', 16);
     else if (this.state === 'getup') fig.setPose('getup', 20);
     else if (this.state === 'win') fig.setPose(fig.win || 'win', 8);
+    if (fig.setExpr) { const st = this.state, ult = this.anim && this.anim.keys === MOVES.m_ult; fig.setExpr(['hurt', 'air', 'down', 'dead', 'getup'].includes(st) ? 'hurt' : ult || st === 'charge' ? 'shout' : ['attack', 'cast', 'dash', 'guard'].includes(st) ? (this.atk && this.atk.i === 3 ? 'shout' : 'angry') : 'calm'); }
     this.hpSeen = this.hp;
     fig.update(dt); fig.root.position.copy(this.pos); fig.root.rotation.y = this.yaw;
     if (this.state === 'charge') { fig.root.position.x += (Math.random() - 0.5) * 0.02; fig.root.position.z += (Math.random() - 0.5) * 0.02; }

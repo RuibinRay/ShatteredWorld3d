@@ -1,0 +1,339 @@
+{
+ "_note": "Round 9 (2026-12-12): each hero's face set (soft, sharp, fierce, stern, calm, grin) and signature parts from the modelled kit, chosen from the roster portraits and the reviewer's 'missing' lists. A part or a single object (part__slot). head_ parts replace the headgear of the hair style, hair_ parts replace the hair, out_ parts replace the outfit, ex_ parts are added. Merged into look.face and look.sig by tools/make_heroes.py.",
+ "kael": {
+  "face": "sharp",
+  "sig": [
+   "ex_longscarf"
+  ]
+ },
+ "nyra": {
+  "face": "sharp",
+  "sig": [
+   "out_bodysuit"
+  ]
+ },
+ "fenn": {
+  "face": "sharp",
+  "sig": [
+   "head_wolfhood"
+  ]
+ },
+ "isolde": {
+  "face": "sharp",
+  "sig": [
+   "ex_highcollar"
+  ]
+ },
+ "brakk": {
+  "face": "stern",
+  "sig": [
+   "head_mouthmask"
+  ]
+ },
+ "pyra": {
+  "face": "fierce",
+  "sig": [
+   "hair_flame"
+  ]
+ },
+ "gale": {
+  "face": "soft",
+  "sig": []
+ },
+ "ashka": {
+  "face": "fierce",
+  "sig": []
+ },
+ "dyna": {
+  "face": "soft",
+  "sig": [
+   "head_capgoggles"
+  ]
+ },
+ "vesper": {
+  "face": "sharp",
+  "sig": [
+   "ex_longscarf"
+  ]
+ },
+ "orin": {
+  "face": "fierce",
+  "sig": []
+ },
+ "mira": {
+  "face": "sharp",
+  "sig": []
+ },
+ "noct": {
+  "face": "sharp",
+  "sig": []
+ },
+ "bando": {
+  "face": "soft",
+  "sig": []
+ },
+ "aldric": {
+  "face": "stern",
+  "sig": []
+ },
+ "sen": {
+  "face": "calm",
+  "sig": [
+   "ex_armguards"
+  ]
+ },
+ "vega": {
+  "face": "calm",
+  "sig": []
+ },
+ "tessa": {
+  "face": "sharp",
+  "sig": []
+ },
+ "jax": {
+  "face": "stern",
+  "sig": [
+   "head_cowboy",
+   "ex_poncho"
+  ]
+ },
+ "ferra": {
+  "face": "fierce",
+  "sig": [
+   "ex_gauntlet"
+  ]
+ },
+ "kiri": {
+  "face": "soft",
+  "sig": [
+   "hair_twinbuns"
+  ]
+ },
+ "tarn": {
+  "face": "fierce",
+  "sig": []
+ },
+ "maren": {
+  "face": "calm",
+  "sig": []
+ },
+ "yara": {
+  "face": "sharp",
+  "sig": [
+   "hair_longponytail"
+  ]
+ },
+ "brann": {
+  "face": "fierce",
+  "sig": [
+   "ex_furcollar"
+  ]
+ },
+ "rook": {
+  "face": "soft",
+  "sig": []
+ },
+ "sable": {
+  "face": "sharp",
+  "sig": [
+   "out_bodysuit"
+  ]
+ },
+ "dune": {
+  "face": "calm",
+  "sig": [
+   "head_veil"
+  ]
+ },
+ "moro": {
+  "face": "sharp",
+  "sig": []
+ },
+ "pell": {
+  "face": "sharp",
+  "sig": [
+   "head_maskfull"
+  ]
+ },
+ "hollis": {
+  "face": "stern",
+  "sig": []
+ },
+ "kestra": {
+  "face": "fierce",
+  "sig": [
+   "hair_longponytail"
+  ]
+ },
+ "ivo": {
+  "face": "fierce",
+  "sig": []
+ },
+ "nami": {
+  "face": "sharp",
+  "sig": []
+ },
+ "lin": {
+  "face": "calm",
+  "sig": []
+ },
+ "corvin": {
+  "face": "sharp",
+  "sig": [
+   "head_beakhood"
+  ]
+ },
+ "thorne": {
+  "face": "sharp",
+  "sig": []
+ },
+ "ume": {
+  "face": "soft",
+  "sig": [
+   "hair_twinbuns"
+  ]
+ },
+ "tarek": {
+  "face": "stern",
+  "sig": []
+ },
+ "isa": {
+  "face": "calm",
+  "sig": []
+ },
+ "garo": {
+  "face": "stern",
+  "sig": []
+ },
+ "mika": {
+  "face": "sharp",
+  "sig": [
+   "out_bodysuit",
+   "hair_longponytail"
+  ]
+ },
+ "oda": {
+  "face": "calm",
+  "sig": []
+ },
+ "convergence": {
+  "face": "calm",
+  "sig": []
+ },
+ "vex": {
+  "face": "fierce",
+  "sig": [
+   "ex_gauntlet"
+  ]
+ },
+ "zara": {
+  "face": "soft",
+  "sig": [
+   "head_tophat",
+   "out_tailcoat"
+  ]
+ },
+ "coda": {
+  "face": "soft",
+  "sig": []
+ },
+ "vesna": {
+  "face": "sharp",
+  "sig": []
+ },
+ "apis": {
+  "face": "soft",
+  "sig": [
+   "head_crown"
+  ]
+ },
+ "hex": {
+  "face": "sharp",
+  "sig": []
+ },
+ "lux": {
+  "face": "sharp",
+  "sig": []
+ },
+ "fumi": {
+  "face": "stern",
+  "sig": [
+   "head_wrap",
+   "ex_pipes"
+  ]
+ },
+ "slick": {
+  "face": "grin",
+  "sig": [
+   "hair_lump"
+  ]
+ },
+ "kova": {
+  "face": "fierce",
+  "sig": [
+   "hair_wild"
+  ]
+ },
+ "hart": {
+  "face": "sharp",
+  "sig": [
+   "head_capgoggles__trim"
+  ]
+ },
+ "elixa": {
+  "face": "soft",
+  "sig": []
+ },
+ "tor": {
+  "face": "stern",
+  "sig": []
+ },
+ "opal": {
+  "face": "soft",
+  "sig": [
+   "hair_twinbuns",
+   "ex_highcollar"
+  ]
+ },
+ "taro": {
+  "face": "stern",
+  "sig": [
+   "ex_mawashi"
+  ]
+ },
+ "rue": {
+  "face": "soft",
+  "sig": [
+   "head_masksmile"
+  ]
+ },
+ "mako": {
+  "face": "stern",
+  "sig": [
+   "head_visor",
+   "ex_missilepod"
+  ]
+ },
+ "sora": {
+  "face": "soft",
+  "sig": []
+ },
+ "ryo": {
+  "face": "calm",
+  "sig": []
+ },
+ "itsuki": {
+  "face": "sharp",
+  "sig": [
+   "hair_wild",
+   "head_hornsbig"
+  ]
+ },
+ "itsuki2": {
+  "face": "fierce",
+  "sig": [
+   "hair_wild",
+   "head_hornsbig"
+  ]
+ }
+}

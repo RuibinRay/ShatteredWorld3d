@@ -55,6 +55,7 @@ def _opt(name):
     p = os.path.join(SW3D, "data", name)
     return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
 STYLE_IN, COLS = _opt("style.json"), _opt("skillcolors.json")       # weapons and melee styles from the roster art; per-skill colours
+FACES = _opt("faces.json")                                         # round 9: face set and signature parts from the modelled kit
 
 
 def kind_of(aid, slot, desc):
@@ -129,6 +130,8 @@ for hid in d["heroOrder"]:
     look = dict(lk.get("look") or {}); look.update(sty.get("look") or {})
     if sty.get("weaponColor"):
         look["weaponColor"] = sty["weaponColor"]
+    if FACES.get(hid):
+        look["face"] = FACES[hid]["face"]; look["sig"] = FACES[hid]["sig"]
     ult = dict(lk.get("ult") or {})
     for sl, sk in skills.items():
         e = (sc.get("skills") or {}).get(sk["id"])
