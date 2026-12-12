@@ -547,6 +547,27 @@ function tick(dt) {
 }
 g.cineLock = () => g.cine && g.now < g.cine.until && !g.cine.wide;
 
+// ───────── what is drawn: a big thing on the lens or in front of a fighter shrinks for that frame only ─────────
+const clrP = V(), clrC = V();
+function draw() {
+  const kept = [];
+  if (g.bigs && g.bigs.length) {
+    g.bigs = g.bigs.filter((m) => m.parent);
+    for (const m of g.bigs) {
+      if (!m.visible) continue;
+      const r = m.scale.x * 0.55, p = m.getWorldPosition(clrP), d = camera.position.distanceTo(p);
+      let k = Math.min(1, Math.max(0.3, (d - 2.5) / Math.max(r, 0.01)));
+      for (const f of g.P) {                                        // between the camera and a fighter: shrink it so the fighter shows
+        const c = f.center(), ab = clrC.copy(c).sub(camera.position), L2 = ab.lengthSq(), t = Math.max(0, Math.min(1, p.clone().sub(camera.position).dot(ab) / L2));
+        if (t > 0.05 && t < 0.92) { const off = camera.position.clone().addScaledVector(ab, t).distanceTo(p); k = Math.min(k, Math.max(0.5, off / Math.max(r, 0.01))); }
+      }
+      if (k < 0.999) { kept.push([m, m.scale.clone()]); m.scale.multiplyScalar(k); }
+    }
+  }
+  composer.render();
+  for (const [m, s] of kept) m.scale.copy(s);
+}
+
 // ───────── the camera: behind you, both fighters in view ─────────
 const camPos = V(0, 5, 17), camLook = V(0, 1.2, 0), camDir = V(-1, 0, 0);
 let castK = 0;      // while a skill is cast the camera swings out to the side, so what crosses between the fighters is seen across the picture
@@ -627,15 +648,15 @@ function showSelect() { g.phase = 'select'; clearFighters(); $('select').style.d
 let last = performance.now(), acc = 0;
 function frame(now) {
   const real = Math.min(0.1, (now - last) / 1000); last = now;
-  if (!window.__manual) { acc += real; let n = 0; while (acc >= 1 / 60 && n < 4) { tick(1 / 60 * g.timeScale); acc -= 1 / 60; n++; } cameraStep(real); composer.render(); hud(); }
+  if (!window.__manual) { acc += real; let n = 0; while (acc >= 1 / 60 && n < 4) { tick(1 / 60 * g.timeScale); acc -= 1 / 60; n++; } cameraStep(real); draw(); hud(); }
   requestAnimationFrame(frame);
 }
 buildSelect(); buildStage();
 window.__sw = {
   g, HEROES, start: startMatch, kit: HAS_KIT, kitParts, renderer,
-  advance(sec, fight = true) { window.__manual = true; if (fight && g.phase === 'intro') { g.introT = 0; g.phase = 'fight'; } const n = Math.round(sec * 60); const t0 = performance.now(); for (let i = 0; i < n; i++) { tick(1 / 60 * g.timeScale); cameraStep(1 / 60); } g.tickMs = performance.now() - t0; composer.render(); g.drawMs = performance.now() - t0 - g.tickMs; hud(); return n; },
+  advance(sec, fight = true) { window.__manual = true; if (fight && g.phase === 'intro') { g.introT = 0; g.phase = 'fight'; } const n = Math.round(sec * 60); const t0 = performance.now(); for (let i = 0; i < n; i++) { tick(1 / 60 * g.timeScale); cameraStep(1 / 60); } g.tickMs = performance.now() - t0; draw(); g.drawMs = performance.now() - t0 - g.tickMs; hud(); return n; },
   // a still of one skill: the hero casts it at a standing dummy 7 m away and the picture is taken `at` seconds in
-  async still(id, slot, at = 0.6, name, close = false) { startMatch(id, id === 'brakk' ? 'kael' : 'brakk', { dummy: true }); this.advance(0.3); const A = g.P[0]; A.en = 300; A.pos.set(-3.5, 0, 0); g.P[1].pos.set(3.5, 0, 0); this.advance(0.1); if (slot === 'j') { for (let k = 0; k < 4; k++) { this.tap('KeyJ'); this.advance(0.16); } } else A.trySkill(slot); this.advance(at); if (close) { const f = V(Math.sin(A.yaw), 0, Math.cos(A.yaw)); camera.fov = 40; camera.updateProjectionMatrix(); camera.position.copy(A.pos).addScaledVector(f, 3.0).add(V(f.z * 2.6, 1.5, -f.x * 2.6)); camera.lookAt(A.pos.clone().setY(A.pos.y + 1.0)); composer.render(); } return this.save(name || id + '_' + slot); },
+  async still(id, slot, at = 0.6, name, close = false) { startMatch(id, id === 'brakk' ? 'kael' : 'brakk', { dummy: true }); this.advance(0.3); const A = g.P[0]; A.en = 300; A.pos.set(-3.5, 0, 0); g.P[1].pos.set(3.5, 0, 0); this.advance(0.1); if (slot === 'j') { for (let k = 0; k < 4; k++) { this.tap('KeyJ'); this.advance(0.16); } } else A.trySkill(slot); this.advance(at); if (close) { const f = V(Math.sin(A.yaw), 0, Math.cos(A.yaw)); camera.fov = 40; camera.updateProjectionMatrix(); camera.position.copy(A.pos).addScaledVector(f, 3.0).add(V(f.z * 2.6, 1.5, -f.x * 2.6)); camera.lookAt(A.pos.clone().setY(A.pos.y + 1.0)); draw(); } return this.save(name || id + '_' + slot); },
   // one hero's review set: look, melee, four skills and the ultimate, saved as r_<id>_0 .. r_<id>_7
   async review(id) {
     const T = { shot: 0.3, rush: 0.22, rise: 0.42, strike: 0.8, pillar: 0.55, wave: 0.5, beam: 0.42, area: 0.3, field: 1.2, summon: 0.6, hold: 0.6, pull: 0.3, blink: 0.3, counter: 0.4, buff: 0.4 }, k = HEROES[id].skills, out = [];

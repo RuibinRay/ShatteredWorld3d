@@ -94,8 +94,8 @@ const B = {
   wave: (c) => G(M(new THREE.RingGeometry(0.5, 0.62, 20, 1, 0.3, 2.5), halo(c[0], 0.8), 0, -0.3, 0)),
   tornado: (c) => { const g = G(...[0, 1, 2, 3, 4].map((k) => M(new THREE.CylinderGeometry(0.2 + k * 0.14, 0.12 + k * 0.14, 0.34, 10, 1, true), halo(c[0], 0.4), 0, k * 0.34, 0))); g.userData.tick = (t) => g.children.forEach((m, k) => { m.rotation.y = t * (10 - k); m.position.x = Math.sin(t * 6 + k) * 0.06 * k; }); return g; },
   bolt: (c) => {                                             // a jagged bolt about 1.8 m long that re-forks every frame
-    const segs = [0, 1, 2, 3, 4, 5].map(() => M(box(0.08, 0.08, 1), lit(0xffffff, 1.4))), glow = [0, 1, 2, 3, 4, 5].map(() => M(box(0.22, 0.22, 1), halo(c[0], 0.55)));
-    const g = G(...segs, ...glow, M(sph(0.16), halo(c[0], 0.3))), a = new THREE.Vector3(), b = new THREE.Vector3();
+    const segs = [0, 1, 2, 3, 4, 5].map(() => M(box(0.12, 0.12, 1), lit(c[0], 1.1))), glow = [0, 1, 2, 3, 4, 5].map(() => M(box(0.3, 0.3, 1), halo(c[0], 0.3)));      // in the hero's colour: a white core blooms into a block
+    const g = G(...segs, ...glow), a = new THREE.Vector3(), b = new THREE.Vector3();
     const form = () => { let x = 0, y = 0; for (let i = 0; i < 6; i++) { a.set(x, y, -0.9 + i * 0.3); x = i === 5 ? 0 : (Math.random() - 0.5) * 0.55; y = i === 5 ? 0 : (Math.random() - 0.5) * 0.55; b.set(x, y, -0.6 + i * 0.3); for (const m of [segs[i], glow[i]]) { m.position.copy(a).lerp(b, 0.5); m.scale.z = a.distanceTo(b); m.quaternion.setFromUnitVectors(ZZ, b.clone().sub(a).normalize()); } } };
     g.userData.tick = form; form(); return g;
   },

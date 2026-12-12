@@ -400,15 +400,15 @@ Object.assign(FX.prototype, {
   },
   column(at, h, r, color, life = 0.9, shape = 'cone', solid = 0x8a8478) {       // something bursting out of the ground
     const geo = shape === 'box' ? new THREE.BoxGeometry(r * 1.6, h, r * 1.6) : shape === 'cyl' ? new THREE.CylinderGeometry(r, r, h, 12, 1, true) : new THREE.ConeGeometry(r, h, 6);
-    const m = new THREE.Mesh(geo, shape === 'cyl' ? glowMat(color, 0.3) : new THREE.MeshStandardMaterial({ color: solid, roughness: 0.6, emissive: color, emissiveIntensity: 0.45, flatShading: true }));
+    const m = new THREE.Mesh(geo, shape === 'cyl' ? glowMat(color, 0.18) : new THREE.MeshStandardMaterial({ color: solid, roughness: 0.6, emissive: color, emissiveIntensity: 0.45, flatShading: true }));
     m.position.copy(at); m.rotation.y = Math.random() * 3; m.castShadow = shape !== 'cyl'; this.scene.add(m);
-    this.add(life, (f) => { const up = Math.min(1, f * 6), dn = f > 0.75 ? (1 - f) / 0.25 : 1; m.scale.y = Math.max(0.01, up * dn); m.position.y = at.y + h / 2 * up * dn - 0.05; if (m.material.transparent) m.material.opacity = 0.3 * dn; }, () => { this.scene.remove(m); geo.dispose(); });
+    this.add(life, (f) => { const up = Math.min(1, f * 6), dn = f > 0.75 ? (1 - f) / 0.25 : 1; m.scale.y = Math.max(0.01, up * dn); m.position.y = at.y + h / 2 * up * dn - 0.05; if (m.material.transparent) m.material.opacity = 0.18 * dn; }, () => { this.scene.remove(m); geo.dispose(); });
     return m;
   },
-  beamLine(a, b, color, width = 0.5, life = 0.5) {
+  beamLine(a, b, color, width = 0.5, life = 0.5, coreColor = 0xffffff) {      // coreColor: a coloured core for a rainbow band (a white core turns every band white)
     const d = b.clone().sub(a), L = d.length();
     const mk = (w, op) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(w, w, L, 10, 1, true), glowMat(color, op)); m.position.copy(a).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize()); this.scene.add(m); return m; };
-    const core = mk(width * 0.16, 0.9), halo = mk(width * 0.8, 0.2); core.material.color.set(0xffffff).multiplyScalar(1.3);      // a thick white core washed the whole frame out
+    const core = mk(width * 0.16, 0.9), halo = mk(width * 0.8, 0.2); core.material.color.set(coreColor).multiplyScalar(1.3);      // a thick white core washed the whole frame out
     this.add(life, (f) => { const k = f < 0.15 ? f / 0.15 : 1 - (f - 0.15) / 0.85; core.scale.set(k, 1, k); halo.scale.set(0.6 + k * 0.6, 1, 0.6 + k * 0.6); halo.material.opacity = 0.2 * k; }, () => { this.scene.remove(core, halo); });
   },
   clear() { for (const o of this.live) { try { o.done && o.done(); } catch (e) { /* already gone */ } } this.live = []; this.shake = 0; for (const p of [this.glow, this.sparks, this.smoke]) p.reset(); },     // between rounds: take every effect off the stage
