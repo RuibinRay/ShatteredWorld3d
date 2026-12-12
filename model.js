@@ -39,7 +39,7 @@ export const EXPRS = ['calm', 'angry', 'shout', 'hurt'];
 
 export class ModelFigure {
   constructor(hero) {
-    const L = hero.look || {}, fxc = new THREE.Color(hero.fx[0]), ex = new Set(L.extras || []), outfit = L.outfit || 'gi';
+    const L = hero.look || {}, fxc = new THREE.Color(hero.fx[0]), ex = new Set(L.extras || []), outfit = (L.sig || []).includes('ex_poncho') && L.outfit === 'cloak' ? 'jacket' : L.outfit || 'gi';      // under a poncho: a shirt and trousers, not a cloak to the shins
     const skinC = new THREE.Color(L.skin || SKIN), hairC = new THREE.Color(L.hair || new THREE.Color(hero.color).multiplyScalar(0.3)), lum = (c) => 0.3 * c.r + 0.6 * c.g + 0.1 * c.b;
     if (lum(skinC) < 0.1 || Math.hypot(skinC.r - hairC.r, skinC.g - hairC.g, skinC.b - hairC.b) < 0.12) skinC.lerp(new THREE.Color(SKIN), 0.6);
     // cel shading with an anime rim: a soft light along the silhouette, and on hair a shine band across the top (the
@@ -131,7 +131,7 @@ export class ModelFigure {
     const FIST = [1.12, 0.62, 1.3], openStyle = ['palm', 'caster', 'throw', 'claw'].includes(hero.melee);
     const inHand = (bone, w) => { if (!bone) return; const k = new THREE.Group(); k.scale.set(1 / FIST[0], 1 / FIST[1], 1 / FIST[2]); k.position.y = -0.075; k.add(w); bone.add(k); };
     this.kind = wp; this.held = { _r: !['none', 'bow', 'shield', 'kite'].includes(wp), _l: two || wp === 'bow' || (['dagger', 'gun', 'flask', 'lantern', 'book'].includes(off) && !two) };
-    if (!['none', 'bow', 'shield', 'kite'].includes(wp)) { const w = weapon(wp, hi, fxc); inHand(this.b.hand_r, w); this.weapon = w; }
+    if (!['none', 'bow', 'shield', 'kite'].includes(wp)) { const w = weapon(wp, hi, fxc); if (wp === 'gun') { w.scale.setScalar(1.3); w.rotation.x = -Math.PI / 2; } inHand(this.b.hand_r, w); this.weapon = w; }      // a revolver big enough to read
     if (two) inHand(this.b.hand_l, weapon(wp, hi, fxc));
     if (['dagger', 'gun', 'flask', 'lantern', 'book'].includes(off) && !two) inHand(this.b.hand_l, weapon(off, hi, fxc));
     if ((off === 'scabbard' || hero.melee === 'iai') && this.b.pelvis) { const sc = weapon('scabbard', hi, fxc); sc.position.set(0.17, 0.02, -0.1); sc.rotation.set(0.5, Math.PI, 0); this.b.pelvis.add(sc); }

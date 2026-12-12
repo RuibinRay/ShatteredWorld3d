@@ -1,0 +1,989 @@
+{
+ "aldric": {
+  "appearance": 51,
+  "melee": 38,
+  "skills": 45,
+  "ult": 50,
+  "pose": 45,
+  "overall": 46.5,
+  "was": 46.5,
+  "fault": "The cape hides him in melee and skills; the sword of light is white, not gold.",
+  "fix": "Shorten or split the cape; tint the light gold.",
+  "missing": [
+   "dark steel colour",
+   "gold light",
+   "heavy build"
+  ]
+ },
+ "apis": {
+  "appearance": 45,
+  "melee": 43,
+  "skills": 40,
+  "ult": 49,
+  "pose": 39,
+  "overall": 43.4,
+  "was": 43.4,
+  "fault": "Plain yellow jacket, no stripes; she holds a rapier the art lacks. The crown now shows.",
+  "fix": "Black-and-orange striped top; make each bee larger with a trail.",
+  "missing": [
+   "orange and black striped jumper",
+   "messy dark hair",
+   "glowing bee swarm in hand"
+  ]
+ },
+ "ashka": {
+  "appearance": 41,
+  "melee": 39,
+  "skills": 47,
+  "ult": 54,
+  "pose": 41,
+  "overall": 45.1,
+  "was": 45.1,
+  "fault": "Armour is dark now but smooth: no spikes or lava cracks; melee is a small punch.",
+  "fix": "Spiked pauldrons and glowing orange cracks; lava trails on each punch.",
+  "missing": [
+   "spiked obsidian armour",
+   "glowing lava cracks",
+   "several lava columns for Caldera"
+  ]
+ },
+ "bando": {
+  "appearance": 48,
+  "melee": 39,
+  "skills": 43,
+  "ult": 48,
+  "pose": 43,
+  "overall": 44.6,
+  "was": 44.6,
+  "fault": "The rope arm reads and the ultimate fists are now smaller and off the lens.",
+  "fix": "Keep the ultimate fist off the lens.",
+  "missing": [
+   "oversized bandaged fists",
+   "headband tails"
+  ]
+ },
+ "brakk": {
+  "appearance": 48,
+  "melee": 43,
+  "skills": 53,
+  "ult": 56,
+  "pose": 46,
+  "overall": 50.1,
+  "was": 50.1,
+  "fault": "Quake's boulders and the Earth Dragon now fill the lens at the closer skill camera; still slim; no dragon in the ultimate.",
+  "fix": "Shrink Quake and the dragon near the camera; a heavy build.",
+  "missing": [
+   "huge heavy build",
+   "stone plate armour",
+   "stone dragon in the ultimate"
+  ]
+ },
+ "brann": {
+  "appearance": 54,
+  "melee": 35,
+  "skills": 47,
+  "ult": 60,
+  "pose": 46,
+  "overall": 49.5,
+  "was": 49.5,
+  "fault": "The 2.4 s bear now dives into the frame instead of filling the top; no bear in Roar's area burst.",
+  "fix": "Pull the 2.4 s camera back so the whole bear shows.",
+  "missing": [
+   "fur texture on the collar",
+   "red fury colour"
+  ]
+ },
+ "coda": {
+  "appearance": 53,
+  "melee": 47,
+  "skills": 48,
+  "ult": 43,
+  "pose": 47,
+  "overall": 48.0,
+  "was": 48.0,
+  "fault": "Crescendo now shows music notes with her visible; three skills still lack long ribbons.",
+  "fix": "Long ribbons that follow the hand in all skills; thin out Crescendo.",
+  "missing": [
+   "long ribbons in spirals",
+   "falling curtains in the ultimate"
+  ]
+ },
+ "convergence": {
+  "appearance": 50,
+  "melee": 47,
+  "skills": 49,
+  "ult": 53,
+  "pose": 45,
+  "overall": 49.4,
+  "was": 49.4,
+  "fault": "Engine Light now shows the wheel with him visible; the 2.4 s ultimate wheel still sits on the top of the frame.",
+  "fix": "Frame the ultimate wheel whole.",
+  "missing": [
+   "hood rim light",
+   "whole wheel in the 2.4 s ultimate"
+  ]
+ },
+ "corvin": {
+  "appearance": 49,
+  "melee": 45,
+  "skills": 41,
+  "ult": 51,
+  "pose": 39,
+  "overall": 45.4,
+  "was": 45.4,
+  "fault": "Crows, Black Flame and Moon Gaze all read at the closer camera; the beak is still a flat mark.",
+  "fix": "A real beak on the hood.",
+  "missing": [
+   "beak shape on the hood",
+   "feathered cloak with purple edge",
+   "black eclipse"
+  ]
+ },
+ "dune": {
+  "appearance": 48,
+  "melee": 33,
+  "skills": 37,
+  "ult": 55,
+  "pose": 37,
+  "overall": 42.8,
+  "was": 42.2,
+  "fault": "Sand spikes, a sand hand and rolling sand mounds now read; the ultimate is still plain tan blocks that crowd the 2.4 s frame.",
+  "fix": "Sand ribbons or a giant sand hand in the ultimate instead of blocks.",
+  "missing": [
+   "sand shape in the ultimate"
+  ]
+ },
+ "dyna": {
+  "appearance": 47,
+  "melee": 37,
+  "skills": 49,
+  "ult": 54,
+  "pose": 42,
+  "overall": 47.0,
+  "was": 47.0,
+  "fault": "Rocket is a glowing ball, not a rocket; the ultimate bombs are now smaller and clear.",
+  "fix": "A rocket body with a flame trail.",
+  "missing": [
+   "bomb belt",
+   "coloured festival rockets"
+  ]
+ },
+ "elixa": {
+  "appearance": 50,
+  "melee": 36,
+  "skills": 44,
+  "ult": 51,
+  "pose": 40,
+  "overall": 45.3,
+  "was": 45.3,
+  "fault": "Flask shapes now show in the ultimate, but in her skills potions are still glowing blobs; melee is a plain punch.",
+  "fix": "Flask shapes in flight for the skills; swing a flask in melee.",
+  "missing": [
+   "flask shapes in skill shots",
+   "long side braid",
+   "open lab coat",
+   "great alembic overhead"
+  ]
+ },
+ "fenn": {
+  "appearance": 49,
+  "melee": 46,
+  "skills": 50,
+  "ult": 62,
+  "pose": 45,
+  "overall": 51.0,
+  "was": 51.0,
+  "fault": "The bolt and the wolf now read big at the closer camera; the hood is still blue, not white.",
+  "fix": "Colour the wolf hood white.",
+  "missing": [
+   "white hood colour"
+  ]
+ },
+ "ferra": {
+  "appearance": 48,
+  "melee": 44,
+  "skills": 44,
+  "ult": 45,
+  "pose": 44,
+  "overall": 45.2,
+  "was": 45.2,
+  "fault": "Polarity now shows a giant magnet ring, but the ultimate gear is still half out of frame at 2.4 s.",
+  "fix": "The whole gear in frame by 2.4 s; scrap flying in and out.",
+  "missing": [
+   "floating metal scraps",
+   "taller mohawk"
+  ]
+ },
+ "fumi": {
+  "appearance": 51,
+  "melee": 37,
+  "skills": 46,
+  "ult": 54,
+  "pose": 45,
+  "overall": 47.4,
+  "was": 47.4,
+  "fault": "Steam Lance's beam and Geyser's column wash the closer skill frames; the ultimate is still a steam wash.",
+  "fix": "Thinner steam and beams.",
+  "missing": [
+   "steam from the back pipes",
+   "brass colour on the pipes"
+  ]
+ },
+ "gale": {
+  "appearance": 50,
+  "melee": 38,
+  "skills": 42,
+  "ult": 47,
+  "pose": 44,
+  "overall": 44.6,
+  "was": 44.6,
+  "fault": "Updraft and Cyclone Kick shapes now fill the closer skill frames; updraft and kick are still the same column.",
+  "fix": "Shrink the green shapes near the camera.",
+  "missing": [
+   "flowing white sash and headband tails",
+   "muscular bare arms"
+  ]
+ },
+ "garo": {
+  "appearance": 49,
+  "melee": 43,
+  "skills": 43,
+  "ult": 47,
+  "pose": 43,
+  "overall": 45.3,
+  "was": 45.3,
+  "fault": "The 2.4 s ultimate now shows a giant shuriken overhead; Meteor Wheel is still mostly an orange glow; he is slim.",
+  "fix": "A large shuriken stuck in the floor; a heavy armoured build.",
+  "missing": [
+   "giant shuriken as big as his torso",
+   "heavy build"
+  ]
+ },
+ "hart": {
+  "appearance": 54,
+  "melee": 44,
+  "skills": 40,
+  "ult": 51,
+  "pose": 46,
+  "overall": 46.9,
+  "was": 46.9,
+  "fault": "All four spear rushes still show the same lunge: no vault, no flurry.",
+  "fix": "A vault pose over the enemy; many lance lines for Hundred Thrusts.",
+  "missing": [
+   "vault over the enemy",
+   "flurry of thrusts",
+   "goggles readable on the cap"
+  ]
+ },
+ "hex": {
+  "appearance": 50,
+  "melee": 36,
+  "skills": 35,
+  "ult": 58,
+  "pose": 37,
+  "overall": 43.7,
+  "was": 43.7,
+  "fault": "Voodoo Pins is still a floor glow; the bolt has no skull shape.",
+  "fix": "Visible pins stuck round the target; a skull-shaped bolt.",
+  "missing": [
+   "skull bolt",
+   "six pins",
+   "flowing dark cloak"
+  ]
+ },
+ "hollis": {
+  "appearance": 54,
+  "melee": 37,
+  "skills": 41,
+  "ult": 52,
+  "pose": 44,
+  "overall": 46.1,
+  "was": 46.1,
+  "fault": "Old Shell's tortoise now runs off the top of the closer skill frame; the ultimate tortoise crowds the top.",
+  "fix": "Keep the tortoise in frame.",
+  "missing": [
+   "heavy build",
+   "floating stones",
+   "beard to the chest"
+  ]
+ },
+ "isa": {
+  "appearance": 56,
+  "melee": 43,
+  "skills": 46,
+  "ult": 46,
+  "pose": 43,
+  "overall": 47.8,
+  "was": 47.8,
+  "fault": "The ultimate drops a plain ink blob, not a written character.",
+  "fix": "Paint one huge black character across the sky, stamp it red, then drop it.",
+  "missing": [
+   "giant sky character",
+   "red calligraphy around her",
+   "wide red sash bow"
+  ]
+ },
+ "isolde": {
+  "appearance": 56,
+  "melee": 47,
+  "skills": 48,
+  "ult": 59,
+  "pose": 45,
+  "overall": 51.8,
+  "was": 51.8,
+  "fault": "Frost Nova washes the closer skill frame white; Ice Bird is still small.",
+  "fix": "Cap Frost Nova's glow; a larger Ice Bird.",
+  "missing": [
+   "high collar (part added, not visible at sheet size)",
+   "long coat tails"
+  ]
+ },
+ "itsuki": {
+  "appearance": 50,
+  "melee": 37,
+  "skills": 42,
+  "ult": 46,
+  "pose": 41,
+  "overall": 44.0,
+  "was": 44.0,
+  "fault": "Heaven's Thunder now drops jagged bolts; no red coat lining.",
+  "fix": "A red coat lining.",
+  "missing": [
+   "red coat lining"
+  ]
+ },
+ "itsuki2": {
+  "appearance": 48,
+  "melee": 36,
+  "skills": 43,
+  "ult": 55,
+  "pose": 39,
+  "overall": 45.2,
+  "was": 45.2,
+  "fault": "The black hole now reads (dark sphere, bright rim, disc). Fire Tornado is cut off at the top of the frame. No 2D art on the sheet.",
+  "fix": "Keep the Fire Tornado in frame.",
+  "missing": [
+   "thorn trees",
+   "Fire Tornado in frame"
+  ]
+ },
+ "ivo": {
+  "appearance": 46,
+  "melee": 38,
+  "skills": 41,
+  "ult": 46,
+  "pose": 44,
+  "overall": 43.1,
+  "was": 43.1,
+  "fault": "Meteor Heel is still a white burst; a pale giant fist still hangs at the top left of the 2.4 s ultimate.",
+  "fix": "Gold trails on fists; his own heel-drop pose.",
+  "missing": [
+   "tall black spiky hair",
+   "muscular bare arms",
+   "gold bandaged forearms",
+   "sunrise"
+  ]
+ },
+ "jax": {
+  "appearance": 50,
+  "melee": 34,
+  "skills": 43,
+  "ult": 38,
+  "pose": 38,
+  "overall": 41.9,
+  "was": 40.3,
+  "fault": "A gunslinger now (jacket, trousers, poncho, revolver out in every shot), but his shots are plain yellow streaks and the look still holds a hand at the chest.",
+  "fix": "Muzzle flash and a visible bullet; hold the revolver out in the look stance too.",
+  "missing": [
+   "muzzle flash",
+   "bullet shape"
+  ]
+ },
+ "kael": {
+  "appearance": 51,
+  "melee": 38,
+  "skills": 45,
+  "ult": 48,
+  "pose": 43,
+  "overall": 45.8,
+  "was": 45.8,
+  "fault": "Rising Storm is now bolts from the sky with him visible; the 2.4 s ultimate is clear of the pillar now.",
+  "fix": "Colour the bolts in his yellow.",
+  "missing": [
+   "thunderheads",
+   "scarf streaming in motion"
+  ]
+ },
+ "kestra": {
+  "appearance": 53,
+  "melee": 46,
+  "skills": 44,
+  "ult": 52,
+  "pose": 45,
+  "overall": 48.2,
+  "was": 48.2,
+  "fault": "Phoenix Dive now has a bird shape under her; a sun still crowds the top of the 2.4 s ultimate.",
+  "fix": "Keep the ultimate sun off the lens.",
+  "missing": [
+   "burning feathers"
+  ]
+ },
+ "kiri": {
+  "appearance": 55,
+  "melee": 44,
+  "skills": 44,
+  "ult": 39,
+  "pose": 47,
+  "overall": 46.0,
+  "was": 46.0,
+  "fault": "Crane Flock is now a crane with wings; the 2.4 s ultimate shape sits on the lens.",
+  "fix": "A long paper dragon winding through the ring.",
+  "missing": [
+   "paper dragon",
+   "folded star",
+   "paper double",
+   "swirl of loose sheets"
+  ]
+ },
+ "kova": {
+  "appearance": 45,
+  "melee": 39,
+  "skills": 42,
+  "ult": 61,
+  "pose": 45,
+  "overall": 46.4,
+  "was": 46.4,
+  "fault": "Tiger, tortoise and eagle all read now; the ultimate is a pack of tigers with no eagle or tortoise.",
+  "fix": "Add the eagle and tortoise to the ultimate.",
+  "missing": [
+   "tiger stripes on arms",
+   "open white vest",
+   "eagle and tortoise in the ultimate"
+  ]
+ },
+ "lin": {
+  "appearance": 53,
+  "melee": 38,
+  "skills": 44,
+  "ult": 49,
+  "pose": 43,
+  "overall": 46.2,
+  "was": 46.2,
+  "fault": "Turning Wall is still a white funnel that fills the closer skill frame.",
+  "fix": "Thin the Turning Wall funnel.",
+  "missing": [
+   "air ripples at the hand"
+  ]
+ },
+ "lux": {
+  "appearance": 50,
+  "melee": 45,
+  "skills": 40,
+  "ult": 47,
+  "pose": 41,
+  "overall": 44.8,
+  "was": 44.8,
+  "fault": "The skill beams are bigger but still mostly white along their length.",
+  "fix": "Colour along the whole beam.",
+  "missing": [
+   "rainbow colour along the skill beams"
+  ]
+ },
+ "mako": {
+  "appearance": 46,
+  "melee": 39,
+  "skills": 44,
+  "ult": 41,
+  "pose": 45,
+  "overall": 43.2,
+  "was": 43.2,
+  "fault": "A white visor band now, but still a tunic and round helm, not a mech suit.",
+  "fix": "Chest plates, thrusters and a cannon barrel on the arm.",
+  "missing": [
+   "chest plates",
+   "back thrusters",
+   "arm cannon barrel"
+  ]
+ },
+ "maren": {
+  "appearance": 54,
+  "melee": 44,
+  "skills": 46,
+  "ult": 56,
+  "pose": 42,
+  "overall": 49.3,
+  "was": 49.3,
+  "fault": "The great wave now arcs across the 2.4 s ultimate at the wider camera; the last blast is still a column with an arc.",
+  "fix": "End on the wave crashing across the ring.",
+  "missing": [
+   "water ribbon around her"
+  ]
+ },
+ "mika": {
+  "appearance": 49,
+  "melee": 43,
+  "skills": 44,
+  "ult": 44,
+  "pose": 43,
+  "overall": 45.0,
+  "was": 45.0,
+  "fault": "The 2.4 s ultimate crescents are now in frame; her stance is still arms out with the blades low.",
+  "fix": "A stance with one blade raised; two moons and six silver crescents.",
+  "missing": [
+   "two moons in the sky",
+   "silver crescent cuts"
+  ]
+ },
+ "mira": {
+  "appearance": 53,
+  "melee": 44,
+  "skills": 45,
+  "ult": 52,
+  "pose": 41,
+  "overall": 47.9,
+  "was": 47.9,
+  "fault": "Hall of Mirrors is still one pane; the 2.4 s ultimate spikes are now smaller and clear.",
+  "fix": "Four panes round the target.",
+  "missing": [
+   "four mirrors round the target",
+   "visor with teal glint",
+   "cracked-glass world"
+  ]
+ },
+ "moro": {
+  "appearance": 52,
+  "melee": 42,
+  "skills": 50,
+  "ult": 44,
+  "pose": 44,
+  "overall": 47.5,
+  "was": 47.5,
+  "fault": "Shadow Snare's hands are now near-black hands with fingers, Shade Dart a dark bolt, and the last blast a dark hand; Night Spikes is a dark dome.",
+  "fix": "Spikes, not a dome, for Night Spikes.",
+  "missing": [
+   "lamps going out",
+   "loose hair strands"
+  ]
+ },
+ "nami": {
+  "appearance": 54,
+  "melee": 43,
+  "skills": 50,
+  "ult": 59,
+  "pose": 45,
+  "overall": 51.2,
+  "was": 51.2,
+  "fault": "Sharks now read clearly in Riptide Eel; Mist Veil still shows no mist.",
+  "fix": "A real mist cloud, and her blade arc drawn behind the enemy.",
+  "missing": [
+   "dripping water",
+   "flooded arena floor",
+   "mist cloud"
+  ]
+ },
+ "noct": {
+  "appearance": 50,
+  "melee": 46,
+  "skills": 40,
+  "ult": 39,
+  "pose": 43,
+  "overall": 43.5,
+  "was": 43.5,
+  "fault": "A screen-wide cut line now crosses the 2.4 s ultimate; still no blackout.",
+  "fix": "Black the screen out before the line.",
+  "missing": [
+   "hood with teal rim light",
+   "blackout"
+  ]
+ },
+ "nyra": {
+  "appearance": 49,
+  "melee": 43,
+  "skills": 45,
+  "ult": 39,
+  "pose": 44,
+  "overall": 44.4,
+  "was": 44.4,
+  "fault": "Cut lines now cross the 2.4 s ultimate; no ice staff.",
+  "fix": "Five ice lines in the ultimate.",
+  "missing": [
+   "long braid",
+   "gold shoulder trim",
+   "frozen music staff"
+  ]
+ },
+ "oda": {
+  "appearance": 50,
+  "melee": 37,
+  "skills": 43,
+  "ult": 48,
+  "pose": 46,
+  "overall": 45.2,
+  "was": 45.2,
+  "fault": "Thunder Toll now has a giant bell over him; Resonance is still a plain glow and the ultimate bell crowds the top of the frame.",
+  "fix": "Rings from the bell on Resonance; frame the ultimate bell whole.",
+  "missing": [
+   "striking log"
+  ]
+ },
+ "opal": {
+  "appearance": 54,
+  "melee": 37,
+  "skills": 51,
+  "ult": 57,
+  "pose": 40,
+  "overall": 49.8,
+  "was": 49.8,
+  "fault": "Geode Wall and Crystal Bloom now fill the closer skill frames; melee is a plain punch.",
+  "fix": "Shrink the crystal walls near the camera; crystal shards on each punch.",
+  "missing": [
+   "crystal in hand",
+   "great diamond"
+  ]
+ },
+ "orin": {
+  "appearance": 49,
+  "melee": 44,
+  "skills": 39,
+  "ult": 44,
+  "pose": 41,
+  "overall": 43.5,
+  "was": 43.5,
+  "fault": "Fold now opens a magenta door frame with a black opening and six doors ring the 2.4 s ultimate; Back Door is still a flat bar overhead.",
+  "fix": "Make Back Door an upright door behind the target.",
+  "missing": [
+   "lances from each door",
+   "striped arm wraps on both arms"
+  ]
+ },
+ "pell": {
+  "appearance": 49,
+  "melee": 37,
+  "skills": 43,
+  "ult": 56,
+  "pose": 39,
+  "overall": 45.8,
+  "was": 45.8,
+  "fault": "Puppets are now solid wood on visible strings; the mask still glows white at a distance.",
+  "fix": "A matte mask.",
+  "missing": [
+   "twelve needles"
+  ]
+ },
+ "pyra": {
+  "appearance": 53,
+  "melee": 37,
+  "skills": 47,
+  "ult": 48,
+  "pose": 42,
+  "overall": 46.7,
+  "was": 46.7,
+  "fault": "The phoenix is now whole in the 2.4 s ultimate; no firebirds dive.",
+  "fix": "Give the phoenix wings and a flame trail; add firebirds diving like meteors.",
+  "missing": [
+   "gold chest emblem",
+   "diving firebirds"
+  ]
+ },
+ "rook": {
+  "appearance": 52,
+  "melee": 43,
+  "skills": 46,
+  "ult": 56,
+  "pose": 41,
+  "overall": 48.6,
+  "was": 48.6,
+  "fault": "Copies of him now read clearly in three skills; the ultimate copies are small and the last blast has no giant copy.",
+  "fix": "Show the giant copy in the last blast.",
+  "missing": [
+   "grey headband plate",
+   "open teal jacket"
+  ]
+ },
+ "rue": {
+  "appearance": 48,
+  "melee": 37,
+  "skills": 42,
+  "ult": 53,
+  "pose": 40,
+  "overall": 44.8,
+  "was": 44.8,
+  "fault": "Copies of her now read clearly in Copy, Masquerade and Perfect Copy; the last blast has no giant copy.",
+  "fix": "Show the giant copy in the last blast.",
+  "missing": [
+   "spare masks in hand"
+  ]
+ },
+ "ryo": {
+  "appearance": 50,
+  "melee": 37,
+  "skills": 42,
+  "ult": 43,
+  "pose": 43,
+  "overall": 43.5,
+  "was": 42.5,
+  "fault": "Eclipse is now a black and white orb pair and a taiji disc turns under the ultimate, but at 2.4 s the disc fills half the frame.",
+  "fix": "Tilt or shrink the taiji disc so the fighters show.",
+  "missing": [
+   "black gloves"
+  ]
+ },
+ "sable": {
+  "appearance": 48,
+  "melee": 39,
+  "skills": 39,
+  "ult": 49,
+  "pose": 42,
+  "overall": 43.6,
+  "was": 43.6,
+  "fault": "Still no face scarf.",
+  "fix": "A purple face scarf.",
+  "missing": [
+   "purple face scarf",
+   "kunai shape"
+  ]
+ },
+ "sen": {
+  "appearance": 59,
+  "melee": 48,
+  "skills": 45,
+  "ult": 39,
+  "pose": 48,
+  "overall": 48.0,
+  "was": 48.0,
+  "fault": "Falling Leaf's yellow leaves now fill the lens in the closer skill frame.",
+  "fix": "Smaller leaves near the camera.",
+  "missing": [
+   "sheathed katana at the hip",
+   "falling petals in the ultimate"
+  ]
+ },
+ "slick": {
+  "appearance": 49,
+  "melee": 37,
+  "skills": 41,
+  "ult": 55,
+  "pose": 44,
+  "overall": 45.5,
+  "was": 45.5,
+  "fault": "A slime blob now leads Slide and Engulf, but there is no flat puddle; the body is an ordinary slim man.",
+  "fix": "A dripping slime body; a flat puddle for Slide.",
+  "missing": [
+   "dripping slime body",
+   "puddle form"
+  ]
+ },
+ "sora": {
+  "appearance": 48,
+  "melee": 41,
+  "skills": 40,
+  "ult": 46,
+  "pose": 44,
+  "overall": 43.8,
+  "was": 43.8,
+  "fault": "The kite now flies over her on a string in every skill; the 2.4 s ultimate kites crowd the camera a little.",
+  "fix": "Pull the ultimate kites back a little.",
+  "missing": [
+   "hood",
+   "bombs from the kite"
+  ]
+ },
+ "tarek": {
+  "appearance": 46,
+  "melee": 45,
+  "skills": 39,
+  "ult": 42,
+  "pose": 43,
+  "overall": 42.6,
+  "was": 42.6,
+  "fault": "The sickle on the chain's end is too small to read at sheet size; the ultimate is a plain white orb.",
+  "fix": "A larger sickle blade; a chain shape in the ultimate.",
+  "missing": [
+   "grey bandana",
+   "brown studded vest",
+   "chain in the ultimate"
+  ]
+ },
+ "tarn": {
+  "appearance": 49,
+  "melee": 41,
+  "skills": 43,
+  "ult": 49,
+  "pose": 46,
+  "overall": 45.7,
+  "was": 45.7,
+  "fault": "The 2.4 s ultimate shape is smaller and both fighters show; Thousand Miles still hides him behind the enemy.",
+  "fix": "Show him on each side in Thousand Miles.",
+  "missing": [
+   "road to the horizon",
+   "bandaged fists"
+  ]
+ },
+ "taro": {
+  "appearance": 47,
+  "melee": 38,
+  "skills": 40,
+  "ult": 48,
+  "pose": 45,
+  "overall": 43.5,
+  "was": 43.5,
+  "fault": "Shiko Stomp's boulders fill the bottom of the closer skill frame; still slim, in boots.",
+  "fix": "Shrink the boulders near the camera; a sumo build.",
+  "missing": [
+   "very heavy sumo build",
+   "bare feet"
+  ]
+ },
+ "tessa": {
+  "appearance": 46,
+  "melee": 43,
+  "skills": 42,
+  "ult": 43,
+  "pose": 39,
+  "overall": 43.0,
+  "was": 43.0,
+  "fault": "Clock-hand lines now sweep the 2.4 s ultimate; Second Hand is still a disc, not a hand; no goggles or white shirt.",
+  "fix": "A long clock hand sweeping down; goggles and a white shirt.",
+  "missing": [
+   "goggles on the head",
+   "white shirt",
+   "pocket watch",
+   "many clock faces",
+   "clock hands"
+  ]
+ },
+ "thorne": {
+  "appearance": 51,
+  "melee": 45,
+  "skills": 44,
+  "ult": 55,
+  "pose": 42,
+  "overall": 47.9,
+  "was": 47.9,
+  "fault": "The vertebrae whip now reads from hand to target; no bone claws.",
+  "fix": "Bone claws on one hand.",
+  "missing": [
+   "bone claws",
+   "rib cage closing"
+  ]
+ },
+ "tor": {
+  "appearance": 53,
+  "melee": 41,
+  "skills": 46,
+  "ult": 51,
+  "pose": 47,
+  "overall": 48.1,
+  "was": 48.1,
+  "fault": "Bulwark Slam is no longer a white wash; a giant shield still covers the top of the 2.4 s ultimate.",
+  "fix": "Keep the ultimate shield off the lens.",
+  "missing": [
+   "shield with a blue shine",
+   "repeating walls of shields"
+  ]
+ },
+ "ume": {
+  "appearance": 47,
+  "melee": 39,
+  "skills": 44,
+  "ult": 48,
+  "pose": 40,
+  "overall": 44.4,
+  "was": 44.4,
+  "fault": "The vine is a spike; flowers are glowing balls.",
+  "fix": "A curling vine and real opening petals.",
+  "missing": [
+   "purple flowers",
+   "curling vines",
+   "giant snapping flower",
+   "side locks"
+  ]
+ },
+ "vega": {
+  "appearance": 54,
+  "melee": 38,
+  "skills": 47,
+  "ult": 56,
+  "pose": 44,
+  "overall": 48.9,
+  "was": 48.9,
+  "fault": "Black holes read, and the last-blast hole is smaller so the arena shows.",
+  "fix": "Shrink the ultimate black hole a little so the arena shows.",
+  "missing": []
+ },
+ "vesna": {
+  "appearance": 53,
+  "melee": 46,
+  "skills": 43,
+  "ult": 48,
+  "pose": 44,
+  "overall": 47.0,
+  "was": 47.0,
+  "fault": "A winged bat now leads Crimson Step; Blood Moon Scythe still lacks wide sweeps; no bats or red moon at 2.4 s.",
+  "fix": "Two wide red crescent sweeps; bats crossing a red moon.",
+  "missing": [
+   "wide scythe sweeps",
+   "bats",
+   "blood streams to her"
+  ]
+ },
+ "vesper": {
+  "appearance": 55,
+  "melee": 44,
+  "skills": 41,
+  "ult": 39,
+  "pose": 45,
+  "overall": 45.0,
+  "was": 45.0,
+  "fault": "The six copies in the ultimate are tiny at sheet size; cut lines read.",
+  "fix": "Make the copies larger at the cuts.",
+  "missing": [
+   "clear copies of her in the ultimate",
+   "lamps lit at each cut"
+  ]
+ },
+ "vex": {
+  "appearance": 49,
+  "melee": 38,
+  "skills": 41,
+  "ult": 52,
+  "pose": 42,
+  "overall": 44.9,
+  "was": 44.9,
+  "fault": "Iron Storm now shows a magnet ring with scrap; Attract still shows no blue pulse.",
+  "fix": "Red push and blue pull colours; rings of flying scrap round him.",
+  "missing": [
+   "glowing red fist (the gauntlets still read as grey boxes)",
+   "blue pull pulse"
+  ]
+ },
+ "yara": {
+  "appearance": 51,
+  "melee": 34,
+  "skills": 38,
+  "ult": 45,
+  "pose": 39,
+  "overall": 42.1,
+  "was": 41.6,
+  "fault": "She now draws the bow side-on, and the ultimate is a sideways beam, but the beam washes the target white and the giant arrow does not read; Arrow Rain is seen from behind.",
+  "fix": "Thin the ultimate beam so the giant arrow shows; frame Arrow Rain from the side.",
+  "missing": [
+   "giant arrow readable on the beam"
+  ]
+ },
+ "zara": {
+  "appearance": 56,
+  "melee": 37,
+  "skills": 41,
+  "ult": 44,
+  "pose": 40,
+  "overall": 44.7,
+  "was": 44.7,
+  "fault": "Giant cards now slam down in the ultimate; no card tower.",
+  "fix": "A card tower.",
+  "missing": [
+   "card tower",
+   "gold edges on the cards"
+  ]
+ }
+}

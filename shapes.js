@@ -104,6 +104,8 @@ function serpent(c) {
   g.userData.tick = (t) => { beads.forEach((b, i) => { b.position.x = Math.sin(t * 8 - i * 0.7) * 0.2 * Math.min(1, i / 3); b.position.y = Math.cos(t * 6 - i * 0.6) * 0.12 * Math.min(1, i / 3); }); jaw.rotation.x = Math.max(0, Math.sin(t * 6)) ** 3 * 0.5; head.rotation.y = Math.sin(t * 4) * 0.15; };
   return g;
 }
+// a sickle: a wooden grip and a hooked steel blade, pointing +Z (Tarek's, on the end of his chain)
+function sickle(c, x = 0, y = 0, z = 0) { const g = G(M(cyl(0.025, 0.22, 6), solid(0x6a4a2c), 0, 0, 0.05, H), M(new THREE.TorusGeometry(0.17, 0.028, 4, 14, Math.PI * 1.1), solid(STEEL, c[0], 0.6), 0, 0.12, 0.2, H, 0, 0.2)); g.position.set(x, y, z); return g; }
 const spinZ = (g, s) => { g.userData.tick = (t) => { g.rotation.z = t * s; }; return g; };
 const spinY = (g, s) => { g.userData.tick = (t) => { g.children.forEach((k) => { k.rotation.y = t * s; }); }; return g; };
 
@@ -138,11 +140,33 @@ const B = {
   coin: () => spinY(G(G(M(cyl(0.16, 0.03, 12), solid(0xe8b830, 0xe8b830, 0.6), 0, 0, 0, 0, 0, H))), 16),
   fist: (c) => G(M(box(0.5, 0.46, 0.5), solid(c[2], c[0], 0.45), 0, 0, 0.2), M(box(0.52, 0.12, 0.2), solid(c[0], c[0], 0.6), 0, 0.12, 0.42), M(cyl(0.2, 0.6, 8), solid(c[2], c[0], 0.3), 0, 0, -0.3, H), M(sph(0.55), halo(c[0], 0.18), 0, 0, 0.2)),
   palm: (c) => G(M(box(0.5, 0.56, 0.12), halo(c[0], 0.75), 0, 0, 0), ...[-0.18, -0.06, 0.06, 0.18].map((x) => M(box(0.09, 0.34, 0.1), halo(c[0], 0.75), x, 0.42, 0)), M(box(0.1, 0.24, 0.1), halo(c[0], 0.75), 0.32, 0.05, 0, 0, 0, -0.6)),
-  chain: (c) => G(...[0, 1, 2, 3].map((k) => M(new THREE.TorusGeometry(0.1, 0.03, 4, 8), solid(STEEL, c[0], 0.5), 0, 0, -k * 0.2, 0, k % 2 ? H : 0, 0)), M(cone(0.1, 0.3, 4), solid(STEEL, c[0], 0.8), 0, 0, 0.22, H)),
+  chain: (c) => G(...[0, 1, 2, 3].map((k) => M(new THREE.TorusGeometry(0.1, 0.03, 4, 8), solid(STEEL, c[0], 0.5), 0, 0, -k * 0.2, 0, k % 2 ? H : 0, 0)), sickle(c, 0, 0, 0.18)),
   ribbon: (c) => { const g = G(...[0, 1, 2, 3, 4].map((k) => M(box(0.02, 0.16, 0.3), lit(c[0], 1.1), 0, 0, -k * 0.28))); g.userData.tick = (t) => g.children.forEach((m, k) => { m.position.x = Math.sin(t * 12 - k * 0.9) * 0.14; m.rotation.z = Math.cos(t * 12 - k * 0.9) * 0.8; }); return g; },
   ink: () => G(M(sph(0.3), new THREE.MeshBasicMaterial({ color: 0x0c0c12 })), M(sph(0.18), new THREE.MeshBasicMaterial({ color: 0x0c0c12 }), 0.22, 0.12, -0.2), M(sph(0.14), new THREE.MeshBasicMaterial({ color: 0x0c0c12 }), -0.2, -0.1, -0.34)),
   eye: (c) => G(M(sph(0.32, 14, 10), lit(0xffffff, 1.0)), M(sph(0.17), lit(c[0], 1.5), 0, 0, 0.22), M(sph(0.08), new THREE.MeshBasicMaterial({ color: 0x000000 }), 0, 0, 0.34), M(sph(0.5), halo(c[0], 0.2))),
   clock: (c) => { const g = G(M(cyl(0.42, 0.05, 20), solid(0xf4ecd8, c[0], 0.4), 0, 0, 0, H), M(new THREE.TorusGeometry(0.42, 0.04, 4, 20), solid(0xc8962a, c[0], 0.5)), M(box(0.03, 0.3, 0.02), solid(DARKC), 0, 0.14, 0.04), M(box(0.02, 0.2, 0.02), solid(DARKC), 0.08, 0.04, 0.04, 0, 0, -1.1)); g.userData.tick = (t) => { g.children[2].rotation.z = -t * 12; }; return g; },
+  // Dune's sand: a hand of sand that closes, a spike, a rolling mound; Ryo's taiji disc
+  sandhand: (c) => {
+    const sand = solid(0xd9b877, c[0], 0.15), dark = solid(0xb08a50, c[0], 0.1), g = new THREE.Group(), palm = joint(g, 0, 0, 0);
+    palm.add(ell(0.26, 0.3, 0.1, sand, 0, 0, 0), ell(0.16, 0.22, 0.12, dark, 0, -0.34, 0));
+    const fingers = [-0.18, -0.06, 0.06, 0.18].map((x, i) => { const f = joint(palm, x, 0.28, 0); f.add(ell(0.05, 0.16 + (i === 1 || i === 2 ? 0.03 : 0), 0.05, sand, 0, 0.14, 0)); const tip = joint(f, 0, 0.3, 0); tip.add(ell(0.045, 0.1, 0.045, sand, 0, 0.08, 0)); return [f, tip]; });
+    const thumb = joint(palm, 0.27, 0.02, 0.02); thumb.add(ell(0.06, 0.14, 0.06, sand, 0.05, 0.1, 0, 0)); thumb.rotation.z = -0.7;
+    inked(g);
+    g.userData.tick = (t) => { const k = Math.min(1, t * 1.6); fingers.forEach(([f, tip]) => { f.rotation.x = k * 0.9; tip.rotation.x = k * 0.9; }); thumb.rotation.y = -k * 0.8; };
+    return g;
+  },
+  sandspike: (c) => { const sand = solid(0xd9b877, c[0], 0.15), g = G(M(cone(0.16, 1.0, 7), sand, 0, 0, 0, H), M(cone(0.24, 0.3, 7), solid(0xb08a50), 0, 0, -0.45, H)); for (let k = 0; k < 3; k++) g.add(M(new THREE.TorusGeometry(0.13 - k * 0.03, 0.02, 4, 10), solid(0xb08a50), 0, 0, -0.2 + k * 0.2)); return inked(g); },
+  dune: (c) => { const sand = solid(0xd9b877, c[0], 0.12), dome = M(new THREE.SphereGeometry(0.5, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), sand); dome.scale.set(1.5, 0.55, 0.8); const g = G(dome); for (let k = 0; k < 4; k++) { const r = M(new THREE.TorusGeometry(0.55 - k * 0.1, 0.015, 3, 20, Math.PI), solid(0xb08a50), 0, 0.02 + k * 0.06, 0, -H); r.scale.set(1.45, 0.8, 1); g.add(r); } g.userData.tick = (t) => { dome.scale.y = 0.55 + Math.sin(t * 9) * 0.05; }; return g; },
+  taiji: () => {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 256; const x = cv.getContext('2d'), R = 120, C = 128;
+    x.fillStyle = '#f4f2ec'; x.beginPath(); x.arc(C, C, R, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#0e0c12'; x.beginPath(); x.arc(C, C, R, -Math.PI / 2, Math.PI / 2); x.arc(C, C + R / 2, R / 2, Math.PI / 2, -Math.PI / 2, true); x.arc(C, C - R / 2, R / 2, Math.PI / 2, -Math.PI / 2); x.fill();
+    x.fillStyle = '#f4f2ec'; x.beginPath(); x.arc(C, C + R / 2, R / 7, 0, 7); x.fill(); x.fillStyle = '#0e0c12'; x.beginPath(); x.arc(C, C - R / 2, R / 7, 0, 7); x.fill();
+    x.strokeStyle = '#0e0c12'; x.lineWidth = 6; x.beginPath(); x.arc(C, C, R, 0, 7); x.stroke();
+    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+    const g = G(M(new THREE.CircleGeometry(0.5, 48), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide })));
+    g.userData.tick = (t) => { g.children[0].rotation.z = t * 2; }; return g;
+  },
   door: (c) => {                                            // Orin's rift door: a glowing frame round a black opening
     const frame = lit(c[0], 1.15), g = G(M(box(0.09, 1.5, 0.09), frame, -0.38, 0, 0), M(box(0.09, 1.5, 0.09), frame, 0.38, 0, 0), M(box(0.86, 0.09, 0.09), frame, 0, 0.75, 0), M(box(0.86, 0.06, 0.09), frame, 0, -0.75, 0), M(new THREE.PlaneGeometry(0.68, 1.42), new THREE.MeshBasicMaterial({ color: 0x0a0414, side: THREE.DoubleSide }), 0, 0, 0), M(new THREE.PlaneGeometry(0.9, 1.62), halo(c[0], 0.25), 0, 0, -0.03));
     g.userData.tick = (t) => { g.children[5].material.opacity = 0.18 + 0.1 * Math.sin(t * 8); }; return g;
@@ -207,5 +231,6 @@ const B = {
 };
 export const SHAPES = Object.keys(B);
 export function make(shape, col) { const g = (B[shape] || B.orb)(col); g.userData.shape = B[shape] ? shape : 'orb'; return g; }
+export { sickle };
 export const CREATURES = new Set(['bird', 'bat', 'butterfly', 'wolf', 'tiger', 'bear', 'shark', 'fish', 'serpent', 'tortoise', 'bee', 'puppet', 'slime', 'spider', 'drone']);
 export const GROUND = new Set(['wolf', 'tiger', 'bear', 'tortoise', 'slime', 'spider', 'wheel', 'puppet']);      // these run along the floor

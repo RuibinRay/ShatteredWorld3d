@@ -37,6 +37,9 @@ export const POSES = {
   charge: { hy: -0.16, bend: 12, aL: [14, 34, 70], aR: [14, 34, 70], lL: [0, 40, 26], lR: [0, 40, 26] },
   brace:  { hy: -0.1, twist: 40, bend: 8, aL: [70, -10, 120], aR: [10, 20, 60], lL: [26, 30, 8], lR: [-26, 26, 8] },
   win:    { head: 10, aR: [176, 10, 8], aL: [10, 20, 30], lL: [4, 6, 8], lR: [-4, 6, 8] },
+  // a bow drawn: side-on, the bow arm straight at the target, the string hand pulled back to the cheek (Yara)
+  bowdraw: { hy: -0.04, twist: 62, bend: 2, head: -52, aL: [90, -4, 4], aR: [86, 26, 152], lL: [22, 16, 12], lR: [-18, 20, 12] },
+  bowup:   { hy: -0.02, twist: 50, bend: -10, head: 30, aL: [158, -4, 4], aR: [150, 22, 150], lL: [14, 12, 10], lR: [-12, 14, 10] },
   // attacks: wind-up (w) then strike (s); the game blends w -> s up to the hit frame and holds s after
   a1w: { twist: 56, bend: 8, aR: [-30, 30, 110], aL: [60, 14, 100], lL: [26, 30, 8], lR: [-22, 24, 8] },
   a1s: { twist: -58, bend: 14, hy: -0.1, aR: [92, 0, 4], aL: [20, 20, 110], lL: [-16, 22, 8], lR: [36, 34, 8] },
@@ -330,7 +333,7 @@ export const STANCES = {
   spear: { hy: -0.1, twist: 42, bend: 8, head: -34, aR: [-6, 16, 30], aL: [58, -22, 40], lL: [32, 34, 10], lR: [-28, 30, 12] },                // point at the enemy
   staff: { hy: 0, twist: 14, head: -10, aR: [34, 20, 64], aL: [6, 10, 20], lL: [8, 8, 8], lR: [-8, 8, 10] },                                   // the staff upright beside them
   twin: { hy: -0.12, twist: 26, bend: 8, head: -20, aL: [46, 8, 62], aR: [26, 14, 88], lL: [26, 34, 12], lR: [-22, 30, 12] },                  // both blades up, one ahead of the other
-  gun: { hy: -0.02, twist: 48, bend: -2, head: -42, aR: [20, 8, 90], aL: [6, 14, 30], lL: [16, 12, 8], lR: [-14, 12, 12] },                    // side on, muzzle up
+  gun: { hy: -0.02, twist: 48, bend: -2, head: -42, aR: [74, 6, 14], aL: [6, 14, 30], lL: [16, 12, 8], lR: [-14, 12, 12] },                    // side on, the revolver held out at them (it was at his chest)
   thrower: { hy: -0.04, twist: 30, head: -24, aR: [24, 20, 110], aL: [44, 8, 60], lL: [18, 20, 8], lR: [-16, 18, 10] },                        // the throwing hand cocked by the ear
 };
 // the stance a hero stands in: the one their data names, made particular by how they fight
