@@ -204,7 +204,7 @@ const g = {
     const scale = Math.max(0.35, 0.93 ** def.comboTaken), dealt = dmg * scale * (att.buff && !o.skill ? att.buff.dmg : 1);
     def.comboTaken++; def.hp -= dealt; att.combo++; att.comboT = 1.6; if (!o.noflash) def.flashT = o.heavy ? 0.07 : 0.045;
     att.en = Math.min(att.enMax, att.en + dealt * 0.45); def.en = Math.min(def.enMax, def.en + dealt * 0.2);
-    fx.hitSpark(at, att.hero.fx, !!o.heavy && !o.small); this.wreck(at, o.heavy ? 3 : 1.8, o.heavy ? 42 : 20);      // a blow knocks what stands behind them this.text(def, String(Math.max(1, Math.round(dealt))), o.heavy ? '#ffb040' : '#ffe9a8', !!o.heavy);
+    fx.hitSpark(at, att.hero.fx, !!o.heavy && !o.small); this.wreck(at, o.heavy ? 3 : 1.8, o.heavy ? 42 : 20); this.text(def, String(Math.max(1, Math.round(dealt))), o.heavy ? '#ffb040' : '#ffe9a8', !!o.heavy);      // a blow knocks what stands behind them
     this.freeze = Math.max(this.freeze, o.soft ? 0 : o.heavy ? 0.09 : 0.045);
     const armored = def.armor > 0 || (def.buff && def.buff.armor);
     if (!armored) {
@@ -277,6 +277,12 @@ const g = {
     const m = make(shape, col), dir = f.dirTo(t.pos), from = f.center().addScaledVector(dir, 0.4), far = 4.5; m.scale.setScalar(1.7); scene.add(m);
     this.each(0.24, (time, dt, k) => { m.position.copy(from).addScaledVector(dir, k * far); m.position.y += Math.sin(k * Math.PI) * 0.5; m.lookAt(m.position.clone().add(dir)); if (m.userData.tick) m.userData.tick(time * 2); fx.trail(m.position, col, 1.0, 0.3); fx.trail(m.position.clone().addScaledVector(dir, -0.5), col, 0.7, 0.3); }, () => { scene.remove(m); fx.burst(m.position, col, 16, 7, [0.9, 0.05], 0.35); });
     fx.ring(t.center(), 0.3, 3.2, 0.3, col[0], dir, 0.1);
+  },
+  // a copy of a hero in a pose, tinted in a colour: Rook's and Rue's clones, Vesper's afterimages. Its own materials, so it can fade
+  clone(hero, pose = 'dash', col) {
+    const f = makeFigure(hero), tint = new THREE.Color(col ? col[0] : hero.color); f.snap(pose);
+    f.root.traverse((o) => { if (!o.isMesh || !o.material) return; o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 1; if (o.material.emissive) { o.material.emissive = tint.clone(); o.material.emissiveIntensity = 0.3; } o.castShadow = false; });      // solid, with its outline: a see-through copy read as a ghost
+    f.root.userData.shape = 'clone'; f.root.userData.fig = f; return f.root;
   },
   camDir(p) { return camera.position.clone().sub(p).normalize(); }, camPos() { return camera.position.clone(); },
   ko(def, att) {
@@ -666,6 +672,7 @@ window.__sw = {
   async still(id, slot, at = 0.6, name, close = false) { startMatch(id, id === 'brakk' ? 'kael' : 'brakk', { dummy: true }); this.advance(0.3); const A = g.P[0]; A.en = 300; A.pos.set(-3.5, 0, 0); g.P[1].pos.set(3.5, 0, 0); this.advance(0.1); if (slot === 'j') { for (let k = 0; k < 4; k++) { this.tap('KeyJ'); this.advance(0.16); } } else A.trySkill(slot); this.advance(at); if (close) { const f = V(Math.sin(A.yaw), 0, Math.cos(A.yaw)); camera.fov = 40; camera.updateProjectionMatrix(); camera.position.copy(A.pos).addScaledVector(f, 3.0).add(V(f.z * 2.6, 1.5, -f.x * 2.6)); camera.lookAt(A.pos.clone().setY(A.pos.y + 1.0)); draw(); } return this.save(name || id + '_' + slot); },
   // one hero's review set: look, melee, four skills and the ultimate, saved as r_<id>_0 .. r_<id>_7
   async review(id) {
+    { const cv = renderer.domElement; if (Math.abs(cv.width / cv.height - 16 / 9) > 0.03) throw new Error('review stills need a 16:9 page (resize the pane to 1280x720 first), got ' + cv.width + 'x' + cv.height); }      // round 13's first sheets were shot in a portrait pane and squashed
     const T = { shot: 0.3, rush: 0.22, rise: 0.42, strike: 0.8, pillar: 0.55, wave: 0.5, beam: 0.42, area: 0.3, field: 1.2, summon: 0.6, hold: 0.6, pull: 0.3, blink: 0.3, counter: 0.4, buff: 0.4 }, k = HEROES[id].skills, out = [];
     await this.lineup([id], 'r_' + id + '_0'); camera.fov = 50; camera.updateProjectionMatrix();
     startMatch(id, id === 'brakk' ? 'kael' : 'brakk', { dummy: true }); this.advance(0.3); g.P[0].pos.set(-1.6, 0, 0); g.P[1].pos.set(1.6, 0, 0); this.advance(0.1); for (let i = 0; i < 3; i++) { this.tap('KeyJ'); this.advance(0.17); } this.tap('KeyJ'); this.advance(0.12); await this.save('r_' + id + '_1');

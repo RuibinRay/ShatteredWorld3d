@@ -130,6 +130,8 @@ export class FX {
   add(life, update, done) { const o = { t: 0, life, update, done }; this.live.push(o); return o; }
   update(dt) {
     this.clock = (this.clock || 0) + dt;
+    LASTEYE = this.camera.position;
+    for (const m of RIBBONS) { let r = m; while (r.parent) r = r.parent; if (r.isScene) { m.userData.seen = true; m.userData.fit(this.camera.position); } else if (m.userData.seen || m.userData.age > 3) RIBBONS.delete(m); else m.userData.age = (m.userData.age || 0) + 1; }      // strips fitted before the frame is drawn; one whose group has left the scene is dropped (a strip inside a removed group still has a parent)
     for (const p of [this.glow, this.sparks, this.smoke]) p.update(dt, this.camera);
     for (const o of [...this.live]) {
       o.t += dt;
@@ -181,23 +183,22 @@ export class FX {
     m.rotation.x = -Math.PI / 2; m.position.copy(at).y += 0.02; this.scene.add(m);
     this.add(life, (f) => { m.material.opacity = f < 0.8 ? alpha : alpha * (1 - f) / 0.2; }, () => this.scene.remove(m));
   }
-  bolt(a, b, color = 0xbfe6ff, life = 0.35, width = 0.35, branches = 3) {      // lightning from a to b
-    const pts = jag(a, b, 7, a.distanceTo(b) * 0.12);
-    const group = new THREE.Group();
-    const mk = (P, w) => { const m = ribbon(P, w, color); group.add(m); };
-    mk(pts, width); mk(pts, width * 3.5);                              // a hot core and a wide faint glow
-    group.children[1].material.opacity = 0.25;
+  // lightning from a to b. Readable at a distance: a core in the bolt's own colour (a white core blooms into a smear),
+  // a dark edge under it so it shows against a pale sky or floor, a soft glow, and a flicker that never drops below 60%
+  bolt(a, b, color = 0xbfe6ff, life = 0.35, width = 0.35, branches = 3) {
+    const pts = jag(a, b, 7, a.distanceTo(b) * 0.12), group = new THREE.Group(), core = new THREE.Color(color).lerp(new THREE.Color(0xffffff), 0.3);
+    const parts = [];
+    const mk = (P, w, kind) => { const m = ribbon(P, w, color); if (kind === 'dark') { m.material.blending = THREE.NormalBlending; m.material.color.set(0x0a0812); m.renderOrder = 2; } else if (kind === 'core') { m.material.color.copy(core); m.renderOrder = 4; } else { m.material.color.set(color); m.renderOrder = 3; } group.add(m); parts.push([m, kind === 'dark' ? 0.5 : kind === 'core' ? 0.95 : 0.2]); };
+    mk(pts, width * 1.8, 'dark'); mk(pts, width * 2.4, 'glow'); mk(pts, width, 'core');
     for (let k = 0; k < branches; k++) {
       const i = 2 + Math.floor(Math.random() * (pts.length - 4));
-      const s = pts[i], dir = b.clone().sub(a).normalize().add(sphere(0.8)).normalize();
-      mk(jag(s, s.clone().addScaledVector(dir, a.distanceTo(b) * 0.2), 4, 1.2), width * 0.5);
+      const s = pts[i], dir = b.clone().sub(a).normalize().add(sphere(0.8)).normalize(), P = jag(s, s.clone().addScaledVector(dir, a.distanceTo(b) * 0.2), 4, 1.2);
+      mk(P, width * 0.9, 'dark'); mk(P, width * 0.5, 'core');
     }
     this.scene.add(group);
-    this.add(life, (f) => { const on = f < 0.15 || (f > 0.3 && f < 0.45) || (f > 0.6 && f < 0.7) ? 1 : 0.25; for (const m of group.children) m.material.opacity = (m === group.children[1] ? 0.25 : 1) * on * (1 - f); },
+    this.add(life, (f) => { const on = f < 0.15 || (f > 0.3 && f < 0.45) || (f > 0.6 && f < 0.7) ? 1 : 0.6, k = on * Math.sqrt(1 - f); for (const [m, o] of parts) m.material.opacity = o * k; },
       () => { this.scene.remove(group); group.traverse((o) => o.geometry && o.geometry.dispose()); });
   }
-
-  // ── whole spells ──
   explosion(at, size = 1) {
     this.flash(at.clone().setY(at.y + 2.5), 0xffb060, 220 * size, 0.45, 40 * size);            // physical units: hundreds, not thousands
     this.ring(at.clone().setY(at.y + 0.2), 0.5, 14 * size, 0.7, 0xffd8a0);
@@ -311,24 +312,32 @@ function jag(a, b, depth, amp) {                                         // midp
   }
   return pts;
 }
-function ribbon(P, w, color) {                                           // a flat strip through points, turned to face the camera each frame
+// A flat strip through points, turned to face the camera. Its shape is fitted in FX.update, every step, before anything is
+// drawn: fitted only in onBeforeRender (as it was), three uploads the new shape a frame late, so a strip is invisible on its
+// first frame, and a still drawn one frame after a skill showed no lightning, no cut line and no rope at all
+const RIBBONS = new Set();
+function ribbon(P, w, color) {
   const n = P.length, pos = new Float32Array(n * 6), idx = [];
   for (let i = 0; i < n - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(idx);
   const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
-  m.material.color.multiplyScalar(2.5);
+  m.material.color.multiplyScalar(1.6);
   m.frustumCulled = false;
-  m.onBeforeRender = (r, s, cam) => {
-    const eye = cam.position;
+  const t = new THREE.Vector3(), sd = new THREE.Vector3(), e = new THREE.Vector3();
+  m.userData.fit = (eye) => {
     for (let i = 0; i < n; i++) {
-      const t = P[Math.min(i + 1, n - 1)].clone().sub(P[Math.max(i - 1, 0)]).normalize();
-      const side = t.clone().cross(eye.clone().sub(P[i]).normalize()).normalize().multiplyScalar(w / 2);
-      pos.set([P[i].x + side.x, P[i].y + side.y, P[i].z + side.z, P[i].x - side.x, P[i].y - side.y, P[i].z - side.z], i * 6);
+      t.copy(P[Math.min(i + 1, n - 1)]).sub(P[Math.max(i - 1, 0)]).normalize();
+      sd.copy(t).cross(e.copy(eye).sub(P[i]).normalize()).normalize().multiplyScalar(w / 2);
+      pos.set([P[i].x + sd.x, P[i].y + sd.y, P[i].z + sd.z, P[i].x - sd.x, P[i].y - sd.y, P[i].z - sd.z], i * 6);
     }
     g.attributes.position.needsUpdate = true;
   };
+  m.onBeforeRender = (r, s, cam) => m.userData.fit(cam.position);
+  if (LASTEYE) m.userData.fit(LASTEYE);
+  RIBBONS.add(m);
   return m;
 }
+let LASTEYE = null;
 
 // ───────── additions for Shattered Worlds 3D: effects in a hero's own three colours ─────────
 export const rgb = (hex) => { const c = new THREE.Color(hex); return [c.r, c.g, c.b]; };
