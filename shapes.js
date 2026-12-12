@@ -9,7 +9,7 @@ const solid = (c, e = 0x000000, ei = 0.5) => new THREE.MeshStandardMaterial({ co
 const M = (geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = !mat.transparent; return m; };
 const G = (...kids) => { const g = new THREE.Group(); kids.forEach((k) => g.add(k)); return g; };
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d), sph = (r, a = 10, b = 8) => new THREE.SphereGeometry(r, a, b), cone = (r, h, n = 6) => new THREE.ConeGeometry(r, h, n), cyl = (r, h, n = 8, r2 = r) => new THREE.CylinderGeometry(r2, r, h, n);
-const H = Math.PI / 2, STEEL = 0xd8dee8, DARKC = 0x22232b;
+const ZZ = new THREE.Vector3(0, 0, 1), H = Math.PI / 2, STEEL = 0xd8dee8, DARKC = 0x22232b;
 const glowBall = (c, r) => G(M(sph(r * 0.5), lit(0xffffff, 1.2)), M(sph(r, 12, 10), halo(c[0], 0.5)));
 function quad(c, big, cat) {                                   // a four-legged beast: wolf, tiger, bear
   const s = big ? 1.35 : 1, body = solid(c[2], c[0], 0.35), g = G(M(box(0.34 * s, 0.34 * s, 0.9), body, 0, 0, 0), M(box(0.3 * s, 0.3 * s, 0.34), body, 0, 0.12, 0.6));
@@ -86,14 +86,24 @@ const B = {
   sun: (c) => spinZ(G(M(sph(0.3), lit(0xffffff, 1.3)), M(sph(0.45), halo(c[0], 0.5)), ...[0, 1, 2, 3, 4, 5, 6, 7].map((k) => M(cone(0.06, 0.3, 4), lit(c[0]), Math.cos(k * 0.785) * 0.55, Math.sin(k * 0.785) * 0.55, 0, 0, 0, k * 0.785 - H))), 2),
   star: (c) => spinZ(G(M(new THREE.OctahedronGeometry(0.3), lit(c[0], 1.6)), M(sph(0.5), halo(c[0], 0.25))), 6),
   lantern: (c) => G(M(box(0.3, 0.4, 0.3), lit(c[0], 1.3)), M(box(0.38, 0.06, 0.38), solid(DARKC), 0, 0.23, 0), M(box(0.38, 0.06, 0.38), solid(DARKC), 0, -0.23, 0), M(sph(0.5), halo(c[0], 0.2))),
-  kite: (c) => G(M(new THREE.CircleGeometry(0.45, 4), lit(c[0], 1.0)), M(box(0.02, 0.9, 0.02), solid(0x6a4a2c)), M(box(0.02, 0.02, 0.9), lit(c[2]), 0, -0.4, -0.45)),
+  kite: (c) => { const face = lit(c[0], 1.0); face.side = THREE.DoubleSide; const g = G(M(new THREE.CircleGeometry(0.45, 4), face), M(box(0.03, 0.9, 0.03), solid(0x6a4a2c)), M(box(0.9 * 0.7, 0.03, 0.03), solid(0x6a4a2c)), ...[0, 1, 2, 3].map((k) => M(box(0.05, 0.14, 0.02), lit(c[2]), Math.sin(k) * 0.05, -0.5 - k * 0.16, 0, 0, 0, k * 0.4))); return g; },
   drone: (c) => { const g = G(M(box(0.4, 0.16, 0.5), solid(0x70757f, c[0], 0.4)), M(cyl(0.22, 0.02, 10), halo(c[0], 0.5), 0.3, 0.12, 0), M(cyl(0.22, 0.02, 10), halo(c[0], 0.5), -0.3, 0.12, 0), M(sph(0.07), lit(c[0], 2.2), 0, 0, 0.27)); return g; },
   gear: (c) => spinZ(G(M(new THREE.TorusGeometry(0.34, 0.1, 4, 8), solid(0x8a909c, c[0], 0.5)), M(cyl(0.12, 0.1, 8), solid(DARKC), 0, 0, 0, H)), 10),
   shield: (c) => G(M(cyl(0.5, 0.06, 10), solid(0x8a909c, c[0], 0.5), 0, 0, 0, H), M(sph(0.14), solid(c[0], c[0], 0.9), 0, 0, 0.06)),
   hammer: (c) => spinZ(G(M(cyl(0.04, 0.9, 6), solid(0x6a4a2c)), M(box(0.5, 0.3, 0.3), solid(0x6a6e78, c[0], 0.5), 0, 0.45, 0)), 10),
   wave: (c) => G(M(new THREE.RingGeometry(0.5, 0.62, 20, 1, 0.3, 2.5), halo(c[0], 0.8), 0, -0.3, 0)),
   tornado: (c) => { const g = G(...[0, 1, 2, 3, 4].map((k) => M(new THREE.CylinderGeometry(0.2 + k * 0.14, 0.12 + k * 0.14, 0.34, 10, 1, true), halo(c[0], 0.4), 0, k * 0.34, 0))); g.userData.tick = (t) => g.children.forEach((m, k) => { m.rotation.y = t * (10 - k); m.position.x = Math.sin(t * 6 + k) * 0.06 * k; }); return g; },
-  bolt: (c) => G(M(box(0.07, 0.07, 0.4), lit(c[0], 1.8), 0.06, 0, 0.3, 0, 0.4, 0), M(box(0.07, 0.07, 0.4), lit(c[0], 1.8), -0.05, 0.04, 0, 0, -0.5, 0), M(box(0.07, 0.07, 0.4), lit(c[0], 1.8), 0.05, -0.03, -0.3, 0, 0.4, 0), M(sph(0.3), halo(c[0], 0.3))),
+  bolt: (c) => {                                             // a jagged bolt about 1.8 m long that re-forks every frame
+    const segs = [0, 1, 2, 3, 4, 5].map(() => M(box(0.08, 0.08, 1), lit(0xffffff, 1.4))), glow = [0, 1, 2, 3, 4, 5].map(() => M(box(0.22, 0.22, 1), halo(c[0], 0.55)));
+    const g = G(...segs, ...glow, M(sph(0.16), halo(c[0], 0.3))), a = new THREE.Vector3(), b = new THREE.Vector3();
+    const form = () => { let x = 0, y = 0; for (let i = 0; i < 6; i++) { a.set(x, y, -0.9 + i * 0.3); x = i === 5 ? 0 : (Math.random() - 0.5) * 0.55; y = i === 5 ? 0 : (Math.random() - 0.5) * 0.55; b.set(x, y, -0.6 + i * 0.3); for (const m of [segs[i], glow[i]]) { m.position.copy(a).lerp(b, 0.5); m.scale.z = a.distanceTo(b); m.quaternion.setFromUnitVectors(ZZ, b.clone().sub(a).normalize()); } } };
+    g.userData.tick = form; form(); return g;
+  },
+  blackhole: (c) => {                                        // a black core, a rim of light round its edge, a disc of light spinning round it
+    const core = M(sph(0.42, 20, 14), new THREE.MeshBasicMaterial({ color: 0x030106 })), rim = M(sph(0.52, 20, 14), halo(c[0], 0.85)); rim.material.side = THREE.BackSide; rim.material.color.multiplyScalar(1.4);
+    const disc = G(M(new THREE.RingGeometry(0.58, 1.05, 40), halo(c[0], 0.6)), M(new THREE.RingGeometry(0.5, 0.56, 40), halo(0xffffff, 0.8))); disc.rotation.x = -1.2;
+    const g = G(rim, core, disc); core.renderOrder = 2; g.userData.tick = (t) => { disc.rotation.z = t * 3; }; return g;
+  },
   beam: (c) => G(M(cyl(0.08, 1.2, 8), lit(0xffffff, 1.2), 0, 0, 0, H), M(cyl(0.2, 1.3, 8), halo(c[0], 0.4), 0, 0, 0, H)),
   flame: (c) => G(M(cone(0.22, 0.7, 7), halo(c[0], 0.8), 0, 0, -0.1, -H), M(sph(0.16), lit(0xffffff, 1.1), 0, 0, 0.12), M(cone(0.32, 1.0, 7), halo(c[2], 0.3), 0, 0, -0.3, -H)),
   smoke: (c) => G(M(sph(0.3), new THREE.MeshBasicMaterial({ color: c[2], transparent: true, opacity: 0.7 })), M(sph(0.22), new THREE.MeshBasicMaterial({ color: c[2], transparent: true, opacity: 0.6 }), 0.2, 0.1, -0.24), M(sph(0.2), new THREE.MeshBasicMaterial({ color: c[2], transparent: true, opacity: 0.5 }), -0.18, 0.06, -0.42)),

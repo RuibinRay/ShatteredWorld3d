@@ -87,21 +87,56 @@ new GLTFLoader().load('./assets/temples.glb', (gltf) => {         // the temples
   }
 });
 
-let world; const pieces = [], pillars = [], batches = new Map();
+let world; const pieces = [], pillars = [], houses = [], batches = new Map();
 const stoneMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 });
 const tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpP = V(), ONE = V(1, 1, 1);
 function piece(size, pos, rotY, tint, owner, drum) {
   const key = size.join('x') + (drum ? 'd' : '');
   if (!batches.has(key)) { const m = new THREE.InstancedMesh(drum ? new THREE.CylinderGeometry(size[0] / 2, size[0] / 2, size[1], 12) : new THREE.BoxGeometry(...size), stoneMat, 400); m.count = 0; m.castShadow = m.receiveShadow = true; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; scene.add(m); batches.set(key, m); }
   const mesh = batches.get(key), index = mesh.count++;
-  const body = world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(pos.x, pos.y, pos.z).setRotation(new THREE.Quaternion().setFromAxisAngle(UP, rotY)).setCanSleep(true));
+  const body = world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(pos.x, pos.y, pos.z).setRotation(rotY.isQuaternion ? rotY : new THREE.Quaternion().setFromAxisAngle(UP, rotY)).setCanSleep(true));
   world.createCollider(RAPIER.ColliderDesc.cuboid(size[0] / 2, size[1] / 2, size[2] / 2).setDensity(2.2).setFriction(0.8), body);
   body.sleep(); mesh.setColorAt(index, new THREE.Color(tint));
   const p = { body, mesh, index, owner }; pieces.push(p); return p;
 }
+// a two-storey shrine of loose blocks: plinth, red columns, cream walls with a door, red beams, green eaves and roof.
+// Every block is a physics piece, so a skill that reaches it knocks it down. Its front (+z) faces the middle.
+function house(a, R) {
+  const cx = Math.cos(a) * R, cz = Math.sin(a) * R, yaw = Math.atan2(-Math.cos(a), -Math.sin(a)), cy = Math.cos(yaw), sy = Math.sin(yaw);
+  const h = { x: cx, z: cz, yaw, hw: 3.9, hd: 3.15, h: 7.9, alive: true };
+  const qy = new THREE.Quaternion().setFromAxisAngle(UP, yaw), e = new THREE.Euler();
+  const tint = (c, v = 0.06) => { const k = 1 - v + Math.random() * v * 2; return new THREE.Color(c[0] * k, c[1] * k, c[2] * k); };
+  const P = (size, lx, ly, lz, col, rx = 0, rz = 0, drum = false) => piece(size, V(cx + lx * cy + lz * sy, ly, cz - lx * sy + lz * cy), qy.clone().multiply(new THREE.Quaternion().setFromEuler(e.set(rx, 0, rz))), tint(col, drum || col === RED ? 0.03 : 0.06), h, drum);
+  const WALL = [0.86, 0.8, 0.68], RED = [0.62, 0.16, 0.12], ROOF = [0.14, 0.34, 0.29], STONE = [0.6, 0.58, 0.54], GOLD = [0.75, 0.6, 0.25];
+  // no two blocks overlap: a block that starts inside another is thrown out hard the moment it wakes
+  for (const x of [-1, 1]) for (const z of [-1, 1]) P([3.8, 0.4, 3.05], x * 1.9, 0.2, z * 1.525, STONE);                     // plinth, 7.6 x 6.1
+  for (const [x, z] of [[-3.2, -2.45], [3.2, -2.45], [-3.2, 2.45], [3.2, 2.45], [-1.6, 2.45], [1.6, 2.45]]) for (let k = 0; k < 3; k++) P([0.55, 1.0, 0.55], x, 0.9 + k, z, RED, 0, 0, true);
+  for (let c = 0; c < 3; c++) {                                     // walls between the columns, a metre a course; the front has a door two courses tall
+    const y = 0.9 + c;
+    for (const x of [-2.194, -0.731, 0.731, 2.194]) P([1.46, 1.0, 0.3], x, y, -2.45, WALL);
+    for (const x of [-2.4, 2.4]) P([1.04, 1.0, 0.3], x, y, 2.45, WALL);
+    if (c === 2) P([2.64, 1.0, 0.3], 0, y, 2.45, WALL);
+    for (const z of [-1.45, 0, 1.45]) for (const x of [-3.2, 3.2]) P([0.3, 1.0, 1.44], x, y, z, WALL);
+  }
+  for (const s of [-1, 1]) { P([2.97, 0.35, 0.42], s * 1.49, 3.6, -2.45, RED); P([2.97, 0.35, 0.42], s * 1.49, 3.6, 2.45, RED); P([0.42, 0.35, 2.74], -3.2, 3.6, s * 1.38, RED); P([0.42, 0.35, 2.74], 3.2, 3.6, s * 1.38, RED); }
+  for (const s of [-1, 1]) P([3.39, 0.25, 4.9], s * 1.7, 3.9, 0, STONE);                                                // the upper floor, on the beams
+  for (const s of [-1, 1]) { P([4.28, 0.18, 1.7], s * 2.15, 3.65, -3.3, ROOF, -0.42); P([4.28, 0.18, 1.7], s * 2.15, 3.65, 3.3, ROOF, 0.42); P([1.7, 0.18, 4.2], s * 4.25, 3.65, 0, ROOF, 0, -s * 0.42); }    // eaves
+  for (const [x, z] of [[-2.35, -1.75], [2.35, -1.75], [-2.35, 1.75], [2.35, 1.75]]) for (let k = 0; k < 2; k++) P([0.45, 1.0, 0.45], x, 4.525 + k, z, RED, 0, 0, true);
+  for (let c = 0; c < 2; c++) {
+    const y = 4.525 + c;
+    for (const x of [-1.417, 0, 1.417]) { P([1.41, 1.0, 0.25], x, y, -1.75, WALL); P([1.41, 1.0, 0.25], x, y, 1.75, WALL); }
+    for (const z of [-0.763, 0.763]) for (const x of [-2.35, 2.35]) P([0.25, 1.0, 1.52], x, y, z, WALL);
+  }
+  for (const s of [-1, 1]) { P([4.3, 0.3, 0.36], 0, 6.2, s * 1.75, RED); P([0.36, 0.3, 3.12], s * 2.35, 6.2, 0, RED); }
+  for (const s of [-1, 1]) for (const x of [-2.133, 0, 2.133]) P([2.12, 0.2, 3.2], x, 6.61, s * 1.515, ROOF, s * 0.55);    // the roof, two slopes on the beams
+  for (const s of [-1, 1]) P([3.28, 0.3, 0.38], s * 1.65, 7.74, 0, GOLD);                                                // the ridge
+  houses.push(h);
+}
+const toHouse = (hs, p) => { const dx = p.x - hs.x, dz = p.z - hs.z, c = Math.cos(hs.yaw), s = Math.sin(hs.yaw); return { x: dx * c - dz * s, z: dx * s + dz * c }; };     // world to the shrine's own x (across) and z (front)
+const fromHouse = (hs, L) => { const c = Math.cos(hs.yaw), s = Math.sin(hs.yaw); return { x: hs.x + L.x * c + L.z * s, z: hs.z - L.x * s + L.z * c }; };
 function buildStage() {
   for (const m of batches.values()) { scene.remove(m); m.geometry.dispose(); }
-  batches.clear(); pieces.length = 0; pillars.length = 0;
+  batches.clear(); pieces.length = 0; pillars.length = 0; houses.length = 0;
   world = new RAPIER.World({ x: 0, y: -9.81, z: 0 }); world.integrationParameters.numSolverIterations = 4;
   world.createCollider(RAPIER.ColliderDesc.cuboid(300, 0.5, 300).setTranslation(0, -0.5, 0).setFriction(0.9));
   for (let i = 0; i < 10; i++) {                                    // ten pillars of stone drums round the floor
@@ -113,6 +148,7 @@ function buildStage() {
     const a = w / 4 * 6.283 + 0.9, cx = Math.cos(a) * 23, cz = Math.sin(a) * 23, tx = -Math.sin(a), tz = Math.cos(a);
     for (let c = 0; c < 4; c++) for (let s = 0; s < 6; s++) { const o = (s - 2.5 + (c % 2) * 0.5) * 1.22, g = 0.5 + Math.random() * 0.12; piece([1.2, 0.5, 0.5], V(cx + tx * o, 0.25 + c * 0.5, cz + tz * o), -a, new THREE.Color(g * 1.35, g * 0.72, g * 0.55), null); }
   }
+  for (let k = 0; k < 4; k++) house(k * Math.PI / 2, 24.5);        // four shrines at the edge, between the walls: skills knock them down
   for (const m of batches.values()) { m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }
   syncPieces(true);
 }
@@ -199,7 +235,13 @@ const g = {
     }
     if (!quiet) fx.explosion(at, r / 6);
   },
-  stageHit(p, r, soft) { for (const pl of pillars) if (pl.alive && p.y < pl.h && Math.hypot(p.x - pl.x, p.z - pl.z) < r + pl.r) { this.blast(V(pl.x, Math.max(0.8, p.y), pl.z).lerp(p, 0.5), 2.6, 26, true); return !soft; } return false; },
+  stageHit(p, r, soft) {
+    for (const pl of pillars) if (pl.alive && p.y < pl.h && Math.hypot(p.x - pl.x, p.z - pl.z) < r + pl.r) { this.blast(V(pl.x, Math.max(0.8, p.y), pl.z).lerp(p, 0.5), 2.6, 26, true); return !soft; }
+    for (const hs of houses) if (p.y < hs.h + r) { const L = toHouse(hs, p); if (Math.abs(L.x) < hs.hw + r && Math.abs(L.z) < hs.hd + r) { this.blast(p, 3.6 + r, 44, true); fx.dust(p.clone().setY(Math.max(0.3, p.y - 1)), 8, 2.4); return !soft; } }
+    return false;
+  },
+  // knock down what stands near p: the heavy skills call this along their whole path, so a wave or a beam cuts through a shrine
+  wreck(p, r, power) { for (const pl of pillars) if (pl.alive && Math.hypot(p.x - pl.x, p.z - pl.z) < r + pl.r) { this.blast(p, r, power, true); return true; } for (const hs of houses) { const L = toHouse(hs, p); if (p.y < hs.h + r && Math.abs(L.x) < hs.hw + r && Math.abs(L.z) < hs.hd + r) { this.blast(p, r, power, true); return true; } } return false; },
   // the sky for an ultimate: day turns to dusk in the hero's colour, and back
   dim: 0, dimTo: 0, dimCol: new THREE.Color(0x101020),
   sky(k, color) { this.dimTo = k; if (color) this.dimCol.set(color).multiplyScalar(0.16).add(new THREE.Color(0x06060c)); },
@@ -253,7 +295,7 @@ class Fighter {
   dist(o) { return this.pos.distanceTo(o.pos); }
   dirTo(p) { const d = V(p.x - this.pos.x, 0, p.z - this.pos.z); return d.lengthSq() < 1e-4 ? V(Math.sin(this.yaw), 0, Math.cos(this.yaw)) : d.normalize(); }
   face(p) { const d = this.dirTo(p); this.yaw = Math.atan2(d.x, d.z); }
-  lock(sec, pose) { this.state = 'cast'; this.lockT = sec; this.atk = null; if (MOVES[pose]) this.anim = { keys: MOVES[pose], t: 0, i: -1 }; else { this.anim = null; this.fig.setPose(pose, 24); } }      // castId is raised by whoever starts the cast (castSkill), so timers made before or after the lock agree
+  lock(sec, pose) { this.state = 'cast'; this.lockT = sec; this.lockMax = sec; this.ultLock = pose === 'm_ult'; this.atk = null; if (MOVES[pose]) this.anim = { keys: MOVES[pose], t: 0, i: -1 }; else { this.anim = null; this.fig.setPose(pose, 24); } }      // castId is raised by whoever starts the cast (castSkill), so timers made before or after the lock agree
   pose(p, rate = 30) { this.anim = { keys: [], t: 0, i: -1 }; this.fig.setPose(p, rate); }               // a skill takes the body over mid-move
   casting(id) { return this.state === 'cast' && (id === undefined || id === this.castId); }
   guarding() { return this.state === 'guard'; }
@@ -311,6 +353,8 @@ class Fighter {
     // acting
     const cancel = this.state === 'attack' && this.atk && this.atk.hitDone;
     const early = this.state === 'attack' && this.atk && this.atk.t < 0.16 && (inp.skill === 'ju' || inp.skill === 'ji');     // J and U pressed together: the J that started gives way
+    const dashOut = inp.dash && this.state === 'cast' && !this.ultLock && this.dashCd <= 0 && this.lockMax - this.lockT > 0.24;      // a skill that has gone out can be dashed out of
+    if (dashOut) { this.castId++; this.state = this.onGround ? 'move' : 'jump'; this.lockT = 0; this.fig.unspin && this.fig.unspin(); }
     if (this.free() || cancel || early) {
       if (inp.skill && this.trySkill(inp.skill)) { /* the skill took over */ }
       else if (inp.dash && this.dashCd <= 0) {
@@ -378,6 +422,12 @@ class Fighter {
         if ((this.state === 'air' || this.state === 'hurt' || this.state === 'dead') && Math.hypot(this.vel.x, this.vel.z) > 6) { g.blast(V(pl.x, this.pos.y + 1, pl.z), 2.6, 30, true); if (this.alive) g.damage(f, this, 5, true); this.vel.x *= 0.4; this.vel.z *= 0.4; }
         else { const k = (pl.r + 0.45) / d; this.pos.x = pl.x + dx * k; this.pos.z = pl.z + dz * k; }
       }
+    }
+    for (const hs of houses) if (hs.alive && this.pos.y < hs.h) {         // a standing shrine is solid; thrown into it hard, you go through it
+      const L = toHouse(hs, this.pos), ox = hs.hw + 0.45 - Math.abs(L.x), oz = hs.hd + 0.45 - Math.abs(L.z);
+      if (ox <= 0 || oz <= 0) continue;
+      if ((this.state === 'air' || this.state === 'hurt' || this.state === 'dead' || this.state === 'dash') && Math.hypot(this.vel.x, this.vel.z) > 6) { g.blast(this.center(), 3.2, 46, true); fx.dust(this.pos, 10, 2.2); if (this.alive && this.state !== 'dash') g.damage(f, this, 6, true); this.vel.x *= 0.6; this.vel.z *= 0.6; }
+      else { if (ox < oz) L.x += Math.sign(L.x || 1) * ox; else L.z += Math.sign(L.z || 1) * oz; const w = fromHouse(hs, L); this.pos.x = w.x; this.pos.z = w.z; }
     }
     // the pose and the body
     const sp = Math.hypot(this.vel.x, this.vel.z), fig = this.fig;
@@ -485,7 +535,7 @@ function tick(dt) {
   const dx = B.pos.x - A.pos.x, dz = B.pos.z - A.pos.z, d = Math.hypot(dx, dz);          // two bodies do not share a spot
   if (d < 0.8 && Math.abs(A.pos.y - B.pos.y) < 1.5 && A.state !== 'cast' && B.state !== 'cast' && A.state !== 'dash' && B.state !== 'dash') { const k = (0.8 - d) / 2 / (d || 1); A.pos.x -= dx * k; A.pos.z -= dz * k; B.pos.x += dx * k; B.pos.z += dz * k; }
   g.runTimers(dt);
-  world.timestep = dt; world.step(); syncPieces(false);
+  { const t0 = performance.now(); world.timestep = dt; world.step(); syncPieces(false); g.physMs = performance.now() - t0; }      // g.physMs: the last physics step, for tests
   fx.update(dt); g.skyStep(dt);
   if (fighting) { g.clock -= dt; A.en = Math.min(A.enMax, A.en + 3 * dt); B.en = Math.min(B.enMax, B.en + 3 * dt); if (g.clock <= 0) { const lose = A.hp / A.hpMax < B.hp / B.hpMax ? A : B; lose.hp = 0; g.ko(lose, lose.foe); } }
   if (g.phase === 'ko' && performance.now() - g.koAt > 900) g.timeScale = 1;
@@ -516,6 +566,10 @@ function cameraStep(dt) {
     look = p.clone().lerp(q, 0.42 + 0.08 * castK).setY(1.25 + (p.y + q.y) * 0.3);
     const r = Math.hypot(want.x, want.z); if (r > ARENA + 12) { want.x *= (ARENA + 12) / r; want.z *= (ARENA + 12) / r; }
     if (r > 19) want.y += Math.min(2.2, (r - 19) * 0.4);                 // over the low walls at the edge
+    for (const hs of houses) if (hs.alive) for (let k = 0; k <= 8; k++) {   // a shrine between the camera and you: rise over its roof
+      const t = k / 8, L = toHouse(hs, { x: want.x + (p.x - want.x) * t, z: want.z + (p.z - want.z) * t });
+      if (Math.abs(L.x) < hs.hw + 0.8 && Math.abs(L.z) < hs.hd + 0.8) { want.y = Math.max(want.y, hs.h + 1.5 - t * 3); break; }
+    }
     for (const pl of pillars) if (pl.alive) {                              // a pillar between the camera and you: step the camera round it
       const ax = p.x - want.x, az = p.z - want.z, L2 = ax * ax + az * az, t = Math.max(0, Math.min(1, ((pl.x - want.x) * ax + (pl.z - want.z) * az) / L2));
       const ox = want.x + ax * t - pl.x, oz = want.z + az * t - pl.z, d = Math.hypot(ox, oz);
@@ -578,8 +632,8 @@ function frame(now) {
 }
 buildSelect(); buildStage();
 window.__sw = {
-  g, HEROES, start: startMatch, kit: HAS_KIT, kitParts,
-  advance(sec, fight = true) { window.__manual = true; if (fight && g.phase === 'intro') { g.introT = 0; g.phase = 'fight'; } const n = Math.round(sec * 60); for (let i = 0; i < n; i++) { tick(1 / 60 * g.timeScale); cameraStep(1 / 60); } composer.render(); hud(); return n; },
+  g, HEROES, start: startMatch, kit: HAS_KIT, kitParts, renderer,
+  advance(sec, fight = true) { window.__manual = true; if (fight && g.phase === 'intro') { g.introT = 0; g.phase = 'fight'; } const n = Math.round(sec * 60); const t0 = performance.now(); for (let i = 0; i < n; i++) { tick(1 / 60 * g.timeScale); cameraStep(1 / 60); } g.tickMs = performance.now() - t0; composer.render(); g.drawMs = performance.now() - t0 - g.tickMs; hud(); return n; },
   // a still of one skill: the hero casts it at a standing dummy 7 m away and the picture is taken `at` seconds in
   async still(id, slot, at = 0.6, name, close = false) { startMatch(id, id === 'brakk' ? 'kael' : 'brakk', { dummy: true }); this.advance(0.3); const A = g.P[0]; A.en = 300; A.pos.set(-3.5, 0, 0); g.P[1].pos.set(3.5, 0, 0); this.advance(0.1); if (slot === 'j') { for (let k = 0; k < 4; k++) { this.tap('KeyJ'); this.advance(0.16); } } else A.trySkill(slot); this.advance(at); if (close) { const f = V(Math.sin(A.yaw), 0, Math.cos(A.yaw)); camera.fov = 40; camera.updateProjectionMatrix(); camera.position.copy(A.pos).addScaledVector(f, 3.0).add(V(f.z * 2.6, 1.5, -f.x * 2.6)); camera.lookAt(A.pos.clone().setY(A.pos.y + 1.0)); composer.render(); } return this.save(name || id + '_' + slot); },
   // one hero's review set: look, melee, four skills and the ultimate, saved as r_<id>_0 .. r_<id>_7
@@ -598,7 +652,7 @@ window.__sw = {
   },
   key(code, down = true) { if (down) { held.add(code); pressed.add(code); } else held.delete(code); },
   tap(code) { pressed.add(code); },
-  state() { return { phase: g.phase, round: g.round, wins: g.wins, clock: +g.clock?.toFixed(1), P: g.P.map((f) => ({ hero: f.hero.id, hp: +f.hp.toFixed(1), en: +f.en.toFixed(0), state: f.state, pos: f.pos.toArray().map((v) => +v.toFixed(2)), combo: f.combo })), awake: pieces.filter((p) => !p.body.isSleeping()).length, pillars: pillars.filter((p) => p.alive).length, live: fx.live.length, timers: g.timers.length }; },
+  state() { return { phase: g.phase, round: g.round, wins: g.wins, clock: +g.clock?.toFixed(1), P: g.P.map((f) => ({ hero: f.hero.id, hp: +f.hp.toFixed(1), en: +f.en.toFixed(0), state: f.state, pos: f.pos.toArray().map((v) => +v.toFixed(2)), combo: f.combo })), awake: pieces.filter((p) => !p.body.isSleeping()).length, pillars: pillars.filter((p) => p.alive).length, houses: houses.filter((h) => h.alive).length, pieces: pieces.length, live: fx.live.length, timers: g.timers.length }; },
   save(name) { const bin = atob(renderer.domElement.toDataURL('image/jpeg', 0.86).split(',')[1]), arr = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i); return fetch('http://127.0.0.1:4193/' + name + '.jpg', { method: 'POST', body: arr }).then((r) => r.status).catch((e) => String(e)); },      // toDataURL is immediate; toBlob waits on a hidden page (2 s a still)
   // every skill of the given heroes cast once against a standing target: catches errors and measures the damage each one did
   smoke(ids, slots = ['u', 'su', 'i', 'si', 'wo', 'mode', 'ult', 'ju', 'ji', 'wu']) {

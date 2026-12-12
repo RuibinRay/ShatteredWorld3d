@@ -114,6 +114,8 @@ export function runeTexture(seed = 1, color = '#9fe8ff') {
   return t;
 }
 
+// Effect materials are not disposed when an effect ends: disposing the last user of a shader deletes the compiled program,
+// and the next effect of that kind compiles it again (a draw stall of 150 to 900 ms on Windows). Geometry is still freed.
 export class FX {
   constructor(scene, camera) {
     this.scene = scene; this.camera = camera;
@@ -122,10 +124,12 @@ export class FX {
     this.smoke = new Particles(scene, { max: 12000, additive: false, gravity: [0, 0.6, 0] });
     this.live = [];                                    // timed things: { t, life, update(f, dt), done() }
     this.shake = 0;
+    this.flash(new THREE.Vector3(0, -50, 0), 0x000000, 0, 0.001);      // makes the six lent lights now, so the first flash of a fight compiles nothing
     this.runeTex = [runeTexture(3, '#9fe8ff'), runeTexture(11, '#ffb85a'), runeTexture(29, '#ff5a5a'), runeTexture(41, '#b98cff')];
   }
   add(life, update, done) { const o = { t: 0, life, update, done }; this.live.push(o); return o; }
   update(dt) {
+    this.clock = (this.clock || 0) + dt;
     for (const p of [this.glow, this.sparks, this.smoke]) p.update(dt, this.camera);
     for (const o of [...this.live]) {
       o.t += dt;
@@ -141,9 +145,13 @@ export class FX {
   }
 
   // ── pieces every spell is made of ──
+  // a flash of light. Six lights live in the scene for good and are lent out: adding and removing lights changes the
+  // light count, and every lit material then compiles its shader again (a stall of up to a second at an ultimate)
   flash(at, color = 0xffaa55, power = 500, life = 0.4, reach = 60) {
-    const L = new THREE.PointLight(color, power, reach, 1.6); L.position.copy(at); this.scene.add(L);
-    this.add(life, (f) => { L.intensity = power * (1 - f) ** 2; }, () => this.scene.remove(L));
+    if (!this.lights) { this.lights = Array.from({ length: 6 }, () => { const L = new THREE.PointLight(0xffffff, 0, 60, 1.6); L.userData.until = 0; this.scene.add(L); return L; }); this.clock = 0; }
+    const L = this.lights.reduce((a, b) => (a.userData.until <= b.userData.until ? a : b)), mine = {};
+    L.userData.owner = mine; L.userData.until = this.clock + life; L.color.set(color); L.distance = reach; L.position.copy(at); L.intensity = power;
+    this.add(life, (f) => { if (L.userData.owner === mine) L.intensity = power * (1 - f) ** 2; }, () => { if (L.userData.owner === mine) L.intensity = 0; });
   }
   rune(at, radius, texIndex = 0, life = 1.5, normal = new THREE.Vector3(0, 1, 0), spin = 1) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: this.runeTex[texIndex], transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
@@ -155,7 +163,7 @@ export class FX {
       m.material.opacity = open * close;
       m.rotateZ(dt * spin);
       m.material.color.setScalar((this.runeGain ?? 1) * (1.5 + 0.5 * Math.sin(f * 40)));
-    }, () => { this.scene.remove(m); m.geometry.dispose(); m.material.dispose(); });
+    }, () => { this.scene.remove(m); m.geometry.dispose(); });
     o.mesh = m;
     return o;
   }
@@ -371,7 +379,7 @@ Object.assign(FX.prototype, {
     for (let i = 0; i < n; i++) {                                    // the hit kit's triangles: thin, stretched, gone in a fifth of a second
       const m = new THREE.Mesh(TRI, glowMat(i % 2 ? c[0] : 0xffffff, 1, 1.3)), L = (heavy ? 1.5 : 0.85) * (0.7 + Math.random() * 0.6);
       m.position.copy(at); m.lookAt(at.clone().add(cam)); m.rotateZ(a0 + i / n * 6.283 + rnd(0.3)); this.scene.add(m);
-      this.add(0.16 + Math.random() * 0.08, (f) => { m.scale.set(0.16 * (1 - f) + 0.02, L * (0.45 + f), 1); m.material.opacity = 1 - f * f; }, () => { this.scene.remove(m); m.material.dispose(); });
+      this.add(0.16 + Math.random() * 0.08, (f) => { m.scale.set(0.16 * (1 - f) + 0.02, L * (0.45 + f), 1); m.material.opacity = 1 - f * f; }, () => { this.scene.remove(m); });
     }
   },
   // the visible arc of a swing: a crescent in the swing's plane, drawn with the eroding shader (hot leading edge, a tail
@@ -382,7 +390,7 @@ Object.assign(FX.prototype, {
     m.rotation.set(-Math.PI / 2, 0, Math.PI / 2);                    // flat, opening forward (+Z)
     const dk = under(m, 1.04, 0.3);
     const tip = new THREE.Group(); tip.rotation.z = tilt; tip.add(m); holder.add(tip);
-    this.add(life, (f) => { m.material.uniforms.uAge.value = f; dk.material.opacity = 0.3 * (1 - f) ** 2; m.rotation.z = Math.PI / 2 - (f - 0.5) * 1.4; m.scale.setScalar(0.9 + f * 0.25); }, () => { this.scene.remove(holder); m.geometry.dispose(); m.material.dispose(); });
+    this.add(life, (f) => { m.material.uniforms.uAge.value = f; dk.material.opacity = 0.3 * (1 - f) ** 2; m.rotation.z = Math.PI / 2 - (f - 0.5) * 1.4; m.scale.setScalar(0.9 + f * 0.25); }, () => { this.scene.remove(holder); m.geometry.dispose(); });
   },
   orb(color, r = 0.35) {                                             // a glowing ball to move about: returns the mesh
     const g = new THREE.Group();
@@ -394,7 +402,7 @@ Object.assign(FX.prototype, {
     const geo = shape === 'box' ? new THREE.BoxGeometry(r * 1.6, h, r * 1.6) : shape === 'cyl' ? new THREE.CylinderGeometry(r, r, h, 12, 1, true) : new THREE.ConeGeometry(r, h, 6);
     const m = new THREE.Mesh(geo, shape === 'cyl' ? glowMat(color, 0.3) : new THREE.MeshStandardMaterial({ color: solid, roughness: 0.6, emissive: color, emissiveIntensity: 0.45, flatShading: true }));
     m.position.copy(at); m.rotation.y = Math.random() * 3; m.castShadow = shape !== 'cyl'; this.scene.add(m);
-    this.add(life, (f) => { const up = Math.min(1, f * 6), dn = f > 0.75 ? (1 - f) / 0.25 : 1; m.scale.y = Math.max(0.01, up * dn); m.position.y = at.y + h / 2 * up * dn - 0.05; if (m.material.transparent) m.material.opacity = 0.3 * dn; }, () => { this.scene.remove(m); geo.dispose(); m.material.dispose(); });
+    this.add(life, (f) => { const up = Math.min(1, f * 6), dn = f > 0.75 ? (1 - f) / 0.25 : 1; m.scale.y = Math.max(0.01, up * dn); m.position.y = at.y + h / 2 * up * dn - 0.05; if (m.material.transparent) m.material.opacity = 0.3 * dn; }, () => { this.scene.remove(m); geo.dispose(); });
     return m;
   },
   beamLine(a, b, color, width = 0.5, life = 0.5) {
@@ -434,7 +442,7 @@ Object.assign(FX.prototype, {
     }
     const m = new THREE.Mesh(new THREE.PlaneGeometry(radius * 2, radius * 2), new THREE.MeshBasicMaterial({ map: crackTex[Math.random() * 3 | 0], transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6 }));
     m.rotation.set(-Math.PI / 2, 0, Math.random() * 6.28); m.position.copy(at).setY(0.03); this.scene.add(m);
-    this.add(life, (f) => { m.material.opacity = f < 0.04 ? f / 0.04 : f > 0.8 ? (1 - f) / 0.2 : 1; }, () => { this.scene.remove(m); m.geometry.dispose(); m.material.dispose(); });
+    this.add(life, (f) => { m.material.opacity = f < 0.04 ? f / 0.04 : f > 0.8 ? (1 - f) / 0.2 : 1; }, () => { this.scene.remove(m); m.geometry.dispose(); });
   },
   // a plain mark on the floor (a ring and a fainter one inside): where a strike will land, the edge of a zone
   mark(at, radius, color, life = 1, normal = new THREE.Vector3(0, 1, 0)) {
