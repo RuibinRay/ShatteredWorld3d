@@ -4,6 +4,7 @@
 // g is the game (game.js): g.fx, g.after, g.each, g.hit, g.blast, g.now, g.sky, g.impact. c casts, t is the target.
 import * as THREE from 'three';
 import { make, CREATURES, GROUND } from './shapes.js';
+import { RUSHM, RISEM, AREAM, STYLES } from './figure.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0);
 const ease = (f) => 1 - (1 - f) ** 3, rnd = (a = 1) => (Math.random() * 2 - 1) * a;
@@ -89,14 +90,15 @@ export const KINDS = {
     const dur = 0.14 + dist / 60, go = Math.max(0, dist - 1.5), start = c.pos.clone(), id = c.castId;
     c.lock(dur + (multi ? n * 0.075 + 0.2 : 0.22), 'm_rush'); c.armor = Math.max(c.armor, dur + 0.1);
     const line = g.fx.tether(col[0], 0.14, dur + 0.3), y0 = c.pos.y + 1.05;
-    g.after(0.07, () => { if (c.casting(id)) c.pose(RUSH[c.hero.melee] || 'a1s', 46); });
+    const [travel, arrive] = RUSHM[c.hero.melee] || ['dash', RUSH[c.hero.melee] || 'a1s'], hits = (STYLES[c.hero.melee] || STYLES.fist).map((h) => h[1]);
+    g.after(0.07, () => { if (c.casting(id)) c.pose(travel, 40); });
     let met = false;
     const meet = () => {
-      met = true;
+      met = true; if (!multi && c.casting(id)) c.pose(arrive, 54);
       for (let k = 0; k < n; k++) g.after(k * 0.075, () => {
         if (!c.casting(id)) return;
         const last = k === n - 1;
-        if (multi) c.pose(['a1s', 'a2s', 'a3s'][k % 3], 30);
+        if (multi) { c.fig.unspin(); c.pose(last ? arrive : hits[k % 3], 40); }
         if (multi) g.fx.slash(t.center(), c.yaw + (k % 2 ? 0.5 : -0.5), 1.2, (k % 2 ? 1 : -1) * 0.9, col[0], 0.12, 1.6);
         if (c.dist(t) < 3.6) g.hit(c, t, per, opts({ kx: last ? 10 : 0.6, ky: last ? 4.5 : 0.6, stun: last ? 34 : 22, heavy: last, down: last, small: true, noflash: true }));
       });
@@ -122,11 +124,12 @@ export const KINDS = {
   },
   rise({ g, c, t, n, per, col, opts }) {
     const id = c.castId, d = c.dist(t), dir = c.dirTo(t.pos), start = c.pos.clone(), step = d < 10 ? Math.max(0, d - 1.2) : 0;
-    c.lock(0.6, 'upw'); c.armor = Math.max(c.armor, 0.3);
+    const [crouch, up] = RISEM[c.hero.melee] || ['upw', 'ups'];
+    c.lock(0.6, crouch); c.armor = Math.max(c.armor, 0.3);
     g.each(0.12, (time, dt, f) => { if (!c.casting(id)) return false; const y = c.pos.y; c.pos.copy(start).addScaledVector(dir, step * f); c.pos.y = y; g.fx.trail(c.center(), col, 1.1); });
     g.after(0.13, () => {
       if (!c.casting(id)) return;
-      c.pose('ups', 30); c.vel.set(0, 13.5, 0); c.onGround = false;
+      c.pose(up, up === 'flip' || up === 'rsl' ? 16 : 30); c.vel.set(0, 13.5, 0); c.onGround = false;
       g.fx.column(c.pos.clone().addScaledVector(dir, 0.8), 7, 1.0, col[0], 0.5, 'cyl'); g.fx.dust(c.pos, 10, 1.6); g.fx.ring(c.pos.clone().setY(0.2), 0.4, 5, 0.35, col[0]);
       for (let k = 0; k < n; k++) g.after(k * 0.08, () => { if (c.casting(id) && c.dist(t) < 3.4) { g.fx.slash(t.center(), c.yaw, 1.9, 1.4, col[0]); g.hit(c, t, per, opts({ kx: 0.4, ky: 13, stun: 46, launch: true, heavy: k === n - 1 })); } });
     });
@@ -202,10 +205,11 @@ export const KINDS = {
   },
   area({ g, c, t, n, total, col, opts }) {
     const m = Math.min(n, 4), R = 8.5, id = c.castId;
-    c.lock(0.5 + m * 0.2, 'm_area'); c.armor = Math.max(c.armor, 0.3);
+    const [gather, burst] = AREAM[c.hero.melee] || ['exw', 'exs'];
+    c.lock(0.5 + m * 0.2, 'm_area'); c.pose(gather, 26); c.armor = Math.max(c.armor, 0.3);
     for (let k = 0; k < m; k++) g.after(0.2 + k * 0.22, () => {
       if (!c.casting(id)) return;
-      const at = c.pos.clone(); c.pose('exs', 54); if (k < m - 1) g.after(0.1, () => { if (c.casting(id)) c.pose('exw', 30); });
+      const at = c.pos.clone(); c.fig.unspin(); c.pose(burst, burst === 'spn' ? 30 : 54); if (k < m - 1) g.after(0.12, () => { if (c.casting(id)) { c.fig.unspin(); c.pose(gather, 30); } });
       g.fx.crack(at, 4 + k, 12); g.fx.ring(at.clone().setY(at.y + 0.2), 0.6, R + k, 0.45, col[0], UP, 0.1); g.fx.ring(at.clone().setY(at.y + 1.2), 0.4, R * 0.6, 0.35, col[0], UP, 0.06);
       g.fx.burst(c.center(), col, 26, 13, [1.2, 0.1], 0.45, 1.5); g.fx.embers(at, col, 30, 14); g.fx.dust(at, 12, 2.4);
       g.fx.flash(c.center().setY(at.y + 3.5), col[0], 120, 0.35, 40); g.fx.shake = Math.max(g.fx.shake, 0.45); g.blast(at, R, 34, true);

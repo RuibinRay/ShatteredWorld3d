@@ -254,7 +254,7 @@ class Fighter {
   dirTo(p) { const d = V(p.x - this.pos.x, 0, p.z - this.pos.z); return d.lengthSq() < 1e-4 ? V(Math.sin(this.yaw), 0, Math.cos(this.yaw)) : d.normalize(); }
   face(p) { const d = this.dirTo(p); this.yaw = Math.atan2(d.x, d.z); }
   lock(sec, pose) { this.state = 'cast'; this.lockT = sec; this.atk = null; if (MOVES[pose]) this.anim = { keys: MOVES[pose], t: 0, i: -1 }; else { this.anim = null; this.fig.setPose(pose, 24); } }      // castId is raised by whoever starts the cast (castSkill), so timers made before or after the lock agree
-  pose(p, rate = 30) { this.anim = null; this.fig.setPose(p, rate); }               // a skill takes the body over mid-move
+  pose(p, rate = 30) { this.anim = { keys: [], t: 0, i: -1 }; this.fig.setPose(p, rate); }               // a skill takes the body over mid-move
   casting(id) { return this.state === 'cast' && (id === undefined || id === this.castId); }
   guarding() { return this.state === 'guard'; }
   launch(v) { this.vel.copy(v); this.onGround = false; this.state = this.alive ? 'air' : 'dead'; }
@@ -381,17 +381,18 @@ class Fighter {
     }
     // the pose and the body
     const sp = Math.hypot(this.vel.x, this.vel.z), fig = this.fig;
-    if (this.state === 'move') { if (sp > 1) { this.phase += dt * sp * 1.9; fig.setPose(blend(POSES.run1, POSES.run2, 0.5 + 0.5 * Math.sin(this.phase)), 30); if (Math.random() < dt * 6) fx.dust(this.pos, 1, 0.7); } else fig.setPose(fig.stance, 10); }
+    if (this.state === 'move') { if (sp > 1) { this.phase += dt * sp * 1.9; const sw = Math.sin(this.phase), rp = blend(fig.run[0], fig.run[1], 0.5 + 0.5 * sw); rp.hy = (rp.hy || 0) + 0.05 * (1 - Math.abs(sw)); rp.lean = 3 * sw; fig.setPose(rp, 30); if (Math.random() < dt * 6) fx.dust(this.pos, 1, 0.7); } else fig.setPose(fig.stance, 10); }
     else if (this.state === 'jump') fig.setPose(this.vel.y > 0 ? 'jump' : 'fall', 14);
     else if (this.state === 'guard') fig.setPose('guard', 26);
     if (this.blockT > 0 && this.state === 'move') fig.setPose('guard', 40);
     else if (this.state === 'dash') { fig.setPose('dash', 30); fx.trail(this.center(), this.hero.fx, 0.9, 0.25); }
     else if (this.state === 'charge') fig.setPose('charge', 14);
-    else if (this.state === 'hurt') fig.setPose('hurt', 26);
+    else if (this.state === 'hurt') { if (this.hp < (this.hpSeen ?? this.hp)) this.hurtK = !this.hurtK; fig.setPose(this.hurtK ? 'hurt2' : 'hurt', 30); }
     else if (this.state === 'air') fig.setPose('air', 20);
     else if (this.state === 'down' || this.state === 'dead') fig.setPose(this.onGround ? 'down' : 'air', 16);
     else if (this.state === 'getup') fig.setPose('getup', 20);
-    else if (this.state === 'win') fig.setPose('win', 8);
+    else if (this.state === 'win') fig.setPose(fig.win || 'win', 8);
+    this.hpSeen = this.hp;
     fig.update(dt); fig.root.position.copy(this.pos); fig.root.rotation.y = this.yaw;
     if (this.state === 'charge') { fig.root.position.x += (Math.random() - 0.5) * 0.02; fig.root.position.z += (Math.random() - 0.5) * 0.02; }
     this.ice.visible = this.frozenT > 0; if (this.ice.visible) this.ice.position.copy(this.pos).setY(this.pos.y + 1);

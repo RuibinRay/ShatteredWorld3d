@@ -109,6 +109,26 @@ export const POSES = {
   iaw: { hy: -0.2, twist: 64, bend: 16, aR: [30, -50, 70], aL: [10, 10, 80], lL: [40, 44, 10], lR: [-36, 40, 10] },               // quick-draw: hand on the hilt, low
   ias: { hy: -0.14, twist: -70, bend: 8, aR: [84, 64, 4], aL: [-20, 30, 60], lL: [-24, 28, 10], lR: [50, 48, 10] },
   getup: { hy: -0.4, bend: 44, aL: [40, 20, 60], aR: [-20, 30, 60], lL: [80, 120, 10], lR: [-10, 100, 10] },
+  // round 8: authored motion for the modelled body. Ways of rushing, rising and bursting that differ by fighting style.
+  hurt2: { hy: -0.1, bend: 32, head: -12, twist: 22, aL: [34, 26, 84], aR: [44, 30, 96], lL: [16, 32, 8], lR: [-12, 34, 10] },      // folded at the gut
+  win2: { hy: 0, twist: 16, bend: -4, head: -12, aL: [36, -34, 112], aR: [38, -30, 108], lL: [8, 6, 12], lR: [-8, 6, 12] },          // arms crossed
+  win3: { hy: -0.06, bend: -10, head: 6, aL: [34, 86, 118], aR: [34, 86, 118], lL: [6, 14, 22], lR: [-6, 14, 22] },                   // both arms flexed
+  fkick: { hy: 0.34, pitch: -16, bend: -8, twist: -34, aL: [-34, 54, 40], aR: [34, 44, 64], lR: [90, 4, 0], lL: [34, 124, 0] },        // a flying kick
+  shc: { hy: -0.2, twist: 76, bend: 38, head: -40, aL: [34, -30, 132], aR: [-44, 22, 64], lL: [54, 52, 0], lR: [-48, 42, 0] },         // shoulder first
+  pnc: { hy: 0.22, pitch: 46, bend: -16, head: 0, aL: [134, 26, 24], aR: [128, 30, 28], lL: [-34, 64, 12], lR: [-46, 74, 12] },        // a pounce, hands first
+  drg: { hy: -0.16, bend: 36, twist: 44, aR: [-74, 22, 18], aL: [44, 10, 92], lL: [62, 52, 0], lR: [-52, 42, 0] },                     // the weapon trailing behind
+  spc: { hy: -0.18, bend: 28, twist: 36, aR: [6, 12, 34], aL: [70, -22, 30], lL: [62, 52, 0], lR: [-52, 42, 0] },                      // spear levelled, running
+  gld: { hy: 0.24, bend: 12, aL: [-34, 36, 18], aR: [-34, 36, 18], lL: [12, 22, 4], lR: [-16, 44, 4] },                                // a glide a hand above the floor
+  sld: { hy: -0.52, pitch: -32, bend: 12, aL: [-24, 44, 40], aR: [64, 10, 30], lR: [74, 6, 0], lL: [44, 112, 10] },                    // a slide, foot first
+  lowrun: { hy: -0.3, bend: 44, twist: 50, aR: [20, -40, 80], aL: [-50, 20, 30], lL: [64, 60, 0], lR: [-50, 50, 0] },                  // low, hand on the hilt
+  flipw: { hy: -0.26, bend: 30, aL: [-40, 30, 60], aR: [-40, 30, 60], lL: [50, 96, 8], lR: [30, 100, 8] },                             // crouch before a flip
+  flip: { pitch: -360, hy: 0.1, bend: -12, aL: [-30, 64, 30], aR: [-30, 64, 30], lR: [112, 4, 0], lL: [44, 104, 0] },                  // backflip kick
+  rsl: { yaw: 360, hy: 0.1, twist: 46, bend: -8, aR: [150, 40, 8], aL: [10, 44, 60], lL: [30, 60, 8], lR: [-10, 30, 8] },              // a turning cut upward
+  up2: { hy: 0.12, bend: -22, aR: [172, 6, 14], aL: [166, 10, 18], lL: [-10, 10, 8], lR: [28, 54, 8] },                                // both hands up through them
+  rpm: { hy: 0.1, bend: -18, twist: -20, aL: [150, -14, 22], aR: [156, -10, 16], lL: [-8, 10, 8], lR: [34, 60, 8] },                    // two palms lifting
+  cuw: { hy: 0.05, bend: -16, head: 12, aL: [170, 20, 20], aR: [170, 20, 20], lL: [6, 10, 14], lR: [-6, 10, 14] },                      // both hands to the sky
+  stw: { hy: 0.04, bend: -10, aL: [40, 40, 70], aR: [40, 40, 70], lR: [84, 108, 6], lL: [0, 8, 8] },                                   // knee up
+  sts: { hy: -0.3, bend: 20, aL: [10, 74, 20], aR: [10, 74, 20], lR: [30, 60, 20], lL: [-20, 50, 20] },                                // stamp, arms flung wide
   upw: { hy: -0.24, bend: 26, twist: 30, aR: [-20, 20, 100], aL: [50, 10, 100], lL: [30, 60, 10], lR: [-20, 60, 10] },   // launcher
   ups: { hy: 0.12, bend: -14, twist: -30, aR: [170, 4, 16], aL: [-20, 30, 40], lL: [-10, 10, 8], lR: [30, 50, 8] },
 };
@@ -269,7 +289,7 @@ export class Figure {
     if (off === 'scabbard' || hero.melee === 'iai') { const sc = weapon('scabbard', hi, fxc); sc.position.set(0.17, 0.02, -0.1); sc.rotation.set(0.5, Math.PI, 0); hips.add(sc); }
     this.cur = {}; this.target = POSES.idle; this.rate = 14;
     this.bladed = ['blade', 'katana', 'great', 'greatsword', 'twin', 'spear', 'sickle', 'claw', 'claws', 'fan', 'shuriken', 'brush', 'hammer', 'club', 'ribbon', 'staff', 'scythe', 'axe', 'whip', 'chain', 'rapier', 'tonfa', 'nunchaku', 'bonesword', 'umbrella', 'wheel'].includes(wp);
-    this.stance = STANCES[hero.stance] || POSES.idle;
+    this.stance = stanceFor(hero); this.run = runFor(hero); this.win = winFor(hero);
     this.snap(this.stance);
   }
   setPose(p, rate = 14) { this.target = typeof p === 'string' ? POSES[p] : p; this.rate = rate; }
@@ -288,7 +308,7 @@ export class Figure {
       side.kn.rotation.set(v('l' + key, 1) * D, 0, 0);
     }
   }
-  unspin() { if ((this.cur.yaw || 0) > 180) this.cur.yaw -= 360; }                // after a full turn, do not turn back
+  unspin() { if ((this.cur.yaw || 0) > 180) this.cur.yaw -= 360; if ((this.cur.pitch || 0) < -180) this.cur.pitch += 360; }                // after a full turn or a flip, do not turn back
   hand(right = true) { return (right ? this.R : this.L).hand.getWorldPosition(new THREE.Vector3()); }
   tint(color, amount) { this.root.traverse((o) => { if (o.isMesh && o.material.emissive) { o.material = o.userData.m0 || (o.userData.m0 = o.material); if (amount > 0) { o.material = o.userData.m1 || (o.userData.m1 = o.material.clone()); o.material.emissive.set(color); o.material.emissiveIntensity = amount; } } }); }
 }
@@ -299,11 +319,36 @@ export const STANCES = {
   sheathed: { hy: -0.14, twist: 44, bend: 12, head: -30, aR: [24, -44, 74], aL: [6, 8, 84], lL: [34, 38, 10], lR: [-30, 34, 10] },
   heavy: { hy: -0.04, twist: 16, head: -10, aR: [150, 20, 96], aL: [14, 16, 30], lL: [16, 16, 12], lR: [-14, 16, 12] },
   low: { hy: -0.3, bend: 34, twist: 12, head: 0, aL: [40, 30, 70], aR: [36, 30, 70], lL: [50, 84, 16], lR: [-10, 76, 16] },
-  casual: { hy: 0, twist: 10, head: -6, aL: [4, 8, 14], aR: [4, 8, 20], lL: [6, 6, 8], lR: [-6, 6, 8] },
+  casual: { hy: -0.02, twist: 18, lean: -3, head: -16, aL: [34, -8, 112], tL: 62, aR: [30, -6, 104], tR: 66, lL: [14, 12, 10], lR: [-10, 6, 14] },      // arms crossed, weight on the back leg (tL, tR: the upper arm turned in; only the modelled body has it)
+  casualArmed: { hy: -0.03, twist: 26, bend: 2, lean: -3, head: -22, aR: [8, 14, 16], aL: [-10, 38, 112], tL: 60, lL: [18, 16, 10], lR: [-14, 8, 14] },  // the weapon low at the side, the free hand on the hip
   guard: { hy: -0.12, twist: -34, bend: 10, head: 24, aL: [70, -16, 100], aR: [20, 24, 80], lL: [-20, 28, 10], lR: [26, 32, 10] },
-  dancer: { hy: 0.02, twist: 30, head: -22, aL: [60, 40, 40], aR: [-10, 50, 50], lL: [30, 16, 6], lR: [-16, 30, 6] },
+  dancer: { hy: 0.02, twist: -30, bend: -4, head: 26, aR: [64, 10, 52], aL: [-34, 34, 64], lR: [30, 12, 4], lL: [-22, 34, 10] },                 // the weapon hand leads, the other trails
   caster: { hy: -0.02, twist: 22, head: -16, aR: [84, 16, 50], aL: [10, 20, 40], lL: [14, 14, 8], lR: [-12, 14, 8] },
+  brawl: { hy: -0.14, twist: 14, bend: 16, head: -10, aL: [38, 26, 96], aR: [26, 30, 104], lL: [20, 34, 18], lR: [-18, 32, 18] },              // wide and hunched, fists low
+  palm: { hy: -0.16, twist: 40, bend: 4, head: -34, aL: [70, -6, 36], aR: [16, 4, 92], lL: [34, 40, 12], lR: [-26, 36, 14] },                  // lead palm out, rear hand at the waist
+  kick: { hy: -0.02, twist: 52, bend: -4, head: -44, aL: [48, 8, 108], aR: [18, 16, 118], lL: [26, 44, 6], lR: [-18, 14, 10] },                // side on, the lead foot light
+  spear: { hy: -0.1, twist: 42, bend: 8, head: -34, aR: [-6, 16, 30], aL: [58, -22, 40], lL: [32, 34, 10], lR: [-28, 30, 12] },                // point at the enemy
+  staff: { hy: 0, twist: 14, head: -10, aR: [34, 20, 64], aL: [6, 10, 20], lL: [8, 8, 8], lR: [-8, 8, 10] },                                   // the staff upright beside them
+  twin: { hy: -0.12, twist: 20, bend: 10, head: -14, aL: [14, 36, 20], aR: [10, 38, 26], lL: [24, 32, 12], lR: [-22, 30, 12] },                // blades low and wide
+  gun: { hy: -0.02, twist: 48, bend: -2, head: -42, aR: [20, 8, 90], aL: [6, 14, 30], lL: [16, 12, 8], lR: [-14, 12, 12] },                    // side on, muzzle up
+  thrower: { hy: -0.04, twist: 30, head: -24, aR: [24, 20, 110], aL: [44, 8, 60], lL: [18, 20, 8], lR: [-16, 18, 10] },                        // the throwing hand cocked by the ear
 };
+// the stance a hero stands in: the one their data names, made particular by how they fight
+const STANCE_BY = { fighter: { brawl: 'brawl', palm: 'palm', kick: 'kick' }, casual: { gun: 'gun', throw: 'thrower', spear: 'staff', brawl: 'brawl', palm: 'palm' }, caster: { spear: 'staff' }, sword: { spear: 'spear' }, dancer: { twin: 'twin', kick: 'kick' } };
+export const stanceFor = (hero) => STANCES[(STANCE_BY[hero.stance] || {})[hero.melee] || (hero.stance === 'casual' && hero.weapon && hero.weapon !== 'none' ? 'casualArmed' : hero.stance)] || POSES.idle;
+// two poses a run swings between
+export const RUNS = {
+  ninja: [POSES.run1, POSES.run2],
+  jog: [{ hy: -0.06, bend: 16, twist: 14, aL: [-38, 10, 84], aR: [44, 10, 92], lL: [52, 34, 0], lR: [-34, 78, 0] }, { hy: -0.06, bend: 16, twist: -14, aL: [44, 10, 92], aR: [-38, 10, 84], lL: [-34, 78, 0], lR: [52, 34, 0] }],
+  heavy: [{ hy: -0.08, bend: 20, twist: 10, aR: [140, 18, 100], aL: [-30, 14, 70], lL: [48, 36, 4], lR: [-30, 70, 4] }, { hy: -0.08, bend: 20, twist: -6, aR: [146, 18, 96], aL: [40, 12, 80], lL: [-30, 70, 4], lR: [48, 36, 4] }],
+  beast: [{ hy: -0.34, bend: 52, head: 0, aL: [84, 20, 30], aR: [-40, 24, 40], lL: [70, 70, 4], lR: [-40, 80, 4] }, { hy: -0.34, bend: 52, head: 0, aL: [-40, 24, 40], aR: [84, 20, 30], lL: [-40, 80, 4], lR: [70, 70, 4] }],
+};
+export const runFor = (hero) => RUNS[hero.stance === 'heavy' ? 'heavy' : hero.melee === 'claw' ? 'beast' : ['casual', 'caster', 'guard'].includes(hero.stance) || ['brawl', 'gun', 'hammer'].includes(hero.melee) ? 'jog' : 'ninja'];
+export const winFor = (hero) => (['heavy', 'guard'].includes(hero.stance) || hero.melee === 'brawl' ? 'win3' : ['casual', 'caster'].includes(hero.stance) ? 'win2' : 'win');
+// by fighting style: [the pose a rush travels in, the pose it arrives in]; [crouch, rise]; [gather, burst] for a blast around the body
+export const RUSHM = { sword: ['lowrun', 'ias'], iai: ['lowrun', 'ias'], great: ['drg', 'hss'], hammer: ['drg', 'a4s'], twin: ['xw', 'xs'], spear: ['spc', 'sps'], kick: ['fkick', 'a3s'], palm: ['coil', 'pms'], caster: ['gld', 'pms'], brawl: ['shc', 'hbs'], fist: ['dash', 'a1s'], claw: ['pnc', 'xs'], gun: ['sld', 'a3s'], throw: ['dash', 'a1s'], sweep: ['drg', 'spn'] };
+export const RISEM = { sword: ['s2w', 'rsl'], iai: ['iaw', 'rsl'], great: ['upw', 'up2'], hammer: ['upw', 'up2'], twin: ['xw', 'rsl'], spear: ['spw', 'up2'], kick: ['flipw', 'flip'], palm: ['pmw', 'rpm'], caster: ['exw', 'castUp'], brawl: ['upw', 'ups'], fist: ['upw', 'ups'], claw: ['flipw', 'up2'], gun: ['flipw', 'flip'], throw: ['upw', 'ups'], sweep: ['s2w', 'rsl'] };
+export const AREAM = { sword: ['hsw', 'spn'], iai: ['iaw', 'spn'], great: ['a4w', 'gds'], hammer: ['a4w', 'gds'], twin: ['xw', 'spn'], spear: ['slw', 'gds'], kick: ['stw', 'sts'], palm: ['exw', 'exs'], caster: ['cuw', 'exs'], brawl: ['a4w', 'a4s'], fist: ['gdw', 'gds'], claw: ['exw', 'xs'], gun: ['gnw', 'spn'], throw: ['exw', 'exs'], sweep: ['hsw', 'spn'] };
 // the four hits of J J J J for each way of fighting: [wind-up pose, strike pose, tilt of the arc, extra]
 // extra: spin (a full turn), far (the hit reaches: guns, thrown things, bursts), fast (a quicker snap)
 export const STYLES = {

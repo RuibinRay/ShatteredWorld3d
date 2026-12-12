@@ -6,9 +6,16 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { POSES, STANCES, weapon } from './figure.js';
+import { POSES, weapon, stanceFor, runFor, winFor } from './figure.js';
 
 const D = Math.PI / 180, SKIN = 0xe0b088;
+// the pose channels: [name in the figure's state, key in a pose, index in that key or -1]
+const CH = ['hy', 'pitch', 'yaw', 'lean', 'twist', 'bend', 'head', 'tL', 'tR'].map((k) => [k, k, -1]).concat(['aL', 'aR', 'lL', 'lR'].flatMap((k) => [0, 1, 2].map((i) => [k + i, k, i])));
+const ZERO = [0, 0, 0], want = (p, key, i) => (i < 0 ? p[key] ?? 0 : (p[key] || ZERO)[i] || 0);
+// each channel is a spring, so a pose arrives with a little overshoot and settles. The head and the forearms are softer
+// and come round late; the legs and the height are stiffer and barely overshoot.
+const SOFT = { head: 0.6, aL2: 0.85, aR2: 0.85, lL0: 1.15, lR0: 1.15, lL1: 1.15, lR1: 1.15, hy: 1.1 };
+const DAMP = { hy: 0.9, pitch: 0.9, yaw: 0.85, lL0: 0.85, lR0: 0.85, lL1: 0.85, lR1: 0.85, lL2: 0.9, lR2: 0.9 };
 const RAMP = new THREE.DataTexture(new Uint8Array([105, 105, 105, 255, 185, 185, 185, 255, 255, 255, 255, 255]), 3, 1); RAMP.minFilter = RAMP.magFilter = THREE.NearestFilter; RAMP.needsUpdate = true;
 let KIT = null; const PARTS = new Set();
 export async function loadKit(url) {
@@ -33,7 +40,7 @@ export class ModelFigure {
     const slot = { skin: toon(skinC), hair: toon(hairC), cloth: toon(clothC), trim: toon(trimC), dark: toon(darkC), metal: toon(clothC.clone().lerp(new THREE.Color(0xaeb6c4), 0.22)),
       eye: new THREE.MeshBasicMaterial({ color: 0x17141c }), white: new THREE.MeshBasicMaterial({ color: 0xffffff }) };
     const boots = toon(trimC.clone().lerp(darkC, 0.5)), faceLine = new THREE.MeshBasicMaterial({ color: 0x1c1820 });
-    this.mats = [...Object.values(slot), boots].filter((m) => m.emissive);
+    this.mats = [...Object.values(slot), boots].filter((m) => m.emissive); const tintMore = (m) => { this.mats.push(m); return m; };
     const ink = new THREE.MeshBasicMaterial({ color: 0x14121a, side: THREE.BackSide });
     ink.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_SKINNING\n  transformed += normalize( objectNormal ) * 0.011;\n#endif'); };
     // the parts this hero wears
@@ -44,9 +51,10 @@ export class ModelFigure {
     for (const e of ex) { const q = have('ex_' + e); if (q) want.add(q); }
     if (outfit === 'gi' || outfit === 'kimono') { const q = have('ex_sash'); if (q) want.add(q); }
     const under = new Set(), fem = L.gender === 'f';
-    if (outfit === 'cloak') under.add('out_jacket__cloth');
+    if (outfit === 'cloak') under.add('out_coat__cloth');
     if (outfit === 'cloak' || (fem && ['vest', 'jacket', 'gi'].includes(outfit))) under.add('out_suit__white');
-    const maskM = toon(Math.max(darkC.r, darkC.g, darkC.b) > 0.3 ? 0xf2efe8 : darkC);
+    const near = Math.hypot(darkC.r - skinC.r, darkC.g - skinC.g, darkC.b - skinC.b) < 0.3, underM = tintMore(toon(near ? (lum(darkC) > 0.2 ? 0x24222a : 0xe8e4da) : darkC));
+    const maskM = toon(Math.max(darkC.r, darkC.g, darkC.b) > 0.3 || Math.max(clothC.r, clothC.g, clothC.b) > 0.4 ? 0xf2efe8 : darkC);
     this.root = new THREE.Group(); this.tilt = new THREE.Group(); this.root.add(this.tilt);
     const b = { slim: [0.9, 1.02, 0.9], heavy: [1.32, 1.0, 1.28], small: [0.86, 0.82, 0.86], tall: [1.04, 1.12, 1.04] }[L.build] || [1, 1, 1];
     this.root.scale.set(...b);
@@ -57,7 +65,7 @@ export class ModelFigure {
       if (!o.isMesh) return;
       const [part, s] = o.name.split('__');
       if (!want.has(part) && !under.has(o.name)) { drop.push(o); return; }
-      o.material = under.has(o.name) ? slot.dark : part === 'legs_boots' ? boots : part === 'head_mask' ? maskM : part === 'face' && s === 'dark' ? faceLine : slot[s] || slot.cloth; o.castShadow = part !== 'face'; o.frustumCulled = false;
+      o.material = under.has(o.name) ? underM : part === 'legs_boots' ? boots : part === 'head_mask' ? maskM : part === 'face' && s === 'dark' ? faceLine : slot[s] || slot.cloth; o.castShadow = part !== 'face'; o.frustumCulled = false;
       if (o.isSkinnedMesh && part !== 'face') outlines.push(o);
     });
     for (const o of drop) o.parent.remove(o);
@@ -87,29 +95,38 @@ export class ModelFigure {
     if ((wp === 'shield' || off === 'shield') && this.b.forearm_l) { const sd = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.04, 14), slot.metal); sd.rotation.z = Math.PI / 2; sd.position.set(0.09, -0.13, 0); sd.castShadow = true; this.b.forearm_l.add(sd); const boss = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 6), slot.trim); boss.position.y = -0.02; sd.add(boss); }
     if (wp === 'bow' && this.b.hand_l) { const bw = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.02, 4, 14, Math.PI), toon(0x6a4a2c)); bw.rotation.set(0, Math.PI / 2, Math.PI / 2); inHand(this.b.hand_l, bw); }
     for (const sfx of ['_l', '_r']) if (this.b['hand' + sfx] && (this.held[sfx] || !openStyle)) this.b['hand' + sfx].scale.set(...FIST);
-    this.cur = {}; this.target = POSES.idle; this.rate = 14;
+    this.cur = {}; this.vel = {}; for (const [id] of CH) { this.cur[id] = 0; this.vel[id] = 0; }
+    this.target = POSES.idle; this.rate = 14; this.t = Math.random() * 20;
     this.bladed = ['blade', 'katana', 'great', 'greatsword', 'twin', 'spear', 'sickle', 'claw', 'claws', 'fan', 'shuriken', 'brush', 'hammer', 'club', 'ribbon', 'staff', 'scythe', 'axe', 'whip', 'chain', 'rapier', 'tonfa', 'nunchaku', 'bonesword', 'umbrella', 'wheel'].includes(wp);
-    this.stance = STANCES[hero.stance] || POSES.idle;
+    this.stance = stanceFor(hero); this.run = runFor(hero); this.win = winFor(hero);
     this.snap(this.stance);
   }
   setPose(p, rate = 14) { this.target = typeof p === 'string' ? POSES[p] : p; this.rate = rate; }
-  snap(p) { this.target = typeof p === 'string' ? POSES[p] : p; this._apply(this.target, 1); }
-  update(dt) { this._apply(this.target, Math.min(1, dt * this.rate)); }
-  _apply(p, k) {
-    const c = this.cur, ch = (key, i, v) => { const id = key + i; c[id] = (c[id] ?? v) + (v - (c[id] ?? v)) * k; return c[id]; };
-    const s = (key, d = 0) => ch(key, '', p[key] ?? d), v = (key, i) => ch(key, i, (p[key] || [0, 0, 0])[i] || 0), b = this.b, set = (bone, x, y, z) => { if (bone) bone.rotation.set(x, y, z); };
-    this.tilt.position.y = s('hy'); this.tilt.rotation.set(s('pitch') * D, s('yaw') * D, s('lean') * D);
-    const bend = s('bend') * D, twist = s('twist') * D;
+  snap(p) { this.target = typeof p === 'string' ? POSES[p] : p; for (const [id, key, i] of CH) { this.cur[id] = want(this.target, key, i); this.vel[id] = 0; } this._pose(0); }
+  update(dt) {
+    if (!(dt > 0)) return;
+    dt = Math.min(dt, 0.1); this.t += dt;
+    const p = this.target, c = this.cur, v = this.vel, w0 = this.rate * 1.6, n = Math.min(8, Math.max(1, Math.ceil(dt * w0 / 0.6))), h = dt / n;
+    for (let k = 0; k < n; k++) for (const [id, key, i] of CH) { const w = w0 * (SOFT[id] || 1); v[id] += (w * w * (want(p, key, i) - c[id]) - 2 * (DAMP[id] || 0.66) * w * v[id]) * h; c[id] += v[id] * h; }
+    this._pose(p === this.stance ? 1 : 0.25);
+  }
+  // calm: 1 standing in the stance (the body breathes and shifts its weight), less in the middle of a move
+  _pose(calm) {
+    const c = this.cur, v = this.vel, b = this.b, t = this.t, set = (bone, x, y, z) => { if (bone) bone.rotation.set(x, y, z); };
+    const br = Math.sin(t * 2.1) * calm, sway = Math.sin(t * 0.8) * calm, up = Math.abs(c.pitch) > 50 ? 0 : 1;
+    this.tilt.position.y = c.hy + 0.006 * br; this.tilt.rotation.set(c.pitch * D, c.yaw * D, (c.lean + 1.1 * sway) * D);
+    const bend = (c.bend + 1.3 * br) * D, twist = (c.twist + 1.6 * sway) * D;
     set(b.spine, bend * 0.55, twist * 0.55, 0); set(b.chest, bend * 0.45, twist * 0.45, 0);
-    set(b.head, 0, s('head') * D, 0);
+    set(b.head, -Math.max(-30, Math.min(40, c.bend)) * 0.4 * D * up, (c.head + 2.5 * Math.sin(t * 0.53) * calm) * D, 0);
     for (const [key, sfx, m] of [['L', '_l', 1], ['R', '_r', -1]]) {
-      const a0 = v('a' + key, 0), a1 = v('a' + key, 1), a2 = v('a' + key, 2), l0 = v('l' + key, 0), l1 = v('l' + key, 1), l2 = v('l' + key, 2);
-      set(b['upperarm' + sfx], -a0 * D, -m * Math.min(15, Math.max(0, a2) * 0.14) * D, m * a1 * D); set(b['forearm' + sfx], -a2 * 0.86 * D, 0, 0);
+      const a = 'a' + key, l = 'l' + key, a0 = c[a + 0], a1 = c[a + 1] + 1.4 * br, a2 = c[a + 2], l0 = c[l + 0], l1 = c[l + 1], l2 = c[l + 2];
+      set(b['upperarm' + sfx], -a0 * D, -m * (Math.min(15, Math.max(0, a2) * 0.14) + c['t' + key]) * D, m * a1 * D); set(b['forearm' + sfx], -a2 * 0.86 * D, 0, 0);
+      set(b['hand' + sfx], Math.max(-0.5, Math.min(0.5, (v[a + 0] + v[a + 2]) * D * 0.012)), 0, 0);
       set(b['thigh' + sfx], -l0 * D, 0, m * l2 * D); set(b['shin' + sfx], l1 * D, 0, 0);
-      set(b['foot' + sfx], Math.max(-0.9, Math.min(0.9, (l0 - l1) * D)), 0, 0);      // the sole stays near level
+      set(b['foot' + sfx], Math.max(-0.9, Math.min(0.9, (l0 - l1) * D)), 0, 0);
     }
   }
-  unspin() { if ((this.cur.yaw || 0) > 180) this.cur.yaw -= 360; }
+  unspin() { if (this.cur.yaw > 180) this.cur.yaw -= 360; if (this.cur.pitch < -180) this.cur.pitch += 360; }
   hand(right = true) { const bone = this.b[right ? 'hand_r' : 'hand_l']; return bone ? bone.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, -0.05, 0)) : this.root.position.clone().add(new THREE.Vector3(0, 1, 0)); }
   tint(color, amount) { for (const m of this.mats) { m.emissive.set(amount > 0 ? color : 0x000000); m.emissiveIntensity = amount; } }
 }
