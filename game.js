@@ -591,9 +591,9 @@ window.__sw = {
     await this.still(id, 'ult', 2.4, 'r_' + id + '_6'); await this.still(id, 'ult', 3.95, 'r_' + id + '_7'); return out.join(' ');
   },
   // heroes standing in a row, close up: to judge the figures
-  async lineup(ids, name = 'lineup', pose = 'idle') {
-    window.__manual = true; showSelect(); $('select').style.display = 'none'; buildStage(); for (const t of g.timers) { try { t.done && t.done(); } catch (e) { /* gone */ } } g.timers = []; fx.clear(); g.sky(0); g.dim = 0.01; g.skyStep(1); const figs = ids.map((id, i) => { const f = makeFigure(HEROES[id]); f.root.position.set((i - (ids.length - 1) / 2) * 1.15, 0, 0); f.root.rotation.y = -0.5; f.snap(pose === 'idle' ? f.stance : pose); scene.add(f.root); return f; });
-    const w = ids.length * 1.15; camera.fov = 30; camera.updateProjectionMatrix(); camera.position.set(w * 0.12, 1.5, Math.max(4.6, w * 1.25)); camera.lookAt(0, 0.98, 0); composer.render();
+  async lineup(ids, name = 'lineup', pose = 'idle', expr = null, close = false) {
+    window.__manual = true; showSelect(); $('select').style.display = 'none'; buildStage(); for (const t of g.timers) { try { t.done && t.done(); } catch (e) { /* gone */ } } g.timers = []; fx.clear(); g.sky(0); g.dim = 0.01; g.skyStep(1); const figs = ids.map((id, i) => { const f = makeFigure(HEROES[id]); f.root.position.set((i - (ids.length - 1) / 2) * (close ? 0.55 : 1.15), 0, 0); f.root.rotation.y = -0.5; f.snap(pose === 'idle' ? f.stance : pose); if (expr && f.setExpr) f.setExpr(expr); if (close) f.root.rotation.y = 0; scene.add(f.root); return f; });
+    const w = ids.length * 1.15; camera.fov = close ? 14 : 30; camera.updateProjectionMatrix(); camera.position.set(close ? 0 : w * 0.12, close ? 1.6 : 1.5, close ? 1.25 + ids.length * 0.75 : Math.max(4.6, w * 1.25)); camera.lookAt(0, close ? 1.55 : 0.98, 0); composer.render();      // close: faces only, looking straight at them
     const r = await this.save(name); figs.forEach((f) => scene.remove(f.root)); return r;
   },
   key(code, down = true) { if (down) { held.add(code); pressed.add(code); } else held.delete(code); },

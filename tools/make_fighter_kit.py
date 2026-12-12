@@ -4,8 +4,8 @@
     blender -b --factory-startup --python-exit-code 1 -P bon3d/sw3d/tools/make_fighter_kit.py -- --verify
 
 Writes bon3d/sw3d/assets/fighter_kit.glb and review sheets in bon3d/sw3d/shots/kit/. Contract and notes: docs/sw3d_kit.md.
-Options: --sheets abcdef (which review sheets: a body, b hair and headgear, c outfits, d poses, e extras, f mixes; "none"
-for no pictures), --no-export, --only out_coat,ex_ (build the base and only these parts, for a quick look),
+Options: --sheets abcdefgh (which review sheets: a body, b hair and headgear, c outfits, d poses, e extras, f mixes,
+g face sets, h signature parts; "none" for no pictures), --no-export, --only out_coat,ex_ (build the base and only these parts, for a quick look),
 --keep-going (carry on when a part fails to build), --sheets z --zoom "parts;view;x,y,z;span;A|..." (close looks).
 --verify reads the written GLB back in and prints what it holds.
 
@@ -33,8 +33,9 @@ def argval(name, default=None):
     return ARGV[ARGV.index(name) + 1] if name in ARGV and ARGV.index(name) + 1 < len(ARGV) else default
 
 
-SHEETS = argval("--sheets", "abcdef")
-SLOT_COL = {"skin": "#e0b088", "hair": "#2a2030", "cloth": "#3a5a9a", "trim": "#e8d8a0", "dark": "#2c2e3c", "metal": "#aeb6c4", "eye": "#17141c", "white": "#ffffff"}
+SHEETS = argval("--sheets", "abcdefgh")
+SLOT_COL = {"skin": "#e0b088", "hair": "#2a2030", "cloth": "#3a5a9a", "trim": "#e8d8a0", "dark": "#2c2e3c", "metal": "#aeb6c4", "eye": "#17141c", "white": "#ffffff",
+            "iris": "#3f78c8", "mouth": "#7a2232"}
 
 # ------------------------------------------------------------------------------------------------------------ small maths
 
@@ -1738,11 +1739,1306 @@ def ex_backpack():
     make_obj("ex_backpack__dark", mb)
 
 
+# ------------------------------------------------------------------------------------------------------------ added 2026-12-12: shared helpers
+# Everything from here to BUILDERS was added after the first kit. It only adds parts; nothing above changes.
+
+
+def hang_w(p, z_hi=1.52, z_lo=1.42):
+    """Weights for a head part that hangs below the neck: all head above z_hi, the trunk by height (drape) below z_lo."""
+    h = sst(z_lo, z_hi, p[2])
+    if h >= 0.999:
+        return HEAD_W
+    out = {"head": h} if h > 0.004 else {}
+    for k, v in weights((p[0], p[1], min(p[2], 1.44)), "drape").items():
+        out[k] = out.get(k, 0.0) + v * (1 - h)
+    out = {k: v for k, v in out.items() if v > 0.004}
+    if len(out) > 4:
+        out = dict(sorted(out.items(), key=lambda kv: -kv[1])[:4])
+    t = sum(out.values())
+    return {k: v / t for k, v in out.items()}
+
+
+def rehang(mb, **kw):
+    mb.w = [hang_w(tuple(p), **kw) for p in mb.v]
+    return mb
+
+
+def fixw(mb, w):
+    mb.w = [w] * len(mb.v)
+    return mb
+
+
+def polar_grid(azs, zs, rf, holes=None, closed=True, warp=None, fixed=None, mode="body", cap=None):
+    """A sheet through radius rf(az, z) from the upright axis. azs ascending degrees (closed: round the back to the first),
+    zs ascending. holes(i, j) leaves out the cell azs[i]..azs[i+1] x zs[j]..zs[j+1]; warp(az, z) moves a grid point;
+    cap: the height of a point the top row is fanned to."""
+    mb = MB(mode, fixed)
+    idx = []
+    for z in zs:
+        row = []
+        for az in azs:
+            a, zz = warp(az, z) if warp else (az, z)
+            row.append(mb.add(axis_pt(a, rf(a, zz), zz)))
+        idx.append(row)
+    nc = len(azs) if closed else len(azs) - 1
+    for j in range(len(zs) - 1):
+        for i in range(nc):
+            k = (i + 1) % len(azs)
+            if holes and holes(i, j):
+                continue
+            mb.f.append((idx[j][i], idx[j][k], idx[j + 1][k], idx[j + 1][i]))
+    if cap is not None:
+        mb.fan(idx[-1], mb.add((0, Y0, cap)))
+    return mb.compact()
+
+
+def frame_rings(path, radii, sides=10, up=(0, 0, 1)):
+    """Rings round a path, each square to it; radii[i] is r or (half width, half thickness)."""
+    rings, prev = [], None
+    n = len(path)
+    for i, p in enumerate(path):
+        T = (path[min(i + 1, n - 1)] - path[max(i - 1, 0)]).normalized()
+        N = prev if prev is not None else Vector(up)
+        N = N - T * N.dot(T)
+        if N.length < 1e-4:
+            N = Vector((1, 0, 0)) - T * T.x
+        N.normalize()
+        prev = N
+        B = T.cross(N)
+        rw, rt = radii[i] if isinstance(radii[i], tuple) else (radii[i], radii[i])
+        rings.append([p + B * (rw * cos(2 * pi * k / sides)) + N * (rt * sin(2 * pi * k / sides)) for k in range(sides)])
+    return rings
+
+
+def pipe(path, radii, sides=10, fixed=None, mode="body", cap0=True, cap1=True, up=(0, 0, 1)):
+    path = [Vector(p) for p in path]
+    return tube(frame_rings(path, radii, sides, up), mode=mode, fixed=fixed, cap0=path[0] if cap0 is True else cap0, cap1=path[-1] if cap1 is True else cap1).orient_closed()
+
+
+def arm_r(sg, z, a, default=0.038):
+    """How far the arm's skin is from the arm's centre line at height z, towards angle a (degrees, 0 = +x side outward)."""
+    c = Vector((sg * arm_x(z), 0.0, z))
+    d = Vector((sg * cosd(a), -sind(a), 0))
+    hit = BVH_BODY.ray_cast(c, d, 0.2)
+    return hit[3] if hit[0] is not None else default
+
+
+def arm_hoop(sg, z, h, o_in, o_out, sides=16, fixed=None):
+    """A closed hoop round the arm at height z: h half height, o_in to o_out off the skin."""
+    mb = MB("body", fixed)
+    rs = [max(arm_r(sg, z + dz, 360 * k / sides) for dz in (-h, 0, h)) for k in range(sides)]
+    prof = [(o_in, -h), (o_out, -h), (o_out, h), (o_in, h)]
+    rings = []
+    for o, dz in prof:
+        rings.append(mb.ring([Vector((sg * arm_x(z) + sg * (rs[k] + o) * cosd(360 * k / sides), -(rs[k] + o) * sind(360 * k / sides), z + dz)) for k in range(sides)]))
+    for i in range(4):
+        mb.bridge(rings[i], rings[(i + 1) % 4])
+    return mb.orient_closed()
+
+
+def arm_axis_w(sg, keep):
+    """Weights taken on the arm's centre line at a point's height, kept to the named joints."""
+    def f(p):
+        w = weights((sg * arm_x(p[2]), 0.0, p[2]), "body")
+        w = {k: v for k, v in w.items() if k in keep}
+        if not w:
+            w = {keep[0]: 1.0}
+        t = sum(w.values())
+        return {k: v / t for k, v in w.items()}
+    return f
+
+
+# ------------------------------------------------------------------------------------------------------------ face sets with expressions
+# Six sets x four expressions, each a part face_<set>_<expr>. Thin raised shapes laid on the head from the front, their
+# edges turned into the head, at these heights off the skin so layers never fight:
+FL = dict(white=0.0008, mouth=0.0008, iris=0.0016, teeth=0.0016, pupil=0.0022, catch=0.0028, line=0.0034)
+FEZ, FMZ, FCX = 1.597, 1.538, 0.0375       # eye line, mouth line, eye centre x
+EXPRS = ["calm", "angry", "shout", "hurt"]
+
+
+def fput(mb, x, z, l, bvh=None):
+    hit = (bvh or BVH_HEAD).ray_cast(Vector((x, -1.0, z)), Vector((0, 1, 0)))
+    if hit[0] is None:
+        raise ValueError("a face shape is off the surface at x %.4f z %.4f" % (x, z))
+    n = hit[1] if hit[1].y < 0 else -hit[1]
+    return mb.add(hit[0] + n * l)
+
+
+def _dedupe(seq, cyclic=True):
+    out = []
+    for i in seq:
+        if not out or out[-1] != i:
+            out.append(i)
+    while cyclic and len(out) > 1 and out[0] == out[-1]:
+        out.pop()
+    return out
+
+
+def _face_to_viewer(mb, k0, k1):
+    """Turn the faces added since k0 round if the top faces k0..k1 look away from the viewer (+y)."""
+    tot = 0.0
+    for f in mb.f[k0:k1]:
+        for i in range(len(f)):
+            tot += mb.v[f[i]].cross(mb.v[f[(i + 1) % len(f)]]).y
+    if tot > 0:
+        mb.f[k0:] = [tuple(reversed(f)) for f in mb.f[k0:]]
+
+
+def ffill(mb, top, bot, lift, rows=1, bvh=None, sink=-0.004):
+    """A raised shape between two outlines (top over bot, both left to right, the same count); ends may meet in a point."""
+    n = len(top)
+    G = [[None] * n for _ in range(rows + 1)]
+    xz = {}
+    for i in range(n):
+        a, b = top[i], bot[i]
+        if hypot(a[0] - b[0], a[1] - b[1]) < 1e-6:
+            k = fput(mb, a[0], a[1], lift, bvh)
+            xz[k] = a
+            for r in range(rows + 1):
+                G[r][i] = k
+        else:
+            for r in range(rows + 1):
+                t = r / rows
+                q = (lerp(a[0], b[0], t), lerp(a[1], b[1], t))
+                k = fput(mb, q[0], q[1], lift, bvh)
+                xz[k] = q
+                G[r][i] = k
+    k0 = len(mb.f)
+    for r in range(rows):
+        for i in range(n - 1):
+            q = _dedupe([G[r][i], G[r][i + 1], G[r + 1][i + 1], G[r + 1][i]])
+            if len(q) >= 3:
+                mb.f.append(tuple(q))
+    k1 = len(mb.f)
+    loop = [G[0][i] for i in range(n)] + [G[r][n - 1] for r in range(1, rows + 1)] + [G[rows][i] for i in range(n - 2, -1, -1)] + [G[r][0] for r in range(rows - 1, 0, -1)]
+    loop = _dedupe(loop)
+    sk = {a: fput(mb, xz[a][0], xz[a][1], sink, bvh) for a in loop}
+    for a, b in zip(loop, loop[1:] + loop[:1]):
+        mb.f.append((b, a, sk[a], sk[b]))
+    _face_to_viewer(mb, k0, k1)
+
+
+def fpoly(mb, pts, lift, ring=True, bvh=None, sink=-0.004, inner=0.55):
+    """A raised star-shaped polygon on the face, fanned from its centre (ring: one more row for a large shape)."""
+    cx = sum(p[0] for p in pts) / len(pts)
+    cz = sum(p[1] for p in pts) / len(pts)
+    k0 = len(mb.f)
+    c = fput(mb, cx, cz, lift, bvh)
+    r2 = [fput(mb, x, z, lift, bvh) for x, z in pts]
+    if ring:
+        r1 = [fput(mb, cx + (x - cx) * inner, cz + (z - cz) * inner, lift, bvh) for x, z in pts]
+        mb.fan(r1, c)
+        mb.bridge(r2, r1)
+    else:
+        mb.fan(r2, c)
+    k1 = len(mb.f)
+    r3 = [fput(mb, x, z, sink, bvh) for x, z in pts]
+    mb.bridge(r3, r2)
+    _face_to_viewer(mb, k0, k1)
+
+
+def fstroke(mb, pts, widths, lift, n=None, closed=False, bvh=None, sink=-0.004):
+    """A line laid on the face: a flat strip through pts (x, z) with half widths, its two edges turned into the surface.
+    n: resample an open line to n segments along a smooth curve; closed: a ring (pts used as given)."""
+    if n and not closed:
+        P = [(p.x, p.z) for p in catmull([Vector((x, 0, z)) for x, z in pts], n)]
+    else:
+        P = [tuple(p) for p in pts]
+    m = len(P)
+    ws = np.interp(np.linspace(0, 1, m), np.linspace(0, 1, len(widths)), widths) if len(widths) > 1 else [widths[0]] * m
+    T, B = [], []
+    for i in range(m):
+        a, b = (P[i - 1], P[(i + 1) % m]) if closed else (P[max(i - 1, 0)], P[min(i + 1, m - 1)])
+        t = Vector((b[0] - a[0], b[1] - a[1]))
+        t = t.normalized() if t.length > 1e-9 else Vector((1, 0))
+        T.append((P[i][0] - t.y * ws[i], P[i][1] + t.x * ws[i]))
+        B.append((P[i][0] + t.y * ws[i], P[i][1] - t.x * ws[i]))
+    k0 = len(mb.f)
+    ti = [fput(mb, x, z, lift, bvh) for x, z in T]
+    bi = [fput(mb, x, z, lift, bvh) for x, z in B]
+    segs = m if closed else m - 1
+    for i in range(segs):
+        j = (i + 1) % m
+        mb.f.append((bi[i], bi[j], ti[j], ti[i]))
+    k1 = len(mb.f)
+    ts = [fput(mb, x, z, sink, bvh) for x, z in T]
+    bs = [fput(mb, x, z, sink, bvh) for x, z in B]
+    for i in range(segs):
+        j = (i + 1) % m
+        mb.f.append((ti[i], ti[j], ts[j], ts[i]))
+        mb.f.append((bs[i], bs[j], bi[j], bi[i]))
+    if not closed:
+        mb.f.append((ti[0], ts[0], bs[0], bi[0]))
+        mb.f.append((bi[-1], bs[-1], ts[-1], ti[-1]))
+    _face_to_viewer(mb, k0, k1)
+
+
+def hull2(pts):
+    P = sorted(set((round(p[0], 7), round(p[1], 7)) for p in pts))
+    if len(P) < 3:
+        return P
+
+    def cr(o, a, b):
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+    lo, up = [], []
+    for p in P:
+        while len(lo) >= 2 and cr(lo[-2], lo[-1], p) <= 0:
+            lo.pop()
+        lo.append(p)
+    for p in reversed(P):
+        while len(up) >= 2 and cr(up[-2], up[-1], p) <= 0:
+            up.pop()
+        up.append(p)
+    return lo[:-1] + up[:-1]
+
+
+def clip2(subj, clip):
+    """subj cut to the inside of the convex, counter-clockwise polygon clip (Sutherland-Hodgman)."""
+    def ins(p, a, b):
+        return (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) >= 0
+
+    def cut(p, q, a, b):
+        den = (p[0] - q[0]) * (a[1] - b[1]) - (p[1] - q[1]) * (a[0] - b[0])
+        t = ((p[0] - a[0]) * (a[1] - b[1]) - (p[1] - a[1]) * (a[0] - b[0])) / den
+        return (p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1]))
+    out = list(subj)
+    for i in range(len(clip)):
+        a, b = clip[i], clip[(i + 1) % len(clip)]
+        src, out = out, []
+        if not src:
+            break
+        s = src[-1]
+        for e in src:
+            if ins(e, a, b):
+                if not ins(s, a, b):
+                    out.append(cut(s, e, a, b))
+                out.append(e)
+            elif ins(s, a, b):
+                out.append(cut(s, e, a, b))
+            s = e
+    res = []
+    for p in out:
+        if not res or hypot(p[0] - res[-1][0], p[1] - res[-1][1]) > 0.0006:
+            res.append(p)
+    while len(res) > 2 and hypot(res[0][0] - res[-1][0], res[0][1] - res[-1][1]) < 0.0006:
+        res.pop()
+    return res
+
+
+def ellipse2(c, rx, rz, n, e=2.4):
+    return [(c[0] + rx * spow(cos(2 * pi * k / n), 2 / e), c[1] + rz * spow(sin(2 * pi * k / n), 2 / e)) for k in range(n)]
+
+
+# per set: eye half width w; upper and lower lid as (u, dz) from the inner corner (u 0) to the outer (u 1); iris (half
+# width, half height, x out, z); pupil size; catch-lights (x, z, half width, half height, in iris radii); lash half widths
+# along the lid; flick past the outer corner; lower lid line (from u, half width); brows (x out from the eye centre, z)
+# at inner, middle, outer and their half widths; mouths by expression.
+FACE_SETS = {
+    "soft": dict(w=0.0190, up=[(0, -0.003), (0.12, 0.0095), (0.36, 0.0180), (0.62, 0.0200), (0.86, 0.0140), (1, 0.0005)],
+                 lo=[(0, -0.003), (0.22, -0.0105), (0.50, -0.0150), (0.80, -0.0115), (1, 0.0005)],
+                 iris=(0.0126, 0.0168, 0.0, -0.0015), pupil=0.46, catch=[(-0.40, 0.42, 0.36, 0.30), (0.42, -0.52, 0.18, 0.15)],
+                 lash=[0.0006, 0.0024, 0.0031, 0.0029, 0.0013], flick=(0.0045, 0.0030), lower=(0.45, 0.0006),
+                 brow=[(-0.019, 0.0355), (0.000, 0.0440), (0.021, 0.0395)], browW=[0.0013, 0.0017, 0.0006],
+                 mouth=dict(calm=("line", 0.0085, 0.0018, 0.0011), angry=("line", 0.0072, -0.0030, 0.0014),
+                            shout=("open", 0.016, 0.0045, 0.003, 0.021, 0.75, 0.0032, 0.0, 0.0, 6), hurt=("open", 0.020, 0.003, 0.0075, 0.0125, 0.30, 0.0026, 0.0024, 0.0, 6))),
+    "sharp": dict(w=0.0215, up=[(0, -0.0015), (0.10, 0.0070), (0.45, 0.0105), (0.80, 0.0125), (0.93, 0.0100), (1, 0.0030)],
+                  lo=[(0, -0.0015), (0.30, -0.0072), (0.65, -0.0078), (1, 0.0030)],
+                  iris=(0.0102, 0.0128, 0.0005, 0.0), pupil=0.48, catch=[(-0.38, 0.35, 0.30, 0.26)],
+                  lash=[0.0008, 0.0028, 0.0034, 0.0034, 0.0020], flick=(0.0060, 0.0028), lower=(0.55, 0.0006),
+                  brow=[(-0.0175, 0.0255), (0.002, 0.0305), (0.0235, 0.0355)], browW=[0.0021, 0.0018, 0.0006],
+                  mouth=dict(calm=("line", 0.0085, 0.0, 0.0011), angry=("line", 0.0075, -0.0028, 0.0014),
+                             shout=("open", 0.016, 0.0045, 0.003, 0.020, 0.75, 0.0032, 0.0, 0.0, 6), hurt=("open", 0.020, 0.003, 0.0075, 0.0125, 0.30, 0.0026, 0.0024, 0.0, 6))),
+    "fierce": dict(w=0.0200, up=[(0, -0.0035), (0.15, 0.0015), (0.50, 0.0080), (0.82, 0.0095), (1, 0.0025)],
+                   lo=[(0, -0.0035), (0.35, -0.0072), (0.72, -0.0068), (1, 0.0025)],
+                   iris=(0.0078, 0.0090, 0.0010, -0.0005), pupil=0.50, catch=[(-0.35, 0.35, 0.35, 0.30)],
+                   lash=[0.0012, 0.0030, 0.0036, 0.0034, 0.0020], flick=(0.0045, 0.0018), lower=(0.40, 0.0007),
+                   brow=[(-0.0140, 0.0185), (0.004, 0.0270), (0.0245, 0.0330)], browW=[0.0040, 0.0036, 0.0016],
+                   mouth=dict(calm=("line", 0.0125, -0.0018, 0.0015), angry=("teeth", 0.020, 0.004, 0.004, 0.011, 0.4, 0.0, 6),
+                              shout=("open", 0.020, 0.005, 0.004, 0.024, 0.75, 0.0036, 0.0030, 0.0, 6), hurt=("open", 0.021, 0.003, 0.008, 0.013, 0.30, 0.0028, 0.0026, 0.0, 6))),
+    "stern": dict(w=0.0165, up=[(0, -0.0010), (0.18, 0.0065), (0.55, 0.0095), (0.88, 0.0060), (1, 0.0010)],
+                  lo=[(0, -0.0010), (0.40, -0.0062), (0.80, -0.0050), (1, 0.0010)],
+                  iris=(0.0074, 0.0088, 0.0, 0.0), pupil=0.50, catch=[(-0.35, 0.35, 0.32, 0.28)],
+                  lash=[0.0008, 0.0024, 0.0030, 0.0028, 0.0014], flick=(0.0020, 0.0006), lower=(0.35, 0.0006),
+                  brow=[(-0.0190, 0.0240), (0.001, 0.0258), (0.0220, 0.0258)], browW=[0.0034, 0.0034, 0.0024],
+                  bags=(0.12, 0.82, -0.0058, 0.0006), frown=True,
+                  mouth=dict(calm=("line", 0.0160, -0.0006, 0.0014), angry=("line", 0.0140, -0.0035, 0.0017),
+                             shout=("open", 0.020, 0.005, 0.004, 0.022, 0.70, 0.0034, 0.0, 0.0, 6), hurt=("open", 0.022, 0.003, 0.008, 0.013, 0.30, 0.0028, 0.0026, 0.0, 7))),
+    "calm": dict(w=0.0185, up=[(0, -0.0020), (0.15, 0.0030), (0.50, 0.0058), (0.85, 0.0042), (1, 0.0)],
+                 lo=[(0, -0.0020), (0.30, -0.0112), (0.60, -0.0135), (0.85, -0.0090), (1, 0.0)],
+                 iris=(0.0112, 0.0145, 0.0, -0.0032), pupil=0.45, catch=[(-0.40, 0.05, 0.30, 0.24)],
+                 lash=[0.0008, 0.0026, 0.0032, 0.0030, 0.0014], flick=(0.0030, 0.0005), lower=(0.50, 0.0005),
+                 crease=[(0.12, 0.0100), (0.50, 0.0150), (0.88, 0.0105)],
+                 brow=[(-0.0180, 0.0405), (0.000, 0.0475), (0.0220, 0.0435)], browW=[0.0012, 0.0015, 0.0006],
+                 mouth=dict(calm=("line", 0.0130, 0.0035, 0.0011), angry=("line", 0.0080, -0.0026, 0.0013),
+                            shout=("open", 0.015, 0.0045, 0.003, 0.019, 0.75, 0.0030, 0.0, 0.0, 6), hurt=("open", 0.019, 0.003, 0.007, 0.012, 0.30, 0.0025, 0.0023, 0.0, 6))),
+    "grin": dict(w=0.0190, up=[(0, -0.0020), (0.15, 0.0115), (0.45, 0.0190), (0.75, 0.0175), (1, 0.0020)],
+                 lo=[(0, -0.0020), (0.25, -0.0125), (0.55, -0.0155), (0.85, -0.0100), (1, 0.0020)],
+                 iris=(0.0058, 0.0068, 0.0, 0.0), pupil=0.55, catch=[(-0.45, 0.45, 0.35, 0.32)],
+                 lash=[0.0006, 0.0022, 0.0028, 0.0028, 0.0014], flick=(0.0045, 0.0040), lower=(0.15, 0.0006),
+                 brow=[(-0.0170, 0.0360), (0.002, 0.0420), (0.0235, 0.0480)], browW=[0.0014, 0.0016, 0.0006],
+                 mouth=dict(calm=("teeth", 0.046, 0.004, -0.016, 0.040, 0.9, 0.0035, 9), angry=("teeth", 0.032, 0.006, 0.004, 0.016, 0.5, 0.0030, 7),
+                            shout=("open", 0.036, 0.006, -0.004, 0.034, 0.8, 0.0060, 0.0050, 0.0040, 8), hurt=("teeth", 0.030, 0.004, 0.006, 0.014, 0.35, 0.0030, 7))),
+}
+# brow changes by expression: inner, middle and outer height, inner end towards the nose, thickness
+BROW_EX = {"calm": (0, 0, 0, 0, 1.0), "angry": (-0.0075, -0.0030, 0.0015, -0.0020, 1.2), "shout": (0.0095, 0.0065, 0.0025, -0.0025, 1.0), "hurt": (0.0105, 0.0035, -0.0035, -0.0020, 1.05)}
+
+
+def face_eye(F, ex, sg, M, n=8):
+    cx = sg * FCX
+    w = F["w"]
+    uk = np.linspace(0, 1, n + 1)
+    X = cx + sg * (-w + 2 * w * uk)
+    if ex == "hurt":         # squeezed shut: a ">" bent towards the nose
+        pts = [(cx + sg * w * 0.85, FEZ + 0.0085), (cx + sg * w * 0.15, FEZ + 0.0040), (cx - sg * w * 0.55, FEZ + 0.0005), (cx + sg * w * 0.15, FEZ - 0.0030), (cx + sg * w * 0.75, FEZ - 0.0062)]
+        fstroke(M["eye"], pts, [0.0009, 0.0024, 0.0029, 0.0024, 0.0009], FL["line"], n=10)
+        fstroke(M["dark"], [(cx - sg * w * 0.2, FEZ + 0.0150), (cx + sg * w * 0.3, FEZ + 0.0175), (cx + sg * w * 0.8, FEZ + 0.0140)], [0.0003, 0.0007, 0.0003], FL["line"], n=5)
+        return
+
+    def curve(cp):
+        c = catmull([Vector((u, dz, 0)) for u, dz in cp], 40)
+        return np.interp(uk, [p.x for p in c], [p.y for p in c])
+    U, L = curve(F["up"]), curve(F["lo"])
+    k_iris = 1.0
+    if ex == "angry":
+        L2 = L * 0.8 + 0.0012 * np.sin(pi * uk)
+        U = L2 + (U - L) * (0.42 + 0.30 * uk)
+        L = L2
+    elif ex == "shout":
+        U = U + 0.0035 * np.sin(pi * uk) ** 0.8
+        L = L - 0.0018 * np.sin(pi * uk)
+        k_iris = 0.8
+    top = [(X[i], FEZ + U[i]) for i in range(n + 1)]
+    bot = [(X[i], FEZ + L[i]) for i in range(n + 1)]
+    ffill(M["white"], top, bot, FL["white"], rows=3)
+    H = hull2(top + bot[-2:0:-1])
+    hc = (sum(p[0] for p in H) / len(H), sum(p[1] for p in H) / len(H))
+    H = [(hc[0] + (p[0] - hc[0]) * 0.97, hc[1] + (p[1] - hc[1]) * 0.97) for p in H]
+    ir, irz, ix, iz = F["iris"]
+    ir, irz = ir * k_iris, irz * k_iris
+    ic = (cx + sg * ix, FEZ + iz)
+    I = clip2(ellipse2(ic, ir, irz, 14), H)
+    if len(I) >= 3:
+        fpoly(M["iris"], I, FL["iris"])
+    Pp = clip2(ellipse2(ic, ir * F["pupil"], irz * F["pupil"], 10), H)
+    if len(Pp) >= 3:
+        fpoly(M["eye"], Pp, FL["pupil"], ring=False)
+    for dx, dz, rx, rz in F["catch"]:
+        C = clip2(ellipse2((ic[0] + dx * ir, ic[1] + dz * irz), rx * ir, rz * irz, 7, e=2.0), H)
+        if len(C) >= 3:
+            fpoly(M["white"], C, FL["catch"], ring=False)
+    lw = np.interp(uk, np.linspace(0, 1, len(F["lash"])), F["lash"])
+    path = [(X[i], FEZ + U[i] + lw[i] * 0.55) for i in range(n + 1)]
+    fl = F["flick"]
+    path.append((X[-1] + sg * fl[0], FEZ + U[-1] + fl[1]))
+    fstroke(M["eye"], path, list(lw) + [0.0004], FL["line"], n=9)
+    u0, lt = F["lower"]
+    lp = [(X[i], FEZ + L[i] - lt * 0.5) for i in range(n + 1) if uk[i] >= u0 - 1e-9]
+    if len(lp) >= 2:
+        fstroke(M["dark"], lp, [lt * 0.3, lt, lt * 0.7], FL["line"], n=5)
+    if F.get("crease"):
+        cp = [(cx + sg * (-w + 2 * w * u), FEZ + dz + (0.0015 if ex == "shout" else 0.0)) for u, dz in F["crease"]]
+        fstroke(M["dark"], cp, [0.0003, 0.0006, 0.0003], FL["line"], n=5)
+    if F.get("bags"):
+        a, b, dz, th = F["bags"]
+        bp = [(X[i], FEZ + L[i] + dz) for i in range(n + 1) if a - 1e-9 <= uk[i] <= b + 1e-9]
+        fstroke(M["dark"], bp, [th * 0.3, th, th * 0.3], FL["line"], n=5)
+
+
+def face_brow(F, ex, sg, M):
+    cx = sg * FCX
+    d = BROW_EX[ex]
+    b = [list(p) for p in F["brow"]]
+    b[0][1] += d[0]
+    b[1][1] += d[1]
+    b[2][1] += d[2]
+    b[0][0] += d[3]
+    b[1][0] += d[3] * 0.5
+    if ex == "hurt":         # worried: the inner end always ends up above the outer end, whatever the set's own slant
+        b[0][1] = max(b[0][1], b[2][1] + 0.007)
+        b[1][1] = max(b[1][1], (b[0][1] + b[2][1]) / 2 + 0.002)
+    fstroke(M["dark"], [(cx + sg * dx, FEZ + dz) for dx, dz in b], [x * d[4] for x in F["browW"]], FL["line"], n=6)
+
+
+def _mouth_shape(w, a, c, depth, flat, n):
+    t = np.linspace(-1, 1, n + 1)
+    top = FMZ + a - c * t ** 2
+    bot = (FMZ + a - c) - depth * np.clip(1 - t ** 2, 0, 1) ** flat
+    return w * t, top, bot
+
+
+def _zig(t, t0, t1, nt, amp):
+    ph = (t - t0) / (t1 - t0) * nt
+    return amp * (1 - np.abs(2 * (ph - np.floor(ph)) - 1))
+
+
+def _outline(M, X, top, bot, th=0.0011):
+    poly = [(X[i], top[i]) for i in range(len(X))] + [(X[i], bot[i]) for i in range(len(X) - 2, 0, -1)]
+    fstroke(M["dark"], poly, [th], FL["line"], closed=True)
+
+
+def face_mouth(spec, M):
+    kind = spec[0]
+    if kind == "line":
+        _, w, curve, th = spec
+        pts = [(-w, FMZ + curve), (-w * 0.5, FMZ + curve * 0.28), (0, FMZ), (w * 0.5, FMZ + curve * 0.28), (w, FMZ + curve)]
+        fstroke(M["dark"], pts, [th * 0.35, th * 0.9, th, th * 0.9, th * 0.35], FL["line"], n=8)
+    elif kind == "open":
+        _, w, a, c, depth, flat, up, lo, zig, nt = spec
+        X, top, bot = _mouth_shape(w, a, c, depth, flat, 12)
+        ffill(M["mouth"], list(zip(X, top)), list(zip(X, bot)), FL["mouth"], rows=2)
+        tt = np.linspace(-0.80, 0.80, 2 * nt + 1 if zig else 7)
+        T = FMZ + a - c * tt ** 2 - 0.0002
+        Bm = (FMZ + a - c) - depth * np.clip(1 - tt ** 2, 0, 1) ** flat
+        if up:
+            Bu = np.maximum(T - up - (_zig(tt, -0.8, 0.8, nt, zig) if zig else 0.0), Bm + 0.0012)
+            ffill(M["white"], list(zip(w * tt, T)), list(zip(w * tt, Bu)), FL["teeth"])
+        if lo:
+            Tl = np.minimum(Bm + 0.0002 + lo + (_zig(tt + 0.8 / nt, -0.8, 0.8, nt, zig) if zig else 0.0), T - 0.0012)
+            ffill(M["white"], list(zip(w * tt, Tl)), list(zip(w * tt, Bm + 0.0002)), FL["teeth"])
+        _outline(M, X, top, bot)
+    elif kind == "teeth":       # clenched or grinning teeth, white all over, with the line where the rows meet
+        _, w, a, c, depth, flat, zig, nt = spec
+        X, top, bot = _mouth_shape(w, a, c, depth, flat, 16 if zig else 12)
+        ffill(M["white"], list(zip(X, top)), list(zip(X, bot)), FL["teeth"], rows=3 if depth > 0.02 else 2)
+        tm = np.linspace(-0.88, 0.88, 2 * nt + 1 if zig else 7)
+        mid = ((FMZ + a - c * tm ** 2) + ((FMZ + a - c) - depth * np.clip(1 - tm ** 2, 0, 1) ** flat)) / 2
+        if zig:
+            mid = mid + (_zig(tm, -0.88, 0.88, nt, zig) - zig / 2)
+            fstroke(M["dark"], list(zip(w * tm, mid)), [0.0005, 0.0008, 0.0008, 0.0005], FL["line"])
+        else:
+            fstroke(M["dark"], list(zip(w * tm, mid)), [0.0004, 0.0007, 0.0007, 0.0004], FL["line"], n=8)
+            for ts in (-0.55, -0.2, 0.2, 0.55):
+                zt = FMZ + a - c * ts ** 2
+                zb = (FMZ + a - c) - depth * (1 - ts ** 2) ** flat
+                fstroke(M["dark"], [(w * ts, zt - 0.0006), (w * ts * 1.02, (zt + zb) / 2), (w * ts * 1.04, zb + 0.0006)], [0.0003, 0.0004, 0.0003], FL["line"])
+        _outline(M, X, top, bot)
+
+
+def face_set(name):
+    F = FACE_SETS[name]
+
+    def build():
+        for ex in EXPRS:
+            M = {s: MB(fixed=HEAD_W) for s in ("white", "iris", "eye", "dark", "mouth")}
+            for sg in (1, -1):
+                face_eye(F, ex, sg, M)
+                face_brow(F, ex, sg, M)
+            if F.get("frown"):
+                for s in (1, -1):
+                    lift = 0.002 if ex == "angry" else 0.0
+                    fstroke(M["dark"], [(s * 0.0048, FEZ + 0.0205 - lift), (s * 0.0036, FEZ + 0.0265), (s * 0.0042, FEZ + 0.0315)], [0.0004, 0.0007, 0.0004], FL["line"], n=4)
+            face_mouth(F["mouth"][ex], M)
+            for s, mb in M.items():
+                if mb.f:
+                    make_obj("face_%s_%s__%s" % (name, ex, s), mb)
+    build.__name__ = "face_" + name
+    return build
+
+
+FACE_BUILDERS = [face_set(n) for n in FACE_SETS]
+
+
+# ------------------------------------------------------------------------------------------------------------ signature parts A: headgear
+
+HAT_TILT = Matrix.Translation((0, 0, 1.70)) @ Matrix.Rotation(radians(-7), 4, "X") @ Matrix.Translation((0, 0, -1.70))      # as head_hat
+
+
+def head_cowboy():
+    rx, ry, yc = 0.111, 0.127, 0.008
+
+    def base_r(az):
+        return 1.0 / sqrt((sind(az) / rx) ** 2 + (cosd(az) / ry) ** 2)
+
+    def pinch(az, v):
+        a = abs(((az + 180) % 360) - 180)
+        return 1 - 0.24 * math.exp(-((a - 38) / 20) ** 2) * v ** 2 - 0.05 * v ** 2
+
+    def crease(x, y, f):
+        return -0.038 * math.exp(-(x / 0.026) ** 2) * (0.45 + 0.55 * (1 - f)) * (1 - 0.6 * sst(0.06, 0.12, abs(y - yc)) * f)
+
+    mb = MB(fixed=HEAD_W)
+    cols = 24
+    rows = []
+    for v in (0.0, 0.35, 0.7, 1.0):
+        z = 1.700 + 0.100 * v
+        rows.append(mb.ring([Vector((base_r(360 * k / cols) * pinch(360 * k / cols, v) * sind(360 * k / cols), yc - base_r(360 * k / cols) * pinch(360 * k / cols, v) * cosd(360 * k / cols), z)) for k in range(cols)]))
+    for f in (0.72, 0.42, 0.14):
+        pts = []
+        for k in range(cols):
+            az = 360 * k / cols
+            r = base_r(az) * pinch(az, 1.0) * f
+            x, y = r * sind(az), yc - r * cosd(az)
+            pts.append(Vector((x, y, 1.800 + 0.012 * (1 - f * f) + crease(x, y, f))))
+        rows.append(mb.ring(pts))
+    for a, b in zip(rows, rows[1:]):
+        mb.bridge(a, b)
+    mb.fan(rows[-1], mb.add((0, yc, 1.812 + crease(0, yc, 0))))
+    mb.orient_open(HC).solidify(0.005)
+
+    def brim(u, v):
+        az = 360 * u
+        r = lerp(base_r(az) * 0.94, 1.0 / sqrt((sind(az) / 0.205) ** 2 + (cosd(az) / 0.238) ** 2), v)
+        z = 1.700 + 0.060 * v ** 2.2 * sind(az) ** 2 - 0.012 * v * cosd(az) ** 2
+        return Vector((r * sind(az), yc - r * cosd(az), z))
+    mb.extend(grid(brim, 32, 4, closed_u=True, fixed=HEAD_W).orient_open((0, yc, 1.90)).solidify(0.005))
+    mb.moved(HAT_TILT)
+    make_obj("head_cowboy__trim", mb)
+    bd = band(1.716, 0.012, -0.003, 0.004, cols=24, fixed=HEAD_W, R=lambda az: base_r(az) * pinch(az, 0.16)).moved(Matrix.Translation((0, yc - Y0, 0)))
+    make_obj("head_cowboy__dark", bd.moved(HAT_TILT))
+
+
+def head_tophat():
+    prof = [(0, 1.950), (0.108, 1.950), (0.114, 1.946), (0.113, 1.90), (0.110, 1.82), (0.108, 1.74), (0.110, 1.712), (0.150, 1.703), (0.170, 1.711), (0.174, 1.705), (0.168, 1.697), (0.150, 1.692),
+            (0.106, 1.698), (0.06, 1.700), (0, 1.700)]
+    mb = lathe(prof, 24, centre=(0, 0.008), sx=1.0, sy=1.13, fixed=HEAD_W)
+    for i, p in enumerate(mb.v):         # the brim curls up at the sides
+        r = hypot(p.x, (p.y - 0.008) / 1.13)
+        if r > 0.12 and p.z < 1.72:
+            s = p.x / max(r, 1e-6)
+            mb.v[i] = Vector((p.x, p.y, p.z + 0.026 * s * s * ((r - 0.12) / 0.054) ** 2))
+    make_obj("head_tophat__dark", mb.moved(HAT_TILT))
+    bd = band(1.735, 0.016, -0.003, 0.004, cols=24, fixed=HEAD_W, R=lambda az: 0.1085 / sqrt(sind(az) ** 2 + (cosd(az) / 1.13) ** 2)).moved(Matrix.Translation((0, 0.008 - Y0, 0)))
+    make_obj("head_tophat__trim", bd.moved(HAT_TILT))
+
+
+def head_capgoggles():
+    rows = [(1.668, 0.110, 0.126, 0.130), (1.700, 0.111, 0.126, 0.134), (1.735, 0.105, 0.118, 0.130), (1.770, 0.086, 0.096, 0.112), (1.797, 0.052, 0.058, 0.074), (1.811, 0.006, 0.006, 0.012)]
+    mb = head_shape(rows, 24).orient_open(HC).solidify(0.006)
+
+    def cap_r(az, z=1.668):
+        r = rows[0]
+        s, c = sind(az), cosd(az)
+        return 1.0 / sqrt((s / r[1]) ** 2 + (c / (r[2] if c > 0 else r[3])) ** 2)
+
+    def peak(u, v):
+        az = lerp(-62, 62, u)
+        r0 = cap_r(az, 1.680) - 0.003
+        reach = 0.072 * max(0.0, cosd(az * 1.35)) ** 0.7 + 0.004
+        r = r0 + reach * v
+        return Vector((r * sind(az), 0.010 - r * cosd(az), 1.683 - 0.008 * v - 0.003 * v * v))
+    mb.extend(grid(peak, 16, 3, fixed=HEAD_W).orient_open((0, 0.0, 1.9)).solidify(0.005))
+    make_obj("head_capgoggles__trim", mb)
+    dk, wh = MB(fixed=HEAD_W), MB(fixed=HEAD_W)
+    dk.extend(band(1.712, 0.010, -0.002, 0.005, cols=24, fixed=HEAD_W, R=lambda az: 1.0 / sqrt((sind(az) / 0.1085) ** 2 + (cosd(az) / (0.122 if cosd(az) > 0 else 0.132)) ** 2)).moved(Matrix.Translation((0, 0.010 - Y0, 0))))
+    for sg in (1, -1):
+        az = sg * 19
+        r = 1.0 / sqrt((sind(az) / 0.1085) ** 2 + (cosd(az) / 0.122) ** 2)
+        p = Vector((r * sind(az), 0.010 - r * cosd(az), 1.716))
+        nrm = Vector((sind(az), -cosd(az), 0.18)).normalized()
+        M = Matrix.Translation(p + nrm * 0.006) @ nrm.to_track_quat("Z", "Y").to_matrix().to_4x4()
+        dk.extend(lathe([(0, 0.008), (0.018, 0.008), (0.019, 0.020), (0.027, 0.018), (0.029, -0.006), (0, -0.006)], 12, fixed=HEAD_W).moved(M))
+        wh.extend(lathe([(0, 0.013), (0.0182, 0.013), (0.0182, 0.0092), (0, 0.0092)], 12, fixed=HEAD_W).moved(M))
+    c = Vector((0, 0.010 - 0.122, 1.716)) + Vector((0, -1, 0.18)).normalized() * 0.010
+    dk.extend(superellipsoid(c, (0.012, 0.007, 0.008), 0.7, 0.7, 6, 4, fixed=HEAD_W))
+    make_obj("head_capgoggles__dark", dk)
+    make_obj("head_capgoggles__white", wh)
+
+
+HOOD_ROWS = [(1.422, 0.205, 0.132, 0.142), (1.452, 0.168, 0.128, 0.136), (1.495, 0.127, 0.130, 0.132), (1.540, 0.121, 0.144, 0.140), (1.585, 0.126, 0.154, 0.148), (1.630, 0.130, 0.160, 0.154), (1.675, 0.130, 0.158, 0.160),
+             (1.715, 0.123, 0.148, 0.162), (1.752, 0.106, 0.126, 0.156), (1.784, 0.079, 0.092, 0.140), (1.806, 0.043, 0.048, 0.104), (1.816, 0.004, 0.004, 0.050)]
+HOOD_AZH, HOOD_ZC, HOOD_ZH = 46.0, 1.602, 0.114
+
+
+def hood_pt(az, z):
+    """A point of head_hood's surface (the same rows) at az and height z."""
+    rows = HOOD_ROWS
+    f = float(np.interp(z, [r[0] for r in rows], range(len(rows))))
+    j = min(int(f), len(rows) - 2)
+    rx, yf, yb = (lerp(rows[j][k], rows[j + 1][k], f - j) for k in (1, 2, 3))
+    s, c = sind(az), cosd(az)
+    r = 1.0 / sqrt((s / rx) ** 2 + (c / (yf if c > 0 else yb)) ** 2)
+    return Vector((r * s, 0.010 - r * c, z))
+
+
+def hood_rim(th):
+    """The face opening's edge at angle th (0 at the top, 90 at the left cheek)."""
+    return hood_pt(HOOD_AZH * sind(th), HOOD_ZC + HOOD_ZH * cosd(th))
+
+
+def hood_sheet(cols=24):
+    """head_hood's sheet (same rows and face opening), with fewer columns."""
+    rows = HOOD_ROWS
+
+    def e(az, z):
+        a = ((az + 180) % 360) - 180
+        return hypot(a / HOOD_AZH, (z - HOOD_ZC) / HOOD_ZH)
+
+    def snap(az, z):
+        a = ((az + 180) % 360) - 180
+        d = e(az, z)
+        if 1e-6 < d < 1.0:
+            return a / d, HOOD_ZC + (z - HOOD_ZC) / d
+        return az, z
+    zs = [r[0] for r in rows]
+    return head_shape(rows, cols, inside=lambda u, v: e(360 * u, float(np.interp(v * (len(rows) - 1), range(len(rows)), zs))) < 1.0, snap=snap).orient_open(HC)
+
+
+def head_wolfhood():
+    cl = rehang(hood_sheet(24).solidify(0.005), z_hi=1.50, z_lo=1.43)
+    for sg in (1, -1):
+        b = hood_pt(sg * 34, 1.770)
+        o = (b - HC).normalized()
+        path = [b - o * 0.012, b + o * 0.004 + Vector((0, 0.004, 0.030)), b + o * 0.014 + Vector((0, 0.010, 0.064)), b + o * 0.022 + Vector((0, 0.016, 0.094))]
+        cl.extend(lock(path, 0.031, 0.011, sides=6, flat=1.0, nhint=(0, -1, 0), prof=lambda s: (max(0.0, 1 - s) ** 0.85, max(0.0, 1 - s) ** 0.6)))
+    sn = [Vector((0, -0.070, 1.772)), Vector((0, -0.140, 1.766)), Vector((0, -0.200, 1.753)), Vector((0, -0.245, 1.736)), Vector((0, -0.262, 1.726))]
+    cl.extend(flock(sn, 0.064, 0.050, rings=8, sides=10, flat=0.6, nhint=(0, 0, 1), prof=lambda s: (1 - 0.62 * s ** 0.9, 1 - 0.58 * s ** 0.9)))
+    make_obj("head_wolfhood__cloth", cl)
+    ln = hood_sheet(24)
+    N = ln.normals()
+    ln.v = [p - Vector(N[i]) * 0.0058 for i, p in enumerate(ln.v)]
+    ln.flip()
+    rehang(ln, z_hi=1.50, z_lo=1.43)
+    for sg in (1, -1):
+        b = hood_pt(sg * 34, 1.770)
+        o = (b - HC).normalized()
+        path = [b + o * 0.004 + Vector((0, -0.007, 0.012)), b + o * 0.010 + Vector((0, -0.004, 0.040)), b + o * 0.017 + Vector((0, 0.002, 0.070))]
+        ln.extend(lock(path, 0.018, 0.0035, sides=6, flat=1.0, nhint=(0, -1, 0), prof=lambda s: (max(0.0, 1 - s) ** 0.8, 1.0)))
+    ln.extend(superellipsoid((0, -0.262, 1.742), (0.017, 0.012, 0.011), 1.0, 1.0, 8, 5, fixed=HEAD_W))
+    for sg in (1, -1):        # slanted eyes on the sides of the snout
+        M = Matrix.Rotation(radians(-sg * 30), 3, "Z") @ Matrix.Rotation(radians(sg * 22), 3, "Y")
+        ln.extend(superellipsoid((sg * 0.040, -0.150, 1.795), (0.013, 0.007, 0.005), 0.8, 0.8, 8, 4, fixed=HEAD_W, M=M))
+    make_obj("head_wolfhood__dark", ln)
+    fg = MB(fixed=HEAD_W)
+    for k, th in enumerate(range(-90, 91, 18)):
+        p = hood_rim(th)
+        inward = hood_pt(HOOD_AZH * sind(th) * 0.8, HOOD_ZC + HOOD_ZH * cosd(th) * 0.8)
+        d = (inward - p).normalized()
+        d = (d + Vector((0, 0, -0.6))).normalized()
+        o = (p - HC).normalized()
+        L = 0.022 if k % 2 == 0 else 0.016
+        fg.extend(lock([p + o * 0.001 - d * 0.004, p + d * L * 0.45 + o * 0.002, p + d * L], 0.0058, 0.0042, sides=4, flat=1.0, nhint=tuple(o), prof=lambda s: (max(0.0, 1 - s) ** 0.8, max(0.0, 1 - s) ** 0.8)))
+    make_obj("head_wolfhood__white", fg)
+
+
+def head_beakhood():
+    cl = rehang(hood_sheet(24).solidify(0.008), z_hi=1.50, z_lo=1.43)
+    for k in range(20):
+        th = 18 * k
+        p = hood_rim(th)
+        far = hood_pt(HOOD_AZH * sind(th) * 1.45, HOOD_ZC + HOOD_ZH * cosd(th) * 1.45)
+        d = (far - p).normalized()
+        o = (p - HC).normalized()
+        L = 0.050 if k % 2 else 0.040
+        cl.extend(lock([p - d * 0.008 + o * 0.003, p + d * L * 0.4 + o * 0.009, p + d * L + o * 0.006], 0.013, 0.0028, sides=4, flat=1.0, nhint=tuple(o),
+                       prof=lambda s: ((0.45 + 0.55 * sin(pi * min(1.0, 0.15 + s))) * max(0.0, 1 - s ** 3), 1.0)))
+    rehang(cl, z_hi=1.50, z_lo=1.43)
+    make_obj("head_beakhood__cloth", cl)
+    bk = [Vector((0, -0.088, 1.768)), Vector((0, -0.160, 1.752)), Vector((0, -0.215, 1.722)), Vector((0, -0.250, 1.688)), Vector((0, -0.264, 1.660))]
+    make_obj("head_beakhood__dark", flock(bk, 0.044, 0.046, rings=9, sides=8, flat=0.55, nhint=(0, 0, 1), prof=lambda s: (max(0.0, 1 - s) ** 0.8, max(0.0, 1 - s) ** 0.95)))
+
+
+def plate_r(off, dil=(8, 0.012), zmin=1.503):
+    cache = {}
+
+    def raw(a, z):
+        k = (round(a, 2), round(z, 4))
+        if k not in cache:
+            cache[k] = ray_r(a, max(z, zmin), BVH_HEAD)
+        return cache[k]
+
+    def rf(az, z):
+        return max(raw(az + da, z + dz) for da in (-dil[0], 0, dil[0]) for dz in (-dil[1], 0, dil[1])) + off
+    return rf
+
+
+def mask_round(az, z, zs):
+    """Round a face plate's outline: the bottom row rises and the top row drops towards the sides."""
+    a = min(1.0, abs(az) / 84)
+    z = z + 0.030 * a ** 2 * max(0.0, 1 - (z - zs[0]) / 0.04)
+    return z - 0.024 * a ** 2.5 * max(0.0, 1 - (zs[-1] - z) / 0.03)
+
+
+def head_maskfull():
+    azs = [-84, -70, -56, -44, -37, -30, -22, -14, -8, 0, 8, 14, 22, 30, 37, 44, 56, 70, 84]
+    zs = [1.500, 1.515, 1.535, 1.555, 1.572, 1.586, 1.594, 1.604, 1.616, 1.632, 1.650, 1.668, 1.685]
+    js = zs.index(1.594)
+
+    def holes(i, j):
+        return j == js and 8 <= abs(azs[i]) <= 37 and 8 <= abs(azs[i + 1]) <= 37 and azs[i] * azs[i + 1] > 0
+
+    def warp(az, z):
+        a = abs(az)
+        if 8 <= a <= 37 and z in (1.594, 1.604):
+            tilt = 0.0035 * (a - 8) / 29
+            if a in (8, 37):
+                return az, 1.599 + (0.0007 if z > 1.6 else -0.0007) + tilt
+            return az, z + tilt + (0.0012 if z > 1.6 else -0.0008) * sin(pi * (a - 8) / 29)
+        return az, mask_round(az, z, zs)
+    mb = polar_grid(azs, zs, plate_r(0.010), holes=holes, closed=False, warp=warp, fixed=HEAD_W).orient_open(HC).solidify(0.005)
+    make_obj("head_maskfull__white", mb)
+
+
+def head_masksmile():
+    azs = [-84, -68, -52, -40, -28.5, -22, -15.5, -8, 0, 8, 15.5, 22, 28.5, 40, 52, 68, 84]
+    zs = [1.505, 1.522, 1.540, 1.558, 1.574, 1.586, 1.597, 1.608, 1.622, 1.640, 1.660, 1.678]
+    R, MR = 0.0118, pi / 180 * 0.100
+
+    def holes(i, j):
+        return zs[j] in (1.586, 1.597) and {abs(azs[i]), abs(azs[i + 1])} in ({15.5, 22}, {22, 28.5}) and azs[i] * azs[i + 1] > 0
+
+    def warp(az, z):
+        a, s = abs(az), math.copysign(1, az)
+        if a in (15.5, 22, 28.5) and z in (1.586, 1.597, 1.608) and not (a == 22 and z == 1.597):
+            dx, dz = (a - 22) * MR, z - 1.597
+            d = hypot(dx, dz)
+            return s * (22 + dx / d * R / MR), 1.597 + dz / d * R
+        return az, mask_round(az, z, zs)
+    sheet = polar_grid(azs, zs, plate_r(0.010), holes=holes, closed=False, warp=warp, fixed=HEAD_W).orient_open(HC)
+    bvh = bvh_of(sheet.v, sheet.f)
+    make_obj("head_masksmile__white", sheet.solidify(0.005))
+    dk = MB(fixed=HEAD_W)
+    t = np.linspace(-1, 1, 15)
+    w = 0.040
+    top = [(w * x, 1.541 + 0.014 * x * x) for x in t]
+    bot = [(w * x, 1.555 - 0.025 * (1 - x * x) ** 0.85) for x in t]
+    ffill(dk, top, bot, 0.0008, rows=2, bvh=bvh, sink=-0.003)
+    for sg in (1, -1):
+        cx = sg * 22 * MR
+        fstroke(dk, [(cx - sg * 0.012, 1.580), (cx, 1.5755), (cx + sg * 0.012, 1.580)], [0.0006, 0.0013, 0.0006], 0.0008, n=6, bvh=bvh, sink=-0.003)
+        fstroke(dk, [(cx - sg * 0.011, 1.617), (cx + sg * 0.002, 1.6215), (cx + sg * 0.013, 1.617)], [0.0006, 0.0015, 0.0006], 0.0008, n=6, bvh=bvh, sink=-0.003)
+    make_obj("head_masksmile__dark", dk)
+
+
+def wrap_rf(off=0.010):
+    cache = {}
+
+    def raw(a, z):
+        k = (round(a % 360, 2), round(z, 4))
+        if k not in cache:
+            r = ray_r(a, z, BVH_HEAD) if z >= 1.497 else 0.0
+            if z <= 1.535:
+                r = max(r, ray_r(a, z, BVH_TORSO))
+            e = abs(((a + 180) % 360) - 180)        # the ears are not in the head surface the rays meet
+            r = max(r, 0.106 * sst(66, 86, e) * sst(132, 112, e) * sst(1.545, 1.562, z) * sst(1.642, 1.626, z))
+            cache[k] = r
+        return cache[k]
+
+    def env(az, z):
+        return max(raw(az + da, z + dz) for da in (-6, 0, 6) for dz in (0.0, 0.012, 0.024, 0.036)) + off
+
+    def rf(az, z):       # above 1.712 the wrap closes over the crown as a round dome
+        if z > 1.712:
+            return env(az, 1.712) * sqrt(max(0.0, 1 - ((z - 1.712) / 0.057) ** 2))
+        return env(az, z)
+    return rf
+
+
+def head_wrap():
+    azs = [0, 10, 20, 30, 40, 52, 66, 82, 100, 120, 140, 160, 180, 200, 220, 240, 260, 278, 294, 308, 320, 330, 340, 350]
+    zs = [1.470, 1.500, 1.530, 1.558, 1.578, 1.590, 1.606, 1.622, 1.650, 1.680, 1.706, 1.728, 1.746, 1.760]
+    js = zs.index(1.590)
+    rf = wrap_rf()
+
+    def slit(a):
+        a = ((a + 180) % 360) - 180
+        return abs(a) <= 40
+
+    def holes(i, j):
+        return j == js and slit(azs[i]) and slit(azs[(i + 1) % len(azs)]) and not (azs[i] == 40)
+
+    def warp(az, z):
+        a = abs(((az + 180) % 360) - 180)
+        if z in (1.590, 1.606) and a <= 40:
+            if a == 40:
+                return az, 1.598 + (0.0007 if z > 1.6 else -0.0007)
+            return az, z + (0.0015 if z > 1.6 else -0.0005) * cosd(a * 2.2)
+        return az, z
+    mb = polar_grid(azs, zs, rf, holes=holes, closed=True, warp=warp, fixed=HEAD_W, cap=1.769).orient_open(HC).solidify(0.004)
+    for zc, h, tilt, ph in ((1.648, 0.016, 0.010, 0), (1.694, 0.016, -0.010, 40), (1.566, 0.012, 0.005, 200), (1.510, 0.020, -0.012, 40)):
+        zf = (lambda zc, tilt, ph: (lambda az: zc + tilt * sind(az + ph)))(zc, tilt, ph)
+        mb.extend(band(zf, h, -0.004, 0.005, cols=20, fixed=HEAD_W, bev=0.004, R=(lambda zf: (lambda az: rf(az, zf(az)) + 0.001))(zf)))
+    k = axis_pt(180, rf(180, 1.630) + 0.008, 1.630)
+    mb.extend(superellipsoid(k, (0.024, 0.016, 0.019), 0.8, 0.8, 8, 5, fixed=HEAD_W))
+    for sg, L in ((1, 1.0), (-1, 0.8)):
+        P = catmull([k, k + Vector((sg * 0.014, 0.020, -0.035)), k + Vector((sg * 0.030, 0.030, -0.110)) * 1.0, k + Vector((sg * 0.045, 0.036, -0.190 * L))], 9)
+        mb.extend(rehang(ribbon(P, Vector((sg * 0.2, 1, 0.15)).normalized(), 0.016, 0.004, sink=0.004, fixed=HEAD_W, taper=lambda s: 1.0 - 0.3 * s), z_hi=1.52, z_lo=1.44))
+    make_obj("head_wrap__cloth", mb)
+
+
+def head_visor():
+    rows = [(1.470, 0.098, 0.106, 0.110), (1.500, 0.106, 0.120, 0.118), (1.545, 0.112, 0.130, 0.124), (1.590, 0.116, 0.134, 0.128), (1.640, 0.118, 0.134, 0.132), (1.690, 0.115, 0.129, 0.132), (1.735, 0.104, 0.116, 0.123),
+            (1.772, 0.082, 0.092, 0.101), (1.800, 0.050, 0.056, 0.063), (1.814, 0.006, 0.006, 0.008)]
+    mb = head_shape(rows, 28).orient_open(HC).solidify(0.008)
+
+    def hr(az, z):
+        f = float(np.interp(z, [r[0] for r in rows], range(len(rows))))
+        j = min(int(f), len(rows) - 2)
+        rx, yf, yb = (lerp(rows[j][k], rows[j + 1][k], f - j) for k in (1, 2, 3))
+        return 1.0 / sqrt((sind(az) / rx) ** 2 + (cosd(az) / (yf if cosd(az) > 0 else yb)) ** 2)
+    for sg in (1, -1):
+        M = Matrix.Translation((sg * (hr(90, 1.60) - 0.002), 0.010, 1.600)) @ Matrix.Rotation(radians(sg * 90), 4, "Y")
+        mb.extend(lathe([(0, 0.016), (0.026, 0.016), (0.034, 0.008), (0.036, -0.004), (0, -0.004)], 14, fixed=HEAD_W).moved(M))
+    make_obj("head_visor__metal", mb)
+
+    def visor(u, v):
+        az = lerp(-104, 104, u)
+        z = lerp(1.574, 1.628, v)
+        r = hr(az, z) + 0.008 + 0.010 * cosd(az * 0.8) ** 2 * sin(pi * v) ** 0.5
+        return Vector((r * sind(az), 0.010 - r * cosd(az), z))
+    make_obj("head_visor__trim", grid(visor, 24, 3, fixed=HEAD_W).orient_open(HC).solidify(0.010))
+
+
+def veil_rf(zlo):
+    """Each column of the veil hangs on the convex hull of the face, neck and chest seen from the side, down to zlo(az)."""
+    hull = {}
+
+    def column(az):
+        k = round(az, 3)
+        if k not in hull:
+            pts = []
+            for z in np.arange(1.62, zlo(az) - 0.02, -0.005):
+                r = ray_r(az, z, BVH_HEAD) if z >= 1.497 else 0.0
+                if z <= 1.535:
+                    r = max(r, ray_r(az, z, BVH_TORSO))
+                pts.append((z, r + 0.006))
+            up = []
+            for p in pts:      # upper hull in (z, r): the cloth lies on the outside
+                while len(up) >= 2 and ((up[-1][0] - up[-2][0]) * (p[1] - up[-2][1]) - (up[-1][1] - up[-2][1]) * (p[0] - up[-2][0])) <= 0:
+                    up.pop()
+                up.append(p)
+            hull[k] = ([p[0] for p in reversed(up)], [p[1] for p in reversed(up)])
+        return hull[k]
+
+    def rf(az, z):
+        zz, rr = column(az)
+        return float(np.interp(z, zz, rr))
+    return rf
+
+
+def head_veil():
+    def top(az):
+        a = abs(az)
+        return 1.578 - 0.013 * sst(0, 38, a) + 0.010 * sst(56, 84, a)
+
+    def bot(az):
+        a = abs(az)
+        return lerp(1.335, 1.505, (a / 84) ** 1.5) + 0.010 * cosd(az * 7) * (1 - a / 84)
+
+    rf = veil_rf(bot)
+
+    def fn(u, v):
+        az = lerp(-84, 84, u)
+        z = lerp(top(az), bot(az), v)
+        r = rf(az, z) + 0.004 * sind(180 * v) * (1 - abs(az) / 84)
+        if z > 1.405:       # inside head_hood's throat: keep clear of the hood's inner face (9 mm cloth + 4 mm)
+            r = min(r, (hood_pt(az, z) - Vector((0, Y0, z))).length - 0.013)
+        return axis_pt(az, r, z)
+    mb = grid(fn, 18, 10, fixed=HEAD_W).orient_open((0, 0.01, 1.5)).solidify(0.003)
+    make_obj("head_veil__cloth", rehang(mb, z_hi=1.50, z_lo=1.42))
+
+
+def head_crown():
+    c, zb = Vector((0, 0.010, 0)), 1.733
+
+    def fn(u, v):
+        az = 360 * u
+        f = (5 * u) % 1.0
+        h = 0.024 + 0.026 * (1 - abs(2 * f - 1)) ** 1.4
+        r = 0.060 + 0.007 * v
+        return Vector((r * sind(az), c.y - r * cosd(az), zb + h * v))
+    mb = grid(fn, 40, 3, closed_u=True, fixed=HEAD_W).orient_open((0, c.y, 1.70)).solidify(0.004)
+    mb.extend(band(zb + 0.007, 0.006, -0.003, 0.004, cols=40, fixed=HEAD_W, bev=0.002, R=lambda az: 0.061).moved(Matrix.Translation((0, c.y - Y0, 0))))
+    for k in range(5):
+        az = 360 * (k + 0.5) / 5
+        mb.extend(superellipsoid((0.067 * sind(az), c.y - 0.067 * cosd(az), zb + 0.052), (0.0065, 0.0065, 0.0065), 1.0, 1.0, 8, 4, fixed=HEAD_W))
+        mb.extend(superellipsoid((0.065 * sind(az + 36), c.y - 0.065 * cosd(az + 36), zb + 0.008), (0.006, 0.006, 0.006), 0.6, 0.6, 6, 4, fixed=HEAD_W))
+    make_obj("head_crown__trim", mb.moved(Matrix.Translation((0, c.y, zb)) @ Matrix.Rotation(radians(-9), 4, "X") @ Matrix.Translation((0, -c.y, -zb))))
+
+
+def head_hornsbig():
+    mb = MB(fixed=HEAD_W)
+    for sg in (1, -1):
+        b = scalp(sg * 58, 36, -0.018)
+        pts = [b, b + Vector((sg * 0.040, 0.000, 0.034)), Vector((sg * 0.140, 0.020, 1.760)), Vector((sg * 0.168, 0.110, 1.800)), Vector((sg * 0.158, 0.210, 1.790)), Vector((sg * 0.128, 0.285, 1.752))]
+        mb.extend(flock(pts, 0.034, 0.030, rings=15, sides=10, flat=1.0, prof=lambda s: (max(0.0, 1 - s ** 1.15) * 0.92 + 0.08 * (1 - s), max(0.0, 1 - s ** 1.15) * 0.92 + 0.08 * (1 - s))))
+    make_obj("head_hornsbig__dark", mb)
+
+
+def head_mouthmask():
+    mb = MB(fixed=HEAD_W)
+    faces = [fi for fi, c in enumerate(HEADS.C) if c.z < 1.566 and c.y < 0.018]
+    shell(mb, HEADS, faces, lambda i, p, n: n * (0.008 + 0.004 * sst(0.045, 0.0, abs(p.x)) * sst(1.50, 1.53, p.z)))
+    for z, w in ((1.552, 0.030), (1.538, 0.034), (1.524, 0.032)):
+        P, N = [], []
+        for x in np.linspace(-w, w, 9):
+            q, n = front_hit(float(x), z, BVH_HEAD)
+            n = n if n.y < 0 else -n
+            P.append(q + n * (0.009 + 0.004 * sst(0.045, 0.0, abs(float(x))) * sst(1.50, 1.53, z)))
+            N.append(n)
+        mb.extend(ribbon(P, N, 0.0028, 0.0035, sink=0.002, fixed=HEAD_W))
+    make_obj("head_mouthmask__metal", mb)
+
+
+# ------------------------------------------------------------------------------------------------------------ signature parts B: hair
+
+
+def hair_wild():
+    mb = hair_cap(off=0.009)
+    bangs(mb, [-50, -30, -10, 10, 30, 50], el=22, w=0.026, jag=0.02, sweep=0.006, drop=0.026, tip=0.050, seed=5)
+    for az, el, L in ((0, 82, 0.10), (52, 62, 0.11), (-52, 62, 0.11), (140, 68, 0.10), (-140, 68, 0.10)):
+        mb.extend(spike(az, el, L, w=0.036, up=0.35, back=0.6))
+    for sg in (1, -1):
+        mb.extend(slock(sg * 80, 62, sg * 96, 2, w=0.030, t=0.012, tip=0.045, out=0.020, drop=0.030, side=-sg * 0.010))
+        mb.extend(slock(sg * 104, 60, sg * 116, -8, w=0.032, t=0.012, tip=0.050, out=0.030, drop=0.034))
+
+    def wild(s):
+        w = (0.55 + 0.45 * sst(0.0, 0.2, s)) * max(0.0, 1 - s ** 3) ** 0.6
+        return w, 1.0 - 0.5 * s
+    for k, az in enumerate((128, 146, 163, 180, 197, 214, 232)):
+        a2 = 180 + (az - 180) * 1.55
+        zend = 1.15 + 0.035 * ((k * 7) % 3)
+        pts = [scalp(lerp(180, az, 0.8), 74, 0.004), scalp(az, 40, 0.015), scalp(az, 4, 0.020)]
+        for z, r in ((1.50, 0.140), (1.40, 0.162), (1.29, 0.182), (zend, 0.212)):
+            p = axis_pt(a2, r, z)
+            p.y = max(p.y, 0.118 + 0.01 * (1.5 - z))
+            pts.append(p)
+        pts[-1] = pts[-1] + Vector((0.025 * (1 if k % 2 else -1), 0.02, 0.0))
+        mb.extend(flock(pts, 0.054, 0.018, rings=10, prof=wild))
+    for az in (150, 180, 210):
+        pts = [scalp(az, 60, 0.012), scalp(az, 20, 0.024), axis_pt(az, 0.150, 1.52) + Vector((0, 0.02, 0)), axis_pt(180 + (az - 180) * 2.2, 0.225, 1.37) + Vector((0, 0.03, 0))]
+        mb.extend(flock(pts, 0.040, 0.015, rings=7, prof=wild))
+    make_obj("hair_wild__hair", rehang(mb, z_hi=1.52, z_lo=1.42))
+
+
+def hair_flame():
+    mb = hair_cap(off=0.010)
+    rnd = random.Random(23)
+
+    def flame(s):
+        w = (0.62 + 0.38 * sin(pi * min(1.0, s * 1.3))) * max(0.0, 1 - s) ** 0.8
+        return w, w * 0.8
+    for az in (-64, -40, -16, 8, 32, 56, 84, 112, 140, 165, 195, 220, 248, 276):
+        a = abs(((az + 180) % 360) - 180)
+        e0 = hairline(az) + 4 if a < 90 else 30
+        tip_h = 1.83 + 0.04 * (1 - a / 180) + rnd.uniform(-0.02, 0.02)
+        k = 0.085 + 0.035 * (a / 180)
+        tip = Vector((sind(az) * k, Y0 - cosd(az) * k + 0.030, tip_h))
+        p1, p2 = scalp(az, e0, 0.004), scalp(az, min(e0 + 22, 80), 0.014)
+        p3 = scalp(az * 0.85, min(e0 + 40, 86), 0.030)
+        side = Vector((cosd(az), sind(az), 0)) * (0.016 * rnd.choice((-1, 1)))
+        mid = (p3 + tip) / 2 + side
+        mb.extend(flock([p1, p2, p3, mid, tip], 0.040, 0.014, rings=9, prof=flame))
+    mb.extend(flock([scalp(0, 74, 0.004), scalp(0, 88, 0.02), Vector((0, 0.03, 1.84)), Vector((0.014, 0.045, 1.89)), Vector((-0.004, 0.06, 1.94))], 0.044, 0.015, rings=9, prof=flame))
+    sideburns(mb, length=0.045)
+    make_obj("hair_flame__hair", mb)
+
+
+def hair_twinbuns():
+    mb = hair_cap()
+    bangs(mb, [-48, -28, -8, 12, 32, 52], el=28, w=0.023, jag=0.010, sweep=0.006, drop=0.018)
+    for sg in (1, -1):
+        c = scalp(sg * 76, 58, 0.030)
+        o = (c - HC).normalized()
+        e1 = o.cross(Vector((0, 1, 0))).normalized()
+        e2 = o.cross(e1).normalized()
+        mb.extend(superellipsoid(c, (0.040, 0.040, 0.040), 1.0, 1.0, 12, 7, fixed=HEAD_W))
+        for k in range(4):
+            a0 = 90 * k
+            p = [c + (e1 * cosd(a0 + 60 * s) + e2 * sind(a0 + 60 * s)) * 0.041 * cosd(-15 + 85 * s) + o * 0.041 * sind(-15 + 85 * s) for s in np.linspace(0, 1, 5)]
+            mb.extend(lock(p, 0.014, 0.007, fixed=HEAD_W))
+        M = Matrix.Translation(scalp(sg * 76, 58, 0.003)) @ o.to_track_quat("Z", "Y").to_matrix().to_4x4()
+        mb.extend(lathe([(0, -0.006), (0.026, -0.006), (0.031, 0.0), (0.026, 0.006), (0, 0.006)], 10, fixed=HEAD_W).moved(M))
+        for a in (100, 135, 170):
+            mb.extend(slock(sg * a, hairline(a) + 6, sg * 80, 52, w=0.032, t=0.010, off0=0.008, off1=0.012, tip=0.010, drop=0.0, prof=lambda s: (0.55 + 0.45 * sin(pi * min(1.0, s * 1.1)), 1.0 - 0.6 * s)))
+        pts = [scalp(sg * 62, 58, 0.004), scalp(sg * 72, 28, 0.014), scalp(sg * 78, 2, 0.015), Vector((sg * 0.094, -0.050, 1.545)), Vector((sg * 0.090, -0.058, 1.498))]
+        mb.extend(flock(pts, 0.026, 0.012, rings=9, prof=lambda s: ((0.5 + 0.5 * sst(0, 0.2, s)) * max(0.0, 1 - s ** 4) ** 0.7, 1.0 - 0.4 * s)))
+    sideburns(mb, length=0.030)
+    make_obj("hair_twinbuns__hair", mb)
+
+
+def hair_longponytail():
+    mb = hair_cap()
+    swept_back(mb, 60)
+    bangs(mb, [-44, -18, 12, 40], el=30, w=0.022, jag=0.012, sweep=0.012, drop=0.018)
+    sideburns(mb, length=0.050)
+    t0 = scalp(180, 60, 0.006)
+    mb.extend(lathe([(0, -0.012), (0.024, -0.012), (0.030, 0.0), (0.024, 0.012), (0, 0.012)], 8, fixed=HEAD_W).moved(Matrix.Translation(t0 + Vector((0, 0.010, 0.010))) @ Matrix.Rotation(radians(-35), 4, "X")))
+    for dx, zend, w in ((0.0, 0.985, 0.044), (0.026, 1.06, 0.028), (-0.026, 1.11, 0.028)):
+        pts = [t0, t0 + Vector((dx * 0.4, 0.045, 0.032)), Vector((dx, 0.205, 1.748)), Vector((dx * 1.2, 0.236, 1.655)), Vector((dx * 1.3, 0.218, 1.505)), Vector((dx * 1.2, 0.188, 1.36)), Vector((dx, 0.166, 1.22)), Vector((dx * 0.8, 0.155, zend))]
+        mb.extend(flock(pts, w, w * 0.8, rings=15, sides=8, flat=0.9, prof=tail_prof))
+    make_obj("hair_longponytail__hair", rehang(mb, z_hi=1.60, z_lo=1.46))
+
+
+def hair_lump():
+    mb = MB(fixed=HEAD_W)
+    rnd = random.Random(31)
+    for el, n in ((86, 1), (68, 6), (50, 9), (32, 10), (14, 9), (-4, 7)):
+        for k in range(n):
+            az = 360 * k / n + rnd.uniform(-9, 9) + el * 0.7
+            a = abs(((az + 180) % 360) - 180)
+            if el < hairline(az) + 6 or (el < 20 and a < 75):
+                continue
+            r = rnd.uniform(0.022, 0.036) * (0.8 if el < 10 else 1.0)
+            o = (scalp(az, el, 0.01) - HC).normalized()
+            c = scalp(az, el, -r * 0.42)
+            mb.extend(superellipsoid(c, (r, r * 0.95, r * 0.72), 1.0, 1.0, 9, 5, fixed=HEAD_W, M=o.to_track_quat("Z", "Y").to_matrix()))
+    for az, L in ((-40, 0.020), (14, 0.028), (52, 0.018)):
+        el = hairline(az) + 3
+        p = scalp(az, el, 0.002)
+        mb.extend(superellipsoid(p + Vector((0, 0, -L * 0.45)), (0.010, 0.0065, L), 1.0, 1.0, 8, 6, fixed=HEAD_W, M=Matrix.Rotation(radians(-12), 3, "X")))
+    make_obj("hair_lump__skin", mb)
+
+
+# ------------------------------------------------------------------------------------------------------------ signature parts C: body
+
+
+def ex_poncho():
+    env = {}
+
+    def E(az):
+        k = round(az, 2)
+        if k not in env:
+            env[k] = max(sup(az, z, arms=True) for z in (1.0, 1.1, 1.2, 1.3, 1.4))
+        return env[k]
+    rows = [(1.508, 0.00, 0.0), (1.496, 0.22, 0.0), (1.478, 0.52, 0.0), (1.452, 0.80, 0.0), (1.410, 0.95, 0.004), (1.350, 1.0, 0.014), (1.250, 1.0, 0.032), (1.150, 1.0, 0.052), (1.060, 1.0, 0.070), (0.960, 1.0, 0.086)]
+
+    def hem(az):         # longer at the front and back, a point at each
+        return 1.075 - 0.095 * abs(cosd(az)) ** 2.2
+
+    def at(az, z):
+        f = float(np.interp(z, [r[0] for r in reversed(rows)], [len(rows) - 1 - i for i in range(len(rows))]))
+        j = min(int(f), len(rows) - 2)
+        k, fl = lerp(rows[j][1], rows[j + 1][1], f - j), lerp(rows[j][2], rows[j + 1][2], f - j)
+        return axis_pt(az, lerp(0.078, E(az) + 0.032, k) + fl + 0.008 * cosd(az * 6) * sst(1.40, 1.05, z), z)
+
+    def fn(u, v):
+        az = 360 * u
+        return at(az, lerp(rows[0][0], hem(az), v))
+    mb = grid(fn, 28, 10, closed_u=True, mode="cloak").orient_open().solidify(0.008)
+    make_obj("ex_poncho__cloth", mb)
+    tr = MB(mode="cloak")
+    tr.extend(band(lambda az: hem(az) + 0.012, 0.012, -0.004, 0.006, cols=28, mode="cloak", R=lambda az: (at(az, hem(az) + 0.012) - Vector((0, Y0, hem(az) + 0.012))).length))
+    P, N = [], []
+    for k in range(49):
+        az = 360 * k / 48
+        z = hem(az) + 0.052 + (0.014 if k % 2 else -0.014)
+        p = at(az, z)
+        n = Vector((sind(az), -cosd(az), 0.25)).normalized()
+        P.append(p + n * 0.003)
+        N.append(n)
+    tr.extend(ribbon(P, N, 0.0045, 0.003, sink=0.004, mode="cloak"))
+    tr.extend(band(1.497, 0.007, -0.004, 0.006, cols=18, mode="cloak", R=lambda az: 0.081 + 0.004))
+    make_obj("ex_poncho__trim", tr)
+
+
+def ex_mawashi():
+    mb = MB(mode="torso")
+    mb.extend(band(0.930, 0.058, 0.004, 0.046, cols=28, bev=0.014))
+    q = axis_pt(180, ray_r(180, 0.95) + 0.062, 0.950)
+    mb.extend(superellipsoid(q, (0.060, 0.030, 0.050), 0.7, 0.7, 12, 6, mode="torso"))
+    for dz in (-0.03, 0.03):
+        mb.extend(superellipsoid(q + Vector((0, 0.012, dz)), (0.034, 0.018, 0.020), 0.8, 0.8, 8, 5, mode="torso"))
+    fl = skirt([(0.925, 0.032), (0.880, 0.038), (0.800, 0.046), (0.725, 0.052)], cols=8, az_from=-26, az_to=26, t=0.008)
+    mb.extend(fl)
+    pth = [Vector((0, -0.088, 0.905)), Vector((0, -0.058, 0.858)), Vector((0, -0.002, 0.828)), Vector((0, 0.064, 0.852)), Vector((0, 0.108, 0.905))]
+    st = pipe(catmull(pth, 10), [(0.050 * (1 - 0.45 * sin(pi * s)), 0.011) for s in np.linspace(0, 1, 11)], sides=8, mode="skirt", up=(0, 0, 1))
+    st.w = [("skirt", tuple(BVH_TORSO.find_nearest(p)[0]), 0.0) for p in st.v]
+    mb.extend(st)
+    make_obj("ex_mawashi__cloth", mb)
+
+
+def ex_furcollar():
+    rnd = random.Random(41)
+    cols, sides = 36, 10
+    bumps = [rnd.uniform(-1, 1) for _ in range(cols * sides)]
+    mb = MB()
+    rings = []
+    for i in range(cols):
+        az = 360 * i / cols
+        a = abs(((az + 180) % 360) - 180)
+        R = lerp(0.098, 0.125, sst(30, 90, a)) - 0.012 * sst(120, 180, a)
+        zc = lerp(1.440, 1.476, sst(10, 80, a))
+        c = Vector((R * sind(az), 0.006 - R * cosd(az), zc))
+        o = Vector((sind(az), -cosd(az), 0))
+        ring = []
+        for k in range(sides):
+            ph = 2 * pi * k / sides
+            rr = 0.044 * (1 + 0.16 * bumps[i * sides + k]) * (1 + 0.10 * sin(ph * 3 + az * 0.21))
+            ring.append(c + o * (rr * 1.15 * cos(ph) + 0.006) + Vector((0, 0, rr * sin(ph) + 0.004)))
+        rings.append(mb.ring(ring))
+    for i in range(cols):
+        mb.bridge(rings[i], rings[(i + 1) % cols])
+    mb.w = [weights((p.x, p.y, min(p.z, 1.44)), "body") for p in mb.v]
+    make_obj("ex_furcollar__trim", mb.orient_closed())
+
+
+def ex_pipes():
+    w = {"chest": 0.7, "spine": 0.3}
+    mb = MB(fixed=w)
+    mb.extend(superellipsoid((0, 0.150, 1.235), (0.105, 0.060, 0.100), 0.5, 0.55, 14, 8, fixed=w))
+    for dx, ztop, lean in ((-0.058, 1.80, -0.02), (0.0, 1.88, 0.0), (0.058, 1.80, 0.02)):
+        path = [Vector((dx, 0.160, 1.30)), Vector((dx, 0.168, 1.50)), Vector((dx + lean * 0.5, 0.185, 1.66)), Vector((dx + lean, 0.215, ztop))]
+        P = catmull(path, 10)
+        r = [0.016] * 9 + [0.019, 0.023]
+        mb.extend(pipe(P, r, sides=10, fixed=w, cap1=P[-1] + (P[-1] - P[-2]).normalized() * -0.012))
+        for z in (1.42, 1.62):
+            q = catmull(path, 40)
+            p = min(q, key=lambda v: abs(v.z - z))
+            mb.extend(lathe([(0, -0.008), (0.021, -0.008), (0.023, 0.0), (0.021, 0.008), (0, 0.008)], 10, centre=(p.x, p.y), fixed=w).moved(Matrix.Translation((0, 0, p.z))))
+    mb.extend(superellipsoid((0, 0.168, 1.42), (0.075, 0.010, 0.010), 0.4, 0.4, 8, 4, fixed=w))
+    for sg in (1, -1):
+        P, N = drop_path([((sg * 0.095, 0.130, 1.40), (0, 1, 0.3)), ((sg * 0.105, 0.060, 1.50), (0, 0.5, 1)), ((sg * 0.110, 0.0, 1.50), (0, 0, 1)), ((sg * 0.108, -0.055, 1.48), (0, -0.6, 1)), ((sg * 0.104, -0.100, 1.40), (0, -1, 0.2)),
+                          ((sg * 0.110, -0.110, 1.30), (0, -1, 0)), ((sg * 0.125, -0.095, 1.20), (sg * 0.5, -1, 0)), ((sg * 0.145, -0.02, 1.15), (sg * 1, -0.2, 0)), ((sg * 0.120, 0.090, 1.16), (sg * 0.5, 1, 0))], 0.026, n=20, bvh=BVH_TORSO)
+        mb.extend(ribbon(P, N, 0.014, 0.005, sink=0.012, mode="torso"))
+    make_obj("ex_pipes__metal", mb)
+
+
+def ex_missilepod():
+    w = {"chest": 0.75, "upperarm_r": 0.25}
+    mt, dk = MB(fixed=w), MB(fixed=w)
+    c = Vector((-0.192, 0.004, 1.565))
+    M = Matrix.Rotation(radians(-6), 3, "Y")
+    mt.extend(superellipsoid(c, (0.060, 0.086, 0.052), 0.3, 0.3, 14, 8, fixed=w, M=M))
+    mt.extend(superellipsoid((-0.180, 0.010, 1.490), (0.026, 0.030, 0.034), 0.5, 0.5, 8, 5, fixed=w))
+    mt.extend(superellipsoid((-0.192, 0.004, 1.620), (0.040, 0.050, 0.006), 0.4, 0.4, 8, 4, fixed=w, M=M))
+    Rx = Matrix.Rotation(radians(90), 4, "X")
+    for dx in (-0.026, 0.026):
+        for dz in (-0.022, 0.022):
+            p = Vector((c.x + dx, c.y - 0.086, c.z + dz))
+            mt.extend(lathe([(0.0155, 0.014), (0.023, 0.014), (0.024, 0.004), (0.022, -0.006), (0.0155, -0.006)], 12, fixed=w).moved(Matrix.Translation(p) @ Rx))
+            dk.extend(lathe([(0, 0.004), (0.0158, 0.004), (0.0158, -0.004), (0, -0.004)], 12, fixed=w).moved(Matrix.Translation(p) @ Rx))
+    make_obj("ex_missilepod__metal", mt)
+    make_obj("ex_missilepod__dark", dk)
+
+
+def ex_longscarf():
+    mb = MB()
+    prof = [(0.083 + 0.037 * cos(a), 1.488 + 0.031 * sin(a)) for a in np.linspace(0, 2 * pi, 9)[:-1]]
+    mb.extend(lathe(prof, 20, centre=(0, 0.010), sy=1.08))
+    for sg, ph in ((1, 0.0), (-1, 1.3)):
+        ctrl = [(sg * 0.022, 0.108, 1.492), (sg * 0.034, 0.148, 1.44), (sg * 0.044, 0.162, 1.30), (sg * 0.050, 0.160, 1.12), (sg * 0.058, 0.168, 0.94), (sg * 0.066, 0.178, 0.76), (sg * 0.074, 0.188, 0.60), (sg * 0.080, 0.196, 0.48)]
+        P = catmull([Vector(p) + Vector((0.008 * sin(ph + i * 1.4), 0.006 * sin(ph + i * 1.1), 0)) * (i / 7) for i, p in enumerate(ctrl)], 22)
+        mb.extend(ribbon(P, Vector((sg * 0.12, 1, 0.04)).normalized(), 0.034, 0.007, sink=0.006, mode="drape", taper=lambda s: 0.85 + 0.15 * s if s < 0.95 else 1.0 - (s - 0.95) * 6))
+    make_obj("ex_longscarf__trim", mb)
+
+
+def ex_gauntlet():
+    sg = -1
+    wf = arm_axis_w(sg, ["forearm_r", "hand_r"])
+    tr, mt = MB(), MB()
+    zs = [1.108, 1.085, 1.040, 0.980, 0.925, 0.890, 0.872]
+    rads = [(0.058, 0.062), (0.064, 0.068), (0.060, 0.064), (0.056, 0.060), (0.052, 0.057), (0.050, 0.055), (0.046, 0.050)]
+    rings = [[Vector((sg * arm_x(z) + rw * cos(2 * pi * k / 14), -0.002 - rt * sin(2 * pi * k / 14), z)) for k in range(14)] for z, (rw, rt) in zip(zs, rads)]
+    inner = [[Vector((sg * arm_x(zs[0] - 0.012) + rads[0][0] * 0.82 * cos(2 * pi * k / 14), -0.002 - rads[0][1] * 0.82 * sin(2 * pi * k / 14), zs[0] - 0.012)) for k in range(14)]]
+    tr.extend(tube(inner + rings, cap0=Vector((sg * arm_x(1.09), -0.002, 1.09)), cap1=Vector((sg * arm_x(0.866), -0.004, 0.866))).orient_closed())
+    hc = Vector((sg * (arm_x(0.785) + 0.004), -0.012, 0.786))
+    tr.extend(superellipsoid(hc, (0.040, 0.066, 0.100), 0.55, 0.6, 14, 8))
+    tips = [p for p in BV if p.x < -0.15 and p.z < 0.87]
+    tt = min(tips, key=lambda p: p.y)
+    base = Vector((sg * arm_x(0.84) + 0.012, -0.050, 0.842))
+    tr.extend(lock([base, (base + tt) / 2 + Vector((0, -0.010, 0)), tt + Vector((0.002, -0.012, -0.006))], 0.026, 0.022, sides=8, flat=1.0, fixed=None, mode="body", nhint=(1, 0, 0), prof=lambda s: (0.9 - 0.25 * s, 0.9 - 0.25 * s)))
+    for z, h in ((1.066, 0.016), (1.004, 0.016), (0.942, 0.016)):
+        k = (z - 0.92) / 0.18
+        rw, rt = lerp(0.053, 0.062, k) + 0.004, lerp(0.058, 0.066, k) + 0.004
+        bands = [[Vector((sg * arm_x(zz) + (rw + o) * cos(2 * pi * j / 14), -0.002 - (rt + o) * sin(2 * pi * j / 14), zz)) for j in range(14)] for o, zz in ((-0.006, z - h), (0.0, z - h), (0.004, z + h * 0.2), (0.0, z + h), (-0.006, z + h))]
+        mt.extend(tube(bands, cap0=Vector((sg * arm_x(z - h), -0.002, z - h)), cap1=Vector((sg * arm_x(z + h), -0.002, z + h))).orient_closed())
+    for i in range(4):
+        mt.extend(superellipsoid((hc.x + sg * 0.034, hc.y + (i - 1.5) * 0.024, 0.722), (0.012, 0.011, 0.014), 0.5, 0.5, 8, 5))
+    mt.extend(superellipsoid((hc.x + sg * 0.040, hc.y, 0.790), (0.010, 0.050, 0.064), 0.45, 0.5, 10, 6))
+    mt.extend(superellipsoid((sg * arm_x(1.10), 0.062, 1.105), (0.034, 0.014, 0.036), 0.6, 0.6, 10, 6))
+    for mb in (tr, mt):
+        mb.w = [wf(tuple(p)) for p in mb.v]
+    make_obj("ex_gauntlet__trim", tr)
+    make_obj("ex_gauntlet__metal", mt)
+
+
+def ex_highcollar():
+    a0, z0, z1, r0, r1 = 40, 1.442, 1.612, 0.080, 0.122
+
+    def fn(u, v):
+        az = lerp(a0, 360 - a0, u)
+        r = lerp(r0, r1, v ** 1.2) * (1.0 + 0.10 * max(0.0, -cosd(az)))
+        return Vector((r * sind(az), 0.012 - r * cosd(az), lerp(z0, z1, v) + 0.010 * max(0.0, -cosd(az)) * v))
+    cl = fixw(grid(fn, 22, 3).orient_open((0, 0.012, 1.52)).solidify(0.006), {"chest": 1.0})
+    make_obj("ex_highcollar__cloth", cl)
+    tr = MB(fixed={"chest": 1.0})
+    P = [fn(u, 1.0) for u in np.linspace(0, 1, 23)]
+    N = [Vector((p.x, p.y - 0.012, 0.25)).normalized() for p in P]
+    tr.extend(ribbon(P, N, 0.007, 0.004, sink=0.007, fixed={"chest": 1.0}))
+    for u in (0.0, 1.0):
+        P = [fn(u, v) for v in np.linspace(0.08, 0.98, 8)]
+        az = lerp(a0, 360 - a0, u)
+        nrm = Vector((sind(az), -cosd(az), 0)).normalized()
+        tr.extend(ribbon(P, nrm, 0.005, 0.004, sink=0.007, fixed={"chest": 1.0}))
+    make_obj("ex_highcollar__trim", tr)
+
+
+def ex_armguards():
+    dk, tr = MB(), MB()
+    shell(dk, BODY, pick((ARM,), zmin=0.92, zmax=1.095), lambda i, p, n: n * (0.010 + 0.004 * sst(0.94, 1.0, p.z) * sst(1.09, 1.03, p.z)))
+    for sg in (1, -1):
+        for z in (1.050, 0.955):
+            h = arm_hoop(sg, z, 0.008, 0.008, 0.018)
+            h.w = [weights((sg * arm_x(p.z), 0.0, p.z), "body") for p in h.v]
+            tr.extend(h)
+    make_obj("ex_armguards__dark", dk)
+    make_obj("ex_armguards__trim", tr)
+
+
+# ------------------------------------------------------------------------------------------------------------ signature parts D: outfits
+
+
+def out_bodysuit():
+    mb = MB()
+    faces = pick((TORSO,), zmin=0.975) + pick((DELT,)) + pick((ARM,), zmin=0.905) + pick((NECK,), zmax=1.528)
+    shell(mb, BODY, faces, lambda i, p, n: n * 0.006, tuck=cuff_tuck(0), thin=True)
+    make_obj("out_bodysuit__cloth", mb)
+    tr = MB()
+    for sg in (1, -1):
+        lapel(tr, [(sg * 44, 1.445), (sg * 26, 1.33), (sg * 15, 1.18), (sg * 11, 1.02)], 0.0062, w=0.0024, t=0.0018, n=9)
+        lapel(tr, [(sg * 136, 1.445), (sg * 155, 1.30), (sg * 166, 1.12), (sg * 170, 1.02)], 0.0062, w=0.0024, t=0.0018, n=9)
+        P, N = drop_path([((sg * (arm_x(z) + 0.06), 0.0, z), (sg, 0, 0.0 if z < 1.36 else 0.8)) for z in (1.43, 1.32, 1.18, 1.04, 0.93)], 0.0062, n=10)
+        tr.extend(ribbon(P, N, 0.0024, 0.0018, sink=0.003))
+        ring = [Vector((sg * arm_x(0.912) + sg * (arm_r(sg, 0.912, a) + 0.0062) * cosd(a), -(arm_r(sg, 0.912, a) + 0.0062) * sind(a), 0.912)) for a in range(0, 390, 30)]
+        tr.extend(ribbon(ring, [Vector((sg * cosd(a), -sind(a), 0)) for a in range(0, 390, 30)], 0.0030, 0.0018, sink=0.003))
+    nr = [Vector((0.050 * sind(a), 0.008 - 0.050 * cosd(a), 1.522)) for a in range(0, 390, 30)]
+    tr.extend(ribbon(nr, [Vector((sind(a), -cosd(a), 0)) for a in range(0, 390, 30)], 0.0035, 0.0018, sink=0.003))
+    make_obj("out_bodysuit__trim", tr)
+
+
+def out_tailcoat():
+    mb = MB()
+    g = vee(1.165, 0.30, wmax=0.085)
+    top(mb, 0.975, sleeve=0.905, vgap=g, disp=lambda i, p, n: n * 0.014, tuck=cuff_tuck(0))
+    rows = [(1.012, 0.011), (0.975, 0.016), (0.93, 0.021), (0.84, 0.027), (0.72, 0.034), (0.60, 0.040), (0.47, 0.045)]
+    for sgn in (1, -1):
+        def fn(u, v, sgn=sgn):
+            f = v * (len(rows) - 1)
+            j = min(int(f), len(rows) - 2)
+            z, fl = lerp(rows[j][0], rows[j + 1][0], f - j), lerp(rows[j][1], rows[j + 1][1], f - j)
+            a0 = lerp(104, 150, sst(0.97, 0.47, z))
+            az = lerp(a0, 177.5, u) if sgn > 0 else lerp(360 - a0, 182.5, u)
+            return axis_pt(az, skirt_r(az, z) + fl, z)
+        tl = grid(fn, 5, len(rows) - 1, mode="skirt")
+        tl.w = [("skirt", tuple(BVH_TORSO.find_nearest(p)[0]), round(p.x, 4)) for p in tl.v]
+        mb.extend(tl.orient_open().solidify(0.006))
+    make_obj("out_tailcoat__cloth", mb)
+    tr = MB()
+    for sg in (1, -1):
+        lapel(tr, [(sg * 150, 1.497), (sg * 100, 1.492), (sg * 62, 1.474), (sg * 40, 1.40), (sg * 20, 1.29), (sg * 5, 1.19)], 0.015, w=0.020, t=0.005, n=12, taper=lambda s: 0.55 + 0.45 * sin(pi * min(1.0, s * 1.3)) if s > 0.3 else 0.75)
+        for z in (1.125, 1.035):
+            button(tr, sg * 0.038, z, 0.017, r=0.009)
+    make_obj("out_tailcoat__trim", tr)
+    sh = MB()
+    shell(sh, BODY, pick((TORSO,), zmin=1.15, cond=lambda c: c.y < 0.0 and abs(c.x) < 0.080), lambda i, p, n: n * 0.006)
+    sh.extend(collar(1.468, 1.508, 0.058, 0.064, a0=16, t=0.005))
+    make_obj("out_tailcoat__white", sh)
+
+
+SIG_BUILDERS = [head_cowboy, head_tophat, head_capgoggles, head_wolfhood, head_beakhood, head_maskfull, head_masksmile, head_wrap, head_visor, head_veil, head_crown, head_hornsbig, head_mouthmask,
+                hair_wild, hair_flame, hair_twinbuns, hair_longponytail, hair_lump,
+                ex_poncho, ex_mawashi, ex_furcollar, ex_pipes, ex_missilepod, ex_longscarf, ex_gauntlet, ex_highcollar, ex_armguards,
+                out_bodysuit, out_tailcoat]
+
+
 BUILDERS = [part_body, part_head, part_face, part_pants, part_boots,
             hair_short, hair_spiky, hair_long, hair_ponytail, hair_bun, hair_topknot, hair_bob, hair_braid, hair_mohawk,
             head_hood, head_hat, head_widehat, head_mask, head_helmet, head_horns,
             out_gi, out_coat, out_armor, out_robe, out_vest, out_kimono, out_cloak, out_jacket, out_suit, out_dress,
-            ex_cape, ex_scarf, ex_shoulderpads, ex_belt, ex_sash, ex_headband, ex_gloves, ex_bandages, ex_beard, ex_goggles, ex_tail, ex_quiver, ex_backpack]
+            ex_cape, ex_scarf, ex_shoulderpads, ex_belt, ex_sash, ex_headband, ex_gloves, ex_bandages, ex_beard, ex_goggles, ex_tail, ex_quiver, ex_backpack] + FACE_BUILDERS + SIG_BUILDERS
+FIRST_PARTS = ["body", "head", "face", "legs_pants", "legs_boots", "hair_short", "hair_spiky", "hair_long", "hair_ponytail", "hair_bun", "hair_topknot", "hair_bob", "hair_braid", "hair_mohawk",
+               "head_hood", "head_hat", "head_widehat", "head_mask", "head_helmet", "head_horns", "out_gi", "out_coat", "out_armor", "out_robe", "out_vest", "out_kimono", "out_cloak", "out_jacket",
+               "out_suit", "out_dress", "ex_cape", "ex_scarf", "ex_shoulderpads", "ex_belt", "ex_sash", "ex_headband", "ex_gloves", "ex_bandages", "ex_beard", "ex_goggles", "ex_tail", "ex_quiver", "ex_backpack"]
 
 # ------------------------------------------------------------------------------------------------------------ checks and export
 
@@ -1808,9 +3104,29 @@ def check():
             bad.append(name)
     core = sum(per_part.get(k, 0) for k in ("body", "head", "face"))
     print("\n== parts (triangles per part name)")
+
+    def flag(k, n):
+        if k.startswith("face_"):
+            return "  OVER 1200" if n >= 1200 else ""
+        if k not in ("body", "head", "face") and n >= 3000:
+            return "  OVER 3000"
+        if k not in FIRST_PARTS and not k.startswith("face_") and not 300 <= n <= 2500:
+            return "  (outside 300..2500)"
+        return ""
     for k in sorted(per_part):
-        print("  %-16s %5d%s" % (k, per_part[k], "  OVER 3000" if k not in ("body", "head", "face") and per_part[k] >= 3000 else ""))
+        print("  %-20s %5d%s%s" % (k, per_part[k], "" if k in FIRST_PARTS else "  new", flag(k, per_part[k])))
     print("  body + head + face = %d (limit 9000)" % core)
+    fs = [v for k, v in per_part.items() if k.startswith("face_")]
+    if fs:
+        print("  face sets: %d parts, %d to %d triangles (limit 1200 each)" % (len(fs), min(fs), max(fs)))
+    newp = [k for k in per_part if k not in FIRST_PARTS and not k.startswith("face_")]
+    print("  signature parts: %d, %d triangles in all" % (len(newp), sum(per_part[k] for k in newp)))
+    missing = [k for k in FIRST_PARTS if k not in per_part]
+    if missing and not argval("--only"):
+        print("  MISSING first-kit parts: " + ", ".join(missing))
+        bad.append("missing parts")
+    if any(v >= 1200 for v in fs):
+        bad.append("face over 1200")
     print("  part names: " + ", ".join(sorted(per_part)))
     zs = [v.co.z for v in PARTS["head__skin"].data.vertices]
     bz = [v.co.z for v in PARTS["body__skin"].data.vertices]
@@ -1869,6 +3185,8 @@ def report_glb(path):
             split += nv - src
             print("  node %-24s mesh %-24s prims %d  material %-6s skin %s  JOINTS_0 %s  WEIGHTS_0 %s  points %5d (%+d split)  %s" % (nd["name"], mesh["name"], len(prims), mats[prims[0]["material"]], "skin" in nd, "JOINTS_0" in at, "WEIGHTS_0" in at, nv, nv - src, extra or ""))
     print("  every mesh skinned with one primitive: %s   points split by the export (split normals): %d   images: %d  textures: %d" % (ok, split, len(gl.get("images", [])), len(gl.get("textures", []))))
+    mb_ = os.path.getsize(path) / 1024 / 1024
+    print("  file size %.2f MB (limit 5)%s   meshes %d" % (mb_, "  OVER 5 MB" if mb_ >= 5 else "", sum(1 for nd in nodes if "mesh" in nd)))
 
 
 # ------------------------------------------------------------------------------------------------------------ pictures
@@ -1964,7 +3282,7 @@ def setup_render():
         nt.links.new(e.outputs[0], o.inputs[0])
         m.use_backface_culling = True
     for name, ob in PARTS.items():
-        if name.startswith("face__"):
+        if name.startswith("face__") or name.startswith("face_"):
             continue
         ob.data.materials.append(ink)
         md = ob.modifiers.new("ink", "SOLIDIFY")
@@ -2115,6 +3433,68 @@ def sheets():
             render_sheet("f_mix_%d.png" % (k // 4 + 1), pn, 2)
         pn = [dict(show=BASE + [p for p in parts if p in have], view="f34r", pose=POSE_B if i % 2 else POSE_A, label=lab, at=(0, -0.2, 0.95), span=2.0) for i, (lab, parts) in enumerate(HEROES[:4])]
         render_sheet("f_mix_posed.png", pn, 2)
+    if "g" in SHEETS:
+        sheets_faces(have)
+    if "h" in SHEETS:
+        sheets_sig(have)
+
+
+NOFACE = ["body", "head"]
+NEW_HAIRS = ["hair_wild", "hair_flame", "hair_twinbuns", "hair_longponytail", "hair_lump"]
+# what each signature part is shown with, how it is framed (head, hair or body), and what it hides in the game
+SIG = [("head_cowboy", ["hair_short"], "head"), ("head_tophat", ["hair_short"], "head"), ("head_capgoggles", ["hair_short"], "head"), ("head_wolfhood", [], "head"),
+       ("head_beakhood", [], "head"), ("head_maskfull", ["hair_short"], "head"), ("head_masksmile", ["hair_short"], "head"), ("head_wrap", [], "head"), ("head_visor", [], "head"),
+       ("head_veil", ["head_hood"], "head"), ("head_crown", ["hair_short"], "head"), ("head_hornsbig", ["hair_spiky"], "head"), ("head_mouthmask", ["hair_short"], "head"),
+       ("hair_wild", ["out_gi"] + LEGS, "hair"), ("hair_flame", ["out_jacket"] + LEGS, "head"), ("hair_twinbuns", ["out_kimono", "legs_boots"], "head"), ("hair_longponytail", ["out_gi"] + LEGS, "hair"),
+       ("hair_lump", ["out_vest"] + LEGS, "head"), ("ex_poncho", ["hair_short", "out_gi"] + LEGS, "body"), ("ex_mawashi", ["hair_topknot", "legs_boots"], "body"),
+       ("ex_furcollar", ["hair_long", "out_coat"] + LEGS, "body"), ("ex_pipes", ["hair_short", "out_jacket"] + LEGS, "body"), ("ex_missilepod", ["hair_short", "out_armor"] + LEGS, "body"),
+       ("ex_longscarf", ["hair_spiky", "out_gi"] + LEGS, "body"), ("ex_gauntlet", ["hair_short", "out_jacket"] + LEGS, "body"), ("ex_highcollar", ["hair_short", "out_coat"] + LEGS, "body"),
+       ("ex_armguards", ["hair_topknot", "out_gi"] + LEGS, "body"), ("out_bodysuit", ["hair_ponytail"] + LEGS, "body"), ("out_tailcoat", ["hair_short"] + LEGS, "body")]
+HIDES_FACE = {"head_visor"}
+
+
+def sheets_faces(have):
+    sets = [s for s in FACE_SETS if "face_%s_calm" % s in have]
+    close = dict(at=(0, -0.05, 1.605), span=0.25)
+    for s in sets:
+        pn = []
+        for e in EXPRS:
+            fp = "face_%s_%s" % (s, e)
+            if fp not in have:
+                continue
+            pn += [dict(show=NOFACE + [fp], view="front", label=fp, **close), dict(show=NOFACE + [fp, "hair_short"], view="front", label="with hair", **close),
+                   dict(show=NOFACE + [fp], view="f34", label="3/4", **close), dict(show=NOFACE + [fp, "hair_short"], view="f34", label="3/4 with hair", **close)]
+        render_sheet("g_face_%s.png" % s, pn, 4, size=1600)
+    pn = [dict(show=NOFACE + ["face_%s_%s" % (s, e), "hair_short"], view="front", label="%s %s" % (s, e), **close) for e in EXPRS for s in sets]
+    if pn:
+        render_sheet("g_faces_all.png", pn, len(sets), size=1800)
+    test = "face_soft_shout" if "face_soft_shout" in have else None
+    if test:
+        hairs = [h for h in HAIRS + NEW_HAIRS if h in have]
+        pn = [dict(show=NOFACE + [test, h], view="f34", at=(0, 0.0, 1.60), span=0.42, label=h) for h in hairs]
+        render_sheet("g_faces_hair.png", pn, 5, size=1600)
+        gear = [(g, ["hair_short"] if g in ("head_mask", "head_horns", "head_hat", "head_widehat") else []) for g in GEAR if g in have]
+        gear += [(p, c) for p, c, k in SIG if k == "head" and p.startswith("head_") and p in have]
+        pn = [dict(show=NOFACE + [test, g] + [c for c in comp if c in have], view="f34", at=(0, 0.0, 1.60), span=0.46, label=g) for g, comp in gear]
+        render_sheet("g_faces_gear.png", pn, 5, size=1700)
+
+
+def sheets_sig(have):
+    rows = [r for r in SIG if r[0] in have]
+    for k in range(0, len(rows), 3):
+        pn = []
+        for part, comp, kind in rows[k:k + 3]:
+            show = (NOFACE if part in HIDES_FACE else BASE) + [part] + [c for c in comp if c in have]
+            if kind == "head":
+                near, far = dict(at=(0, 0.0, 1.58), span=0.62), dict(at=(0, -0.12, 1.42), span=0.95)
+            elif kind == "hair":
+                near, far = dict(at=(0, 0.02, 1.36), span=1.0), dict(at=(0, -0.15, 1.25), span=1.3)
+            else:
+                near, far = dict(at=(0, 0, 0.92), span=1.95), dict(at=(0, -0.2, 0.95), span=2.0)
+            pn += [dict(show=show, view="front", label=part + ": front", **near), dict(show=show, view="left", label="side", **near),
+                   dict(show=show, view="b34" if kind != "body" else "back", label="back", **near), dict(show=show, view="f34", pose=POSE_A, label="pose A", **far),
+                   dict(show=show, view="b34" if kind == "hair" else "f34r", pose=POSE_B, label="pose B", **far)]
+        render_sheet("h_sig_%d.png" % (k // 3 + 1), pn, 5, size=1600)
 
 
 # ------------------------------------------------------------------------------------------------------------ run

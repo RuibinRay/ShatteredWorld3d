@@ -32,7 +32,9 @@ const have = (p) => { for (let k = 0; k < 4 && p && !PARTS.has(p); k++) p = NEAR
 // round 9: signature parts (look.sig). A head_ part takes the place of the hair style's headgear unless it is worn on top of
 // it; a hair_ part takes the place of the hair; out_ of the outfit; ex_ is added. A part the kit lacks changes nothing.
 const ON_TOP = new Set(['head_veil', 'head_crown', 'head_mouthmask']);
-const HIDES = { head_wrap: ['hair', 'face'], head_visor: ['hair', 'face'], head_maskfull: ['face'], head_masksmile: ['face'], head_wolfhood: ['hair'], head_beakhood: ['hair'], head_hood: ['hair'], head_helmet: ['hair'] };
+// the kit's masks and the wrap show the eyes through slits, so only the visor hides the face (docs/sw3d_kit.md, round 9)
+const HIDES = { head_wrap: ['hair'], head_visor: ['hair', 'face'], head_wolfhood: ['hair'], head_beakhood: ['hair'], head_hood: ['hair'], head_helmet: ['hair'] };
+const SHORT_UNDER = new Set(['head_cowboy', 'head_tophat', 'head_capgoggles', 'head_crown']);
 export const EXPRS = ['calm', 'angry', 'shout', 'hurt'];
 
 export class ModelFigure {
@@ -44,26 +46,28 @@ export class ModelFigure {
     const clothC = new THREE.Color(L.cloth || hero.color), trimC = new THREE.Color(L.trim || hero.colorHi), darkC = new THREE.Color(L.dark || 0x2c2e3c);
     const irisC = new THREE.Color(L.eye || hero.colorHi); if (lum(irisC) > 0.55) irisC.multiplyScalar(0.62);
     const slot = { skin: toon(skinC), hair: toon(hairC), cloth: toon(clothC), trim: toon(trimC), dark: toon(darkC), metal: toon(clothC.clone().lerp(new THREE.Color(0xaeb6c4), 0.22)),
-      eye: new THREE.MeshBasicMaterial({ color: 0x17141c }), white: new THREE.MeshBasicMaterial({ color: 0xffffff }), iris: new THREE.MeshBasicMaterial({ color: irisC }), mouth: new THREE.MeshBasicMaterial({ color: 0x5a1c24 }) };
+      eye: new THREE.MeshBasicMaterial({ color: 0x17141c }), white: new THREE.MeshBasicMaterial({ color: 0xe6e2dc }), iris: new THREE.MeshBasicMaterial({ color: irisC }), mouth: new THREE.MeshBasicMaterial({ color: 0x5a1c24 }) };
     const boots = toon(trimC.clone().lerp(darkC, 0.5)), faceLine = new THREE.MeshBasicMaterial({ color: 0x1c1820 });
     this.mats = [...Object.values(slot), boots].filter((m) => m.emissive); const tintMore = (m) => { this.mats.push(m); return m; };
     const ink = new THREE.MeshBasicMaterial({ color: 0x14121a, side: THREE.BackSide });
     ink.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_SKINNING\n  transformed += normalize( objectNormal ) * 0.011;\n#endif'); };
     // the parts this hero wears
     const want = new Set(['body', 'head', 'legs_boots']), only = new Set();
-    if (outfit !== 'dress') want.add('legs_pants');
-    let hairParts = (HAIR[L.hairStyle || 'short'] || HAIR.short).map(have).filter(Boolean), outPart = outfit !== 'bare' ? have('out_' + outfit) : null;
+    const sumo = (L.sig || []).includes('ex_mawashi');
+    if (outfit !== 'dress' && !sumo) want.add('legs_pants');
+    let sigOut = false, hairParts = (HAIR[L.hairStyle || 'short'] || HAIR.short).map(have).filter(Boolean), outPart = outfit !== 'bare' ? have('out_' + outfit) : null;
     for (const q of L.sig || []) {
       const [p, objSlot] = q.split('__'); if (!PARTS.has(p)) continue;
       if (objSlot) only.add(q);
       if (p.startsWith('head_') && !ON_TOP.has(p)) hairParts = hairParts.filter((h) => !h.startsWith('head_'));
+      if (SHORT_UNDER.has(p) && !(L.sig || []).some((x) => x.startsWith('hair_'))) hairParts = [...hairParts.filter((h) => !h.startsWith('hair_')), 'hair_short'];
       else if (p.startsWith('hair_')) hairParts = hairParts.filter((h) => !h.startsWith('hair_'));
-      else if (p.startsWith('out_')) outPart = null;
+      else if (p.startsWith('out_')) { outPart = null; sigOut = true; }
       want.add(p);
     }
     for (const q of hairParts) want.add(q);
     if (outPart) want.add(outPart);
-    for (const e of ex) { const q = have('ex_' + e); if (q) want.add(q); }
+    for (const e of ex) { const q = have('ex_' + e); if (q && !(sumo && e === 'belt')) want.add(q); }
     if (outfit === 'gi' || outfit === 'kimono') { const q = have('ex_sash'); if (q) want.add(q); }
     const hidden = new Set([...want].flatMap((p) => HIDES[p] || []));
     if (hidden.has('hair')) for (const p of [...want]) if (p.startsWith('hair_')) want.delete(p);
@@ -72,9 +76,10 @@ export class ModelFigure {
     if (!hidden.has('face')) for (const p of faces.length ? faces : ['face']) want.add(p);
     this.faces = {};
     const under = new Set(), fem = L.gender === 'f';
-    if (outfit === 'cloak') under.add('out_coat__cloth');
-    if (outfit === 'cloak' || (fem && ['vest', 'jacket', 'gi'].includes(outfit))) under.add('out_suit__white');
+    if (outfit === 'cloak' && !sigOut) under.add('out_coat__cloth');
+    if (!sigOut && (outfit === 'cloak' || (fem && ['vest', 'jacket', 'gi'].includes(outfit)))) under.add('out_suit__white');
     const near = Math.hypot(darkC.r - skinC.r, darkC.g - skinC.g, darkC.b - skinC.b) < 0.3, underM = tintMore(toon(outfit === 'cloak' ? clothC.clone().multiplyScalar(0.55) : near ? (lum(darkC) > 0.2 ? 0x24222a : 0xe8e4da) : darkC));
+    const paleM = toon(0xeeeae2);     // a white mask or hat band lit like cloth: the unlit white face-paint glows under bloom
     const maskM = toon(Math.max(darkC.r, darkC.g, darkC.b) > 0.3 || Math.max(clothC.r, clothC.g, clothC.b) > 0.4 ? 0xf2efe8 : darkC);
     this.root = new THREE.Group(); this.tilt = new THREE.Group(); this.root.add(this.tilt);
     const b = { slim: [0.9, 1.02, 0.9], heavy: [1.32, 1.0, 1.28], small: [0.86, 0.82, 0.86], tall: [1.04, 1.12, 1.04] }[L.build] || [1, 1, 1];
@@ -86,7 +91,7 @@ export class ModelFigure {
       if (!o.isMesh) return;
       const [part, s] = o.name.split('__'), isFace = part.startsWith('face');
       if ((!want.has(part) && !under.has(o.name)) || ([...only].some((q) => q.startsWith(part + '__')) && !only.has(o.name))) { drop.push(o); return; }
-      o.material = under.has(o.name) ? underM : part === 'legs_boots' ? boots : part === 'head_mask' ? maskM : isFace && s === 'dark' ? faceLine : slot[s] || slot.cloth; o.castShadow = !isFace; o.frustumCulled = false;
+      o.material = under.has(o.name) ? underM : part === 'legs_boots' ? boots : part === 'head_mask' ? maskM : s === 'white' && part.startsWith('head_') ? paleM : isFace && s === 'dark' ? faceLine : slot[s] || slot.cloth; o.castShadow = !isFace; o.frustumCulled = false;
       if (isFace && part !== 'face') { const e = part.split('_').pop(); (this.faces[e] ||= []).push(o); }
       if (o.isSkinnedMesh && !isFace) outlines.push(o);
     });

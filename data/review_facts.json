@@ -20,7 +20,11 @@
    "cloth": "#6e76b7",
    "trim": "#d83a3a",
    "dark": "#2b2f3a",
-   "weaponColor": "#ffa726"
+   "weaponColor": "#ffa726",
+   "face": "sharp",
+   "sig": [
+    "ex_longscarf"
+   ]
   },
   "ult": {
    "theme": "storm",
@@ -78,7 +82,11 @@
    "cloth": "#d8dde6",
    "trim": "#d9b45a",
    "dark": "#b9c0ce",
-   "weaponColor": "#9fd4ff"
+   "weaponColor": "#9fd4ff",
+   "face": "sharp",
+   "sig": [
+    "out_bodysuit"
+   ]
   },
   "ult": {
    "theme": "slashes",
@@ -138,7 +146,11 @@
    "cloth": "#33309a",
    "trim": "#a78bfa",
    "dark": "#141151",
-   "weaponColor": "#c9b6ff"
+   "weaponColor": "#c9b6ff",
+   "face": "sharp",
+   "sig": [
+    "head_wolfhood"
+   ]
   },
   "ult": {
    "theme": "swarm",
@@ -196,7 +208,11 @@
    "cloth": "#2c3caf",
    "trim": "#e6fbff",
    "dark": "#1a236c",
-   "weaponColor": "#a8e4ff"
+   "weaponColor": "#a8e4ff",
+   "face": "sharp",
+   "sig": [
+    "ex_highcollar"
+   ]
   },
   "ult": {
    "theme": "freeze",
@@ -256,7 +272,11 @@
    "cloth": "#6e6a62",
    "trim": "#c8a05a",
    "dark": "#3a3530",
-   "weaponColor": "#8a857a"
+   "weaponColor": "#8a857a",
+   "face": "stern",
+   "sig": [
+    "head_mouthmask"
+   ]
   },
   "ult": {
    "theme": "quake",
@@ -315,7 +335,11 @@
    "cloth": "#8a1a36",
    "trim": "#ffd24a",
    "dark": "#4a192e",
-   "weaponColor": "#ff7043"
+   "weaponColor": "#ff7043",
+   "face": "fierce",
+   "sig": [
+    "hair_flame"
+   ]
   },
   "ult": {
    "theme": "meteor",
@@ -376,7 +400,9 @@
    "cloth": "#e6f4e8",
    "trim": "#7dffb2",
    "dark": "#3a6a5a",
-   "weaponColor": "#7dffb2"
+   "weaponColor": "#7dffb2",
+   "face": "soft",
+   "sig": []
   },
   "ult": {
    "theme": "vortex",
@@ -435,7 +461,9 @@
    "cloth": "#2a2024",
    "trim": "#ff5a1f",
    "dark": "#1c1618",
-   "weaponColor": "#ff5a1f"
+   "weaponColor": "#ff5a1f",
+   "face": "fierce",
+   "sig": []
   },
   "ult": {
    "theme": "inferno",
@@ -494,7 +522,11 @@
    "cloth": "#b49a6a",
    "trim": "#f5c542",
    "dark": "#6a5a40",
-   "weaponColor": "#f5c542"
+   "weaponColor": "#f5c542",
+   "face": "soft",
+   "sig": [
+    "head_capgoggles"
+   ]
   },
   "ult": {
    "theme": "meteor",
@@ -553,7 +585,11 @@
    "cloth": "#1c2440",
    "trim": "#e0283c",
    "dark": "#141a30",
-   "weaponColor": "#c8ccd8"
+   "weaponColor": "#c8ccd8",
+   "face": "sharp",
+   "sig": [
+    "ex_longscarf"
+   ]
   },
   "ult": {
    "theme": "slashes",
@@ -612,7 +648,9 @@
    "cloth": "#3a2a5a",
    "trim": "#e04dff",
    "dark": "#1c1830",
-   "weaponColor": "#e04dff"
+   "weaponColor": "#e04dff",
+   "face": "fierce",
+   "sig": []
   },
   "ult": {
    "theme": "slashes",
@@ -671,7 +709,9 @@
    "cloth": "#4a4a5c",
    "trim": "#ffffff",
    "dark": "#2e2a34",
-   "weaponColor": "#dfe8ff"
+   "weaponColor": "#dfe8ff",
+   "face": "sharp",
+   "sig": []
   },
   "ult": {
    "theme": "freeze",
@@ -729,7 +769,9 @@
    "cloth": "#162226",
    "trim": "#5ad6c8",
    "dark": "#0e1618",
-   "weaponColor": "#5ad6c8"
+   "weaponColor": "#5ad6c8",
+   "face": "sharp",
+   "sig": []
   },
   "ult": {
    "theme": "slashes",
@@ -789,7 +831,9 @@
    "cloth": "#4a86a0",
    "trim": "#b6e84a",
    "dark": "#3a3a44",
-   "weaponColor": "#b6e84a"
+   "weaponColor": "#b6e84a",
+   "face": "soft",
+   "sig": []
   },
   "ult": {
    "theme": "barrage",
@@ -849,7 +893,9 @@
    "cloth": "#8a92a8",
    "trim": "#8e2430",
    "dark": "#4a5068",
-   "weaponColor": "#a09888"
+   "weaponColor": "#a09888",
+   "face": "stern",
+   "sig": []
   },
   "ult": {
    "theme": "giant",
@@ -907,7 +953,11 @@
    "cloth": "#ece8f2",
    "trim": "#ff4f93",
    "dark": "#8c80a6",
-   "weaponColor": "#2a2230"
+   "weaponColor": "#2a2230",
+   "face": "calm",
+   "sig": [
+    "ex_armguards"
+   ]
   },
   "ult": {
    "theme": "timestop",
@@ -966,7 +1016,9 @@
    "cloth": "#6a2a9a",
    "trim": "#f5c542",
    "dark": "#1a1438",
-   "weaponColor": "#2a1e5a"
+   "weaponColor": "#2a1e5a",
+   "face": "calm",
+   "sig": []
   },
   "ult": {
    "theme": "vortex",
@@ -1025,7 +1077,9 @@
    "cloth": "#7a5a48",
    "trim": "#e8a090",
    "dark": "#3a3028",
-   "weaponColor": "#c9a24a"
+   "weaponColor": "#c9a24a",
+   "face": "sharp",
+   "sig": []
   },
   "ult": {
    "theme": "timestop",
@@ -1084,7 +1138,12 @@
    "cloth": "#c8553f",
    "trim": "#c86a3a",
    "dark": "#3a3430",
-   "weaponColor": "#7a7f8a"
+   "weaponColor": "#7a7f8a",
+   "face": "stern",
+   "sig": [
+    "head_cowboy",
+    "ex_poncho"
+   ]
   },
   "ult": {
    "theme": "barrage",
@@ -1143,7 +1202,11 @@
    "cloth": "#3a55b0",
    "trim": "#d83a3a",
    "dark": "#151b49",
-   "weaponColor": "#7a8494"
+   "weaponColor": "#7a8494",
+   "face": "fierce",
+   "sig": [
+    "ex_gauntlet"
+   ]
   },
   "ult": {
    "theme": "giant",
@@ -1201,7 +1264,11 @@
    "cloth": "#f4f1ea",
    "trim": "#b01a40",
    "dark": "#b01030",
-   "weaponColor": "#fff8ee"
+   "weaponColor": "#fff8ee",
+   "face": "soft",
+   "sig": [
+    "hair_twinbuns"
+   ]
   },
   "ult": {
    "theme": "giant",
@@ -1260,7 +1327,9 @@
    "cloth": "#2a5fd0",
    "trim": "#cfe0ff",
    "dark": "#2a3a5a",
-   "weaponColor": "#4a8aff"
+   "weaponColor": "#4a8aff",
+   "face": "fierce",
+   "sig": []
   },
   "ult": {
    "theme": "giant",
@@ -1318,7 +1387,9 @@
    "cloth": "#e8f4f0",
    "trim": "#2a9d8f",
    "dark": "#1c5a58",
-   "weaponColor": "#dff3ec"
+   "weaponColor": "#dff3ec",
+   "face": "calm",
+   "sig": []
   },
   "ult": {
    "theme": "flood",
@@ -1377,7 +1448,11 @@
    "cloth": "#6b6a3a",
    "trim": "#ffd60a",
    "dark": "#4a4428",
-   "weaponColor": "#e8c98a"
+   "weaponColor": "#e8c98a",
+   "face": "sharp",
+   "sig": [
+    "hair_longponytail"
+   ]
   },
   "ult": {
    "theme": "beam",
@@ -1436,7 +1511,11 @@
    "cloth": "#6a3a30",
    "trim": "#c1121f",
    "dark": "#3a2a20",
-   "weaponColor": "#c1121f"
+   "weaponColor": "#c1121f",
+   "face": "fierce",
+   "sig": [
+    "ex_furcollar"
+   ]
   },
   "ult": {
    "theme": "giant",
@@ -1495,7 +1574,9 @@
    "cloth": "#28727e",
    "trim": "#2ec4b6",
    "dark": "#22303a",
-   "weaponColor": "#2ec4b6"
+   "weaponColor": "#2ec4b6",
+   "face": "soft",
+   "sig": []
   },
   "ult": {
    "theme": "swarm",
@@ -1554,7 +1635,11 @@
    "cloth": "#5a2e9a",
    "trim": "#8f7bff",
    "dark": "#2a1450",
-   "weaponColor": "#b8b0d8"
+   "weaponColor": "#b8b0d8",
+   "face": "sharp",
+   "sig": [
+    "out_bodysuit"
+   ]
   },
   "ult": {
    "theme": "storm",
@@ -1613,7 +1698,11 @@
    "cloth": "#c89a5a",
    "trim": "#fff0c8",
    "dark": "#8a6a3a",
-   "weaponColor": "#d9a441"
+   "weaponColor": "#d9a441",
+   "face": "calm",
+   "sig": [
+    "head_veil"
+   ]
   },
   "ult": {
    "theme": "quake",
@@ -1671,7 +1760,9 @@
    "cloth": "#4a4f78",
    "trim": "#d0d2ff",
    "dark": "#22243a",
-   "weaponColor": "#8a8fd0"
+   "weaponColor": "#8a8fd0",
+   "face": "sharp",
+   "sig": []
   },
   "ult": {
    "theme": "eclipse",
@@ -1727,7 +1818,11 @@
    "cloth": "#b82275",
    "trim": "#ffc8f0",
    "dark": "#4f123d",
-   "weaponColor": "#9a6a48"
+   "weaponColor": "#9a6a48",
+   "face": "sharp",
+   "sig": [
+    "head_maskfull"
+   ]
   },
   "ult": {
    "theme": "swarm",
@@ -1787,7 +1882,9 @@
    "cloth": "#5e6e52",
    "trim": "#6a994e",
    "dark": "#3a3a2a",
-   "weaponColor": "#8a9a80"
+   "weaponColor": "#8a9a80",
+   "face": "stern",
+   "sig": []
   },
   "ult": {
    "theme": "giant",
@@ -1845,7 +1942,11 @@
    "cloth": "#a62146",
    "trim": "#ff8a3a",
    "dark": "#55152c",
-   "weaponColor": "#b3243a"
+   "weaponColor": "#b3243a",
+   "face": "fierce",
+   "sig": [
+    "hair_longponytail"
+   ]
   },
   "ult": {
    "theme": "giant",
@@ -1904,7 +2005,9 @@
    "cloth": "#1a1a1a",
    "trim": "#ffb703",
    "dark": "#c88a00",
-   "weaponColor": "#ffb703"
+   "weaponColor": "#ffb703",
+   "face": "fierce",
+   "sig": []
   },
   "ult": {
    "theme": "barrage",
@@ -1962,7 +2065,9 @@
    "cloth": "#0a3a5a",
    "trim": "#caf0f8",
    "dark": "#03045e",
-   "weaponColor": "#1f4fb8"
+   "weaponColor": "#1f4fb8",
+   "face": "sharp",
+   "sig": []
   },
   "ult": {
    "theme": "swarm",
@@ -2020,7 +2125,9 @@
    "cloth": "#e8feff",
    "trim": "#5ec8d8",
    "dark": "#8a90a0",
-   "weaponColor": "#5ec8d8"
+   "weaponColor": "#5ec8d8",
+   "face": "calm",
+   "sig": []
   },
   "ult": {
    "theme": "barrage",
@@ -2076,7 +2183,11 @@
    "cloth": "#1c1428",
    "trim": "#7209b7",
    "dark": "#14101c",
-   "weaponColor": "#2a1840"
+   "weaponColor": "#2a1840",
+   "face": "sharp",
+   "sig": [
+    "head_beakhood"
+   ]
   },
   "ult": {
    "theme": "eclipse",
@@ -2132,7 +2243,9 @@
    "cloth": "#682635",
    "trim": "#ece6cc",
    "dark": "#321b1f",
-   "weaponColor": "#ece6cc"
+   "weaponColor": "#ece6cc",
+   "face": "sharp",
+   "sig": []
   },
   "ult": {
    "theme": "quake",
@@ -2190,7 +2303,11 @@
    "cloth": "#2d6a4f",
    "trim": "#c77dff",
    "dark": "#1b4332",
-   "weaponColor": "#c77dff"
+   "weaponColor": "#c77dff",
+   "face": "soft",
+   "sig": [
+    "hair_twinbuns"
+   ]
   },
   "ult": {
    "theme": "quake",
@@ -2249,7 +2366,9 @@
    "cloth": "#3a2e1a",
    "trim": "#c9a227",
    "dark": "#2a2418",
-   "weaponColor": "#6c757d"
+   "weaponColor": "#6c757d",
+   "face": "stern",
+   "sig": []
   },
   "ult": {
    "theme": "vortex",
@@ -2307,7 +2426,9 @@
    "cloth": "#f4f1ea",
    "trim": "#ef476f",
    "dark": "#14141e",
-   "weaponColor": "#1a1a24"
+   "weaponColor": "#1a1a24",
+   "face": "calm",
+   "sig": []
   },
   "ult": {
    "theme": "giant",
@@ -2365,7 +2486,9 @@
    "cloth": "#9aa4b4",
    "trim": "#edf2f4",
    "dark": "#5a6270",
-   "weaponColor": "#c8d0dc"
+   "weaponColor": "#c8d0dc",
+   "face": "stern",
+   "sig": []
   },
   "ult": {
    "theme": "giant",
@@ -2423,7 +2546,12 @@
    "cloth": "#3d348b",
    "trim": "#b8c0ff",
    "dark": "#2a2460",
-   "weaponColor": "#e8ecff"
+   "weaponColor": "#e8ecff",
+   "face": "sharp",
+   "sig": [
+    "out_bodysuit",
+    "hair_longponytail"
+   ]
   },
   "ult": {
    "theme": "slashes",
@@ -2481,7 +2609,9 @@
    "cloth": "#e8a050",
    "trim": "#fefae0",
    "dark": "#6f4518",
-   "weaponColor": "#b8843a"
+   "weaponColor": "#b8843a",
+   "face": "calm",
+   "sig": []
   },
   "ult": {
    "theme": "giant",
@@ -2537,7 +2667,9 @@
    "cloth": "#141020",
    "trim": "#b48cff",
    "dark": "#0a0812",
-   "weaponColor": "#b48cff"
+   "weaponColor": "#b48cff",
+   "face": "calm",
+   "sig": []
   },
   "ult": {
    "theme": "eclipse",
@@ -2595,7 +2727,11 @@
    "cloth": "#3a2a2e",
    "trim": "#e63946",
    "dark": "#2b2d42",
-   "weaponColor": "#9aa0ac"
+   "weaponColor": "#9aa0ac",
+   "face": "fierce",
+   "sig": [
+    "ex_gauntlet"
+   ]
   },
   "ult": {
    "theme": "vortex",
@@ -2653,7 +2789,12 @@
    "cloth": "#a8242c",
    "trim": "#e8b84a",
    "dark": "#1a1a24",
-   "weaponColor": "#fff8e8"
+   "weaponColor": "#fff8e8",
+   "face": "soft",
+   "sig": [
+    "head_tophat",
+    "out_tailcoat"
+   ]
   },
   "ult": {
    "theme": "meteor",
@@ -2711,7 +2852,9 @@
    "cloth": "#f15bb5",
    "trim": "#ffe0f3",
    "dark": "#3a1a4a",
-   "weaponColor": "#f15bb5"
+   "weaponColor": "#f15bb5",
+   "face": "soft",
+   "sig": []
   },
   "ult": {
    "theme": "slashes",
@@ -2767,7 +2910,9 @@
    "cloth": "#2a0a0e",
    "trim": "#d00000",
    "dark": "#1a0608",
-   "weaponColor": "#d00000"
+   "weaponColor": "#d00000",
+   "face": "sharp",
+   "sig": []
   },
   "ult": {
    "theme": "eclipse",
@@ -2825,7 +2970,11 @@
    "cloth": "#fca311",
    "trim": "#fff1b8",
    "dark": "#1a1a1a",
-   "weaponColor": "#fca311"
+   "weaponColor": "#fca311",
+   "face": "soft",
+   "sig": [
+    "head_crown"
+   ]
   },
   "ult": {
    "theme": "swarm",
@@ -2881,7 +3030,9 @@
    "cloth": "#1b263b",
    "trim": "#80ffdb",
    "dark": "#0d1b2a",
-   "weaponColor": "#80ffdb"
+   "weaponColor": "#80ffdb",
+   "face": "sharp",
+   "sig": []
   },
   "ult": {
    "theme": "swarm",
@@ -2940,7 +3091,9 @@
    "cloth": "#2f52c4",
    "trim": "#f0b43a",
    "dark": "#14213d",
-   "weaponColor": "#dff6ff"
+   "weaponColor": "#dff6ff",
+   "face": "sharp",
+   "sig": []
   },
   "ult": {
    "theme": "beam",
@@ -3000,7 +3153,12 @@
    "cloth": "#2a2e34",
    "trim": "#c9a24a",
    "dark": "#1e2226",
-   "weaponColor": "#ced4da"
+   "weaponColor": "#ced4da",
+   "face": "stern",
+   "sig": [
+    "head_wrap",
+    "ex_pipes"
+   ]
   },
   "ult": {
    "theme": "inferno",
@@ -3056,7 +3214,11 @@
    "cloth": "#2d6a4f",
    "trim": "#d8f3dc",
    "dark": "#1b4332",
-   "weaponColor": "#52b788"
+   "weaponColor": "#52b788",
+   "face": "grin",
+   "sig": [
+    "hair_lump"
+   ]
   },
   "ult": {
    "theme": "flood",
@@ -3115,7 +3277,11 @@
    "cloth": "#d87a30",
    "trim": "#ffe8d6",
    "dark": "#6a5a48",
-   "weaponColor": "#ff7a2a"
+   "weaponColor": "#ff7a2a",
+   "face": "fierce",
+   "sig": [
+    "hair_wild"
+   ]
   },
   "ult": {
    "theme": "swarm",
@@ -3173,7 +3339,11 @@
    "cloth": "#386641",
    "trim": "#bc4749",
    "dark": "#2a3a20",
-   "weaponColor": "#c8ccd4"
+   "weaponColor": "#c8ccd4",
+   "face": "sharp",
+   "sig": [
+    "head_capgoggles__trim"
+   ]
   },
   "ult": {
    "theme": "meteor",
@@ -3231,7 +3401,9 @@
    "cloth": "#f1e3ff",
    "trim": "#9b5de5",
    "dark": "#3a2a5a",
-   "weaponColor": "#e84a5f"
+   "weaponColor": "#e84a5f",
+   "face": "soft",
+   "sig": []
   },
   "ult": {
    "theme": "meteor",
@@ -3289,7 +3461,9 @@
    "cloth": "#577590",
    "trim": "#e0f0ff",
    "dark": "#2b3a4a",
-   "weaponColor": "#577590"
+   "weaponColor": "#577590",
+   "face": "stern",
+   "sig": []
   },
   "ult": {
    "theme": "flood",
@@ -3348,7 +3522,12 @@
    "cloth": "#dfe0f4",
    "trim": "#ff99c8",
    "dark": "#f09ac8",
-   "weaponColor": "#ff99c8"
+   "weaponColor": "#ff99c8",
+   "face": "soft",
+   "sig": [
+    "hair_twinbuns",
+    "ex_highcollar"
+   ]
   },
   "ult": {
    "theme": "freeze",
@@ -3406,7 +3585,11 @@
    "cloth": "#1a1a1a",
    "trim": "#e9c46a",
    "dark": "#1a1a1a",
-   "weaponColor": "#e9c46a"
+   "weaponColor": "#e9c46a",
+   "face": "stern",
+   "sig": [
+    "ex_mawashi"
+   ]
   },
   "ult": {
    "theme": "giant",
@@ -3462,7 +3645,11 @@
    "cloth": "#c8283c",
    "trim": "#ffadad",
    "dark": "#e8a0a0",
-   "weaponColor": "#ffadad"
+   "weaponColor": "#ffadad",
+   "face": "soft",
+   "sig": [
+    "head_masksmile"
+   ]
   },
   "ult": {
    "theme": "swarm",
@@ -3521,7 +3708,12 @@
    "cloth": "#f8961e",
    "trim": "#ffe8c2",
    "dark": "#5a6070",
-   "weaponColor": "#f8761e"
+   "weaponColor": "#f8761e",
+   "face": "stern",
+   "sig": [
+    "head_visor",
+    "ex_missilepod"
+   ]
   },
   "ult": {
    "theme": "giant",
@@ -3579,7 +3771,9 @@
    "cloth": "#5a78d0",
    "trim": "#ffffff",
    "dark": "#0077b6",
-   "weaponColor": "#f4f8ff"
+   "weaponColor": "#f4f8ff",
+   "face": "soft",
+   "sig": []
   },
   "ult": {
    "theme": "meteor",
@@ -3637,7 +3831,9 @@
    "cloth": "#ffffff",
    "trim": "#1a1a1a",
    "dark": "#1a1a1a",
-   "weaponColor": "#f5f3fa"
+   "weaponColor": "#f5f3fa",
+   "face": "calm",
+   "sig": []
   },
   "ult": {
    "theme": "vortex",
@@ -3695,7 +3891,12 @@
    "cloth": "#3a1426",
    "trim": "#ff2a4a",
    "dark": "#1e1428",
-   "weaponColor": "#ff2a4a"
+   "weaponColor": "#ff2a4a",
+   "face": "sharp",
+   "sig": [
+    "hair_wild",
+    "head_hornsbig"
+   ]
   },
   "ult": {
    "theme": "meteor",
@@ -3753,7 +3954,12 @@
    "cloth": "#2c1222",
    "trim": "#9d4edd",
    "dark": "#1e1428",
-   "weaponColor": "#9d4edd"
+   "weaponColor": "#9d4edd",
+   "face": "fierce",
+   "sig": [
+    "hair_wild",
+    "head_hornsbig"
+   ]
   },
   "ult": {
    "theme": "vortex",
