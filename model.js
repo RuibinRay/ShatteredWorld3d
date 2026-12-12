@@ -53,7 +53,7 @@ export class ModelFigure {
     const under = new Set(), fem = L.gender === 'f';
     if (outfit === 'cloak') under.add('out_coat__cloth');
     if (outfit === 'cloak' || (fem && ['vest', 'jacket', 'gi'].includes(outfit))) under.add('out_suit__white');
-    const near = Math.hypot(darkC.r - skinC.r, darkC.g - skinC.g, darkC.b - skinC.b) < 0.3, underM = tintMore(toon(near ? (lum(darkC) > 0.2 ? 0x24222a : 0xe8e4da) : darkC));
+    const near = Math.hypot(darkC.r - skinC.r, darkC.g - skinC.g, darkC.b - skinC.b) < 0.3, underM = tintMore(toon(outfit === 'cloak' ? clothC.clone().multiplyScalar(0.55) : near ? (lum(darkC) > 0.2 ? 0x24222a : 0xe8e4da) : darkC));
     const maskM = toon(Math.max(darkC.r, darkC.g, darkC.b) > 0.3 || Math.max(clothC.r, clothC.g, clothC.b) > 0.4 ? 0xf2efe8 : darkC);
     this.root = new THREE.Group(); this.tilt = new THREE.Group(); this.root.add(this.tilt);
     const b = { slim: [0.9, 1.02, 0.9], heavy: [1.32, 1.0, 1.28], small: [0.86, 0.82, 0.86], tall: [1.04, 1.12, 1.04] }[L.build] || [1, 1, 1];

@@ -21,7 +21,7 @@ function grp(parent, x = 0, y = 0, z = 0) { const g = new THREE.Group(); g.posit
 
 // pose channels, in degrees. arms: [forward, out, elbow]; legs: [forward, knee, out]
 export const POSES = {
-  idle:   { hy: -0.06, twist: 28, bend: 6, head: -20, aL: [55, 12, 100], aR: [30, 14, 115], lL: [24, 28, 8], lR: [-20, 24, 8] },
+  idle:   { hy: -0.1, twist: 32, bend: 8, head: -26, aL: [48, 4, 96], aR: [18, 6, 122], lL: [26, 36, 10], lR: [-22, 32, 12] },
   run1:   { hy: -0.08, bend: 28, aL: [-65, 14, 15], aR: [-70, 14, 15], lL: [55, 30, 0], lR: [-35, 75, 0] },
   run2:   { hy: -0.08, bend: 28, aL: [-70, 14, 15], aR: [-65, 14, 15], lL: [-35, 75, 0], lR: [55, 30, 0] },
   jump:   { bend: 8, aL: [20, 35, 40], aR: [20, 35, 40], lL: [60, 95, 6], lR: [25, 80, 6] },
@@ -98,7 +98,7 @@ export const POSES = {
   hbs: { bend: 54, hy: -0.18, aL: [-64, 30, 30], aR: [-64, 30, 30], lL: [34, 44, 8], lR: [-32, 34, 8] },
   hsw: { twist: 84, hy: -0.1, aR: [72, 62, 28], aL: [82, -42, 62], lL: [30, 34, 10], lR: [-28, 32, 10] },                        // two-handed flat swing
   hss: { twist: -84, hy: -0.16, bend: 10, aR: [82, -52, 8], aL: [72, -72, 42], lL: [-22, 28, 10], lR: [46, 46, 10] },
-  spn: { yaw: 360, twist: -60, hy: -0.12, aR: [80, 70, 6], aL: [80, 70, 6], lL: [20, 30, 14], lR: [-20, 30, 14] },                // a full turn, arms out
+  spn: { yaw: 360, twist: -60, hy: -0.14, bend: 10, aR: [74, 52, 26], aL: [30, 40, 84], lL: [24, 36, 14], lR: [-22, 34, 14] },                // a full turn, arms out
   xw: { hy: -0.1, bend: 10, aL: [84, -52, 62], aR: [84, -52, 62], lL: [26, 32, 8], lR: [-24, 30, 8] },                           // blades crossed, then cut apart
   xs: { hy: -0.14, bend: 16, aL: [58, 74, 8], aR: [58, 74, 8], lL: [-20, 28, 8], lR: [44, 44, 8] },
   spw: { twist: 62, hy: -0.1, aR: [-34, 20, 104], aL: [62, -22, 62], lL: [34, 34, 8], lR: [-30, 34, 8] },                         // spear thrust
@@ -315,7 +315,7 @@ export class Figure {
 // how a hero stands when nothing is happening (data/style.json `stance`)
 export const STANCES = {
   fighter: POSES.idle,
-  sword: { hy: -0.06, twist: 34, bend: 6, head: -24, aR: [48, 6, 62], aL: [30, 16, 100], lL: [26, 28, 8], lR: [-22, 24, 8] },
+  sword: { hy: -0.1, twist: 30, bend: 6, head: -24, aR: [24, 4, 30], aL: [34, -18, 44], lL: [28, 36, 10], lR: [-24, 30, 12] },                  // the point at the enemy's throat, knees bent
   sheathed: { hy: -0.14, twist: 44, bend: 12, head: -30, aR: [24, -44, 74], aL: [6, 8, 84], lL: [34, 38, 10], lR: [-30, 34, 10] },
   heavy: { hy: -0.04, twist: 16, head: -10, aR: [150, 20, 96], aL: [14, 16, 30], lL: [16, 16, 12], lR: [-14, 16, 12] },
   low: { hy: -0.3, bend: 34, twist: 12, head: 0, aL: [40, 30, 70], aR: [36, 30, 70], lL: [50, 84, 16], lR: [-10, 76, 16] },
@@ -329,7 +329,7 @@ export const STANCES = {
   kick: { hy: -0.02, twist: 52, bend: -4, head: -44, aL: [48, 8, 108], aR: [18, 16, 118], lL: [26, 44, 6], lR: [-18, 14, 10] },                // side on, the lead foot light
   spear: { hy: -0.1, twist: 42, bend: 8, head: -34, aR: [-6, 16, 30], aL: [58, -22, 40], lL: [32, 34, 10], lR: [-28, 30, 12] },                // point at the enemy
   staff: { hy: 0, twist: 14, head: -10, aR: [34, 20, 64], aL: [6, 10, 20], lL: [8, 8, 8], lR: [-8, 8, 10] },                                   // the staff upright beside them
-  twin: { hy: -0.12, twist: 20, bend: 10, head: -14, aL: [14, 36, 20], aR: [10, 38, 26], lL: [24, 32, 12], lR: [-22, 30, 12] },                // blades low and wide
+  twin: { hy: -0.12, twist: 26, bend: 8, head: -20, aL: [46, 8, 62], aR: [26, 14, 88], lL: [26, 34, 12], lR: [-22, 30, 12] },                  // both blades up, one ahead of the other
   gun: { hy: -0.02, twist: 48, bend: -2, head: -42, aR: [20, 8, 90], aL: [6, 14, 30], lL: [16, 12, 8], lR: [-14, 12, 12] },                    // side on, muzzle up
   thrower: { hy: -0.04, twist: 30, head: -24, aR: [24, 20, 110], aL: [44, 8, 60], lL: [18, 20, 8], lR: [-16, 18, 10] },                        // the throwing hand cocked by the ear
 };
