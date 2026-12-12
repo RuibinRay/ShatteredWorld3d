@@ -11,35 +11,97 @@ const G = (...kids) => { const g = new THREE.Group(); kids.forEach((k) => g.add(
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d), sph = (r, a = 10, b = 8) => new THREE.SphereGeometry(r, a, b), cone = (r, h, n = 6) => new THREE.ConeGeometry(r, h, n), cyl = (r, h, n = 8, r2 = r) => new THREE.CylinderGeometry(r2, r, h, n);
 const ZZ = new THREE.Vector3(0, 0, 1), H = Math.PI / 2, STEEL = 0xd8dee8, DARKC = 0x22232b;
 const glowBall = (c, r) => G(M(sph(r * 0.5), lit(0xffffff, 1.2)), M(sph(r, 12, 10), halo(c[0], 0.5)));
-function quad(c, big, cat) {                                   // a four-legged beast: wolf, tiger, bear
-  const s = big ? 1.35 : 1, body = solid(c[2], c[0], 0.35), g = G(M(box(0.34 * s, 0.34 * s, 0.9), body, 0, 0, 0), M(box(0.3 * s, 0.3 * s, 0.34), body, 0, 0.12, 0.6));
-  g.add(M(cone(0.07, 0.16, 4), body, 0.1, 0.34, 0.6), M(cone(0.07, 0.16, 4), body, -0.1, 0.34, 0.6), M(box(0.16, 0.14, 0.22), body, 0, 0.04, 0.84));
-  for (const x of [-0.07, 0.07]) g.add(M(sph(0.035, 6, 4), lit(c[0], 2), x, 0.18, 0.78));
-  const legs = [[0.13, 0.32], [-0.13, 0.32], [0.13, -0.32], [-0.13, -0.32]].map(([x, z]) => { const h = new THREE.Group(); h.position.set(x * s, -0.12, z); h.add(M(box(0.1 * s, 0.4, 0.1 * s), body, 0, -0.2, 0)); g.add(h); return h; });
-  const tail = M(cat ? cyl(0.03, 0.6, 5) : cone(0.08, 0.5, 5), body, 0, 0.1, -0.65, -H * 0.7); g.add(tail);
-  g.userData.tick = (t) => { legs.forEach((l, i) => { l.rotation.x = Math.sin(t * 18 + (i % 3 ? Math.PI : 0)) * 0.9; }); g.position.y += 0; tail.rotation.z = Math.sin(t * 9) * 0.4; };
+// ── creatures: built like small anime beasts, with heads, jaws, jointed legs and an ink outline ──
+const ell = (rx, ry, rz, mat, x = 0, y = 0, z = 0, ax = 0) => { const m = M(sph(1, 12, 9), mat, x, y, z, ax); m.scale.set(rx, ry, rz); return m; };
+function inked(g, k = 1.08) {                                 // a black back-face shell on every solid part: the cel outline the fighters have
+  const mat = new THREE.MeshBasicMaterial({ color: 0x0b0b10, side: THREE.BackSide }), out = [];
+  g.traverse((o) => { if (o.isMesh && !o.material.transparent && !o.userData.ink) out.push(o); });
+  for (const o of out) { const e = new THREE.Mesh(o.geometry, mat); e.scale.setScalar(k); e.userData.ink = true; o.add(e); }
   return g;
 }
-function flyer(c, wide, bright) {                              // bird, bat, butterfly: a body and two beating wings
-  const dark = bright ? lit(c[0], 1.2) : new THREE.MeshBasicMaterial({ color: c[2], side: THREE.DoubleSide }), g = G(M(cone(0.13, 0.6, 5), dark, 0, 0, 0, H), M(sph(0.06, 6, 4), lit(c[0], 2), 0, 0.02, 0.3));
-  const wings = [1, -1].map((s) => { const geo = new THREE.PlaneGeometry(0.8 * wide, 0.34); geo.translate(0.4 * wide * s, 0, 0); const h = G(M(geo, new THREE.MeshBasicMaterial({ color: bright ? c[0] : c[2], side: THREE.DoubleSide, toneMapped: !bright }), 0, 0, 0, -H)); g.add(h); return h; });
-  g.userData.tick = (t) => { const a = Math.sin(t * 26) * 0.9; wings[0].rotation.z = a; wings[1].rotation.z = -a; };
+const joint = (parent, x, y, z) => { const j = new THREE.Group(); j.position.set(x, y, z); parent.add(j); return j; };
+// wolf, tiger, bear: a chest and hips, a neck, a head with a snout, a jaw that snaps, ears, glowing eyes, four legs with
+// knees and paws, a tail. tick(t) gallops: the legs swing in pairs, the knees fold, the body pitches, the jaw bites
+function beast(c, kind) {
+  const bear = kind === 'bear', cat = kind === 'tiger', s = bear ? 1.25 : 1;
+  const fur = solid(c[2], c[0], 0.3), pale = solid(new THREE.Color(c[2]).lerp(new THREE.Color(0xffffff), 0.45), c[0], 0.25), eye = lit(c[0], 2.2), tooth = new THREE.MeshStandardMaterial({ color: 0xf4f0e6, roughness: 0.4 });
+  const g = new THREE.Group(), body = joint(g, 0, 0, 0);
+  body.add(ell(0.2 * s, 0.22 * s, 0.3 * s, fur, 0, 0.02, 0.16), ell(0.17 * s, 0.18 * s, 0.26 * s, fur, 0, 0, -0.22 * s), ell(0.15 * s, 0.1 * s, 0.34 * s, pale, 0, -0.1 * s, 0));
+  if (bear) body.add(ell(0.17, 0.12, 0.16, fur, 0, 0.24, 0.12));                                    // the hump
+  if (kind === 'wolf') for (let i = 0; i < 4; i++) body.add(M(cone(0.05, 0.2, 4), fur, 0, 0.2 - i * 0.015, 0.3 - i * 0.14, -1.0));       // the mane
+  if (cat) for (let i = 0; i < 5; i++) body.add(M(box(0.42, 0.04, 0.05), solid(0x15121a), 0, 0.05, 0.3 - i * 0.13, 0, 0, 0));          // stripes
+  const neck = joint(body, 0, 0.12 * s, 0.4 * s); neck.add(ell(0.12 * s, 0.14 * s, 0.17 * s, fur, 0, 0, 0, -0.6));
+  const head = joint(neck, 0, 0.08 * s, 0.14 * s);
+  head.add(ell(0.13 * s, 0.12 * s, 0.14 * s, fur), M(cone((bear ? 0.08 : cat ? 0.07 : 0.06) * s, (bear ? 0.17 : cat ? 0.14 : 0.24) * s, 6), fur, 0, -0.02, (cat ? 0.15 : 0.18) * s, H), M(sph(0.03 * s, 6, 4), solid(0x15121a), 0, 0.0, (cat ? 0.22 : 0.29) * s));
+  for (const x of [-1, 1]) { head.add(M(sph(0.026 * s, 6, 4), eye, x * 0.06 * s, 0.04 * s, 0.1 * s)); head.add(bear || cat ? M(sph(0.045 * s, 6, 4), fur, x * 0.09 * s, 0.11 * s, -0.02) : M(cone(0.045, 0.14, 4), fur, x * 0.07, 0.16, -0.01, -0.2, 0, -x * 0.2)); head.add(M(cone(0.012 * s, 0.06 * s, 4), tooth, x * 0.03 * s, -0.07 * s, 0.22 * s, Math.PI)); }
+  const jaw = joint(head, 0, -0.06 * s, 0.03 * s); jaw.add(M(cone(0.05 * s, (cat ? 0.13 : 0.2) * s, 6), fur, 0, 0, 0.1 * s, H), M(box(0.08 * s, 0.02, 0.12 * s), new THREE.MeshBasicMaterial({ color: 0x6a1820 }), 0, 0.03, 0.08 * s));
+  const legs = [[0.12, 0.3, 0], [-0.12, 0.3, 0.35], [0.12, -0.28, Math.PI], [-0.12, -0.28, Math.PI + 0.35]].map(([x, z, ph]) => {
+    const hip = joint(body, x * s, -0.06, z * s); hip.add(ell(0.06 * s, 0.15, 0.07 * s, fur, 0, -0.12, 0));
+    const knee = joint(hip, 0, -0.25, 0); knee.add(M(cyl(0.04 * s, 0.24, 6, 0.05 * s), fur, 0, -0.12, 0), M(sph(0.055 * s, 6, 4), pale, 0, -0.25, 0.03));
+    return { hip, knee, ph, front: z > 0 };
+  });
+  const tail = joint(body, 0, 0.08, -0.44 * s), segs = [];
+  let at = tail; for (let i = 0; i < 3; i++) { const sg = joint(at, 0, 0, i ? -0.14 : 0); sg.add(bear ? ell(0.06, 0.06, 0.06, fur) : cat ? M(cyl(0.025, 0.16, 5), i === 2 ? solid(0x15121a) : fur, 0, 0, -0.08, H) : ell(0.06 + i * 0.012, 0.06 + i * 0.01, 0.1, fur, 0, 0, -0.06)); segs.push(sg); at = sg; if (bear) break; }
+  inked(g);
+  g.userData.tick = (t) => {
+    const w = t * 13;
+    for (const l of legs) { const a = w + l.ph; l.hip.rotation.x = Math.sin(a) * 0.75; l.knee.rotation.x = (l.front ? -1 : 1) * Math.max(0, Math.sin(a + 0.9)) * 0.9; }
+    body.rotation.x = Math.sin(w * 2) * 0.06; body.position.y = Math.abs(Math.sin(w)) * 0.06;
+    neck.rotation.x = Math.sin(w * 2 + 0.5) * 0.08; jaw.rotation.x = Math.max(0, Math.sin(t * 9)) ** 3 * 0.6;
+    segs.forEach((sg, i) => { sg.rotation.y = Math.sin(t * 8 - i * 0.6) * 0.3; sg.rotation.x = cat ? -0.3 + i * 0.25 : -0.5; });
+  };
   return g;
 }
-function swimmer(c, sharp) {                                   // shark or fish
-  const body = solid(sharp ? 0x5a7088 : c[2], c[0], 0.3), g = G(M(sph(0.3, 8, 6), body)); g.children[0].scale.set(0.7, 0.75, 2.2);
-  g.add(M(cone(0.16, 0.42, 4), body, 0, 0.3, -0.05, -0.5), M(cone(0.09, 0.3, 4), body, 0.24, -0.05, 0.1, 0, 0, -1.2), M(cone(0.09, 0.3, 4), body, -0.24, -0.05, 0.1, 0, 0, 1.2));
-  const tail = G(M(cone(0.2, 0.5, 4), body, 0, 0, -0.2, -H)); tail.position.z = -0.6; tail.scale.x = 0.3; g.add(tail);
-  for (const x of [-0.1, 0.1]) g.add(M(sph(0.035, 6, 4), lit(c[0], 2), x, 0.08, 0.52));
-  if (sharp) g.add(M(cone(0.16, 0.2, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }), 0, -0.08, 0.56, H));
-  g.userData.tick = (t) => { tail.rotation.y = Math.sin(t * 16) * 0.6; g.children[0].rotation.y = Math.sin(t * 16 + 1) * 0.08; };
+// bird and bat: a body, a head (a beak, or a bat's ears), and wings in two panels that beat with a lag at the tip
+function flyer(c, wide, bright) {
+  if (bright) {                                               // the butterfly stays a flat bright thing
+    const dark = lit(c[0], 1.2), g = G(M(cone(0.13, 0.6, 5), dark, 0, 0, 0, H), M(sph(0.06, 6, 4), lit(c[0], 2), 0, 0.02, 0.3));
+    const wings = [1, -1].map((sd) => { const geo = new THREE.PlaneGeometry(0.8 * wide, 0.34); geo.translate(0.4 * wide * sd, 0, 0); const h = G(M(geo, new THREE.MeshBasicMaterial({ color: c[0], side: THREE.DoubleSide, toneMapped: false }), 0, 0, 0, -H)); g.add(h); return h; });
+    g.userData.tick = (t) => { const a = Math.sin(t * 26) * 0.9; wings[0].rotation.z = a; wings[1].rotation.z = -a; }; return g;
+  }
+  const bat = wide > 1.1, plume = solid(c[2], c[0], 0.35), light = solid(new THREE.Color(c[2]).lerp(new THREE.Color(0xffffff), 0.4), c[0], 0.3), eye = lit(c[0], 2.2);
+  const g = new THREE.Group(); g.add(ell(0.1, 0.1, 0.26, plume), ell(0.08, 0.07, 0.18, light, 0, -0.04, 0.04));
+  const head = joint(g, 0, 0.06, 0.27); head.add(ell(0.075, 0.075, 0.08, plume));
+  for (const x of [-1, 1]) { head.add(M(sph(0.018, 6, 4), eye, x * 0.045, 0.02, 0.05)); if (bat) head.add(M(cone(0.03, 0.1, 4), plume, x * 0.04, 0.08, -0.01, 0, 0, -x * 0.25)); }
+  if (!bat) head.add(M(cone(0.03, 0.12, 5), solid(0xe8b040, 0xe8b040, 0.3), 0, -0.01, 0.1, H));
+  const wingShape = (len, w0, w1) => { const sh = new THREE.Shape(); sh.moveTo(0, -w0 / 2); sh.lineTo(len, -w1 / 2); sh.lineTo(len, w1 / 2 * (bat ? 0.2 : 1)); sh.lineTo(0, w0 / 2); sh.closePath(); return new THREE.ShapeGeometry(sh); };
+  const wm = solid(c[2], c[0], 0.4); wm.side = THREE.DoubleSide;
+  const wings = [1, -1].map((sd) => {
+    const root = joint(g, sd * 0.07, 0.03, 0.06), inner = new THREE.Mesh(wingShape(0.34 * wide, 0.26, 0.24), wm); inner.rotation.set(-H, 0, 0); if (sd < 0) inner.scale.x = -1; root.add(inner);
+    const tip = joint(root, sd * 0.34 * wide, 0, 0), outer = new THREE.Mesh(wingShape(0.36 * wide, 0.24, bat ? 0.3 : 0.1), wm); outer.rotation.set(-H, 0, 0); if (sd < 0) outer.scale.x = -1; tip.add(outer);
+    if (bat) for (let k = 0; k < 3; k++) tip.add(M(box(0.36 * wide, 0.012, 0.012), plume, sd * 0.18 * wide, 0, 0.08 - k * 0.08, 0, sd * (0.3 - k * 0.2), 0));
+    return { root, tip, sd };
+  });
+  const tail = new THREE.Mesh(wingShape(0.22, 0.06, bat ? 0.04 : 0.2), wm); tail.rotation.set(-H, H, 0); tail.position.set(0, 0, -0.24); if (!bat) g.add(tail);
+  inked(g, 1.1);
+  g.userData.tick = (t) => { const a = Math.sin(t * 16), b = Math.sin(t * 16 - 0.9); for (const w of wings) { w.root.rotation.z = w.sd * a * 0.75; w.tip.rotation.z = w.sd * b * 0.55; } g.children[0].position.y = -a * 0.03; head.rotation.x = Math.sin(t * 5) * 0.1; };
   return g;
 }
-function serpent(c) {                                          // a dragon or snake: a chain of beads that swims
-  const body = solid(c[2], c[0], 0.5), g = new THREE.Group(), beads = [];
-  for (let i = 0; i < 9; i++) { const m = M(sph(0.26 - i * 0.022, 8, 6), body, 0, 0, -i * 0.36); beads.push(m); g.add(m); if (i % 2 === 0 && i) g.add(M(cone(0.06, 0.24, 4), lit(c[0]), 0, 0.26 - i * 0.02, -i * 0.36)); }
-  const head = G(M(box(0.4, 0.3, 0.56), body, 0, 0, 0.3), M(cone(0.05, 0.34, 4), lit(c[0]), 0.13, 0.26, 0.12, -0.5), M(cone(0.05, 0.34, 4), lit(c[0]), -0.13, 0.26, 0.12, -0.5), M(sph(0.05, 6, 4), lit(0xffffff, 2), 0.13, 0.1, 0.5), M(sph(0.05, 6, 4), lit(0xffffff, 2), -0.13, 0.1, 0.5)); g.add(head);
-  g.userData.tick = (t) => { beads.forEach((b, i) => { b.position.x = Math.sin(t * 10 - i * 0.7) * 0.16 * (i / 4); b.position.y = Math.cos(t * 7 - i * 0.6) * 0.1 * (i / 4); }); };
+// shark and fish: a torpedo body, a pale belly, dorsal and side fins, a tail crescent, and a jaw of teeth that opens
+function swimmer(c, sharp) {
+  const skin = solid(sharp ? 0x5a7088 : c[2], c[0], 0.3), belly = solid(0xe8ecf0, c[0], 0.15), eye = lit(c[0], 2.2);
+  const g = new THREE.Group(), body = joint(g, 0, 0, 0);
+  body.add(ell(0.2, 0.22, 0.42, skin, 0, 0, 0.1), ell(0.15, 0.15, 0.32, skin, 0, 0.01, -0.34), ell(0.15, 0.1, 0.4, belly, 0, -0.1, 0.06));
+  body.add(M(cone(0.13, 0.3, 3), skin, 0, 0.3, -0.02, -0.4), M(cone(0.07, 0.28, 3), skin, 0.22, -0.08, 0.14, 0.3, 0, -1.3), M(cone(0.07, 0.28, 3), skin, -0.22, -0.08, 0.14, 0.3, 0, 1.3));
+  for (const x of [-1, 1]) { body.add(M(sph(0.028, 6, 4), eye, x * 0.13, 0.06, 0.4)); if (sharp) for (let k = 0; k < 3; k++) body.add(M(box(0.005, 0.1, 0.012), solid(0x2a3440), 0.17 * x, 0, 0.26 - k * 0.04)); }
+  const tail = joint(body, 0, 0, -0.62); tail.add(M(cone(0.06, 0.34, 3), skin, 0, 0.14, -0.06, -0.7), M(cone(0.06, 0.26, 3), skin, 0, -0.1, -0.04, -2.4));
+  const jaw = joint(body, 0, -0.08, 0.38); jaw.add(ell(0.13, 0.04, 0.14, skin, 0, 0, 0.06), M(box(0.16, 0.02, 0.12), new THREE.MeshBasicMaterial({ color: 0x6a1820 }), 0, 0.03, 0.06));
+  if (sharp) for (let k = 0; k < 6; k++) { const a = (k / 5 - 0.5) * 2.2; jaw.add(M(cone(0.015, 0.05, 4), new THREE.MeshStandardMaterial({ color: 0xffffff }), Math.sin(a) * 0.11, 0.05, 0.08 + Math.cos(a) * 0.08)); body.add(M(cone(0.015, 0.05, 4), new THREE.MeshStandardMaterial({ color: 0xffffff }), Math.sin(a) * 0.12, -0.06, 0.44 + Math.cos(a) * 0.05 - 0.05, Math.PI)); }
+  inked(g);
+  g.userData.tick = (t) => { tail.rotation.y = Math.sin(t * 14) * 0.6; body.rotation.y = Math.sin(t * 14 + 1.2) * 0.1; jaw.rotation.x = Math.max(0, Math.sin(t * 7)) ** 3 * 0.55; };
+  return g;
+}
+// a dragon or serpent: a chain of scaled beads with back spines that swims, and a head with horns, whiskers and a jaw
+function serpent(c) {
+  const body = solid(c[2], c[0], 0.45), belly = solid(new THREE.Color(c[2]).lerp(new THREE.Color(0xffffff), 0.45), c[0], 0.3), horn = solid(0xf0e6c8, c[0], 0.3), g = new THREE.Group(), beads = [];
+  for (let i = 0; i < 10; i++) { const b = joint(g, 0, 0, -i * 0.3), r = 0.25 - i * 0.017; b.add(ell(r, r * 0.9, r * 1.25, body), ell(r * 0.7, r * 0.5, r * 1.1, belly, 0, -r * 0.45, 0)); if (i % 2 === 1) b.add(M(cone(0.05, 0.22 - i * 0.012, 4), lit(c[0], 1.1), 0, r * 0.9, 0, -0.5)); beads.push(b); }
+  const head = joint(g, 0, 0.02, 0.26);
+  head.add(ell(0.2, 0.15, 0.24, body, 0, 0, 0.1), ell(0.13, 0.08, 0.18, body, 0, 0.0, 0.32));
+  for (const x of [-1, 1]) { head.add(M(cone(0.035, 0.36, 5), horn, x * 0.11, 0.2, -0.02, -0.9, 0, -x * 0.25), M(sph(0.035, 6, 4), lit(c[0], 2.2), x * 0.11, 0.07, 0.26), M(cyl(0.008, 0.4, 4), horn, x * 0.13, -0.04, 0.38, 0.2, 0, x * 1.1)); }
+  const jaw = joint(head, 0, -0.08, 0.12); jaw.add(ell(0.11, 0.04, 0.22, body, 0, 0, 0.12), M(box(0.12, 0.02, 0.2), new THREE.MeshBasicMaterial({ color: 0x6a1820 }), 0, 0.03, 0.12));
+  for (let k = 0; k < 4; k++) head.add(M(cone(0.015, 0.06, 4), horn, (k - 1.5) * 0.05, -0.08, 0.44, Math.PI));
+  inked(g);
+  g.userData.tick = (t) => { beads.forEach((b, i) => { b.position.x = Math.sin(t * 8 - i * 0.7) * 0.2 * Math.min(1, i / 3); b.position.y = Math.cos(t * 6 - i * 0.6) * 0.12 * Math.min(1, i / 3); }); jaw.rotation.x = Math.max(0, Math.sin(t * 6)) ** 3 * 0.5; head.rotation.y = Math.sin(t * 4) * 0.15; };
   return g;
 }
 const spinZ = (g, s) => { g.userData.tick = (t) => { g.rotation.z = t * s; }; return g; };
@@ -110,11 +172,32 @@ const B = {
   vine: (c) => G(...[0, 1, 2, 3, 4].map((k) => M(cyl(0.05, 0.3, 5), solid(0x3a6a2a, c[0], 0.3), Math.sin(k * 1.3) * 0.1, 0, -k * 0.26, H)), M(cone(0.08, 0.3, 4), solid(0x3a6a2a, c[0], 0.6), 0, 0, 0.26, H)),
   web: (c) => G(M(new THREE.RingGeometry(0.44, 0.47, 8), halo(0xffffff, 0.8)), M(new THREE.RingGeometry(0.24, 0.26, 8), halo(0xffffff, 0.8)), ...[0, 1, 2, 3].map((k) => M(box(0.94, 0.012, 0.012), halo(c[0], 0.9), 0, 0, 0, 0, 0, k * 0.785))),
   bird: (c) => flyer(c, 1, false), bat: (c) => flyer(c, 1.3, false), butterfly: (c) => flyer(c, 0.8, true),
-  wolf: (c) => quad(c, false, false), tiger: (c) => quad(c, false, true), bear: (c) => quad(c, true, false),
+  wolf: (c) => beast(c, 'wolf'), tiger: (c) => beast(c, 'tiger'), bear: (c) => beast(c, 'bear'),
   shark: (c) => swimmer(c, true), fish: (c) => swimmer(c, false), serpent,
-  tortoise: (c) => G(M(sph(0.45, 8, 6), solid(0x6a7a4a, c[0], 0.3), 0, 0.1, 0), M(box(0.2, 0.18, 0.26), solid(0x8a9a5a), 0, 0, 0.5), ...[[0.34, 0.26], [-0.34, 0.26], [0.34, -0.26], [-0.34, -0.26]].map(([x, z]) => M(box(0.16, 0.2, 0.16), solid(0x8a9a5a), x, -0.16, z))),
+  tortoise: (c) => {                                        // a domed shell with plates, a head on a neck, four flippers, a tail
+    const shell = solid(0x5a6a3a, c[0], 0.3), plate = lit(c[0], 1.0), skin = solid(0x8a9a5a, c[0], 0.2), g = new THREE.Group();
+    const dome = M(new THREE.SphereGeometry(0.45, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), shell, 0, 0, 0); dome.scale.set(1, 0.75, 1.15); g.add(dome, ell(0.46, 0.06, 0.52, skin, 0, 0, 0));
+    for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; g.add(M(new THREE.TorusGeometry(0.11, 0.012, 4, 6), plate, Math.cos(a) * 0.26, 0.22, Math.sin(a) * 0.3, -1.1 - Math.sin(a) * 0.3, 0, Math.cos(a) * 0.5)); }
+    g.add(M(new THREE.TorusGeometry(0.12, 0.014, 4, 6), plate, 0, 0.33, 0, -H));
+    const head = joint(g, 0, 0.06, 0.5); head.add(ell(0.07, 0.07, 0.14, skin, 0, 0, 0.02), ell(0.09, 0.08, 0.1, skin, 0, 0.03, 0.14)); for (const x of [-1, 1]) head.add(M(sph(0.018, 6, 4), lit(c[0], 2.2), x * 0.06, 0.06, 0.2));
+    const legs = [[0.34, 0.3], [-0.34, 0.3], [0.34, -0.3], [-0.34, -0.3]].map(([x, z]) => { const j = joint(g, x, -0.02, z); j.add(ell(0.11, 0.05, 0.08, skin, Math.sign(x) * 0.06, -0.04, 0)); return j; });
+    g.add(M(cone(0.04, 0.12, 5), skin, 0, 0, -0.58, -H));
+    inked(g);
+    g.userData.tick = (t) => { legs.forEach((l, i) => { l.rotation.y = Math.sin(t * 6 + i * 1.6) * 0.4; }); head.rotation.x = Math.sin(t * 3) * 0.12; };
+    return g;
+  },
   bee: (c) => { const g = G(...[0, 1, 2, 3, 4].map(() => G(M(sph(0.08, 6, 4), solid(0xf0c020, 0xf0c020, 0.6)), M(box(0.18, 0.01, 0.08), halo(0xffffff, 0.6), 0, 0.06, 0)))); g.userData.tick = (t) => g.children.forEach((b, k) => b.position.set(Math.sin(t * 9 + k * 1.3) * 0.3, Math.cos(t * 11 + k * 2.1) * 0.22, Math.sin(t * 7 + k) * 0.3)); return g; },
-  puppet: (c) => { const m = new THREE.MeshStandardMaterial({ color: c[2], transparent: true, opacity: 0.8, emissive: c[0], emissiveIntensity: 0.5 }); const g = G(M(box(0.3, 0.4, 0.18), m, 0, 0, 0), M(box(0.2, 0.2, 0.2), m, 0, 0.32, 0), M(box(0.1, 0.36, 0.1), m, 0.22, 0, 0.12, -1), M(box(0.1, 0.36, 0.1), m, -0.22, 0, 0.12, -1), M(box(0.11, 0.4, 0.11), m, 0.09, -0.4, -0.1, 0.5), M(box(0.11, 0.4, 0.11), m, -0.09, -0.4, 0.1, -0.5)); g.scale.setScalar(1.6); return g; },
+  puppet: (c) => {                                          // a solid wooden puppet on strings: jointed limbs that jerk, a painted face, the cross above
+    const wood = solid(0xb08050, c[0], 0.25), cloth = solid(c[2], c[0], 0.35), g = new THREE.Group(), body = joint(g, 0, 0, 0);
+    body.add(M(box(0.26, 0.34, 0.16), cloth, 0, 0, 0), M(sph(0.11, 10, 8), wood, 0, 0.3, 0), M(sph(0.02, 6, 4), lit(c[0], 2), 0.04, 0.32, 0.1), M(sph(0.02, 6, 4), lit(c[0], 2), -0.04, 0.32, 0.1));
+    const limbs = [[0.17, 0.14, 0.28], [-0.17, 0.14, 0.28], [0.08, -0.18, 0.34], [-0.08, -0.18, 0.34]].map(([x, y, L], i) => { const j = joint(body, x, y, 0); j.add(M(box(0.07, L, 0.07), i < 2 ? cloth : wood, 0, -L / 2, 0), M(sph(0.045, 6, 4), wood, 0, -L, 0)); return j; });
+    const cross = joint(g, 0, 0.95, 0); cross.add(M(box(0.5, 0.03, 0.04), wood), M(box(0.04, 0.03, 0.4), wood));
+    const str = new THREE.MeshBasicMaterial({ color: 0xf0f0f0, toneMapped: false });
+    for (const [x, y] of [[0.2, 0.14], [-0.2, 0.14], [0, 0.4]]) g.add(M(box(0.006, 0.95 - y, 0.006), str, x, (0.95 + y) / 2, 0));
+    inked(g, 1.1); g.scale.setScalar(1.5);
+    g.userData.tick = (t) => { limbs.forEach((l, i) => { l.rotation.x = Math.sin(t * 9 + i * 1.7) * (i < 2 ? 0.9 : 0.5); l.rotation.z = (i % 2 ? -1 : 1) * Math.abs(Math.sin(t * 6 + i)) * 0.3; }); body.rotation.z = Math.sin(t * 5) * 0.12; body.position.y = Math.abs(Math.sin(t * 9)) * 0.05; cross.rotation.z = Math.sin(t * 5) * 0.15; };
+    return g;
+  },
   slime: (c) => { const g = G(M(sph(0.4, 10, 8), new THREE.MeshStandardMaterial({ color: c[0], transparent: true, opacity: 0.8, roughness: 0.1, emissive: c[0], emissiveIntensity: 0.4 })), M(sph(0.06), solid(DARKC), 0.12, 0.1, 0.34), M(sph(0.06), solid(DARKC), -0.12, 0.1, 0.34)); g.userData.tick = (t) => { const s = 1 + Math.sin(t * 12) * 0.18; g.children[0].scale.set(1 / s, s * 0.8, 1 / s); }; return g; },
   spider: (c) => { const g = G(M(sph(0.22), solid(DARKC, c[0], 0.4)), M(sph(0.14), solid(DARKC, c[0], 0.4), 0, 0, 0.26), ...[0, 1, 2, 3, 4, 5, 6, 7].map((k) => M(box(0.5, 0.03, 0.03), solid(DARKC), (k < 4 ? 0.3 : -0.3), -0.08, (k % 4) * 0.14 - 0.2, 0, 0, k < 4 ? -0.5 : 0.5))); return g; },
 };

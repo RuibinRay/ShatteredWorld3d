@@ -42,10 +42,25 @@ export class ModelFigure {
     const L = hero.look || {}, fxc = new THREE.Color(hero.fx[0]), ex = new Set(L.extras || []), outfit = L.outfit || 'gi';
     const skinC = new THREE.Color(L.skin || SKIN), hairC = new THREE.Color(L.hair || new THREE.Color(hero.color).multiplyScalar(0.3)), lum = (c) => 0.3 * c.r + 0.6 * c.g + 0.1 * c.b;
     if (lum(skinC) < 0.1 || Math.hypot(skinC.r - hairC.r, skinC.g - hairC.g, skinC.b - hairC.b) < 0.12) skinC.lerp(new THREE.Color(SKIN), 0.6);
-    const toon = (c) => new THREE.MeshToonMaterial({ color: c, gradientMap: RAMP });
+    // cel shading with an anime rim: a soft light along the silhouette, and on hair a shine band across the top (the
+    // "angel ring"). Both are added in the toon shader, so every slot keeps its own colour and the outline is unchanged
+    const rimC = new THREE.Color(hero.colorHi || 0xffffff).lerp(new THREE.Color(0xffffff), 0.5).multiplyScalar(0.22);
+    const toon = (c, hairBand = false) => {
+      const m = new THREE.MeshToonMaterial({ color: c, gradientMap: RAMP });
+      m.onBeforeCompile = (sh) => {
+        sh.uniforms.uRim = { value: rimC }; sh.uniforms.uBand = { value: new THREE.Color(c).lerp(new THREE.Color(0xffffff), 0.6).multiplyScalar(hairBand ? 0.32 : 0) };
+        sh.fragmentShader = 'uniform vec3 uRim;\nuniform vec3 uBand;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `
+          { vec3 nv = normalize( normal ); float rim = 1.0 - clamp( dot( nv, normalize( vViewPosition ) ), 0.0, 1.0 );
+            outgoingLight += uRim * smoothstep( 0.55, 0.85, rim );
+            outgoingLight += uBand * smoothstep( 0.28, 0.42, nv.y ) * ( 1.0 - smoothstep( 0.5, 0.66, nv.y ) ); }
+          #include <opaque_fragment>`);
+      };
+      m.customProgramCacheKey = () => 'toonrim';
+      return m;
+    };
     const clothC = new THREE.Color(L.cloth || hero.color), trimC = new THREE.Color(L.trim || hero.colorHi), darkC = new THREE.Color(L.dark || 0x2c2e3c);
     const irisC = new THREE.Color(L.eye || hero.colorHi); if (lum(irisC) > 0.55) irisC.multiplyScalar(0.62);
-    const slot = { skin: toon(skinC), hair: toon(hairC), cloth: toon(clothC), trim: toon(trimC), dark: toon(darkC), metal: toon(clothC.clone().lerp(new THREE.Color(0xaeb6c4), 0.22)),
+    const slot = { skin: toon(skinC), hair: toon(hairC, true), cloth: toon(clothC), trim: toon(trimC), dark: toon(darkC), metal: toon(clothC.clone().lerp(new THREE.Color(0xaeb6c4), 0.22)),
       eye: new THREE.MeshBasicMaterial({ color: 0x17141c }), white: new THREE.MeshBasicMaterial({ color: 0xe6e2dc }), iris: new THREE.MeshBasicMaterial({ color: irisC }), mouth: new THREE.MeshBasicMaterial({ color: 0x5a1c24 }) };
     const boots = toon(trimC.clone().lerp(darkC, 0.5)), faceLine = new THREE.MeshBasicMaterial({ color: 0x1c1820 });
     this.mats = [...Object.values(slot), boots].filter((m) => m.emissive); const tintMore = (m) => { this.mats.push(m); return m; };
@@ -74,7 +89,7 @@ export class ModelFigure {
     // the face: one of the set's four expressions shows at a time; the old single face if the kit has no sets
     const set = L.face || (L.gender === 'f' ? 'soft' : 'sharp'), faces = EXPRS.map((e) => 'face_' + set + '_' + e).filter((p) => PARTS.has(p));
     if (!hidden.has('face')) for (const p of faces.length ? faces : ['face']) want.add(p);
-    this.faces = {};
+    this.faces = {}; this.eyeBits = []; this.blinking = false;
     const under = new Set(), fem = L.gender === 'f';
     if (outfit === 'cloak' && !sigOut) under.add('out_coat__cloth');
     if (!sigOut && (outfit === 'cloak' || (fem && ['vest', 'jacket', 'gi'].includes(outfit)))) under.add('out_suit__white');
@@ -92,7 +107,7 @@ export class ModelFigure {
       const [part, s] = o.name.split('__'), isFace = part.startsWith('face');
       if ((!want.has(part) && !under.has(o.name)) || ([...only].some((q) => q.startsWith(part + '__')) && !only.has(o.name))) { drop.push(o); return; }
       o.material = under.has(o.name) ? underM : part === 'legs_boots' ? boots : part === 'head_mask' ? maskM : s === 'white' && part.startsWith('head_') ? paleM : isFace && s === 'dark' ? faceLine : slot[s] || slot.cloth; o.castShadow = !isFace; o.frustumCulled = false;
-      if (isFace && part !== 'face') { const e = part.split('_').pop(); (this.faces[e] ||= []).push(o); }
+      if (isFace && part !== 'face') { const e = part.split('_').pop(); (this.faces[e] ||= []).push(o); if (s === 'white' || s === 'iris') { o.userData.expr = e; this.eyeBits.push(o); } }
       if (o.isSkinnedMesh && !isFace) outlines.push(o);
     });
     for (const o of drop) o.parent.remove(o);
@@ -155,7 +170,9 @@ export class ModelFigure {
     }
   }
   // the face's expression: calm, angry, shout or hurt (the game sets it from the fighter's state)
-  setExpr(e) { if (e === this.expr || !this.faces[e]) return; this.expr = e; for (const [k, list] of Object.entries(this.faces)) for (const o of list) o.visible = k === e; }
+  setExpr(e) { if (e === this.expr || !this.faces[e]) return; this.expr = e; for (const [k, list] of Object.entries(this.faces)) for (const o of list) o.visible = k === e; if (this.blinking) this.blink(true, true); }
+  // a blink: the whites and irises of the face showing go for a tenth of a second, leaving the lid lines
+  blink(on, force) { if (on === this.blinking && !force) return; this.blinking = on; for (const o of this.eyeBits) if (o.userData.expr === this.expr) o.visible = !on; }
   unspin() { if (this.cur.yaw > 180) this.cur.yaw -= 360; if (this.cur.pitch < -180) this.cur.pitch += 360; }
   hand(right = true) { const bone = this.b[right ? 'hand_r' : 'hand_l']; return bone ? bone.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, -0.05, 0)) : this.root.position.clone().add(new THREE.Vector3(0, 1, 0)); }
   tint(color, amount) { for (const m of this.mats) { m.emissive.set(amount > 0 ? color : 0x000000); m.emissiveIntensity = amount; } }
