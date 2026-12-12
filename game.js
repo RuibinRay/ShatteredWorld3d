@@ -577,11 +577,28 @@ function draw() {
       if (k < 0.999) { kept.push([m, m.scale.clone()]); m.scale.multiplyScalar(k); }
     }
   }
+  // the ultimate's wide shot cuts away pillars standing near the lens, as fighting games do: a cap at the bottom of the
+  // frame hid the disaster in 27 ultimates, and stepping the orbit round only moved where it showed
+  const hid = [];
+  if (g.cine && g.cine.wide && g.now < g.cine.until) for (const p of pieces) {
+    if (!p.owner || p.owner.hw) continue;
+    const t = p.body.translation(); if (Math.hypot(t.x - camera.position.x, t.z - camera.position.z) > 10) continue;
+    const mtx = new THREE.Matrix4(); p.mesh.getMatrixAt(p.index, mtx); hid.push([p, mtx]); p.mesh.setMatrixAt(p.index, ZEROM); p.mesh.instanceMatrix.needsUpdate = true;
+  }
   composer.render();
   for (const [m, s] of kept) m.scale.copy(s);
+  for (const [p, mtx] of hid) { p.mesh.setMatrixAt(p.index, mtx); p.mesh.instanceMatrix.needsUpdate = true; }
 }
+const ZEROM = new THREE.Matrix4().makeScale(0, 0, 0);
 
 // ───────── the camera: behind you, both fighters in view ─────────
+// is a camera spot clear of standing pillars and shrines? The ultimate's wide orbit at 17 m sits on the pillar ring, and a
+// pillar's red cap filled the bottom of the frame: the orbit steps round to the nearest clear angle
+function clearOfStage(p, r) {
+  for (const pl of pillars) if (pl.alive && Math.hypot(p.x - pl.x, p.z - pl.z) < r) return false;
+  for (const hs of houses) if (hs.alive) { const L = toHouse(hs, p); if (Math.abs(L.x) < hs.hw + r && Math.abs(L.z) < hs.hd + r) return false; }
+  return true;
+}
 const camPos = V(0, 5, 17), camLook = V(0, 1.2, 0), camDir = V(-1, 0, 0);
 let castK = 0;      // while a skill is cast the camera swings out to the side, so what crosses between the fighters is seen across the picture
 function cameraStep(dt) {
@@ -591,7 +608,7 @@ function cameraStep(dt) {
   let want, look, fov = 50;
   if (g.cine && g.now < g.cine.until) {
     const w = g.cine.who, a = g.now * 0.9;
-    if (g.cine.wide) { const R = g.cine.high ? 14 : 11; want = w.pos.clone().add(V(Math.cos(a * 0.5) * R, g.cine.high ? 8 : 6, Math.sin(a * 0.5) * R)); look = w.center().setY(g.cine.high ? 3.2 : w.pos.y + 1); fov = g.cine.high ? 58 : 46; }
+    if (g.cine.wide) { const R = g.cine.high ? 17 : 11; want = w.pos.clone().add(V(Math.cos(a * 0.5) * R, g.cine.high ? 9.5 : 6, Math.sin(a * 0.5) * R)); for (let k = 0; k < 16 && !clearOfStage(want, 4.2); k++) { const b = a * 0.5 + (k % 2 ? -1 : 1) * Math.ceil((k + 1) / 2) * 0.22; want.set(w.pos.x + Math.cos(b) * R, want.y, w.pos.z + Math.sin(b) * R); } look = w.center().setY(g.cine.high ? 3.4 : w.pos.y + 1); fov = g.cine.high ? 56 : 46; }      // the ultimate's wide shot: back far enough that its giants stay off the lens
     else { const fwd = V(Math.sin(w.yaw), 0, Math.cos(w.yaw)); want = w.center().addScaledVector(fwd, 3.4).add(V(fwd.z * 1.2, -0.3, -fwd.x * 1.2)); look = w.center().setY(w.pos.y + 1.35); fov = 36; }
   } else {
     castK += ((A.state === 'cast' || B.state === 'cast' ? 1 : 0) - castK) * Math.min(1, dt * (A.state === 'cast' || B.state === 'cast' ? 9 : 2.2));

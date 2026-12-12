@@ -143,6 +143,10 @@ const B = {
   ink: () => G(M(sph(0.3), new THREE.MeshBasicMaterial({ color: 0x0c0c12 })), M(sph(0.18), new THREE.MeshBasicMaterial({ color: 0x0c0c12 }), 0.22, 0.12, -0.2), M(sph(0.14), new THREE.MeshBasicMaterial({ color: 0x0c0c12 }), -0.2, -0.1, -0.34)),
   eye: (c) => G(M(sph(0.32, 14, 10), lit(0xffffff, 1.0)), M(sph(0.17), lit(c[0], 1.5), 0, 0, 0.22), M(sph(0.08), new THREE.MeshBasicMaterial({ color: 0x000000 }), 0, 0, 0.34), M(sph(0.5), halo(c[0], 0.2))),
   clock: (c) => { const g = G(M(cyl(0.42, 0.05, 20), solid(0xf4ecd8, c[0], 0.4), 0, 0, 0, H), M(new THREE.TorusGeometry(0.42, 0.04, 4, 20), solid(0xc8962a, c[0], 0.5)), M(box(0.03, 0.3, 0.02), solid(DARKC), 0, 0.14, 0.04), M(box(0.02, 0.2, 0.02), solid(DARKC), 0.08, 0.04, 0.04, 0, 0, -1.1)); g.userData.tick = (t) => { g.children[2].rotation.z = -t * 12; }; return g; },
+  door: (c) => {                                            // Orin's rift door: a glowing frame round a black opening
+    const frame = lit(c[0], 1.15), g = G(M(box(0.09, 1.5, 0.09), frame, -0.38, 0, 0), M(box(0.09, 1.5, 0.09), frame, 0.38, 0, 0), M(box(0.86, 0.09, 0.09), frame, 0, 0.75, 0), M(box(0.86, 0.06, 0.09), frame, 0, -0.75, 0), M(new THREE.PlaneGeometry(0.68, 1.42), new THREE.MeshBasicMaterial({ color: 0x0a0414, side: THREE.DoubleSide }), 0, 0, 0), M(new THREE.PlaneGeometry(0.9, 1.62), halo(c[0], 0.25), 0, 0, -0.03));
+    g.userData.tick = (t) => { g.children[5].material.opacity = 0.18 + 0.1 * Math.sin(t * 8); }; return g;
+  },
   mirror: (c) => G(M(box(0.5, 0.8, 0.02), lit(0xe8f4ff, 1.2)), M(box(0.58, 0.88, 0.015), solid(c[2], c[0], 0.5), 0, 0, -0.01)),
   moon: (c) => G(M(new THREE.TorusGeometry(0.34, 0.12, 8, 16, Math.PI * 1.2), lit(c[0], 1.3), 0, 0, 0, 0, 0, 1), M(sph(0.55), halo(c[0], 0.18))),
   sun: (c) => spinZ(G(M(sph(0.3), lit(0xffffff, 1.3)), M(sph(0.45), halo(c[0], 0.5)), ...[0, 1, 2, 3, 4, 5, 6, 7].map((k) => M(cone(0.06, 0.3, 4), lit(c[0]), Math.cos(k * 0.785) * 0.55, Math.sin(k * 0.785) * 0.55, 0, 0, 0, k * 0.785 - H))), 2),
