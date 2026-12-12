@@ -68,6 +68,7 @@ export class ModelFigure {
     ink.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_SKINNING\n  transformed += normalize( objectNormal ) * 0.011;\n#endif'); };
     // the parts this hero wears
     const want = new Set(['body', 'head', 'legs_boots']), only = new Set();
+    if ((L.sig || []).includes('ex_mawashi')) want.delete('legs_boots');
     const sumo = (L.sig || []).includes('ex_mawashi');
     if (outfit !== 'dress' && !sumo) want.add('legs_pants');
     let sigOut = false, hairParts = (HAIR[L.hairStyle || 'short'] || HAIR.short).map(have).filter(Boolean), outPart = outfit !== 'bare' ? have('out_' + outfit) : null;
@@ -137,6 +138,23 @@ export class ModelFigure {
     if ((off === 'scabbard' || hero.melee === 'iai') && this.b.pelvis) { const sc = weapon('scabbard', hi, fxc); sc.position.set(0.17, 0.02, -0.1); sc.rotation.set(0.5, Math.PI, 0); this.b.pelvis.add(sc); }
     if ((wp === 'shield' || off === 'shield') && this.b.forearm_l) { const sd = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.04, 14), slot.metal); sd.rotation.z = Math.PI / 2; sd.position.set(0.09, -0.13, 0); sd.castShadow = true; this.b.forearm_l.add(sd); const boss = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 6), slot.trim); boss.position.y = -0.02; sd.add(boss); }
     if (wp === 'bow' && this.b.hand_l) { const bw = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.02, 4, 14, Math.PI), toon(0x6a4a2c)); bw.rotation.set(0, Math.PI / 2, Math.PI / 2); inHand(this.b.hand_l, bw); }
+    // a heavy build is more than a wider figure: mass on the bones, from the rest pose, in the outfit's own material.
+    // A belly and a broad chest, thick upper arms and forearms, thighs and calves; a sumo's belly is bigger and bare.
+    // Each piece is placed in rest-pose space (Y up, facing +Z) and carried by its bone, with its own ink shell
+    if (L.build === 'heavy') {
+      this.root.updateMatrixWorld(true);
+      const bare = outfit === 'bare', sumoB = (L.sig || []).includes('ex_mawashi'), armor = outfit === 'armor';
+      const robed = ['robe', 'coat', 'cloak', 'dress', 'kimono'].includes(outfit), torsoM = bare ? slot.skin : armor ? slot.metal : slot.cloth, armM = bare || outfit === 'vest' ? slot.skin : slot.cloth, legM = sumoB ? slot.skin : robed ? slot.cloth : slot.dark;
+      const inkR = new THREE.MeshBasicMaterial({ color: 0x14121a, side: THREE.BackSide }), sph = new THREE.SphereGeometry(1, 14, 10), P = new THREE.Vector3();
+      const boxG = new THREE.BoxGeometry(2, 2, 2), mass = (bone, m, x, y, z, rx, ry, rz) => { if (!bone) return; const o = new THREE.Mesh(armor && m === slot.metal ? boxG : sph, m); if (armor && m === slot.metal) { rx *= 0.82; ry *= 0.8; rz *= 0.62; } o.castShadow = true; bone.add(o); P.set(x, y, z); this.root.localToWorld(P); bone.worldToLocal(P); o.position.copy(P); const bs = new THREE.Vector3(); bone.getWorldScale(bs); const rs = this.root.scale; o.scale.set(rx * rs.x / bs.x, ry * rs.y / bs.y, rz * rs.z / bs.z); const e = new THREE.Mesh(o.geometry, inkR); e.scale.setScalar(1.07); o.add(e); };
+      const belly = sumoB ? [0.27, 0.25, 0.24, 0.12] : [0.19, 0.19, 0.16, 0.07];
+      mass(this.b.spine, torsoM, 0, 1.0, belly[3], belly[0], belly[1], belly[2]);
+      mass(this.b.chest, torsoM, 0, 1.25, 0.04, 0.21, 0.14, 0.13);
+      for (const sd of [-1, 1]) { const S = sd < 0 ? '_r' : '_l';
+        mass(this.b['upperarm' + S], armM, sd * 0.198, 1.28, 0, 0.08, 0.13, 0.08); mass(this.b['forearm' + S], armM, sd * 0.21, 1.02, 0, 0.065, 0.11, 0.065);
+        mass(this.b['thigh' + S], legM, sd * 0.1, 0.7, 0.02, 0.11, 0.19, 0.11); mass(this.b['shin' + S], legM, sd * 0.095, 0.32, -0.02, 0.075, 0.13, 0.075); }
+      if (ex.has('beard') && L.hairStyle !== 'hood') { const bd = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.26, 6), slot.hair); bd.rotation.x = Math.PI; if (hb) { hb.add(bd); P.set(0, 1.4, 0.09); this.root.localToWorld(P); hb.worldToLocal(P); bd.position.copy(P); } }      // a long beard to the chest (Hollis, Brann)
+    }
     for (const sfx of ['_l', '_r']) if (this.b['hand' + sfx] && (this.held[sfx] || !openStyle)) this.b['hand' + sfx].scale.set(...FIST);
     this.cur = {}; this.vel = {}; for (const [id] of CH) { this.cur[id] = 0; this.vel[id] = 0; }
     this.target = POSES.idle; this.rate = 14; this.t = Math.random() * 20;
