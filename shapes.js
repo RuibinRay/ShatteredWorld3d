@@ -117,7 +117,7 @@ const B = {
   sword: (c) => G(M(box(0.03, 0.12, 1.0), solid(STEEL, c[0], 0.8), 0, 0, 0.3), M(box(0.3, 0.05, 0.05), solid(c[2]), 0, 0, -0.22), M(box(0.05, 0.05, 0.24), solid(DARKC), 0, 0, -0.36), M(box(0.06, 0.2, 1.05), halo(c[0], 0.25), 0, 0, 0.3)),
   spear: (c) => G(M(cyl(0.025, 1.5, 5), solid(0x6a4a2c), 0, 0, -0.1, H), M(cone(0.08, 0.4, 5), solid(STEEL, c[0], 0.9), 0, 0, 0.82, H)),
   arrow: (c) => G(M(cyl(0.015, 0.9, 4), solid(0x6a4a2c), 0, 0, 0, H), M(cone(0.05, 0.18, 4), lit(c[0]), 0, 0, 0.52, H), M(box(0.14, 0.01, 0.16), lit(c[0]), 0, 0, -0.4), M(box(0.01, 0.14, 0.16), lit(c[0]), 0, 0, -0.4)),
-  bullet: (c) => G(M(cyl(0.05, 0.3, 6), lit(c[0], 1.8), 0, 0, 0, H), M(sph(0.16), halo(c[0], 0.35))),
+  bullet: (c) => G(M(cyl(0.05, 0.22, 8), solid(0xc8962a, 0xc8962a, 0.35), 0, 0, -0.03, H), M(sph(0.05, 8, 6), lit(0xffe8b0, 1.3), 0, 0, 0.09), M(cone(0.05, 0.08, 8), solid(0xb07830, 0xc8962a, 0.3), 0, 0, 0.1, H), M(sph(0.12), halo(c[0], 0.2))),
   shuriken: (c) => spinZ(G(...[0, 1, 2, 3].map((k) => M(cone(0.1, 0.5, 3), solid(STEEL, c[0], 0.7), Math.cos(k * H) * 0.22, Math.sin(k * H) * 0.22, 0, 0, 0, k * H - H)), M(cyl(0.1, 0.05, 8), solid(DARKC), 0, 0, 0, H)), 22),
   card: (c) => spinZ(G(M(box(0.34, 0.5, 0.01), lit(0xffffff, 1.1)), M(box(0.2, 0.3, 0.014), lit(c[0]))), 9),
   paper: (c) => spinZ(G(M(box(0.3, 0.6, 0.01), lit(0xfff4d8, 1.0)), M(box(0.06, 0.4, 0.014), lit(c[2]))), 3),
@@ -167,6 +167,7 @@ const B = {
     const g = G(M(new THREE.CircleGeometry(0.5, 48), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide })));
     g.userData.tick = (t) => { g.children[0].rotation.z = t * 2; }; return g;
   },
+  clockhand: (c) => G(M(box(0.07, 0.03, 0.9), solid(0x2a2228, 0xc8962a, 0.25), 0, 0, 0.05), M(cone(0.1, 0.24, 4), solid(0xc8962a, 0xc8962a, 0.4), 0, 0, 0.6, H), M(new THREE.TorusGeometry(0.08, 0.02, 6, 14), solid(0xc8962a, 0xc8962a, 0.4), 0, 0, -0.42), M(sph(0.045), lit(c[0], 1.4), 0, 0, -0.42)),
   door: (c) => {                                            // Orin's rift door: a glowing frame round a black opening
     const frame = lit(c[0], 1.15), g = G(M(box(0.09, 1.5, 0.09), frame, -0.38, 0, 0), M(box(0.09, 1.5, 0.09), frame, 0.38, 0, 0), M(box(0.86, 0.09, 0.09), frame, 0, 0.75, 0), M(box(0.86, 0.06, 0.09), frame, 0, -0.75, 0), M(new THREE.PlaneGeometry(0.68, 1.42), new THREE.MeshBasicMaterial({ color: 0x0a0414, side: THREE.DoubleSide }), 0, 0, 0), M(new THREE.PlaneGeometry(0.9, 1.62), halo(c[0], 0.25), 0, 0, -0.03));
     g.userData.tick = (t) => { g.children[5].material.opacity = 0.18 + 0.1 * Math.sin(t * 8); }; return g;

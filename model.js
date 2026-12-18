@@ -155,6 +155,12 @@ export class ModelFigure {
         mass(this.b['thigh' + S], legM, sd * 0.1, 0.7, 0.02, 0.11, 0.19, 0.11); mass(this.b['shin' + S], legM, sd * 0.095, 0.32, -0.02, 0.075, 0.13, 0.075); }
       if (ex.has('beard') && L.hairStyle !== 'hood') { const bd = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.26, 6), slot.hair); bd.rotation.x = Math.PI; if (hb) { hb.add(bd); P.set(0, 1.4, 0.09); this.root.localToWorld(P); hb.worldToLocal(P); bd.position.copy(P); } }      // a long beard to the chest (Hollis, Brann)
     }
+    if (ex.has('goggles') && hb && L.hairStyle !== 'hood') {      // brass goggles pushed up on the forehead (Tessa, Dyna)
+      this.root.updateMatrixWorld(true); const gg = new THREE.Group(), brass = toon(0xb8862a), glass = new THREE.MeshBasicMaterial({ color: 0x9fe0ff }), Q = new THREE.Vector3(0, 1.66, 0.075);
+      for (const sd of [-1, 1]) { const rim = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.014, 6, 16), brass); rim.position.x = sd * 0.048; const ln = new THREE.Mesh(new THREE.CircleGeometry(0.038, 16), glass); ln.position.set(sd * 0.048, 0, 0.006); gg.add(rim, ln); }
+      const strap = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.013, 4, 24), toon(0x3a2a20)); strap.rotation.x = Math.PI / 2; strap.position.z = -0.08; gg.add(strap);
+      this.root.localToWorld(Q); hb.worldToLocal(Q); gg.position.copy(Q); gg.rotation.x = -0.3; gg.scale.copy(this.root.getWorldScale(new THREE.Vector3())).divide(hb.getWorldScale(new THREE.Vector3())); hb.add(gg);
+    }
     for (const sfx of ['_l', '_r']) if (this.b['hand' + sfx] && (this.held[sfx] || !openStyle)) this.b['hand' + sfx].scale.set(...FIST);
     this.cur = {}; this.vel = {}; for (const [id] of CH) { this.cur[id] = 0; this.vel[id] = 0; }
     this.target = POSES.idle; this.rate = 14; this.t = Math.random() * 20;
