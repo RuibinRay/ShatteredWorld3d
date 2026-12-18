@@ -2957,7 +2957,7 @@
   "name": "Apis",
   "title": "The Hive Mind",
   "element": "Bees",
-  "weapon": "rapier",
+  "weapon": "stinger",
   "look": {
    "skin": "#7a5034",
    "hair": "#1a1a1a",
@@ -2971,6 +2971,7 @@
    "cloth": "#fca311",
    "trim": "#fff1b8",
    "dark": "#1a1a1a",
+   "stripes": "#1a1a1a",
    "weaponColor": "#fca311",
    "face": "soft",
    "sig": [

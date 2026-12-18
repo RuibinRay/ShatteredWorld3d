@@ -159,6 +159,7 @@ export function weapon(kind, hi, fxc) {
   if (kind === 'katana') blade(1.0, 0.055, 0.018);
   else if (kind === 'greatsword') blade(1.5, 0.2, 0.045);
   else if (kind === 'rapier') { blade(1.05, 0.025, 0.02); g.add(part(new THREE.TorusGeometry(0.07, 0.012, 4, 10), mat(hi), 0, 0, 0.1, 0)); }
+  else if (kind === 'stinger') { const st = coneP(0.065, 0.95, new THREE.MeshToonMaterial({ color: 0xffa020, gradientMap: RAMP, emissive: 0xff8a10, emissiveIntensity: 0.45 }), 0, 0, 0.6, 8); st.rotation.x = Math.PI / 2; g.add(st); for (let k = 0; k < 3; k++) g.add(box(0.12 - k * 0.025, 0.12 - k * 0.025, 0.035, mat(0x1a1a1a), 0, 0, 0.26 + k * 0.16)); g.add(box(0.03, 0.04, 0.22, mat(WOOD), 0, 0, -0.02)); }      // Apis: an amber stinger, banded black
   else if (kind === 'bonesword') { g.add(box(0.05, 0.13, 1.05, mat(0xece4d2), 0, 0, 0.62)); for (let k = 0; k < 4; k++) g.add(coneP(0.05, 0.14, mat(0xece4d2), 0, 0.1, 0.3 + k * 0.24, 4)); g.add(box(0.04, 0.05, 0.22, mat(0x3a2c24), 0, 0, -0.02)); }
   else if (kind === 'claws') for (const x of [-0.045, 0, 0.045]) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.015, 0.34, 4), glow); c.rotation.x = Math.PI / 2; c.position.set(x, 0, 0.24); g.add(c); }
   else if (kind === 'twinguns') { g.add(box(0.05, 0.1, 0.28, mat(0x30323a), 0, 0.02, 0.16)); g.add(box(0.04, 0.12, 0.05, mat(WOOD), 0, -0.06, 0.04)); }
@@ -292,7 +293,7 @@ export class Figure {
     if (['dagger', 'gun', 'flask', 'lantern', 'book'].includes(off) && !two) this.L.hand.add(weapon(off, hi, fxc));
     if (off === 'scabbard' || hero.melee === 'iai') { const sc = weapon('scabbard', hi, fxc); sc.position.set(0.17, 0.02, -0.1); sc.rotation.set(0.5, Math.PI, 0); hips.add(sc); }
     this.cur = {}; this.target = POSES.idle; this.rate = 14;
-    this.bladed = ['blade', 'katana', 'great', 'greatsword', 'twin', 'spear', 'sickle', 'claw', 'claws', 'fan', 'shuriken', 'brush', 'hammer', 'club', 'ribbon', 'staff', 'scythe', 'axe', 'whip', 'chain', 'rapier', 'tonfa', 'nunchaku', 'bonesword', 'umbrella', 'wheel'].includes(wp);
+    this.bladed = ['blade', 'katana', 'great', 'greatsword', 'twin', 'spear', 'sickle', 'claw', 'claws', 'fan', 'shuriken', 'brush', 'hammer', 'club', 'ribbon', 'staff', 'scythe', 'axe', 'whip', 'chain', 'rapier', 'stinger', 'tonfa', 'nunchaku', 'bonesword', 'umbrella', 'wheel'].includes(wp);
     this.stance = stanceFor(hero); this.run = runFor(hero); this.win = winFor(hero);
     this.snap(this.stance);
   }

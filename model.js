@@ -162,10 +162,15 @@ export class ModelFigure {
       const strap = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.013, 4, 24), toon(0x3a2a20)); strap.rotation.x = Math.PI / 2; strap.position.z = -0.08; gg.add(strap);
       this.root.localToWorld(Q); hb.worldToLocal(Q); gg.position.copy(Q); gg.rotation.x = -0.3; gg.scale.copy(this.root.getWorldScale(new THREE.Vector3())).divide(hb.getWorldScale(new THREE.Vector3())).multiplyScalar(1.45); hb.add(gg);
     }
+    if (L.stripes) {      // bands of a second colour round the torso: Apis's orange-and-black jumper
+      this.root.updateMatrixWorld(true); const sm = toon(new THREE.Color(L.stripes)), BG = new THREE.CylinderGeometry(1, 1, 1, 18, 1, true), rs = this.root.scale;
+      for (const [bone, y, rx, rz] of [[this.b.chest, 1.34, 0.168, 0.13], [this.b.chest, 1.22, 0.16, 0.125], [this.b.spine, 1.1, 0.145, 0.115], [this.b.spine, 0.98, 0.15, 0.115]]) { if (!bone) continue;
+        const o = new THREE.Mesh(BG, sm), Q = new THREE.Vector3(0, y, 0); this.root.localToWorld(Q); bone.worldToLocal(Q); o.position.copy(Q); const bs = new THREE.Vector3(); bone.getWorldScale(bs); o.scale.set(rx * rs.x / bs.x, 0.05 * rs.y / bs.y, rz * rs.z / bs.z); bone.add(o); }
+    }
     for (const sfx of ['_l', '_r']) if (this.b['hand' + sfx] && (this.held[sfx] || !openStyle)) this.b['hand' + sfx].scale.set(...FIST);
     this.cur = {}; this.vel = {}; for (const [id] of CH) { this.cur[id] = 0; this.vel[id] = 0; }
     this.target = POSES.idle; this.rate = 14; this.t = Math.random() * 20;
-    this.bladed = ['blade', 'katana', 'great', 'greatsword', 'twin', 'spear', 'sickle', 'claw', 'claws', 'fan', 'shuriken', 'brush', 'hammer', 'club', 'ribbon', 'staff', 'scythe', 'axe', 'whip', 'chain', 'rapier', 'tonfa', 'nunchaku', 'bonesword', 'umbrella', 'wheel'].includes(wp);
+    this.bladed = ['blade', 'katana', 'great', 'greatsword', 'twin', 'spear', 'sickle', 'claw', 'claws', 'fan', 'shuriken', 'brush', 'hammer', 'club', 'ribbon', 'staff', 'scythe', 'axe', 'whip', 'chain', 'rapier', 'stinger', 'tonfa', 'nunchaku', 'bonesword', 'umbrella', 'wheel'].includes(wp);
     this.stance = stanceFor(hero); this.run = runFor(hero); this.win = winFor(hero);
     this.snap(this.stance);
   }

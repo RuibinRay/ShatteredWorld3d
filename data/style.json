@@ -626,14 +626,16 @@
   "notes": "Long dark-crimson hair, black-red coat, huge scythe with a blade of liquid blood, red drops floating upward."
  },
  "apis": {
-  "weapon": "rapier",
+  "weapon": "stinger",
   "weaponColor": "#fca311",
   "offhand": "none",
   "melee": "sword",
   "meleeShape": "bee",
   "finisher": "Three quick stings; a spiral of glowing bees bursts from the blade.",
   "stance": "sword",
-  "look": {},
+  "look": {
+   "stripes": "#1a1a1a"
+  },
   "notes": "Small gold crown, short black hair, bright smile, orange-and-black striped jumper, cloud of glowing bees, amber stinger."
  },
  "hex": {

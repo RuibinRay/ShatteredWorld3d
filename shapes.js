@@ -215,7 +215,7 @@ const B = {
     g.userData.tick = (t) => { legs.forEach((l, i) => { l.rotation.y = Math.sin(t * 6 + i * 1.6) * 0.4; }); head.rotation.x = Math.sin(t * 3) * 0.12; };
     return g;
   },
-  bee: (c) => { const g = G(...[0, 1, 2, 3, 4].map(() => G(M(sph(0.08, 6, 4), solid(0xf0c020, 0xf0c020, 0.6)), M(box(0.18, 0.01, 0.08), halo(0xffffff, 0.6), 0, 0.06, 0)))); g.userData.tick = (t) => g.children.forEach((b, k) => b.position.set(Math.sin(t * 9 + k * 1.3) * 0.3, Math.cos(t * 11 + k * 2.1) * 0.22, Math.sin(t * 7 + k) * 0.3)); return g; },
+  bee: (c) => { const bodyM = solid(0xf0c020, 0xf0c020, 0.5), bandM = solid(0x1a1a1a), wingM = halo(0xe8f0ff, 0.4); const g = G(...[0, 1, 2, 3, 4].map(() => { const b = G(M(sph(0.13, 8, 6), bodyM), M(new THREE.TorusGeometry(0.125, 0.035, 5, 12), bandM), M(box(0.3, 0.01, 0.13), wingM, 0.13, 0.11, 0), M(box(0.3, 0.01, 0.13), wingM, -0.13, 0.11, 0)); b.children[0].scale.set(1, 1, 1.45); return b; })); g.userData.tick = (t) => g.children.forEach((b, k) => b.position.set(Math.sin(t * 9 + k * 1.3) * 0.45, Math.cos(t * 11 + k * 2.1) * 0.32, Math.sin(t * 7 + k) * 0.45)); return g; },      // bigger, striped, with wings, so a bee reads as a bee
   puppet: (c) => {                                          // a solid wooden puppet on strings: jointed limbs that jerk, a painted face, the cross above
     const wood = solid(0xb08050, c[0], 0.25), cloth = solid(c[2], c[0], 0.35), g = new THREE.Group(), body = joint(g, 0, 0, 0);
     body.add(M(box(0.26, 0.34, 0.16), cloth, 0, 0, 0), M(sph(0.11, 10, 8), wood, 0, 0.3, 0), M(sph(0.02, 6, 4), lit(c[0], 2), 0.04, 0.32, 0.1), M(sph(0.02, 6, 4), lit(c[0], 2), -0.04, 0.32, 0.1));
