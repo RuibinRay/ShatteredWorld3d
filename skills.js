@@ -49,14 +49,14 @@ function sandSwirl(g, at, r = 1.6, h = 4, n = 70, life = 0.7) {
 // a chain or a whip: real links (oval rings, every other one turned a quarter) or vertebrae, sagging a little between two
 // moving ends. ends() returns [a, b], or [null] when it is over
 const LINKGEO = new THREE.TorusGeometry(0.1, 0.032, 6, 10), VERTGEO = new THREE.CylinderGeometry(0.08, 0.11, 0.13, 7);
-function links(g, life, ends, kind, col) {
+function links(g, life, ends, kind, col, thick = 1) {
   const bone = kind === 'bone', n = 22, mat = bone ? new THREE.MeshStandardMaterial({ color: 0xe8e0d0, roughness: 0.5, emissive: new THREE.Color(col[0]), emissiveIntensity: 0.12 }) : new THREE.MeshStandardMaterial({ color: 0x9aa0aa, metalness: 0.7, roughness: 0.35, emissive: new THREE.Color(col[0]), emissiveIntensity: 0.25 });
   const parts = Array.from({ length: n }, () => { const m = new THREE.Mesh(bone ? VERTGEO : LINKGEO, mat); m.castShadow = true; m.visible = false; g.scene.add(m); return m; });
   const q = new THREE.Quaternion(), tw = new THREE.Quaternion().setFromAxisAngle(UP, Math.PI / 2);
-  const hook = bone ? null : sickle(col, 0, 0, 0); if (hook) { hook.scale.setScalar(3.4); hook.visible = false; g.scene.add(hook); }      // Tarek's sickle on the end
+  const hook = bone ? null : sickle(col, 0, 0, 0); if (hook) { hook.scale.setScalar(3.4 * Math.sqrt(thick)); hook.visible = false; g.scene.add(hook); }      // Tarek's sickle on the end
   const place = () => { const [a, b] = ends(); if (!a) { parts.forEach((p) => { p.visible = false; }); if (hook) hook.visible = false; return false; }
-    const d = b.clone().sub(a), L = d.length(), k = Math.max(4, Math.min(n, Math.round(L / (bone ? 0.22 : 0.26)))); q.setFromUnitVectors(UP, d.clone().normalize());
-    parts.forEach((p, i) => { p.visible = i < k; if (i >= k) return; const f = (i + 0.5) / k; p.position.copy(a).addScaledVector(d, f); p.position.y -= Math.sin(f * Math.PI) * Math.min(0.5, L * 0.03); p.quaternion.copy(q); if (!bone && i % 2) p.quaternion.multiply(tw); if (bone) p.scale.setScalar(1 + 0.25 * Math.sin(i * 1.7)); else p.scale.set(1.25, 1.7, 1.25); });
+    const d = b.clone().sub(a), L = d.length(), k = Math.max(4, Math.min(n, Math.round(L / ((bone ? 0.22 : 0.26) * thick)))); q.setFromUnitVectors(UP, d.clone().normalize());
+    parts.forEach((p, i) => { p.visible = i < k; if (i >= k) return; const f = (i + 0.5) / k; p.position.copy(a).addScaledVector(d, f); p.position.y -= Math.sin(f * Math.PI) * Math.min(0.5, L * 0.03); p.quaternion.copy(q); if (!bone && i % 2) p.quaternion.multiply(tw); if (bone) p.scale.setScalar(1 + 0.25 * Math.sin(i * 1.7)); else p.scale.set(1.25 * thick, 1.7 * thick, 1.25 * thick); });
     if (hook) { hook.visible = true; hook.position.copy(b); hook.lookAt(b.clone().add(d)); }
   };
   place(); g.each(life, place, () => { parts.forEach((p) => g.scene.remove(p)); if (hook) g.scene.remove(hook); });
@@ -446,15 +446,41 @@ export const KINDS = {
       for (let k = 0; k < hits; k++) g.after(0.25 + k * (T2 - 0.4) / hits, () => { if (landed && t.alive && g.phase === 'fight') { g.damage(c, t, total * blocked / hits, true); g.fx.hitSpark(t.center(), col, k % 3 === 0); t.stunT = Math.max(t.stunT, 0.5); } });
       g.after(T2, () => {                                              // the last beat
         const p = flat(t.pos); g.negative(80); g.after(0.08, () => g.impact('#ffffff', 60));
-        { const bs = shape === 'bolt' || shape === 'beam' ? 'star' : sig(shape, c.hero), cl = bs === 'clone', big = thing(g, bs, col, 2); big.position.copy(p).setY(cl ? 0 : 3); if (cl) big.position.add(V(-c.dirTo(t.pos).z, 0, c.dirTo(t.pos).x).multiplyScalar(4.5)); big.lookAt(cl ? g.camPos().setY(0) : g.camPos()); g.each(1.1, (time, dt, f) => { if (cl) { big.scale.setScalar(2.6 + 1.4 * ease(f)); } else { big.scale.setScalar(6 + 18 * ease(f)); big.position.y = 5 + f * 5; } if (big.userData.tick) big.userData.tick(time); big.traverse((o) => { if (o.material && o.material.transparent !== undefined) { o.material.transparent = true; o.material.opacity = Math.min(o.material.opacity, 1 - f ** 3); } }); }, () => g.scene.remove(big)); }
+        const own = FINALE[c.hero.style === 'prism' ? 'prism' : shape]; if (own) own(g, c, t, p, col);
+        else { const bs = shape === 'bolt' || shape === 'beam' ? 'star' : sig(shape, c.hero), cl = bs === 'clone', big = thing(g, bs, col, 2); big.position.copy(p).setY(cl ? 0 : 3); if (cl) big.position.add(V(-c.dirTo(t.pos).z, 0, c.dirTo(t.pos).x).multiplyScalar(4.5)); big.lookAt(cl ? g.camPos().setY(0) : g.camPos()); g.each(1.1, (time, dt, f) => { if (cl) { big.scale.setScalar(2.6 + 1.4 * ease(f)); } else { big.scale.setScalar(6 + 18 * ease(f)); big.position.y = 5 + f * 5; } if (big.userData.tick) big.userData.tick(time); big.traverse((o) => { if (o.material && o.material.transparent !== undefined) { o.material.transparent = true; o.material.opacity = Math.min(o.material.opacity, 1 - f ** 3); } }); }, () => g.scene.remove(big)); }
         for (let k = 0; k < 40; k++) g.fx.smoke.emit(p.clone().add(V(rnd(4), 0.5, rnd(4))), V(rnd(5), 2 + Math.random() * 4, rnd(5)), 2.5 + Math.random() * 2, [3, 9], [0.2, 0.2, 0.22, 0.6], [0.3, 0.3, 0.32, 0], 1.2, rnd(0.5));
         for (let k = 0; k < 3; k++) g.after(k * 0.12, () => g.fx.ring(p.clone().setY(0.3 + k * 0.6), 1, 26 + k * 8, 0.9, col[0], UP, 0.06));
-        g.fx.burst(p.clone().setY(2), col, 110, 28, [2.2, 0.2], 0.9, 4, 0.16); g.fx.embers(p, col, 110, 28); g.fx.column(p, 24, 1.1, col[0], 0.4, 'cyl'); g.fx.decal(p, 9, 0x100d0a, 20, 0.6); g.fx.crack(p, 12, 25);
+        g.fx.burst(p.clone().setY(2), col, 110, 28, [2.2, 0.2], 0.9, 4, 0.16); g.fx.embers(p, col, 110, 28); if (!own) g.fx.column(p, 24, 1.1, col[0], 0.4, 'cyl'); g.fx.decal(p, 9, 0x100d0a, 20, 0.6); g.fx.crack(p, 12, 25);
         g.fx.flash(p.clone().setY(8), col[0], 280, 0.5, 120); g.fx.shake = 1.2; g.blast(p, 36, 150, true); ink(g, c, p.clone().setY(2), 60, 4);
         if (landed && t.alive) t.launch(c.dirTo(t.pos).multiplyScalar(10).setY(11));
         g.after(0.5, () => { g.sky(0); g.bars(false); });
       });
     });
+  },
+};
+
+// the last beat of an ultimate, for heroes whose sign over a column read as a plain column (round 21)
+const FINALE = {
+  prism(g, c, t, p, col) {      // Lux: six coloured beams from all round meet on a spinning crystal
+    RAINBOW.forEach((h, i) => { const a = i * 1.047; g.fx.beamLine(p.clone().add(V(Math.cos(a) * 22, 16, Math.sin(a) * 22)), p.clone().setY(2.2), h, 1.6, 1.2, h); });
+    g.after(0.25, () => { const s = thing(g, 'crystal', col, 3); s.position.copy(p).setY(2.4); g.each(0.85, (time, dt, f) => { s.rotation.y = time * 4; s.scale.setScalar(3 + f * 2); }, () => g.scene.remove(s)); });
+  },
+  wave(g, c, t, p, col) {      // Maren: one great wave runs through them
+    const v = p.clone().sub(g.camPos()).setY(0).normalize(), d = V(-v.z, 0, v.x), side = v, w = thing(g, 'wave', col, 15); w.rotation.y = Math.atan2(v.x, v.z);      // across the camera's view, so it is in the picture
+    g.each(1.0, (time, dt, f) => { w.position.copy(p).addScaledVector(d, -4 + f * 12).setY(0.4); if (w.userData.tick) w.userData.tick(time); if (Math.random() < 0.6) g.fx.burst(w.position.clone().addScaledVector(side, rnd(7)).setY(3), col, 10, 10, [1.2, 0.1], 0.6, 6); }, () => g.scene.remove(w));
+  },
+  bullet(g, c, t, p, col) {      // Jax: six shots from six sides, each a tracer and a slug
+    for (let k = 0; k < 6; k++) g.after(k * 0.03, () => { const a = k * 1.047 + 0.5, from = p.clone().add(V(Math.cos(a) * 16, 6, Math.sin(a) * 16)), to = p.clone().add(V(rnd(1), 1.2, rnd(1)));
+      g.fx.beamLine(from, to, '#ffb040', 0.7, 0.7, '#ffb040'); const sl = thing(g, 'bullet', col, 7); sl.position.copy(to).addScaledVector(from.clone().sub(to).normalize(), 2.5); sl.lookAt(from); g.each(0.7, () => {}, () => g.scene.remove(sl));
+      g.fx.burst(to, col, 16, 12, [1, 0.1], 0.4, 3); g.fx.ring(p.clone().setY(0.3), 9 - k * 1.2, 1.2, 0.7, '#ff3030', UP, 0.1); });
+  },
+  chain(g, c, t, p, col) {      // Tarek: six heavy chains from six sides bind them
+    for (let k = 0; k < 6; k++) { const a = k * 1.047, o = p.clone().add(V(Math.cos(a) * 12, 7, Math.sin(a) * 12)); links(g, 1.1, () => [o, t.center()], 'chain', col, 2.2); }
+  },
+  arrow(g, c, t, p, col) {      // Yara: a giant arrow crosses the stage through them
+    const d = c.dirTo(t.pos), from = p.clone().addScaledVector(d, -9).setY(2.5), to = p.clone().addScaledVector(d, 14).setY(2.5), ar = thing(g, 'arrow', col, 10);
+    g.fx.beamLine(from.clone().addScaledVector(d, -14), to, col[0], 1.2, 1.2, col[0]);
+    g.each(1.2, (time, dt, f) => { ar.position.lerpVectors(from, to, f); ar.lookAt(to); }, () => g.scene.remove(ar));
   },
 };
 
@@ -466,9 +492,9 @@ const spot = (at, r) => at.clone().add(V(rnd(r), 0, rnd(r)));
 const THEMES = {
   meteor({ g, c, at, col, shape, T }) { rain(g, T - 0.2, 14, (k) => strikeAt(g, c, spot(at, k % 3 ? 7 : 2), col, '', true, shape === 'bolt' ? 'boulder' : shape)); },
   giant({ g, at, col, shape, T }) {
-    const m = thing(g, shape === 'bolt' ? 'fist' : shape, col, 10.5), from = at.clone().add(V(2, 14, -2)); m.position.copy(from); m.lookAt(at);      // in the picture from the first moment, and coming down
+    const cr = CREATURES.has(shape), S0 = cr ? 6.5 : 10.5, m = thing(g, shape === 'bolt' ? 'fist' : shape, col, S0), from = at.clone().add(V(2, cr ? 9 : 14, -2)); m.position.copy(from); m.lookAt(at);      // in the picture from the first moment, and coming down
     g.fx.decal(at, 7, 0x0a0808, T + 1, 0.45);
-    g.each(T, (time, dt, f) => { m.position.lerpVectors(from, at.clone().setY(4.5), f ** 1.3); m.scale.setScalar(10.5 + f * 3); if (m.userData.tick) m.userData.tick(time); for (let k = 0; k < 3; k++) g.fx.trail(m.position.clone().add(V(rnd(4), rnd(4), rnd(4))), col, 3, 0.6); }, () => g.scene.remove(m));
+    g.each(T, (time, dt, f) => { m.position.lerpVectors(from, at.clone().setY(cr ? 2.6 : 4.5), f ** 1.3); m.scale.setScalar(S0 + f * (cr ? 1.5 : 3)); if (m.userData.tick) m.userData.tick(time); for (let k = 0; k < 3; k++) g.fx.trail(m.position.clone().add(V(rnd(4), rnd(4), rnd(4))), col, 3, 0.6); }, () => g.scene.remove(m));
     rain(g, T, 6, () => g.fx.ring(at.clone().setY(0.2), 12, 1, 0.5, col[0], UP, 0.05));
   },
   storm({ g, at, col, T }) { g.fx.beamLine(at.clone().setY(70), at, col[0], 2.2, T); rain(g, T - 0.2, 20, (k) => { const p = spot(at, k % 4 ? 12 : 2); g.fx.bolt(p.clone().add(V(rnd(8), 50, rnd(8))), p, col[0], 0.35, k % 4 ? 0.35 : 0.6, 3); g.fx.flash(p.clone().setY(4), col[0], 200, 0.2, 50); g.fx.ring(p.clone().setY(0.15), 0.3, 5, 0.35, col[0]); g.fx.embers(p, col, 14); g.blast(p, 4, 30, true); g.fx.shake = Math.max(g.fx.shake, 0.35); }); },
