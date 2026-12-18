@@ -16,6 +16,7 @@ import { loadKit, ModelFigure, kitParts } from './model.js';
 import { castSkill } from './skills.js';
 
 await RAPIER.init();
+const GOLD = ['#ffb428', '#ffe08a', '#ff7a1a'];
 const DATA = await (await fetch('./heroes.json', { cache: 'no-store' })).json();      // the browser kept an old copy, so new looks and colours did not show
 // moves every hero has on top of the 2D kit, in their own element: J+U, J+I, W+U, and U and I in the air
 for (const h of DATA.heroes) {
@@ -340,6 +341,7 @@ class Fighter {
     if (this.comboT <= 0) this.combo = 0;
     for (const k in this.cds) this.cds[k] -= dt;
     if (this.buff && g.now > this.buff.until) this.buff = null;
+    if (this.hero.style === 'impact' && this.state === 'attack') for (const r of [true, false]) fx.trail(this.fig.hand(r), GOLD, 0.7, 0.3);      // Ivo's gold-bound fists leave gold
     if (this.buff && Math.random() < 0.5) fx.trail(this.center().add(V((Math.random() - 0.5) * 0.8, Math.random() * 1.4 - 0.8, (Math.random() - 0.5) * 0.8)), this.hero.fx, 0.5, 0.5);
     if (this.burn && g.now >= this.burn.next && this.alive) { this.burn.next += 0.5; g.damage(this.burn.by, this, 2.5, true); fx.burst(this.center(), ['#ff9a40', '#ffd24a', '#ff4d1f'], 8, 2, [0.6, 0.05], 0.5, 2.5); if (--this.burn.n <= 0) this.burn = null; }
     if (!this.alive) inp = NONE;

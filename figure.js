@@ -133,6 +133,7 @@ export const POSES = {
   stw: { hy: 0.04, bend: -10, aL: [40, 40, 70], aR: [40, 40, 70], lR: [84, 108, 6], lL: [0, 8, 8] },                                   // knee up
   sts: { hy: -0.3, bend: 20, aL: [10, 74, 20], aR: [10, 74, 20], lR: [30, 60, 20], lL: [-20, 50, 20] },                                // stamp, arms flung wide
   upw: { hy: -0.24, bend: 26, twist: 30, aR: [-20, 20, 100], aL: [50, 10, 100], lL: [30, 60, 10], lR: [-20, 60, 10] },   // launcher
+  heel: { hy: 0.1, bend: -12, twist: 20, aL: [40, 70, 20], aR: [40, 70, 20], lR: [158, 2, 6], lL: [-12, 14, 8] },      // a heel raised over the head, to come down (Ivo's Meteor Heel)
   ups: { hy: 0.12, bend: -14, twist: -30, aR: [170, 4, 16], aL: [-20, 30, 40], lL: [-10, 10, 8], lR: [30, 50, 8] },
 };
 
@@ -334,7 +335,7 @@ export const STANCES = {
   staff: { hy: 0, twist: 14, head: -10, aR: [34, 20, 64], aL: [6, 10, 20], lL: [8, 8, 8], lR: [-8, 8, 10] },                                   // the staff upright beside them
   twin: { hy: -0.12, twist: 26, bend: 8, head: -20, aL: [46, 8, 62], aR: [26, 14, 88], lL: [26, 34, 12], lR: [-22, 30, 12] },                  // both blades up, one ahead of the other
   bow: { hy: -0.03, twist: 40, bend: 2, head: -30, aL: [52, -6, 12], aR: [24, 18, 70], lL: [20, 16, 10], lR: [-18, 18, 10] },                     // an archer at rest: the bow held low and forward
-  gun: { hy: -0.02, twist: 48, bend: -2, head: -42, aR: [74, 6, 14], aL: [6, 14, 30], lL: [16, 12, 8], lR: [-14, 12, 12] },                    // side on, the revolver held out at them (it was at his chest)
+  gun: { hy: -0.02, twist: 48, bend: -2, head: -42, aR: [30, 34, 130], aL: [6, 14, 30], lL: [16, 12, 8], lR: [-14, 12, 12] },                    // side on, the revolver held out at them (it was at his chest)
   thrower: { hy: -0.04, twist: 30, head: -24, aR: [24, 20, 110], aL: [44, 8, 60], lL: [18, 20, 8], lR: [-16, 18, 10] },                        // the throwing hand cocked by the ear
 };
 // the stance a hero stands in: the one their data names, made particular by how they fight
