@@ -240,7 +240,9 @@
   "meleeShape": "clock",
   "finisher": "Thrust; a dial of twelve ticks sweeps round and the hand stops.",
   "stance": "sword",
-  "look": {},
+  "look": {
+   "shirt": "#eeeae0"
+  },
   "notes": "Copper hair with brass goggles pushed up, white shirt, brown waistcoat, pocket watch, clock-hand rapier."
  },
  "jax": {

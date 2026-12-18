@@ -94,7 +94,7 @@ export class ModelFigure {
     const under = new Set(), fem = L.gender === 'f';
     if (outfit === 'cloak' && !sigOut) under.add('out_coat__cloth');
     if (!sigOut && (outfit === 'cloak' || (fem && ['vest', 'jacket', 'gi'].includes(outfit)))) under.add('out_suit__white');
-    const near = Math.hypot(darkC.r - skinC.r, darkC.g - skinC.g, darkC.b - skinC.b) < 0.3, underM = tintMore(toon(outfit === 'cloak' ? clothC.clone().multiplyScalar(0.55) : near ? (lum(darkC) > 0.2 ? 0x24222a : 0xe8e4da) : darkC));
+    const near = Math.hypot(darkC.r - skinC.r, darkC.g - skinC.g, darkC.b - skinC.b) < 0.3, underM = tintMore(toon(L.shirt ? new THREE.Color(L.shirt) : outfit === 'cloak' ? clothC.clone().multiplyScalar(0.55) : near ? (lum(darkC) > 0.2 ? 0x24222a : 0xe8e4da) : darkC));
     const paleM = toon(0xeeeae2);     // a white mask or hat band lit like cloth: the unlit white face-paint glows under bloom
     const maskM = toon(Math.max(darkC.r, darkC.g, darkC.b) > 0.3 || Math.max(clothC.r, clothC.g, clothC.b) > 0.4 ? 0xf2efe8 : darkC);
     this.root = new THREE.Group(); this.tilt = new THREE.Group(); this.root.add(this.tilt);
@@ -146,20 +146,21 @@ export class ModelFigure {
       const bare = outfit === 'bare', sumoB = (L.sig || []).includes('ex_mawashi'), armor = outfit === 'armor';
       const robed = ['robe', 'coat', 'cloak', 'dress', 'kimono'].includes(outfit), torsoM = bare ? slot.skin : armor ? slot.metal : slot.cloth, armM = bare || outfit === 'vest' ? slot.skin : slot.cloth, legM = sumoB ? slot.skin : robed ? slot.cloth : slot.dark;
       const inkR = new THREE.MeshBasicMaterial({ color: 0x14121a, side: THREE.BackSide }), sph = new THREE.SphereGeometry(1, 14, 10), P = new THREE.Vector3();
-      const boxG = new THREE.BoxGeometry(2, 2, 2), mass = (bone, m, x, y, z, rx, ry, rz) => { if (!bone) return; const o = new THREE.Mesh(armor && m === slot.metal ? boxG : sph, m); if (armor && m === slot.metal) { rx *= 0.82; ry *= 0.8; rz *= 0.62; } o.castShadow = true; bone.add(o); P.set(x, y, z); this.root.localToWorld(P); bone.worldToLocal(P); o.position.copy(P); const bs = new THREE.Vector3(); bone.getWorldScale(bs); const rs = this.root.scale; o.scale.set(rx * rs.x / bs.x, ry * rs.y / bs.y, rz * rs.z / bs.z); const e = new THREE.Mesh(o.geometry, inkR); e.scale.setScalar(1.07); o.add(e); };
+      const topG = new THREE.CylinderGeometry(1, 0.84, 2, 8), lowG = new THREE.CylinderGeometry(0.9, 0.7, 2, 8), boxG = new THREE.BoxGeometry(2, 2, 2), rereG = new THREE.CylinderGeometry(0.95, 0.8, 2, 8), mass = (bone, m, x, y, z, rx, ry, rz, geo) => { if (!bone) return; const plateT = armor && m === slot.metal && !geo; const o = new THREE.Mesh(geo || (plateT ? (bone === this.b.spine ? lowG : topG) : sph), m); if (plateT) { rx *= 0.86; ry *= 0.84; rz *= 0.66; } o.castShadow = true; bone.add(o); P.set(x, y, z); this.root.localToWorld(P); bone.worldToLocal(P); o.position.copy(P); const bs = new THREE.Vector3(); bone.getWorldScale(bs); const rs = this.root.scale; o.scale.set(rx * rs.x / bs.x, ry * rs.y / bs.y, rz * rs.z / bs.z); const e = new THREE.Mesh(o.geometry, inkR); e.scale.setScalar(1.07); o.add(e); };
       const belly = sumoB ? [0.27, 0.25, 0.24, 0.12] : [0.19, 0.19, 0.16, 0.07];
       mass(this.b.spine, torsoM, 0, 1.0, belly[3], belly[0], belly[1], belly[2]);
       mass(this.b.chest, torsoM, 0, 1.25, 0.04, 0.21, 0.14, 0.13);
       for (const sd of [-1, 1]) { const S = sd < 0 ? '_r' : '_l';
-        mass(this.b['upperarm' + S], armM, sd * 0.198, 1.28, 0, 0.08, 0.13, 0.08); mass(this.b['forearm' + S], armM, sd * 0.21, 1.02, 0, 0.065, 0.11, 0.065);
+        if (armor) { mass(this.b['upperarm' + S], slot.metal, sd * 0.198, 1.28, 0, 0.075, 0.12, 0.075, rereG); mass(this.b['forearm' + S], slot.metal, sd * 0.21, 1.0, 0, 0.068, 0.1, 0.048, boxG); }      // plate on the arms, not stacked balls
+        else { mass(this.b['upperarm' + S], armM, sd * 0.198, 1.28, 0, 0.08, 0.13, 0.08); mass(this.b['forearm' + S], armM, sd * 0.21, 1.02, 0, 0.065, 0.11, 0.065); }
         mass(this.b['thigh' + S], legM, sd * 0.1, 0.7, 0.02, 0.11, 0.19, 0.11); mass(this.b['shin' + S], legM, sd * 0.095, 0.32, -0.02, 0.075, 0.13, 0.075); }
       if (ex.has('beard') && L.hairStyle !== 'hood') { const bd = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.26, 6), slot.hair); bd.rotation.x = Math.PI; if (hb) { hb.add(bd); P.set(0, 1.4, 0.09); this.root.localToWorld(P); hb.worldToLocal(P); bd.position.copy(P); } }      // a long beard to the chest (Hollis, Brann)
     }
     if (ex.has('goggles') && hb && L.hairStyle !== 'hood') {      // brass goggles pushed up on the forehead (Tessa, Dyna)
-      this.root.updateMatrixWorld(true); const gg = new THREE.Group(), brass = toon(0xb8862a), glass = new THREE.MeshBasicMaterial({ color: 0x9fe0ff }), Q = new THREE.Vector3(0, 1.66, 0.075);
+      this.root.updateMatrixWorld(true); const gg = new THREE.Group(), brass = toon(0xb8862a), glass = new THREE.MeshBasicMaterial({ color: 0x9fe0ff }), Q = new THREE.Vector3(0, 1.69, 0.07);
       for (const sd of [-1, 1]) { const rim = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.014, 6, 16), brass); rim.position.x = sd * 0.048; const ln = new THREE.Mesh(new THREE.CircleGeometry(0.038, 16), glass); ln.position.set(sd * 0.048, 0, 0.006); gg.add(rim, ln); }
       const strap = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.013, 4, 24), toon(0x3a2a20)); strap.rotation.x = Math.PI / 2; strap.position.z = -0.08; gg.add(strap);
-      this.root.localToWorld(Q); hb.worldToLocal(Q); gg.position.copy(Q); gg.rotation.x = -0.3; gg.scale.copy(this.root.getWorldScale(new THREE.Vector3())).divide(hb.getWorldScale(new THREE.Vector3())); hb.add(gg);
+      this.root.localToWorld(Q); hb.worldToLocal(Q); gg.position.copy(Q); gg.rotation.x = -0.3; gg.scale.copy(this.root.getWorldScale(new THREE.Vector3())).divide(hb.getWorldScale(new THREE.Vector3())).multiplyScalar(1.45); hb.add(gg);
     }
     for (const sfx of ['_l', '_r']) if (this.b['hand' + sfx] && (this.held[sfx] || !openStyle)) this.b['hand' + sfx].scale.set(...FIST);
     this.cur = {}; this.vel = {}; for (const [id] of CH) { this.cur[id] = 0; this.vel[id] = 0; }
