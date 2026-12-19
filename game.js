@@ -986,6 +986,8 @@ buildSelect(); buildStage();
 window.__sw = {
   g, HEROES, start: startMatch, kit: HAS_KIT, kitParts, renderer, snd, sel, menuKey, padPoll, showSelect, setStage, STAGES, ROSTER12, camera, scene,
   get stage() { return stage; }, get stageId() { return stageId; }, perfLog,
+  // n ticks without drawing, calling fn(i) after each: for measuring a step at a time
+  steps(n, fn) { window.__manual = true; if (g.phase === 'intro') { g.introT = 0; g.phase = 'fight'; } for (let i = 0; i < n; i++) { tick(1 / 60 * g.timeScale); cameraStep(1 / 60); if (fn) fn(i); } },
   // a still from a free camera, for stage pictures: from p, looking at q
   async view(p, q, fov = 50, name = 'view') { window.__manual = true; camera.fov = fov; camera.updateProjectionMatrix(); camera.position.set(...p); camera.lookAt(...q); draw(); return name ? this.save(name) : 0; },
   advance(sec, fight = true) { window.__manual = true; if (fight && g.phase === 'intro') { g.introT = 0; g.phase = 'fight'; } const n = Math.round(sec * 60); const t0 = performance.now(); for (let i = 0; i < n; i++) { tick(1 / 60 * g.timeScale); cameraStep(1 / 60); } g.tickMs = performance.now() - t0; draw(); g.drawMs = performance.now() - t0 - g.tickMs; hud(); return n; },
@@ -1020,7 +1022,7 @@ window.__sw = {
         A.trySkill(s); out.cast++;
         let hit = false; const n = (s === 'ult' ? 5 : 3) * 60;
         for (let i = 0; i < n && !hit; i++) { g.now += 1 / 60; A.update(1 / 60, NONE); B.update(1 / 60, NONE); g.runTimers(1 / 60); fx.update(1 / 60); world.timestep = 1 / 60; world.step(); if (stage) stage.step(1 / 60); else if (i % 6 === 5) hit = pieces.some((p) => p.owner && p.owner.hw && !p.body.isSleeping()); }
-        if (stage) { const st = stage.stat; hit = st.broken + st.chipped > 0; (out.did ||= {})[id + '.' + s] = HEROES[id].skills[s].kind + ': ' + Object.entries(st.verbs).map(([k, v]) => k + ' x' + v).join(', ') + ' | ' + st.broken + ' broken, ' + st.chipped + ' chipped' + (st.cuts ? ', ' + st.cuts + ' cut' : '') + (st.collapsed ? ', ' + st.collapsed + ' fell' : ''); }
+        if (stage) { const st = stage.stat; hit = st.broken + st.chipped + st.cuts > 0; (out.did ||= {})[id + '.' + s] = HEROES[id].skills[s].kind + ': ' + Object.entries(st.verbs).map(([k, v]) => k + ' x' + v).join(', ') + ' | ' + st.broken + ' broken, ' + st.chipped + ' chipped' + (st.cuts ? ', ' + st.cuts + ' cut' : '') + (st.collapsed ? ', ' + st.collapsed + ' fell' : ''); }
         if (!hit) out.miss.push(id + '.' + s + ':' + HEROES[id].skills[s].kind);
       } catch (e) { out.errors.push(id + '.' + s + ': ' + String(e.stack || e).slice(0, 200)); }
     }

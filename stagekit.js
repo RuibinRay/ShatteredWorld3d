@@ -18,6 +18,8 @@ const _e = new THREE.Euler(), _m = new THREE.Matrix4(), _q = new THREE.Quaternio
 export class Kit {
   constructor(seed = 1) {
     this.P = []; this.N = []; this.C = []; this.O = []; this.I = [];
+    // two smaller lists of the same triangles: the parts that get an ink shell, and the parts big enough to cast a shadow
+    this.IK = []; this.IS = [];
     this.M = new THREE.Matrix4(); this.stack = []; this.cell = null; this.rand = rng(seed); this.jit = 0.05;
   }
   get verts() { return this.P.length / 3; }
@@ -48,6 +50,8 @@ export class Kit {
     // the outline's direction at each corner: the mean of the faces that meet there, so the ink shell has no gaps
     const flat = o.ink === false;
     for (const a of keys) { const L = Math.hypot(a[0], a[1], a[2]) || 1; this.O.push(flat ? 0 : a[0] / L, flat ? 0 : a[1] / L, flat ? 0 : a[2] / L); }
+    if (!flat) for (let i = i0; i < this.I.length; i++) this.IK.push(this.I[i]);
+    { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9; for (const f of faces) for (const p of f) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); z0 = Math.min(z0, p[2]); z1 = Math.max(z1, p[2]); } const d = [x1 - x0, y1 - y0, z1 - z0].sort((a, b) => b - a); if (o.shadow !== false && d[1] >= 0.5 && d[0] * d[1] >= 0.45) for (let i = i0; i < this.I.length; i++) this.IS.push(this.I[i]); }
     if (this.cell) this.cell.parts.push(i0, this.I.length);
     return v0;
   }
@@ -90,7 +94,7 @@ export class Kit {
     const g = Kit.ICO || (Kit.ICO = (() => { const ic = new THREE.IcosahedronGeometry(1, 0), p = ic.attributes.position, T = []; for (let i = 0; i < p.count; i += 3) T.push([0, 1, 2].map((k) => [p.getX(i + k), p.getY(i + k), p.getZ(i + k)])); return T; })());
     const sy = o.sy || 0.8, tw = this.rand() * 6.28, cs = Math.cos(tw), sn = Math.sin(tw);
     const F = g.map((t) => t.map((p) => [x + (p[0] * cs - p[2] * sn) * r, y + p[1] * r * sy, z + (p[0] * sn + p[2] * cs) * r]));
-    const dark = mul(col, 0.8);
+    const dark = mul(col, o.jit === 0 ? 0.93 : 0.8);
     return this.solid(F, (f) => (F[f][0][1] + F[f][1][1] + F[f][2][1] < (y - r * sy * 0.2) * 3 ? dark : col), o);
   }
   geometry() {
@@ -101,6 +105,9 @@ export class Kit {
     g.setAttribute('aOut', new THREE.Float32BufferAttribute(this.O, 3));
     g.setIndex(new THREE.Uint32BufferAttribute(this.I, 1));
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 500);
+    // the ink shell and the shadow use the same points with their own, shorter, lists of triangles
+    const sub = (idx, names) => { const q = new THREE.BufferGeometry(); for (const nm of names) q.setAttribute(nm, g.attributes[nm]); q.setIndex(new THREE.Uint32BufferAttribute(idx, 1)); q.boundingSphere = g.boundingSphere; return q; };
+    g.userData.ink = sub(this.IK, ['position', 'aOut']); g.userData.shadow = sub(this.IS, ['position']);
     return g;
   }
 }
@@ -123,9 +130,17 @@ uniform float uK;
 #include <common>
 #include <fog_pars_vertex>
 void main() {
-  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  #ifdef USE_INSTANCING
+    mat4 mi = modelViewMatrix * instanceMatrix;
+  #else
+    mat4 mi = modelViewMatrix;
+  #endif
+  vec4 mv = mi * vec4(position, 1.0);
   float w = clamp(-mv.z * uK, 0.012, 0.085);
-  vec4 mvPosition = modelViewMatrix * vec4(position + aOut * w, 1.0);
+  #ifdef USE_INSTANCING
+    w /= max(0.001, length(instanceMatrix[0].xyz));
+  #endif
+  vec4 mvPosition = mi * vec4(position + aOut * w, 1.0);
   gl_Position = projectionMatrix * mvPosition;
   #include <fog_vertex>
 }`,
@@ -367,7 +382,7 @@ export function ruin(k, x, z, P, sides, r) {
     k.pushAt(x + sx * 1.36, 0, z + sz * 1.36, sx ? Math.PI / 2 : 0);
     k.box(0, 0.16, 0, 2.95, 0.32, 0.3, mul(stone, 0.9));
     let u = -1.45;
-    while (u < 1.3) { const w = 0.4 + r() * 0.7, a = 0.1 + r() * r() * 1.0, b = Math.max(0.08, a + (r() - 0.5) * 0.6), u1 = Math.min(1.45, u + w); if (r() < 0.6) k.prism([[u, 0.32], [u1, 0.32], [u1, 0.32 + b], [u, 0.32 + a]], -0.1, 0.1, mul(wall, 0.72 + r() * 0.2), 'z'); u = u1; }
+    while (u < 1.3) { const w = 0.4 + r() * 0.7, a = 0.06 + r() * r() * 0.7, b = Math.max(0.08, a + (r() - 0.5) * 0.6), u1 = Math.min(1.45, u + w); if (r() < 0.6) k.prism([[u, 0.32], [u1, 0.32], [u1, 0.32 + b], [u, 0.32 + a]], -0.1, 0.1, mul(wall, 0.72 + r() * 0.2), 'z'); u = u1; }
     if (r() < 0.7) k.box((r() < 0.5 ? -1 : 1) * 1.38, 0.75 + r() * 0.5, 0, 0.17, 1.5 + r(), 0.17, wood, { rz: (r() - 0.5) * 0.35, rx: (r() - 0.5) * 0.3 });
     k.pop();
   };
@@ -377,6 +392,16 @@ export function ruin(k, x, z, P, sides, r) {
   for (let i = 0; i < 9; i++) { const a = r() * 6.28, d = r() * 1.05, s = 0.35 + r() * 0.55; k.box(x + Math.cos(a) * d, 0.1 + s * 0.22 + r() * 0.12, z + Math.sin(a) * d, s * 1.5, s * 0.34, s, mul(cols[(r() * cols.length) | 0], 0.8 + r() * 0.25), { ry: r() * 3, rz: (r() - 0.5) * 0.9, rx: (r() - 0.5) * 0.6, ink: i > 4 ? false : undefined }); }
   for (let i = 0; i < 2; i++) k.box(x + (r() - 0.5) * 1.4, 0.3 + r() * 0.25, z + (r() - 0.5) * 1.4, 0.18, 0.18, 1.6 + r() * 0.9, wood, { ry: r() * 3, rx: (r() - 0.5) * 0.5 });
   k.box(x, 0.03, z, 2.9, 0.06, 2.9, mul(stone, 0.66), { ink: false });
+}
+
+// clouds: a few flat-bottomed heaps, far off and high
+export function clouds(k, r, n = 9, col = [1.0, 1.0, 1.0]) {
+  for (let i = 0; i < n; i++) {
+    const a = i / n * 6.283 + r() * 0.5, d = 190 + r() * 120, y = 55 + r() * 40, s = 7 + r() * 6, x = Math.cos(a) * d, z = Math.sin(a) * d;
+    k.pushAt(x, y, z, -a);
+    for (let j = 0; j < 6; j++) { const o = (j - 2.5) * s * 0.8, hgt = 1 - Math.abs(j - 2.5) / 3.2; k.blob(o, s * 0.2 * hgt, (r() - 0.5) * s * 0.5, s * (0.55 + 0.4 * hgt), col, { sy: 0.42, ink: false, jit: 0 }); }
+    k.pop();
+  }
 }
 
 // ───────── ground paint: a canvas the stage draws its streets on. 1 unit = 1 m, the origin in the middle ─────────

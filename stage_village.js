@@ -2,7 +2,7 @@
 // The fight circle is 27 m: a plaza about 9.5 m in radius, a main street along x and a cross street along z, the
 // houses in the four quarters between them. S is the StageWorld (stages.js); the shapes come from stagekit.js.
 import * as THREE from 'three';
-import { PAL, lin, mul, mix, well, stall, tree, bush, lantern, bunting, lampPost, roofPiece, groundCanvas, speckle, cobbles, toonMat } from './stagekit.js';
+import { clouds, PAL, lin, mul, mix, well, stall, tree, bush, lantern, bunting, lampPost, roofPiece, groundCanvas, speckle, cobbles, toonMat } from './stagekit.js';
 
 const H = Math.PI / 2;
 // wall, roof and accent sets; every house takes one of each
@@ -34,6 +34,8 @@ export function build(S) {
   S.sky = { bg: 0x8fb6d9, fog: 0xa9c4dc, sun: 0xffe2b8, sunPos: [-28, 44, 26] };
   // where the wreck test stands its pair: the target a step in front of the first house, the caster behind it on the plaza side
   S.testSpot = { a: [11.5, 0, -1.6], b: [11.5, 0, -4.9] };
+  // the ultimate's last blast levels this far: a block of the village
+  S.ultR = 14;
 
   HOUSES.forEach((h, i) => {
     const wall = WALLS[i % WALLS.length], tile = h.granary ? PAL.thatch : ROOFS[(i * 2 + 1) % ROOFS.length], acc = ACC[(i * 3 + 1) % ACC.length];
@@ -70,10 +72,10 @@ export function build(S) {
   });
   TREES.forEach(([x, z, h, kind]) => {
     const col = kind === 'blossom' ? PAL.blossom : kind === 'autumn' ? PAL.leafAutumn : PAL.leaf;
-    S.prop({ x, z, yaw: r() * 6, hw: 0.4, hd: 0.4, h: h + 1.4, hp: 2, P: { wall: col, timber: PAL.trunk, dust: mul(col, 0.9) }, pieces: [['beam', PAL.trunk], ['beam', PAL.trunk], ['block', PAL.trunk], ['bit', col], ['bit', col], ['bit', mul(col, 0.85)], ['bit', col], ['bit', col], ['plank', col], ['bit', col]], make: (k, rr) => tree(k, 0, 0, h, col, rr) });
+    S.prop({ x, z, yaw: r() * 6, hw: 0.4, hd: 0.4, h: h + 1.4, hp: 2, lens: 2.4, P: { wall: col, timber: PAL.trunk, dust: mul(col, 0.9) }, pieces: [['beam', PAL.trunk], ['beam', PAL.trunk], ['block', PAL.trunk], ['bit', col], ['bit', col], ['bit', mul(col, 0.85)], ['bit', col], ['bit', col], ['plank', col], ['bit', col]], make: (k, rr) => tree(k, 0, 0, h, col, rr) });
   });
   for (const [x, z] of [[6.8, -5.4], [-6.6, -5.6], [-6.8, 5.6], [5.2, 6.4], [25.2, 3.9], [-25.4, -3.9], [3.8, 24.6], [-3.9, -23.2]]) {
-    S.prop({ x, z, yaw: Math.atan2(-x, -z), hw: 0.2, hd: 0.2, h: 3.4, hp: 1, solid: false, P: { wall: PAL.iron, timber: PAL.timberDk }, pieces: [['beam', PAL.timberDk], ['bit', PAL.red], ['bit', PAL.gold], ['plank', PAL.timberDk]], make: (k) => { k.cyl(0, 0, 0, 0.13, 0.09, 2.9, 6, PAL.timberDk); k.box(0, 2.9, 0.3, 0.09, 0.09, 0.8, PAL.timberDk); k.push(new THREE.Matrix4()); lantern(k, 0, 2.5, 0.62, PAL.red); k.pop(); } });
+    S.prop({ x, z, yaw: Math.atan2(-x, -z), hw: 0.2, hd: 0.2, h: 3.4, hp: 1, solid: false, lens: 2.5, P: { wall: PAL.iron, timber: PAL.timberDk }, pieces: [['beam', PAL.timberDk], ['bit', PAL.red], ['bit', PAL.gold], ['plank', PAL.timberDk]], make: (k) => { k.cyl(0, 0, 0, 0.13, 0.09, 2.9, 6, PAL.wood); k.box(0, 2.9, 0.3, 0.09, 0.09, 0.8, PAL.wood); k.push(new THREE.Matrix4()); lantern(k, 0, 2.5, 0.62, PAL.red); k.pop(); } });
   }
 
   // loose things: fences, barrels, crates, a cart. Ordinary sleeping blocks, as in the courtyard
@@ -89,6 +91,7 @@ export function build(S) {
 
   // ───────── scenery that does not break ─────────
   S.scenery((k, rr) => {
+    clouds(k, rr, 10);
     // the palisade round the village, with a gate where each street leaves
     const gates = [0, H, Math.PI, -H];
     for (let i = 0; i < 228; i++) {

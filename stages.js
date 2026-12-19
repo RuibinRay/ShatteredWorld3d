@@ -34,6 +34,21 @@ const SHAPES = [
   { id: 'plank', he: [0.22, 0.03, 0.5], cap: 220, make: (k) => k.box(0, 0, 0, 0.44, 0.05, 1.0, [1, 1, 1], { jit: 0 }) },
 ];
 const SH = Object.fromEntries(SHAPES.map((s, i) => [s.id, i]));
+// how a hero's element marks what it breaks: dust colour, a tint on the pieces (and how much), embers, sparks, soot on what stands
+const FLAV = {
+  ice: { dust: [0.72, 0.86, 0.95], tint: [0.74, 0.9, 1.0], k: 0.38, spark: 5 },
+  crystal: { dust: [0.8, 0.82, 0.95], tint: [0.8, 0.86, 1.0], k: 0.3, spark: 6 },
+  water: { dust: [0.62, 0.8, 0.93], tint: [0.55, 0.7, 0.85], k: 0.22, wet: true },
+  fire: { dust: [0.2, 0.17, 0.16], tint: [0.12, 0.1, 0.1], k: 0.5, embers: 7, soot: true },
+  steam: { dust: [0.9, 0.9, 0.92], tint: [0.9, 0.9, 0.9], k: 0.12 },
+  bolt: { dust: [0.5, 0.5, 0.6], tint: [0.15, 0.15, 0.2], k: 0.25, spark: 8 },
+  gravity: { dust: [0.3, 0.22, 0.42], tint: [0.25, 0.18, 0.38], k: 0.3 },
+  rock: { dust: [0.5, 0.42, 0.32], tint: [0.5, 0.42, 0.32], k: 0.12, more: 1 },
+  beast: { dust: [0.52, 0.46, 0.38], more: 1 },
+  petal: { dust: [0.95, 0.8, 0.84], spark: 4 },
+};
+// each hero's own weight on a verb (1 = the kind's usual size)
+const HERO = { brann: { punch: 1.7 }, tor: { punch: 1.45 }, nami: { punch: 1.4 }, brakk: { crater: 1.25, carve: 1.1 }, maren: { beamTop: 6.2 }, fumi: { level: 1.15 }, isolde: { shaft: 1.2 }, opal: { shaft: 1.25 }, fenn: { punch: 1.2 } };
 
 class Building {
   constructor(o) {
@@ -131,13 +146,13 @@ export class StageWorld {
     const g = this.kit.geometry(), pos = g.attributes.position, col = g.attributes.color;
     this.main = { g, pos, col, pos0: pos.array.slice(), col0: col.array.slice() };
     for (const c of this.cells) c.geo = this.main;
-    this.mesh = new THREE.Mesh(g, tm); this.mesh.castShadow = this.mesh.receiveShadow = true; this.mesh.frustumCulled = false;
-    this.inkMesh = new THREE.Mesh(g, im); this.inkMesh.frustumCulled = false;
-    this.group.add(this.mesh, this.inkMesh);
+    // drawn three ways from one set of points: the toon surface, the ink shell (inked parts only) and the shadow (big parts only)
+    const caster = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+    const three = (geo) => { const a = new THREE.Mesh(geo, tm); a.receiveShadow = true; a.frustumCulled = false; const b = new THREE.Mesh(geo.userData.ink, im); b.frustumCulled = false; const c = new THREE.Mesh(geo.userData.shadow, caster); c.castShadow = true; c.frustumCulled = false; this.group.add(a, b, c); return a; };
+    this.mesh = three(g);
     if (this.kitS.verts) {
       const gs = this.kitS.geometry();
-      const ms = new THREE.Mesh(gs, tm); ms.castShadow = ms.receiveShadow = true; ms.frustumCulled = false;
-      const is = new THREE.Mesh(gs, im); is.frustumCulled = false; this.group.add(ms, is);
+      three(gs);
     }
     // the debris batches
     this.batches = SHAPES.map((s) => {
@@ -145,11 +160,12 @@ export class StageWorld {
       const m = new THREE.InstancedMesh(geo, new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: ramp() }), s.cap);
       m.count = s.cap; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false;
       for (let i = 0; i < s.cap; i++) { m.setMatrixAt(i, ZERO); m.setColorAt(i, _c.setRGB(1, 1, 1)); }
-      this.group.add(m);
-      return { m, free: Array.from({ length: s.cap }, (_, i) => s.cap - 1 - i), dirty: false, he: s.he };
+      const mi = new THREE.InstancedMesh(geo, im, s.cap); mi.instanceMatrix = m.instanceMatrix; mi.count = s.cap; mi.frustumCulled = false; this.group.add(m, mi);
+      m.count = mi.count = 0;
+      return { m, mi, hi: 0, free: Array.from({ length: s.cap }, (_, i) => s.cap - 1 - i), dirty: false, he: s.he };
     });
-    this.facts = { cells: this.cells.length, columns: this.cols.length, buildings: this.buildings.filter((b) => !b.prop).length, props: this.buildings.filter((b) => b.prop).length, verts: this.kit.verts, tris: this.kit.I.length / 3, staticVerts: this.kitS.verts, staticTris: this.kitS.I.length / 3, loose: this.loose.length };
-    this.kit.P = this.kit.N = this.kit.C = this.kit.O = this.kit.I = null; this.kitS.P = this.kitS.N = this.kitS.C = this.kitS.O = this.kitS.I = null;
+    this.facts = { cells: this.cells.length, columns: this.cols.length, buildings: this.buildings.filter((b) => !b.prop).length, props: this.buildings.filter((b) => b.prop).length, verts: this.kit.verts, tris: this.kit.I.length / 3, inkTris: this.kit.IK.length / 3, shadowTris: this.kit.IS.length / 3, staticVerts: this.kitS.verts, staticTris: this.kitS.I.length / 3, loose: this.loose.length };
+    for (const k of [this.kit, this.kitS]) k.P = k.N = k.C = k.O = k.I = k.IK = k.IS = null;
   }
 
   // ───────── a new round: everything stands again ─────────
@@ -160,7 +176,7 @@ export class StageWorld {
     for (const s of this.stumps) { this.group.remove(s.mesh, s.ink); s.g.dispose(); }
     for (const s of this.slabs) { this.group.remove(s.mesh, s.ink); s.g.dispose(); }
     this.stumps = []; this.slabs = []; this.queue = []; this.pulls = []; this.cutSet.clear(); this.t = 0;
-    for (const c of this.cells) { c.alive = true; c.hp = c.hp0; c.shown = true; c.geo = M; c.gone = false; if (c.orig) { Object.assign(c, c.orig); c.orig = null; } }
+    for (const c of this.cells) { c.alive = true; c.hp = c.hp0; c.shown = true; c.geo = M; c.gone = false; c.sooty = false; if (c.orig) { Object.assign(c, c.orig); c.orig = null; } }
     for (const b of this.buildings) { b.down = false; b.cutT = -9; }
     const w = this.ctx.world();
     for (const col of this.cols) {
@@ -173,7 +189,7 @@ export class StageWorld {
     // the old world went with the old round: its bodies are not taken out of the new one
     for (const it of this.phys.concat(this.fly, this.rest, this.sink)) { it.body = null; this.release(it); }
     this.phys = []; this.fly = []; this.rest = []; this.sink = [];
-    for (const B of this.batches) { B.m.instanceMatrix.needsUpdate = true; B.m.instanceColor.needsUpdate = true; }
+    for (const B of this.batches) { B.free.sort((a, b) => b - a); B.hi = 0; B.m.count = B.mi.count = 0; B.m.instanceMatrix.needsUpdate = true; B.m.instanceColor.needsUpdate = true; }
     // the whole restored mesh is sent on the next frame; until it has been, no part of it may be sent alone
     M.pos.clearUpdateRanges(); M.col.clearUpdateRanges(); M.pos.needsUpdate = true; M.col.needsUpdate = true; M.full = true;
     for (const L of this.loose) this.ctx.piece(L.size, V(L.x, L.y, L.z), L.rotY, new THREE.Color().setRGB(L.col[0], L.col[1], L.col[2]), null, L.drum);
@@ -185,7 +201,7 @@ export class StageWorld {
   write(G, c, show) {
     const a = G.pos.array;
     if (show) a.set(G.pos0.subarray(c.v0 * 3, c.v1 * 3), c.v0 * 3); else for (let i = c.v0 * 3; i < c.v1 * 3; i += 3) { a[i] = 0; a[i + 1] = HIDE; a[i + 2] = 0; }
-    if (c.v1 > c.v0) { if (!G.full) G.pos.addUpdateRange(c.v0 * 3, (c.v1 - c.v0) * 3); G.pos.needsUpdate = true; }
+    if (c.v1 > c.v0) { if (!G.full && (G.nr = (G.nr || 0) + 1) > 24) { G.full = true; G.pos.clearUpdateRanges(); G.col.clearUpdateRanges(); } if (!G.full) G.pos.addUpdateRange(c.v0 * 3, (c.v1 - c.v0) * 3); G.pos.needsUpdate = true; }
   }
   refresh(c) { const want = c.alive && !c.col.cut; if (want !== c.shown) { c.shown = want; this.write(c.geo, c, want); } }
   // how tall a column stands from the ground, and its wall for fighters and for flying pieces
@@ -204,7 +220,8 @@ export class StageWorld {
   }
 
   // ───────── debris ─────────
-  alloc(shape) { const B = this.batches[shape]; if (!B.free.length) { const i = this.rest.findIndex((it) => it.shape === shape); if (i < 0) return -1; this.release(this.rest.splice(i, 1)[0]); } return B.free.pop(); }
+  // only the slots that have ever been used this round are drawn
+  alloc(shape) { const B = this.batches[shape]; if (!B.free.length) { const i = this.rest.findIndex((it) => it.shape === shape); if (i < 0) return -1; this.release(this.rest.splice(i, 1)[0]); } const slot = B.free.pop(); if (slot >= B.hi) { B.hi = slot + 1; B.m.count = B.mi.count = B.hi; } return slot; }
   release(it) { const B = this.batches[it.shape]; if (it.body) { try { this.ctx.world().removeRigidBody(it.body); } catch (e) { /* its world is gone */ } it.body = null; } B.m.setMatrixAt(it.slot, ZERO); B.free.push(it.slot); B.dirty = true; }
   put(it) { const B = this.batches[it.shape]; B.m.setMatrixAt(it.slot, _m.compose(it.p, it.q, _s.setScalar(it.s))); B.dirty = true; }
   // one piece. phys: a Rapier body, else it flies on an arc
@@ -224,8 +241,9 @@ export class StageWorld {
   // the fracture pattern of a cell, by grade: A = 6 physical, B = 2 physical and 4 flying, C = 3 flying
   shatter(c, vel, at) {
     const b = c.b, P = c.P, near = this.ctx.g.P.some((f) => Math.hypot(f.pos.x - c.cw.x, f.pos.z - c.cw.z) < NEAR) || !this.ctx.g.P.length;
-    const room = PHYS_CAP - this.phys.length, grade = room >= 6 && near && this.spawned < 70 ? 'A' : room >= 2 && this.spawned < 90 ? 'B' : 'C';
+    const room = PHYS_CAP - this.phys.length, grade = room >= 6 && near && this.spawned < 42 ? 'A' : room >= 2 && this.spawned < 54 ? 'B' : 'C';
     const ctr = at || c.cw, sx = (c.box[3] - c.box[0]) / 2, sy = (c.box[4] - c.box[1]) / 2, sz = (c.box[5] - c.box[2]) / 2, yq = _q.setFromAxisAngle(UP, b.yaw).clone();
+    const fl = this.flav, tint = (col) => (fl && fl.tint ? mix(col, fl.tint, fl.k) : col);
     const R = Math.random, jv = (k = 1) => V((R() - 0.5) * 5 * k, R() * 3.5 * k, (R() - 0.5) * 5 * k).add(vel);
     const spot = (edge) => { const fx = (R() - 0.5) * 2, fz = (R() - 0.5) * 2, e = edge ? (R() < 0.5 ? [Math.sign(fx) * 0.85, fz * 0.8] : [fx * 0.8, Math.sign(fz) * 0.85]) : [fx * 0.6, fz * 0.6]; const dx = e[0] * sx, dz = e[1] * sz; return V(ctr.x + dx * b.cos + dz * b.sin, ctr.y + (R() - 0.5) * 1.6 * sy, ctr.z - dx * b.sin + dz * b.cos); };
     const turn = (flat) => { const q = yq.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(flat ? (R() - 0.5) * 0.5 : (R() - 0.5) * 0.4, R() < 0.5 ? 0 : Math.PI / 2, (R() - 0.5) * 0.4))); return q; };
@@ -236,9 +254,10 @@ export class StageWorld {
     const nPhys = grade === 'A' ? 6 : grade === 'B' ? 2 : 0, nFly = grade === 'A' ? list.length - 6 : grade === 'B' ? 4 : 3;
     for (let i = 0; i < list.length && i < nPhys + nFly; i++) {
       const [sh, col] = list[i], shape = SH[sh], phys = i < nPhys;
-      this.piece(shape, spot(shape <= 1 || shape === 3), turn(shape === 3 || shape === 6), jv(phys ? 0.7 : 1.3), col, 0.8 + R() * 0.45, phys);
+      this.piece(shape, spot(shape <= 1 || shape === 3), turn(shape === 3 || shape === 6), jv(phys ? 0.7 : 1.3), tint(col), 0.8 + R() * 0.45, phys);
     }
-    this.puff(ctr, P.dust || mix(P.wall || PAL.stone, [0.5, 0.46, 0.4], 0.6), grade === 'C' ? 3 : 2, 1.5);
+    this.puff(ctr, fl && fl.dust ? fl.dust : P.dust || mix(P.wall || PAL.stone, [0.5, 0.46, 0.4], 0.6), (grade === 'C' ? 3 : 2) + ((fl && fl.more) || 0), 1.5);
+    if (fl && this.dustN < 30) { const fx = this.ctx.fx; if (fl.embers) fx.embers(ctr, fl.cols, fl.embers, 7); if (fl.spark) fx.burst(ctr, fl.cols, fl.spark, 8, [0.5, 0.04], 0.3, 1.5); }
   }
   // dust in the colour of what broke
   puff(at, col, n = 4, size = 1.4) {
@@ -266,7 +285,9 @@ export class StageWorld {
     }
     return true;
   }
-  later(dt, cell, vel, o) { this.queue.push({ at: this.t + dt, cell, vel, o }); }
+  later(dt, cell, vel, o) { this.queue.push({ at: this.t + dt, cell, vel, o, flav: this.flav }); }
+  // soot on what still stands near a fire
+  soot(p, r) { const L = {}; for (const b of this.near(p, r)) { b.local(p, L); for (const c of b.cells) if (c.alive && !c.sooty && this.gap(c, L) <= r) { c.sooty = true; const G = c.geo, a = G.col.array; for (let i = c.v0 * 3; i < c.v1 * 3; i += 3) { a[i] *= 0.62; a[i + 1] *= 0.56; a[i + 2] *= 0.54; } if (!G.full) G.col.addUpdateRange(c.v0 * 3, (c.v1 - c.v0) * 3); G.col.needsUpdate = true; } } }
   // a chip: one point of damage; the cell darkens and sheds a little
   chipCell(c, vel, n = 1) {
     if (!c.alive) return;
@@ -322,10 +343,11 @@ export class StageWorld {
     return hit;
   }
   // from the ground up through one spot
-  shaft(p, h, r) {
-    let hit = 0;
+  shaft(p, h, r, one) {
+    let hit = 0, best = null;
+    if (one) { for (const b of this.near(p, r + 1)) for (const col of b.cols) { const d = Math.hypot(col.wx - p.x, col.wz - p.z); if (col.cells.some((c) => c.alive) && d <= r + Math.max(col.hw, col.hd) * 0.8 && (!best || d < best.d)) best = { d, col }; } if (!best) return 0; }
     for (const b of this.near(p, r + 1)) for (const col of b.cols) {
-      const d = Math.hypot(col.wx - p.x, col.wz - p.z); if (d > r + Math.max(col.hw, col.hd) * 0.8) continue;
+      const d = Math.hypot(col.wx - p.x, col.wz - p.z); if (d > r + Math.max(col.hw, col.hd) * 0.8 || (one && col !== best.col)) continue;
       col.cells.forEach((c, i) => { if (c.alive && c.box[1] < h) { this.later(i * 0.05, c, V((Math.random() - 0.5) * 4, 11, (Math.random() - 0.5) * 4)); hit++; } });
     }
     return hit;
@@ -354,9 +376,9 @@ export class StageWorld {
     for (const b of this.near(p, reach)) {
       if (b.prop || this.t - b.cutT < 0.5 || (tag && b.cutTag === tag.id)) { if (b.prop) hit += this.punch(p, dir, 1.2, 1.5); continue; }
       const H = Math.max(...b.cells.filter((c) => c.alive).map((c) => c.box[4]), 0); if (H < 2.4) { hit += this.carve(p, dir, 2.5, 4); continue; }
-      this.stat.cuts++; const cam = this.ctx.camera.position, sd0 = V(-dir.z, 0, dir.x), flip = sd0.x * (cam.x - b.x) + sd0.z * (cam.z - b.z) > 0 ? 1 : -1, th = 0.22, side = V(-dir.z, 0, dir.x).multiplyScalar(flip), n = UP.clone().multiplyScalar(Math.cos(th)).addScaledVector(side, Math.sin(th)).normalize();
+      const cam = this.ctx.camera.position, sd0 = V(-dir.z, 0, dir.x), flip = sd0.x * (cam.x - b.x) + sd0.z * (cam.z - b.z) > 0 ? 1 : -1, th = 0.22, side = V(-dir.z, 0, dir.x).multiplyScalar(flip), n = UP.clone().multiplyScalar(Math.cos(th)).addScaledVector(side, Math.sin(th)).normalize();
       const y = Math.min(1.7 + 0.1 * H, H - 1.2), plane = new THREE.Plane().setFromNormalAndCoplanarPoint(n, V(b.x, y, b.z));
-      if (this.slice(b, plane, side.clone().negate())) { hit += 3; b.cutT = this.t; b.cutTag = tag ? tag.id : 0; }
+      if (this.slice(b, plane, side.clone().negate())) { hit += 3; this.stat.cuts++; b.cutT = this.t; b.cutTag = tag ? tag.id : 0; }
     }
     return hit;
   }
@@ -449,32 +471,36 @@ export class StageWorld {
     let dir = V(0, 0, 1);
     if (c) { dir.set(at.x - c.pos.x, 0, at.z - c.pos.z); if (dir.lengthSq() < 0.5) dir.set(Math.sin(c.yaw), 0, Math.cos(c.yaw)); dir.normalize(); }
     else { const f = g.P.find((q) => Math.hypot(q.pos.x - at.x, q.pos.z - at.z) < 1.2 && Math.hypot(q.vel.x, q.vel.z) > 4) || g.P.find((q) => q.state === 'attack' && Math.hypot(q.pos.x - at.x, q.pos.z - at.z) < 5); if (f) { if (Math.hypot(f.vel.x, f.vel.z) > 4) dir.set(f.vel.x, 0, f.vel.z).normalize(); else dir.set(Math.sin(f.yaw), 0, Math.cos(f.yaw)); if (!tag && f.state === 'attack' && BLADES.has(f.hero.weapon)) tag = { kind: 'melee', blade: true, id: -f.atkSeq - 1, c: f }; } }
-    const vel = V(dir.x * 5, 2, dir.z * 5), blade = tag && tag.blade;
+    const vel = V(dir.x * 5, 2, dir.z * 5), blade = tag && tag.blade, hero = tag && tag.hero, W = (hero && HERO[hero.id]) || {}, w = (v) => W[v] || 1;
+    { const f = hero && FLAV[hero.style]; this.flav = f ? Object.assign({ cols: hero.fx }, f) : null; }
     let verb, n = 0;
     const run = (v, fn) => { verb = v; n = fn(); };
     if (power < 0) run('implode', () => this.implode(at, Math.min(r, 20)));
     else if (melee) { if (power <= 26) run('chip', () => this.chip(at, Math.min(r, 1.9), vel)); else if (blade) run('cut', () => this.cut(at, dir, 3.2, tag)); else run('punch', () => this.punch(at, dir, 0.5, 1.8)); }
     else if (k === 'ult') {
-      const th = tag.theme;
-      if (r >= 30) run('level', () => this.level(at, 18) + this.ring(at, 18, 36));
+      const th = tag.theme, R = this.ultR || 18;
+      if (r >= 30) run('level', () => this.level(at, R) + this.ring(at, R, R * 2));
       else if (blade && (th === 'slashes' || th === 'timestop')) run('cut', () => this.cut(at, dir, r + 2, null));
-      else if (th === 'quake' || th === 'freeze') run('shaft', () => this.shaft(at, 9, 1.6));
+      else if (th === 'quake' || th === 'freeze') run('shaft', () => this.shaft(at, 9, 1.6 * w('shaft')));
       else if (th === 'flood' || th === 'vortex' || th === 'slashes' || th === 'timestop') run('carve', () => this.carve(at, dir, 3.5, 6.5));
       else if (th === 'beam' && r < 6) run('carve', () => this.carve(at, dir, 2, 5));
       else run('crater', () => this.crater(at, r * 0.8, r >= 8 ? 3 : 2));
     }
-    else if (k === 'shot' || k === 'summon' || k === 'airshot') { if (tag.small) run('chip', () => this.chip(at, 1.7, vel)); else run('punch', () => this.punch(at, dir, 0.6, 1.6)); }
-    else if (k === 'rush' || k === 'blink' || k === 'pull') { if (blade) run('cut', () => this.cut(at, dir, 3.4, tag) || this.punch(at, dir, 0.7, 2.5)); else run('punch', () => this.punch(at, dir, 0.75, k === 'rush' ? 2.6 : 2.0, 11)); }
-    else if (k === 'palm') run('punch', () => this.punch(at, dir, 1.4, 4.2, 12));
-    else if (k === 'wave') { if (blade) run('cut', () => this.cut(at, dir, 4.6, tag) || this.carve(at, dir, 2.2, 3)); else run('carve', () => this.carve(at, dir, 2.6, 5.5)); }
-    else if (k === 'beam') run('carve', () => this.carve(at, dir, 1.3, Math.max(3, at.y + 2)));
-    else if (k === 'strike') run('crater', () => this.crater(at, r * 0.75, r >= 8 ? 3 : 2));
+    else if (k === 'shot' || k === 'summon' || k === 'airshot') { if (tag.small) run('chip', () => this.chip(at, Math.min(3.5, Math.max(1.7, r)), vel)); else run('punch', () => this.punch(at, dir, 0.6 * w('punch'), Math.min(3.6, Math.max(1.6, r - 0.8)))); }
+    else if (k === 'rush' || k === 'blink' || k === 'pull') { if (blade) run('cut', () => this.cut(at, dir, 3.4, tag) || this.punch(at, dir, 0.7, 2.5)); else run('punch', () => this.punch(at, dir, 0.75 * w('punch'), k === 'rush' ? 2.6 : 2.0, 11)); }
+    else if (k === 'palm') run('punch', () => this.punch(at, dir, 0.9 * w('punch'), 3.6, 12));
+    else if (k === 'wave') { if (blade) run('cut', () => this.cut(at, dir, 4.6, tag) || this.carve(at, dir, 2.2, 3)); else run('carve', () => this.carve(at, dir, 2.6 * w('carve'), 5.5)); }
+    else if (k === 'beam') run('carve', () => this.carve(at, dir, 1.3, Math.max(W.beamTop || 3, at.y + 2)));
+    else if (k === 'strike') run('crater', () => this.crater(at, r * 0.75 * w('crater'), (r >= 8 ? 3 : 2) + (W.crater ? 1 : 0)));
     else if (k === 'dive') run('crater', () => this.crater(at, 5.5, 3) + this.level(at, 4.5));
-    else if (k === 'pillar' || k === 'rise') run('shaft', () => this.shaft(at, k === 'rise' ? 6.5 : 9, k === 'rise' ? 1.4 : Math.max(1.2, r * 0.42)));
-    else if (k === 'area') run('level', () => this.level(at, r * 0.62) + this.ring(at, r * 0.62, r));
-    else if (k === 'buff' || k === 'counter') run('level', () => this.level(at, 4.2));
+    else if (k === 'rise') run('shaft', () => this.shaft(at, 6.5, r + 0.6, true));
+    else if (k === 'pillar') run('shaft', () => this.shaft(at, 9, Math.max(1.4, r * 0.55) * w('shaft')));
+    else if (k === 'area') { const R = r * 0.62 * w('level'); if (hero && hero.style === 'gravity') this.pulls.push({ p: at.clone().setY(5), R: r + 6, until: this.t + 1.1 }); run('level', () => this.level(at, R) + this.ring(at, R, r * w('level'))); }
+    else if (k === 'buff' || k === 'counter') run('level', () => this.level(at, 3.2) + this.chip(at, r + 0.8, vel));
     else if (k === 'field' || k === 'hold') run('chip', () => this.chip(at, k === 'field' ? r : 2.4, vel));
     else run('punch', () => this.punch(at, dir, 0.6, 1.8));
+    if (this.flav && this.flav.soot && n) this.soot(at, Math.min(r, 6) + 2.5);
+    this.flav = null;
     if (n) { this.stat.verbs[verb] = (this.stat.verbs[verb] || 0) + 1; this.stat.last = verb; }
     // loose pieces lying about are pushed as well
     this.push(at, r, power);
@@ -504,7 +530,8 @@ export class StageWorld {
   // ───────── every tick ─────────
   step(dt) {
     this.t += dt; this.spawned = 0; this.dustN = 0;
-    if (this.queue.length) { const due = [], keep = []; for (const q of this.queue) (q.at <= this.t ? due : keep).push(q); this.queue = keep; for (const q of due) this.destroy(q.cell, q.vel, q.o); }
+    // cells whose time has come break now, but no more than about 36 new bodies in one step: the rest wait a frame
+    if (this.queue.length) { const due = [], keep = []; for (const q of this.queue) (q.at <= this.t ? due : keep).push(q); this.queue = keep; for (const q of due) { if (this.spawned >= 36 && this.t - q.at < 0.25) { keep.push(q); continue; } this.flav = q.flav; this.destroy(q.cell, q.vel, q.o); } this.flav = null; }
     // physical pieces follow their bodies; one that has lain still, or is old, becomes plain rubble
     for (let i = this.phys.length - 1; i >= 0; i--) {
       const it = this.phys[i], b = it.body; it.age += dt;
@@ -558,7 +585,7 @@ export class StageWorld {
     const cp = camera.position, want = new Set();
     if (phase !== 'select') for (const col of this.cols) {
       if (!col.cells.some((c) => c.alive)) continue;
-      const top = col.b.top, rad = Math.max(col.hw, col.hd) + 0.5;
+      const top = col.b.top, rad = Math.max(col.hw, col.hd) + 0.5 + (col.b.lens || 0);
       const dc = Math.hypot(col.wx - cp.x, col.wz - cp.z);
       let cut = dc < rad + 2.7 && cp.y < top + 0.6;
       for (const f of fighters) {
@@ -576,7 +603,7 @@ export class StageWorld {
     this.hid = [];
     for (const list of [this.rest, this.phys, this.fly]) for (const it of list) { const dx = it.p.x - cp.x, dy = it.p.y - cp.y, dz = it.p.z - cp.z; if (dx * dx + dy * dy + dz * dz < 4.5) { const B = this.batches[it.shape]; B.m.setMatrixAt(it.slot, ZERO); B.m.instanceMatrix.needsUpdate = true; this.hid.push(it); } }
   }
-  postDraw() { this.main.full = false; for (const it of this.hid || []) { this.put(it); } for (const B of this.batches) if (B.dirty) { B.m.instanceMatrix.needsUpdate = true; B.dirty = false; } }
+  postDraw() { this.main.full = false; this.main.nr = 0; for (const s of this.stumps) { s.full = false; s.nr = 0; } for (const it of this.hid || []) { this.put(it); } for (const B of this.batches) if (B.dirty) { B.m.instanceMatrix.needsUpdate = true; B.dirty = false; } }
 
   // ───────── the bot walks round a wall, and goes through it if that fails ─────────
   steer(me, inp) {

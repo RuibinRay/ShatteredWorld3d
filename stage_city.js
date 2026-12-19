@@ -3,7 +3,7 @@
 // arm closed by the clock tower), four blocks of four buildings each, two to five storeys. A canal rings the quarter;
 // the city beyond it is scenery. S is the StageWorld (stages.js); the shapes come from stagekit.js.
 import * as THREE from 'three';
-import { PAL, lin, mul, mix, tree, lantern, bunting, glyph, groundCanvas, speckle, toonMat } from './stagekit.js';
+import { clouds, PAL, lin, mul, mix, tree, lantern, bunting, glyph, groundCanvas, speckle, toonMat } from './stagekit.js';
 
 const H = Math.PI / 2;
 // six looks; a building takes one by its place
@@ -34,6 +34,7 @@ export function build(S) {
   const r = S.rand;
   S.sky = { bg: 0x9fb8d8, fog: 0xc0cad9, sun: 0xffd9a8, sunPos: [-34, 34, 20], far: 0x8f8a7c };
   S.testSpot = { a: [13.5, 0, -1], b: [13.5, 0, 2.3] };
+  S.ultR = 17;
 
   let n = 0;
   for (const sx of [1, -1]) for (const sz of [1, -1]) BLOCK.forEach((d, i) => {
@@ -102,12 +103,13 @@ export function build(S) {
   S.prop({ x: 0, z: 7.4, yaw: 0, hw: 1.7, hd: 1.7, h: 2.3, hp: 3, P: { wall: PAL.stoneLt, stone: PAL.stone, timber: PAL.stone, tile: lin('#3f7fa3') }, pieces: [['block', PAL.stoneLt], ['block', PAL.stone], ['block', PAL.stoneLt], ['slabB', PAL.stoneLt], ['block', PAL.stone], ['bit', lin('#7fc4e0')], ['bit', lin('#7fc4e0')], ['bit', PAL.stoneLt], ['bit', lin('#bfe6f5')], ['bit', PAL.stone]],
     make: (k) => { k.cyl(0, 0, 0, 1.75, 1.7, 0.55, 14, PAL.stoneLt); k.cyl(0, 0.55, 0, 1.82, 1.82, 0.1, 14, PAL.stone); k.cyl(0, 0.56, 0, 1.5, 1.5, 0.06, 14, lin('#3f7fa3'), { ink: false }); k.cyl(0, 0.5, 0, 0.3, 0.22, 1.2, 8, PAL.stoneLt); k.cyl(0, 1.7, 0, 0.3, 0.85, 0.14, 10, PAL.stone); k.cyl(0, 1.84, 0, 0.72, 0.72, 0.04, 10, lin('#5fa3c4'), { ink: false }); k.cyl(0, 1.84, 0, 0.1, 0.06, 0.5, 6, PAL.gold); for (let i = 0; i < 6; i++) { const a = i * 1.047; k.box(Math.cos(a) * 0.95, 1.2, Math.sin(a) * 0.95, 0.07, 1.25, 0.07, lin('#bfe6f5'), { rz: -Math.cos(a) * 0.22, rx: Math.sin(a) * 0.22, ink: false, jit: 0 }); } } });
   // street lamps and trees in stone planters
-  for (const [x, z] of [[8.6, -3.9], [8.6, 3.9], [-8.6, -3.9], [-8.6, 3.9], [18.5, -3.8], [18.5, 3.8], [-18.5, -3.8], [-18.5, 3.8], [3.9, 12.5], [-3.9, 12.5], [3.9, 21], [-3.9, 21], [4.2, -18.5], [-4.2, -18.5]]) {
-    S.prop({ x, z, yaw: Math.atan2(-x, -z), hw: 0.2, hd: 0.2, h: 3.6, hp: 1, solid: false, P: { wall: PAL.iron, timber: PAL.iron }, pieces: [['beam', PAL.iron], ['bit', PAL.glassLit], ['bit', PAL.iron], ['plank', PAL.iron]],
+  // lamps stand off the main street, where the fight camera spends its time
+  for (const [x, z] of [[3.9, 12.5], [-3.9, 12.5], [3.9, 21], [-3.9, 21], [4.2, -18.5], [-4.2, -18.5], [26.2, 3.9], [-26.2, -3.9]]) {
+    S.prop({ x, z, yaw: Math.atan2(-x, -z), hw: 0.2, hd: 0.2, h: 3.6, hp: 1, solid: false, lens: 2.5, P: { wall: PAL.iron, timber: PAL.iron }, pieces: [['beam', PAL.iron], ['bit', PAL.glassLit], ['bit', PAL.iron], ['plank', PAL.iron]],
       make: (k) => { k.cyl(0, 0, 0, 0.16, 0.11, 0.35, 6, PAL.iron); k.cyl(0, 0.35, 0, 0.065, 0.05, 2.9, 6, PAL.iron); k.box(0, 3.25, 0.28, 0.06, 0.06, 0.66, PAL.iron); k.box(0, 2.96, 0.56, 0.3, 0.44, 0.3, PAL.glassLit, { jit: 0 }); k.box(0, 3.22, 0.56, 0.42, 0.07, 0.42, PAL.iron); k.box(0, 2.72, 0.56, 0.2, 0.05, 0.2, PAL.iron); } });
   }
   for (const [x, z, col] of [[6.6, -6.6, PAL.blossom], [-6.6, 6.6, PAL.leaf], [6.6, 6.6, PAL.leafAutumn], [-6.6, -6.6, PAL.leaf], [24.6, -3.2, PAL.leaf], [-24.6, 3.2, PAL.leafAutumn], [3.2, 24.8, PAL.leaf]]) {
-    S.prop({ x, z, yaw: 0.3, hw: 0.75, hd: 0.75, h: 5.2, hp: 2, P: { wall: col, timber: PAL.trunk, stone: PAL.stoneLt, dust: mul(col, 0.9) }, pieces: [['beam', PAL.trunk], ['block', PAL.stoneLt], ['block', PAL.stone], ['bit', col], ['bit', col], ['bit', mul(col, 0.85)], ['bit', col], ['plank', col], ['bit', col], ['bit', col]],
+    S.prop({ x, z, yaw: 0.3, hw: 0.75, hd: 0.75, h: 5.2, hp: 2, lens: 2.2, P: { wall: col, timber: PAL.trunk, stone: PAL.stoneLt, dust: mul(col, 0.9) }, pieces: [['beam', PAL.trunk], ['block', PAL.stoneLt], ['block', PAL.stone], ['bit', col], ['bit', col], ['bit', mul(col, 0.85)], ['bit', col], ['plank', col], ['bit', col], ['bit', col]],
       make: (k, rr) => { k.box(0, 0.25, 0, 1.5, 0.5, 1.5, PAL.stoneLt); k.box(0, 0.5, 0, 1.3, 0.06, 1.3, lin('#5a4630'), { ink: false }); tree(k, 0, 0, 4.2, col, rr); } });
   }
 
@@ -125,6 +127,7 @@ export function build(S) {
 
   // ───────── scenery that does not break ─────────
   S.scenery((k, rr) => {
+    clouds(k, rr, 10);
     // flags across the streets where they leave the square
     bunting(k, [9.2, 6.4, 3.9], [9.2, 6.2, -3.9], rr, 0.9); bunting(k, [-9.2, 6.4, 3.9], [-9.2, 6.2, -3.9], rr, 0.9); bunting(k, [3.9, 6.2, 10.8], [-3.9, 6.4, 10.8], rr, 0.9); bunting(k, [19.6, 7.2, 3.9], [19.6, 7.0, -3.9], rr, 1.1); bunting(k, [-19.6, 7.2, 3.9], [-19.6, 7.0, -3.9], rr, 1.1);
     // the quay round the quarter: a kerb, a rail, the canal, the far bank
