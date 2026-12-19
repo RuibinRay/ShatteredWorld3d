@@ -1,0 +1,10 @@
+{
+  "look": 18,
+  "destruction": 16,
+  "enemies": 15,
+  "design": 12,
+  "performance": 7,
+  "fit": 8,
+  "total": 76,
+  "first_fault": "The ruins all look the same: a neat rectangle of rubble with low pale jagged stubs, whatever the building was made of, no tall corner, no clock-tower stump, no smoke visible (wreck panels 3 and 6). Fixed: stubs in the building's own material, heights from knee-high to two storeys, a nameable tower stump, rubble spilling unevenly past the footprint, smoke that shows in a still, no leftover dark blob or tree shadows."
+}
