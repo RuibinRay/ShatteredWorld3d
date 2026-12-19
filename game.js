@@ -43,6 +43,14 @@ const PX = 22, KX = 2.7, KY = 1.8, GRAV = 30, ARENA = 27, HP = 240, ULT_COST = 3
 // guard's. S + O (10 s of +30% damage) cost a third of the bar and had no cooldown of its own: it gets CD_MODE.
 // `?cdper=0` in the address plays with the 2D game's cooldowns alone.
 const CD_PER_ENERGY = +(new URLSearchParams(location.search).get('cdper') ?? 0.03), CD_MIN = 1, CD_MODE = 20;
+// Round 30 (Ray: "Finisher knockdown"): how the fourth blow of J J J J throws its target, by the blow that landed. Speeds in
+// m/s before the juggle decay: flip = sent up and over backwards, spin = corkscrewed away, slam = driven into the floor face
+// first, blow = folded and shot straight back
+// (second pass: the slam pins its target crushed under the blow for `pin` seconds, then they bounce off the floor on their back.
+// Thrown face first at once, they hung as a stiff plank against the attacker)
+const FALLS = { flip: { vx: 4.5, vy: 13 }, spin: { vx: 9, vy: 9.5 }, slam: { vx: 2.4, vy: 4.6, pin: 0.16 }, blow: { vx: 11.5, vy: 6.5 } };
+const wrapDeg = (a) => ((a + 180) % 360 + 360) % 360 - 180;
+const unwind = (f) => { if (f.fall && !f.fall.landed) { const c = f.fig.cur; c.yaw = wrapDeg(c.yaw || 0); c.pitch = wrapDeg(c.pitch || 0); } f.fall = null; };      // struck again while turning over in the air: drop the whole turns
 const cdOf = (slot, s) => slot === 'ult' ? 1 : slot === 'mode' ? CD_MODE : Math.max(CD_MIN, (s.cd || 60) / 60 + (s.cost || 25) * CD_PER_ENERGY);
 const $ = (id) => document.getElementById(id);
 
@@ -283,8 +291,13 @@ const g = {
       const dir = flat(def.pos).sub(flat(att.pos)); if (dir.lengthSq() < 0.01) dir.set(Math.sin(att.yaw), 0, Math.cos(att.yaw)); dir.normalize();
       def.atk = null; def.castId++; def.counter = null; def.lockT = 0; def.fig.root.visible = true;
       const kx = (o.kx ?? 3), ky = (o.ky ?? 0);
-      if (o.launch || o.down || ky > 6 || !def.onGround) { const fall = Math.max(0.3, 1 - 0.1 * def.comboTaken); def.state = 'air'; def.vel.copy(dir).multiplyScalar(kx).setY(Math.max(ky, 4.5) * (o.launch ? 1 : fall)); def.onGround = false; def.pos.y = Math.max(def.pos.y, 0.06); def.stunT = 0; }
-      else { def.state = 'hurt'; def.stunT = Math.max(0.2, (o.stun || 20) / 60); def.vel.copy(dir).multiplyScalar(kx); }
+      if (o.launch || o.down || ky > 6 || !def.onGround) { const fall = Math.max(0.3, 1 - 0.1 * def.comboTaken); def.state = 'air'; def.vel.copy(dir).multiplyScalar(kx).setY(Math.max(ky, 4.5) * (o.launch ? 1 : fall)); def.onGround = false; def.pos.y = Math.max(def.pos.y, 0.06); def.stunT = 0;
+        unwind(def); const kind = o.last && o.down ? (o.react === 'hurtUp' ? 'flip' : o.react === 'hurtDown' ? 'slam' : o.spin || o.react === 'hurtL' || o.react === 'hurtR' ? 'spin' : 'blow') : null;
+        if (kind === 'slam') { def.vel.set(0, 0, 0); def.fall = { kind, t: 0, T: 2 * (FALLS.slam.pin + FALLS.slam.vy / GRAV), dir: dir.clone(), bounced: false, landed: true }; fx.crack(def.pos, 1.8, 9); fx.shake = Math.max(fx.shake, 0.2); }
+        else if (kind) { const F = FALLS[kind], up = F.vy * Math.max(0.55, fall); def.vel.copy(dir).multiplyScalar(F.vx).setY(up); def.fall = { kind, t: 0, T: Math.max(0.2, 2 * up / GRAV), side: Math.random() < 0.5 ? 1 : -1, landed: false }; }
+      }
+      else { def.state = 'hurt'; unwind(def); def.stunT = Math.max(0.2, (o.stun || 20) / 60); def.vel.copy(dir).multiplyScalar(kx); }
+      def.reactPose = o.stagger && o.react && def.state === 'hurt' ? blend(def.fig.stance, POSES[o.react], 1.4) : null;      // the third blow staggers: the same reaction, a third further
       const e = o.fx || [];
       if (def.statusLock <= 0) {
         if (e.includes('freeze')) { def.frozenT = 1.3; def.stunT = Math.max(def.stunT, 1.3); def.state = 'hurt'; def.vel.set(0, 0, 0); def.statusLock = 4; }
@@ -393,6 +406,16 @@ class Fighter {
   pose(p, rate = 30) { this.anim = { keys: [], t: 0, i: -1 }; this.fig.setPose(p, rate); }               // a skill takes the body over mid-move
   casting(id) { return this.state === 'cast' && (id === undefined || id === this.castId); }
   guarding() { return this.state === 'guard'; }
+  // thrown by a finisher: the body's pose in the air. Once it has touched the floor (a bounce) it keeps the way it lies
+  // (on that first touch update() takes the whole turns out of the body's angles, or it would turn back on the floor)
+  fallPose() {
+    const F = this.fall, k = Math.min(1, F.t / F.T);
+    if (F.kind === 'slam') return F.bounced ? POSES.airBack : POSES.crush;
+    if (F.landed) return POSES.airBack;                               // a bounce: flat on the back
+    if (F.kind === 'flip') { const p = -444 * k, e = Math.max(0, Math.min(1, (k - 0.75) / 0.25)), s = e * e * (3 - 2 * e); return Object.assign({}, POSES.tuck, { pitch: p, hy: 0.95 * (1 - Math.cos(p * Math.PI / 180)) * (1 - s) + 0.12 * s }); }      // the body turns about its feet: lift it by what a turn about the hips would, or the head swings through the floor
+    if (F.kind === 'spin') return Object.assign({}, POSES.twirl, { yaw: F.side * 720 * k ** 0.68 });      // upright, arms flung wide, two turns; three quarters of the way round at the half-way point so a still shows the arms
+    return POSES.airB;
+  }
   launch(v) { this.vel.copy(v); this.onGround = false; this.state = this.alive ? 'air' : 'dead'; }
   free() { return this.state === 'move' || this.state === 'jump' || this.state === 'guard' || this.state === 'charge'; }
   trySkill(slot) {
@@ -439,14 +462,15 @@ class Fighter {
     const want = inp.move, moving = want.lengthSq() > 0.02;
     // leaving states
     if (this.state === 'hurt') { this.stunT -= dt; if (this.stunT <= 0) { this.state = this.onGround ? 'move' : 'jump'; this.comboTaken = 0; } }
+    else if (this.state === 'air' && this.onGround && this.fall && this.fall.kind === 'slam' && !this.fall.bounced) { /* pinned under the blow: the pose code lets them go */ }
     else if (this.state === 'air' && this.onGround) {                  // thrown down: one bounce if it was hard, then a slide, then up
       const hard = this.landV < -9 || Math.hypot(this.vel.x, this.vel.z) > 5;
-      fx.dust(this.pos, hard ? 12 : 6, hard ? 2 : 1.4); fx.shake = Math.max(fx.shake, hard ? 0.22 : 0.1); snd.play('thud', { g: hard ? 1 : 0.6 });
+      fx.dust(this.pos, hard ? 7 : 4, hard ? 1.15 : 0.9); fx.shake = Math.max(fx.shake, hard ? 0.22 : 0.1); snd.play('thud', { g: hard ? 1 : 0.6 });
       if (hard && !this.bounced) { this.bounced = true; this.vel.x *= 0.55; this.vel.z *= 0.55; this.vel.y = Math.min(5.5, -this.landV * 0.32 + 2); this.onGround = false; this.pos.y = 0.05; fx.crack(this.pos, 1.6, 8); fx.ring(this.pos.clone().setY(0.15), 0.3, 2.6, 0.3, 0xffffff, UP, 0.06); }
       else { this.state = 'down'; this.t = 0; this.vel.x *= 0.6; this.vel.z *= 0.6; this.bounced = false; }
     }
     else if (this.state === 'down' && this.t > 0.55) { this.state = 'getup'; this.t = 0; this.invuln = 0.5; }
-    else if (this.state === 'getup' && this.t > 0.26) { this.state = 'move'; this.comboTaken = 0; }
+    else if (this.state === 'getup' && this.t > 0.26) { this.state = 'move'; this.comboTaken = 0; this.fall = null; }
     else if (this.state === 'cast') { this.lockT -= dt; if (this.lockT <= 0) this.state = this.onGround ? 'move' : 'jump'; }
     else if (this.state === 'dash' && this.t > 0.17) { this.vel.multiplyScalar(0.3); this.state = this.onGround ? 'move' : 'jump'; }
     else if (this.state === 'guard' && (!inp.guard || !this.onGround)) this.state = 'move';
@@ -503,7 +527,7 @@ class Fighter {
         if (flat(to).length() < a.reach && ahead > -0.3 && dy < 1.9) {
           const last = (a.kind === 'combo' && a.i === a.n - 1) || a.kind === 'sweep' || a.kind === 'dive', lau = a.kind === 'launcher', air = a.kind === 'combo' && !this.onGround, tl = a.tilt ?? 0;
           const r = g.hit(this, f, d.dmg * (this.hero.tune > 1 ? 1 + (this.hero.tune - 1) * 0.5 : 1), { kx: (d.kx || 1) * KX * (last ? 0.8 : 0.45), ky: lau ? 13 : air ? (a.i === a.n - 1 ? -9 : 5.5) : d.ky ? -d.ky * KY : 0, stun: d.stun + 6, heavy: !!d.heavy || lau || a.kind === 'dive', down: !!d.down || a.kind === 'sweep' || a.kind === 'dive', launch: lau,
-            stop: a.kind === 'combo' && this.onGround ? (last ? 0.11 : a.i === a.n - 2 ? 0.06 : 0.04) : undefined, react: lau ? 'hurtUp' : a.kind !== 'combo' ? null : a.ex.react ? a.ex.react : Math.abs(tl) > 1.3 ? (HEAVYHIT.has(this.hero.melee) || this.fig.bladed ? 'hurtDown' : 'hurtUp') : tl > 0.45 ? 'hurtL' : tl < -0.45 ? 'hurtR' : a.i % 2 ? 'hurt2' : 'hurt' });
+            stop: a.kind === 'combo' && this.onGround ? (last ? 0.11 : a.i === a.n - 2 ? 0.06 : 0.04) : undefined, last: last && a.kind === 'combo' && this.onGround, spin: !!a.spin, stagger: a.kind === 'combo' && this.onGround && a.i === a.n - 2, react: lau ? 'hurtUp' : a.kind !== 'combo' ? null : a.ex.react ? a.ex.react : Math.abs(tl) > 1.3 ? (HEAVYHIT.has(this.hero.melee) || this.fig.bladed ? 'hurtDown' : 'hurtUp') : tl > 0.45 ? 'hurtL' : tl < -0.45 ? 'hurtR' : a.i % 2 ? 'hurt2' : 'hurt' });
           if (r !== 'miss') { a.hitDone = true; if (r === 'hit' && a.kind === 'combo' && a.i === a.n - 1 && this.onGround) g.finisher(this, f); if (air && a.i < a.n - 1) this.vel.y = Math.max(this.vel.y, 5.5); if (!this.fig.bladed) fx.burst(f.center(), this.hero.fx, 6, 4, [0.5, 0.05], 0.2, 0.2); }
         }
       }
@@ -532,7 +556,7 @@ class Fighter {
     if (!this.onGround && this.state !== 'dash') this.vel.y -= GRAV * dt;
     if (this.state === 'dash') this.vel.y = 0;
     this.pos.addScaledVector(this.vel, dt);
-    if (this.pos.y <= 0) { this.pos.y = 0; if (!this.onGround) { this.onGround = true; this.jumps = 0; this.landV = this.vel.y; } this.vel.y = Math.max(0, this.vel.y); }
+    if (this.pos.y <= 0) { this.pos.y = 0; if (!this.onGround) { this.onGround = true; this.jumps = 0; this.landV = this.vel.y; if (this.fall && !this.fall.landed) { this.fall.landed = true; const c = this.fig.cur; c.yaw = wrapDeg(c.yaw || 0); c.pitch = wrapDeg(c.pitch || 0); } } this.vel.y = Math.max(0, this.vel.y); }
     const r = Math.hypot(this.pos.x, this.pos.z); if (r > ARENA) { this.pos.x *= ARENA / r; this.pos.z *= ARENA / r; }
     for (const pl of pillars) if (pl.alive && this.pos.y < pl.h) {
       const dx = this.pos.x - pl.x, dz = this.pos.z - pl.z, d = Math.hypot(dx, dz);
@@ -563,9 +587,15 @@ class Fighter {
     if (this.blockT > 0 && this.state === 'move') fig.setPose('guard', 40);
     else if (this.state === 'dash') { fig.setPose('dash', 30); fx.trail(this.center(), this.hero.fx, 0.9, 0.25); }
     else if (this.state === 'charge') fig.setPose('charge', 14);
-    else if (this.state === 'hurt') { if (this.hp < (this.hpSeen ?? this.hp)) this.hurtK = !this.hurtK; fig.setPose(this.react || (this.hurtK ? 'hurt2' : 'hurt'), 46); }
-    else if (this.state === 'air') fig.setPose('air', 20);
-    else if (this.state === 'down' || this.state === 'dead') fig.setPose(this.onGround ? 'down' : 'air', 16);
+    else if (this.state === 'hurt') { if (this.hp < (this.hpSeen ?? this.hp)) this.hurtK = !this.hurtK; fig.setPose(this.reactPose || this.react || (this.hurtK ? 'hurt2' : 'hurt'), 46); }
+    else if (this.state === 'air' || this.state === 'down' || this.state === 'dead') {
+      const F = this.fall;
+      if (F && this.state !== 'down') F.t += dt;
+      if (F && F.kind === 'slam' && !F.bounced && F.t >= FALLS.slam.pin && this.state !== 'down') { F.bounced = true; this.bounced = true; this.vel.copy(F.dir).multiplyScalar(FALLS.slam.vx).setY(FALLS.slam.vy); this.onGround = false; this.pos.y = 0.05; fx.crack(this.pos, 1.6, 8); fx.ring(this.pos.clone().setY(0.15), 0.3, 2.6, 0.3, 0xffffff, UP, 0.06); fx.dust(this.pos, 6, 1.1); snd.play('thud', { g: 1 }); }
+      if (F && (!this.onGround || (F.kind === 'slam' && !F.bounced))) fig.setPose(this.fallPose(), 60);
+      else if (this.state === 'air') fig.setPose('air', 20);
+      else fig.setPose(this.onGround ? 'down' : 'air', 16);
+    }
     else if (this.state === 'getup') fig.setPose('getup', 20);
     else if (this.state === 'win') fig.setPose(fig.win || 'win', 8);
     if (fig.blink) { this.blinkT = (this.blinkT ?? 1 + Math.random() * 3) - dt; fig.blink(this.blinkT > 0 && this.blinkT < 0.11); if (this.blinkT <= 0) this.blinkT = 2.2 + Math.random() * 3.2; }      // blinks every two to five seconds
@@ -1145,6 +1175,9 @@ window.__sw = {
       else if (stage === 1 && a.hitDone) { B.fig.tint(0, 0); B.lit = false; await shot(`ms_${id}_${blow}_c`); stage = 2; n++; }
       else if (stage === 2 && fr >= (blow === 3 ? a.d.hitEnd + 3 : a.d.hitEnd)) { await shot(`ms_${id}_${blow}_f`); stage = 3; n++; if (blow === 3) break; }      // a chained blow hands over one frame after its last active one
     }
+    // round 30: two more stills of the one who was struck, the camera on them: thrown (half-way through the fall) and down
+    const shotB = (name, low) => { const hd = B.fig.b && B.fig.b.head ? B.fig.b.head.getWorldPosition(V()) : B.pos, cx = (B.pos.x + hd.x) / 2; camera.fov = 30; camera.updateProjectionMatrix(); camera.position.set(cx, low ? 1.2 : 1.45, B.pos.z + 6.4); camera.lookAt(cx, low ? 0.7 : 1.05, B.pos.z); draw(); return this.save(name); };
+    if (blow === 3) { let st = 0; for (let i = 0; i < 240 && st < 2; i++) { tick(1 / 60); if (st === 0 && (B.fall ? B.fall.t >= B.fall.T * 0.5 : i > 12)) { await shotB(`ms_${id}_3_a`); st = 1; n++; } else if (st === 1 && ((B.state === 'down' && B.t > 0.42) || (B.state === 'dead' && B.onGround) || i > 200)) { await shotB(`ms_${id}_3_d`, true); st = 2; n++; } } }
     return n;
   },
   // heroes whose four blows are the same as another's (round 28: there should be none), and blows nobody uses

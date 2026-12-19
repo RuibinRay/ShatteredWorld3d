@@ -30,7 +30,9 @@ export const POSES = {
   dash:   { hy: -0.16, bend: 48, aL: [-80, 18, 10], aR: [-80, 18, 10], lL: [60, 50, 0], lR: [-50, 40, 0] },
   hurt:   { bend: -36, head: 24, twist: -20, hy: -0.03, aL: [10, 62, 50], aR: [-24, 66, 40], lL: [14, 24, 8], lR: [-24, 30, 8] },
   air:    { bend: -30, head: 10, aL: [-30, 70, 30], aR: [-20, 75, 30], lL: [40, 50, 16], lR: [10, 60, 16] },
-  down:   { pitch: -84, hy: -0.72, aL: [0, 70, 10], aR: [0, 70, 10], lL: [6, 8, 12], lR: [-4, 10, 12] },
+  // (round 30: the body turns about its feet, so lying down needs the feet a hand above the floor. At hy -0.72 a fighter who
+  // was knocked down or knocked out lay under the floor and could not be seen, since the first round)
+  down:   { pitch: -84, hy: 0.12, aL: [0, 70, 10], aR: [0, 70, 10], lL: [6, 8, 12], lR: [-4, 10, 12] },
   cast:   { hy: -0.05, twist: -24, bend: 6, aR: [92, 4, 6], aL: [40, 18, 95], lL: [-18, 20, 8], lR: [26, 30, 8] },
   cast2:  { hy: -0.08, bend: 10, aL: [86, -14, 14], aR: [86, -14, 14], lL: [22, 30, 14], lR: [-22, 28, 14] },
   castUp: { hy: 0.02, bend: -8, head: 14, aR: [172, 6, 6], aL: [30, 24, 70], lL: [6, 10, 10], lR: [-6, 10, 10] },
@@ -114,6 +116,13 @@ export const POSES = {
   getup: { hy: -0.4, bend: 44, aL: [40, 20, 60], aR: [-20, 30, 60], lL: [80, 120, 10], lR: [-10, 100, 10] },
   // round 8: authored motion for the modelled body. Ways of rushing, rising and bursting that differ by fighting style.
   hurt2: { hy: -0.16, bend: 48, head: -16, twist: 22, aL: [40, 14, 110], aR: [50, 16, 116], lL: [20, 40, 8], lR: [-14, 42, 10] },      // folded at the gut, arms over it
+  // round 30: thrown by a finisher. tuck = turning over backwards, airB = folded and shot back, twirl = spun upright with the
+  // arms flung wide, crush = pinned folded under an overhead blow, airBack = flat on the back off the floor (a bounce)
+  tuck: { bend: 40, head: -20, aL: [40, 30, 100], aR: [50, 30, 100], lL: [80, 120, 8], lR: [70, 110, 8] },
+  airB: { pitch: -38, bend: 46, head: -12, aL: [74, 30, 20], aR: [84, 30, 20], lL: [72, 30, 10], lR: [60, 44, 10] },
+  twirl: { hy: 0.1, pitch: -12, lean: 22, bend: -10, head: 20, aL: [20, 100, 8], aR: [10, 96, 12], lL: [24, 30, 26], lR: [-34, 56, 20] },
+  crush: { hy: -0.5, bend: 58, head: -30, aL: [60, 40, 90], aR: [70, 40, 96], lL: [40, 110, 14], lR: [-10, 100, 14] },
+  airBack: { pitch: -84, hy: 0.12, bend: -14, head: 10, aL: [70, 50, 20], aR: [60, 56, 24], lL: [50, 30, 14], lR: [30, 50, 14] },
   // round 26: a reaction for the blow that landed. With hurt (thrown back) and hurt2 (folded) that makes six
   hurtL: { hy: -0.06, bend: -10, lean: 26, twist: -52, head: 56, aL: [-10, 74, 30], aR: [40, 30, 70], lL: [8, 20, 16], lR: [-20, 28, 6] },
   hurtR: { hy: -0.06, bend: -10, lean: -26, twist: 52, head: -56, aL: [40, 30, 70], aR: [-10, 74, 30], lL: [-20, 28, 6], lR: [8, 20, 16] },
