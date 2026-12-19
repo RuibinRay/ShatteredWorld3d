@@ -6,48 +6,123 @@
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #10141c; font: 13px/1.35 system-ui, "Segoe UI", sans-serif; color: #fff; user-select: none; }
   canvas { display: block; }
+  button { font: inherit; color: inherit; }
+
+  /* the fight screen */
   #hud { display: none; position: fixed; inset: 0; pointer-events: none; }
-  .side { position: absolute; top: 14px; width: 40%; }
-  #sideA { left: 2.5%; } #sideB { right: 2.5%; text-align: right; }
-  .name b { font-size: 20px; letter-spacing: .5px; text-shadow: 0 2px 4px #000; } .name i { opacity: .8; font-style: normal; margin: 0 8px; text-shadow: 0 1px 3px #000; }
-  .bar { height: 18px; background: rgba(8, 10, 16, .7); border: 2px solid rgba(255, 255, 255, .85); transform: skewX(-18deg); overflow: hidden; margin-top: 4px; }
+  .side { position: absolute; top: 12px; width: 41%; }
+  #sideA { left: 2%; } #sideB { right: 2%; }
+  .who { display: flex; align-items: center; gap: 10px; min-height: 52px; }
+  #sideB .who { flex-direction: row-reverse; text-align: right; }
+  .who img { width: 52px; height: 52px; object-fit: cover; object-position: center 12%; image-rendering: pixelated; border: 2px solid var(--c, #fff); border-radius: 6px; background: #12151e; box-shadow: 0 2px 10px rgba(0, 0, 0, .6); }
+  .who b { display: block; font-size: 21px; font-style: italic; font-weight: 900; letter-spacing: .5px; line-height: 1.1; text-shadow: 0 2px 4px #000; }
+  .who i { font-style: normal; font-size: 12px; opacity: .85; text-shadow: 0 1px 3px #000; }
+  .wins { display: flex; gap: 7px; margin-left: auto; padding: 0 6px; } #sideB .wins { margin-left: 0; margin-right: auto; }
+  .wins s { width: 12px; height: 12px; transform: rotate(45deg); border: 2px solid #fff; background: rgba(0, 0, 0, .5); box-shadow: 0 1px 3px #000; }
+  .wins s.on { background: var(--c, #ffd070); box-shadow: 0 0 10px var(--c, #ffd070); }
+  .bar { position: relative; height: 20px; background: rgba(8, 10, 16, .72); border: 2px solid rgba(255, 255, 255, .9); transform: skewX(-18deg); overflow: hidden; margin-top: 5px; }
   #sideB .bar { transform: skewX(18deg); }
-  .bar > div { height: 100%; width: 100%; transition: width .12s; } #sideB .bar > div { margin-left: auto; }
-  .en { height: 7px; border-width: 1px; width: 70%; position: relative; } #sideB .en { margin-left: 30%; }
+  .bar > * { position: absolute; top: 0; bottom: 0; left: 0; width: 100%; } #sideB .bar > * { left: auto; right: 0; }
+  .bar > i { background: #fff; opacity: .8; transition: width .5s ease-out .35s; }
+  .bar > div { transition: width .1s; }
+  .bar.low { animation: low .45s infinite alternate; }
+  @keyframes low { to { border-color: #ff5050; box-shadow: 0 0 12px #ff3030; } }
+  .en { height: 8px; border-width: 1px; width: 62%; } #sideB .en { margin-left: 38%; }
   .en > div { background: #58c8ff; } .en > div.full { background: #ffe066; box-shadow: 0 0 10px #ffe066; }
-  .en::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 33%, #000 33%, #000 34%, transparent 34%, transparent 66.3%, #000 66.3%, #000 67.3%, transparent 67.3%); }
-  .wins { font-size: 15px; letter-spacing: 3px; text-shadow: 0 1px 3px #000; }
-  #clock { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); font-size: 34px; font-weight: 800; text-shadow: 0 2px 6px #000; }
-  #slots { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; }
+  .en::after { content: ""; position: absolute; inset: 0; width: auto; background: linear-gradient(90deg, transparent 33%, #000 33%, #000 34%, transparent 34%, transparent 66.3%, #000 66.3%, #000 67.3%, transparent 67.3%); }
+  .tags { display: flex; gap: 5px; margin-top: 6px; min-height: 18px; } #sideB .tags { justify-content: flex-end; }
+  .tags span { font-size: 10px; font-weight: 800; letter-spacing: 1px; padding: 1px 7px; border-radius: 3px; background: rgba(10, 14, 24, .8); border: 1px solid var(--t, #fff); color: var(--t, #fff); }
+  #clock { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); text-align: center; }
+  #clock b { display: block; font-size: 38px; font-weight: 900; line-height: 1; text-shadow: 0 2px 6px #000; font-variant-numeric: tabular-nums; }
+  #clock span { font-size: 10px; letter-spacing: 2px; opacity: .85; text-shadow: 0 1px 3px #000; }
+  #clock.late b { color: #ff6a5a; }
+  .combo { position: absolute; top: 27%; font-style: italic; font-weight: 900; opacity: 0; transition: opacity .25s; text-shadow: 0 3px 0 rgba(0, 0, 0, .55), 0 0 14px #000; }
+  #combo0 { left: 3.5%; } #combo1 { right: 3.5%; text-align: right; }
+  .combo b { display: block; font-size: 46px; line-height: 1; color: var(--c, #ffd070); } .combo b small { font-size: 22px; margin-left: 6px; color: #fff; }
+  .combo span { font-size: 15px; opacity: .9; }
+  .combo.pop b { animation: pop .18s ease-out; }
+  @keyframes pop { 0% { transform: scale(1.45); } 100% { transform: scale(1); } }
+  #ultcue { position: absolute; bottom: 82px; left: 50%; transform: translateX(-50%); font-weight: 900; font-style: italic; font-size: 17px; letter-spacing: 2px; color: #ffe066; text-shadow: 0 0 12px #ff9a20, 0 2px 3px #000; opacity: 0; transition: opacity .2s; }
+  #ultcue.on { opacity: 1; animation: cue .7s infinite alternate; }
+  @keyframes cue { to { transform: translateX(-50%) scale(1.07); } }
+  #slots { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; }
   #slots.low .slot { border-color: #ff6060; }
-  .slot { position: relative; width: 104px; padding: 5px 6px 6px; background: rgba(10, 14, 24, .78); border: 1px solid rgba(255, 255, 255, .35); border-radius: 6px; overflow: hidden; }
-  .slot em { font-style: normal; font-weight: 800; color: #ffd070; margin-right: 5px; } .slot b { font-size: 12px; } .slot span { display: block; font-size: 10px; opacity: .65; }
+  .slot { position: relative; width: 104px; padding: 5px 6px 6px; background: rgba(10, 14, 24, .8); border: 1px solid rgba(255, 255, 255, .3); border-top: 2px solid var(--c, #ffd070); border-radius: 6px; overflow: hidden; }
+  .slot em { font-style: normal; font-weight: 800; color: #111; background: #ffd070; border-radius: 3px; padding: 0 4px; margin-right: 5px; font-size: 11px; }
+  .slot b { font-size: 12px; } .slot span { display: block; font-size: 10px; opacity: .65; }
   .slot u { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: rgba(0, 0, 0, .62); }
+  .slot s { position: absolute; inset: 0; display: grid; place-items: center; font-size: 22px; font-weight: 900; text-decoration: none; color: #fff; text-shadow: 0 2px 4px #000; z-index: 2; }
   .slot.no { opacity: .5; }
-  #combo { position: absolute; left: 4%; top: 30%; font-size: 40px; font-weight: 900; font-style: italic; color: #ffd070; text-shadow: 0 3px 0 #a04000, 0 0 14px #000; transition: opacity .2s; }
-  #banner { position: fixed; left: 0; right: 0; top: 34%; text-align: center; pointer-events: none; opacity: 0; }
-  #banner b { display: block; font-size: 64px; font-weight: 900; font-style: italic; letter-spacing: 2px; text-shadow: 0 4px 0 rgba(0, 0, 0, .55), 0 0 30px rgba(0, 0, 0, .7); }
-  #banner span { font-size: 20px; text-shadow: 0 2px 4px #000; }
-  #banner.show { animation: ban 2.4s ease-out forwards; }
+  .slot.ready { animation: rdy .35s ease-out; }
+  @keyframes rdy { 0% { box-shadow: 0 0 0 0 #ffe066; border-color: #ffe066; } 100% { box-shadow: 0 0 18px 8px rgba(255, 224, 102, 0); } }
+  #hint { position: absolute; left: 14px; bottom: 84px; font-size: 12px; opacity: .85; text-shadow: 0 1px 3px #000, 0 0 6px #000; }
+  #hud.done #slots, #hud.done #hint, #hud.done .combo, #hud.done #ultcue, #hud.done .tags { display: none; }
+  #hint b { color: #ffd070; }
+  #vig { position: fixed; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at center, transparent 52%, rgba(200, 20, 10, .6) 100%); }
+  #banner { position: fixed; left: 0; right: 0; top: 30%; text-align: center; pointer-events: none; opacity: 0; }
+  #banner b { display: block; font-size: 72px; font-weight: 900; font-style: italic; letter-spacing: 3px; text-shadow: 0 4px 0 rgba(0, 0, 0, .55), 0 0 30px rgba(0, 0, 0, .7); }
+  #banner span { font-size: 20px; letter-spacing: 1px; text-shadow: 0 2px 4px #000; }
+  #banner.show { animation: ban var(--d, 2.4s) ease-out forwards; }
   @keyframes ban { 0% { opacity: 0; transform: scale(1.5); } 10% { opacity: 1; transform: scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px); } }
+  #banner.art img { display: block; margin: 0 auto 6px; width: min(720px, 80vw); image-rendering: pixelated; border-top: 3px solid #fff; border-bottom: 3px solid #fff; box-shadow: 0 0 40px rgba(0, 0, 0, .8); }
   .num { position: fixed; pointer-events: none; font-weight: 900; font-style: italic; text-shadow: 0 2px 0 #000, 0 0 6px #000; transform: translate(-50%, -50%); }
-  #help { position: fixed; left: 14px; bottom: 14px; background: rgba(10, 14, 24, .8); padding: 9px 12px; border-radius: 6px; font-size: 12px; max-width: 250px; pointer-events: none; }
-  #help:not(.show) .more { display: none; } #help b { color: #ffd070; }
+  #toast { position: fixed; top: 76px; left: 50%; transform: translateX(-50%); padding: 5px 14px; border-radius: 5px; background: rgba(10, 14, 24, .85); font-weight: 700; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 8; }
+  #toast.on { opacity: 1; }
   body::before, body::after { content: ""; position: fixed; left: 0; right: 0; height: 0; background: #000; z-index: 5; transition: height .25s ease-out; pointer-events: none; }
   body::before { top: 0; } body::after { bottom: 0; }
   body.cine::before, body.cine::after { height: 9vh; }
-  #select { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(8, 10, 18, .72); }
-  #select h1 { font-size: 46px; font-style: italic; margin: 0 0 2px; letter-spacing: 2px; } #select p { margin: 4px 0 12px; opacity: .85; font-size: 15px; }
-  #grid { display: grid; grid-template-columns: repeat(13, 1fr); gap: 5px; width: min(1220px, 96vw); }
-  #grid button { all: unset; cursor: pointer; height: 104px; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 2px 4px; text-align: center; border-radius: 5px; background-color: #1a1d28; background-size: cover; background-position: center top; image-rendering: pixelated; border: 2px solid transparent; }
-  .name img { height: 44px; image-rendering: pixelated; vertical-align: middle; margin: 0 8px; border: 2px solid rgba(255, 255, 255, .8); }
-  #banner.art img { display: block; margin: 0 auto 6px; width: min(720px, 80vw); image-rendering: pixelated; border-top: 3px solid #fff; border-bottom: 3px solid #fff; box-shadow: 0 0 40px rgba(0, 0, 0, .8); }
-  .slot s { position: absolute; inset: 0; display: grid; place-items: center; font-size: 22px; font-weight: 900; text-decoration: none; color: #fff; text-shadow: 0 2px 4px #000; z-index: 2; }
-  .slot.ready { animation: rdy .35s ease-out; }
-  @keyframes rdy { 0% { box-shadow: 0 0 0 0 #ffe066; border-color: #ffe066; } 100% { box-shadow: 0 0 18px 8px rgba(255, 224, 102, 0); } }
-  #grid button:hover, #grid button.on { border-color: var(--h); transform: translateY(-2px); }
-  #grid b { display: block; font-size: 13px; } #grid span { font-size: 10px; opacity: .8; }
-  #select select { margin-top: 12px; font: inherit; padding: 4px 8px; }
+
+  /* panels: all keys, pause, results */
+  .panel { display: none; position: fixed; z-index: 9; background: rgba(10, 13, 22, .93); border: 1px solid rgba(255, 255, 255, .22); border-radius: 10px; box-shadow: 0 20px 60px rgba(0, 0, 0, .6); padding: 20px 26px; }
+  .panel.show { display: block; }
+  .panel h2 { margin: 0 0 4px; font-size: 34px; font-style: italic; font-weight: 900; letter-spacing: 1px; }
+  .panel p { margin: 0 0 12px; opacity: .8; }
+  .btns { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+  .btns button { cursor: pointer; padding: 8px 16px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, .35); background: rgba(255, 255, 255, .07); font-weight: 700; pointer-events: auto; }
+  .btns button:hover, .btns button:focus-visible { background: rgba(255, 255, 255, .18); outline: none; }
+  .btns button.main { background: #ffd070; border-color: #ffd070; color: #14161d; }
+  .btns button kbd { font: inherit; opacity: .6; margin-left: 6px; font-weight: 400; }
+  #help { left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(720px, 92vw); pointer-events: none; z-index: 11; }
+  #help table, #over table { border-collapse: collapse; width: 100%; }
+  #help td { padding: 3px 8px 3px 0; vertical-align: top; } #help td:first-child { color: #ffd070; font-weight: 800; white-space: nowrap; width: 1%; padding-right: 16px; }
+  #help .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 26px; }
+  #pause { left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(430px, 92vw); }
+  #pause label { display: grid; grid-template-columns: 70px 1fr; align-items: center; gap: 10px; margin: 8px 0; }
+  #pause input[type=range] { width: 100%; accent-color: #ffd070; }
+  #over { left: 4%; top: 50%; transform: translateY(-50%); width: min(470px, 46vw); }
+  #over td { padding: 5px 0; font-size: 15px; font-variant-numeric: tabular-nums; } #over td:nth-child(2) { text-align: center; opacity: .7; font-size: 12px; letter-spacing: 1px; } #over td:last-child { text-align: right; }
+  #over td.best { font-weight: 900; color: #ffd070; }
+  #over th { font-size: 15px; font-style: italic; padding-bottom: 6px; text-align: left; } #over th:last-child { text-align: right; }
+  #shade { display: none; position: fixed; inset: 0; background: rgba(6, 8, 14, .55); z-index: 8; } #shade.show { display: block; }
+
+  /* hero select: the grid on the left, the hero standing on the right */
+  #select { position: fixed; inset: 0; display: flex; background: linear-gradient(90deg, rgba(8, 10, 18, .95) 0%, rgba(8, 10, 18, .92) 50%, rgba(8, 10, 18, .35) 64%, rgba(8, 10, 18, 0) 78%); }
+  #selL { width: 59%; box-sizing: border-box; padding: 2.2vh 0 1.8vh 2vw; display: flex; flex-direction: column; min-width: 0; }
+  #selL h1 { font-size: clamp(22px, 4.8vh, 46px); font-style: italic; font-weight: 900; margin: 0; letter-spacing: 2px; line-height: 1.1; } #selL h1 em { color: #ffd070; font-style: inherit; }
+  #pickline { margin: .5vh 0 1.3vh; opacity: .9; font-size: clamp(12px, 2.1vh, 16px); min-height: 1.4em; } #pickline b { color: #ffd070; }
+  #grid { display: grid; grid-template-columns: repeat(10, 1fr); grid-auto-rows: 1fr; gap: .8vh; flex: 1; min-height: 0; }
+  #grid button { all: unset; cursor: pointer; position: relative; display: flex; flex-direction: column; justify-content: flex-end; text-align: center; padding: 0 2px 3px; border-radius: 5px; background-color: #1a1d28; background-size: cover; background-position: center 15%; image-rendering: pixelated; outline: 2px solid transparent; outline-offset: -2px; overflow: hidden; min-height: 0; transition: transform .08s; }
+  #grid button.cur { outline-color: var(--h); transform: scale(1.07); z-index: 2; box-shadow: 0 0 16px var(--c); }
+  #grid button.p1::after { content: "P1"; position: absolute; top: 3px; left: 3px; font-size: 10px; font-weight: 900; background: var(--c); color: #fff; text-shadow: 0 1px 2px #000; padding: 0 5px; border-radius: 3px; }
+  #grid b { display: block; font-size: clamp(10px, 1.75vh, 13px); line-height: 1.15; text-shadow: 0 1px 3px #000; } #grid span { font-size: clamp(8px, 1.3vh, 10px); opacity: .8; }
+  #selbar { display: flex; gap: 14px; align-items: center; margin-top: 1.4vh; flex-wrap: wrap; font-size: 12px; }
+  #selbar label { opacity: .7; letter-spacing: 1px; font-size: 10px; margin-right: -8px; }
+  .seg { display: inline-flex; border: 1px solid rgba(255, 255, 255, .3); border-radius: 6px; overflow: hidden; }
+  .seg button { all: unset; cursor: pointer; padding: 4px 12px; } .seg button:hover { background: rgba(255, 255, 255, .12); }
+  .seg button.on { background: #ffd070; color: #14161d; font-weight: 800; }
+  #selbar > button { cursor: pointer; padding: 4px 12px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, .3); background: none; }
+  #selbar > button:hover { background: rgba(255, 255, 255, .12); }
+  #card { flex: 1; position: relative; pointer-events: none; min-width: 0; }
+  #chead { position: absolute; top: 2.4vh; left: 6%; right: 5%; text-align: right; }
+  #cvs { font-size: 13px; font-weight: 800; letter-spacing: 1px; opacity: .9; min-height: 1.4em; text-shadow: 0 1px 3px #000; }
+  #cname { margin: 0; font-size: clamp(28px, 7vh, 60px); font-style: italic; font-weight: 900; letter-spacing: 1px; line-height: 1; color: var(--h, #fff); text-shadow: 0 3px 0 rgba(0, 0, 0, .6), 0 0 24px rgba(0, 0, 0, .8); }
+  #ctitle { margin: 4px 0 0; font-size: clamp(12px, 2.2vh, 17px); text-shadow: 0 1px 4px #000; }
+  #cchips { margin-top: 6px; display: flex; gap: 6px; justify-content: flex-end; }
+  #cchips span { font-size: 11px; font-weight: 700; letter-spacing: 1px; padding: 2px 9px; border-radius: 4px; background: rgba(10, 14, 24, .78); border: 1px solid var(--c, #fff); }
+  #cskills { position: absolute; bottom: 1.8vh; left: 6%; right: 5%; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 6px; }
+  #cskills div { background: rgba(10, 14, 24, .78); border-left: 2px solid var(--c, #ffd070); border-radius: 4px; padding: 3px 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; }
+  #cskills em { font-style: normal; font-weight: 800; color: #ffd070; margin-right: 6px; font-size: 11px; } #cskills span { opacity: .6; font-size: 10px; margin-left: 5px; }
+  #cskills div.ult { grid-column: 1 / 3; border-left-color: #ffe066; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -59,20 +134,101 @@
 </head>
 <body>
 <div id="hud">
-  <div class="side" id="sideA"><div class="name" id="n0"></div><div class="bar"><div id="hp0"></div></div><div class="bar en"><div id="en0"></div></div><div class="wins" id="w0"></div></div>
-  <div class="side" id="sideB"><div class="name" id="n1"></div><div class="bar"><div id="hp1"></div></div><div class="bar en"><div id="en1"></div></div><div class="wins" id="w1"></div></div>
-  <div id="clock">99</div>
-  <div id="combo"></div>
+  <div class="side" id="sideA">
+    <div class="who"><img id="pf0" alt=""><div><b id="nm0"></b><i id="tt0"></i></div><div class="wins" id="w0"></div></div>
+    <div class="bar" id="hb0"><i id="gh0"></i><div id="hp0"></div></div>
+    <div class="bar en"><div id="en0"></div></div>
+    <div class="tags" id="tg0"></div>
+  </div>
+  <div class="side" id="sideB">
+    <div class="who"><img id="pf1" alt=""><div><b id="nm1"></b><i id="tt1"></i></div><div class="wins" id="w1"></div></div>
+    <div class="bar" id="hb1"><i id="gh1"></i><div id="hp1"></div></div>
+    <div class="bar en"><div id="en1"></div></div>
+    <div class="tags" id="tg1"></div>
+  </div>
+  <div id="clock"><b id="clk">99</b><span id="rnd"></span></div>
+  <div class="combo" id="combo0"></div>
+  <div class="combo" id="combo1"></div>
+  <div id="ultcue">ULTIMATE READY &nbsp;·&nbsp; P</div>
   <div id="slots"></div>
+  <div id="hint"><b>Tab</b> keys &nbsp; <b>Esc</b> pause &nbsp; <b>M</b> sound</div>
 </div>
+<div id="vig"></div>
 <div id="banner"></div>
 <div id="flash" style="position:fixed;inset:0;opacity:0;pointer-events:none"></div>
-<div id="help"><b>W A S D</b> move · <b>J</b> attack · <b>Space</b> jump · <b>L</b> dash · hold <b>S</b> away to guard<span class="more"><br><b>U</b>, <b>I</b>, <b>O</b> skills · <b>S+U</b>, <b>S+I</b> the other two · <b>S+O</b> power mode<br><b>W</b> then <b>J</b>: launcher, then Space and J J J · <b>S+J</b>: sweep<br><b>J+U</b>, <b>J+I</b>: fist and palm · <b>W+U</b>: rising strike<br>In the air: <b>U</b> rain, <b>I</b> falling strike, <b>S+J</b> dive kick<br><b>E</b> hold to charge · <b>Shift</b> also guards and stands in for S<br><b>P</b> or <b>W+I</b>: ultimate (full energy)<br><b>Esc</b> heroes · <b>Shift+R</b> restart</span><br><i>Tab: all keys</i></div>
+<div id="toast"></div>
+<div id="shade"></div>
+
+<div id="help" class="panel">
+  <h2>Keys</h2>
+  <div class="cols">
+    <table>
+      <tr><td>W A S D</td><td>Move (W is toward the opponent)</td></tr>
+      <tr><td>J</td><td>Attack: J J J J is the combo</td></tr>
+      <tr><td>Space</td><td>Jump, and once more in the air</td></tr>
+      <tr><td>L</td><td>Dash, also out of a skill</td></tr>
+      <tr><td>Hold S away</td><td>Guard. Just before the hit: a perfect guard</td></tr>
+      <tr><td>Shift</td><td>Guard, and stands in for S</td></tr>
+      <tr><td>E (hold)</td><td>Charge energy</td></tr>
+      <tr><td>W then J</td><td>Launcher, then Space and J J J</td></tr>
+      <tr><td>S + J</td><td>Sweep. In the air: dive kick</td></tr>
+    </table>
+    <table>
+      <tr><td>U &nbsp; I &nbsp; O</td><td>Skills</td></tr>
+      <tr><td>S+U &nbsp; S+I</td><td>The other two skills</td></tr>
+      <tr><td>S + O</td><td>Power mode</td></tr>
+      <tr><td>J+U &nbsp; J+I</td><td>Element fist and palm</td></tr>
+      <tr><td>W + U</td><td>Rising strike</td></tr>
+      <tr><td>U, I in the air</td><td>Rain, falling strike</td></tr>
+      <tr><td>P</td><td>Ultimate (full energy)</td></tr>
+      <tr><td>Esc &nbsp; M &nbsp; Tab</td><td>Pause, sound, this list</td></tr>
+      <tr><td>Gamepad</td><td>X attack, A jump, B dash, Y / RB / RT skills, LB guard, LT charge, View ultimate</td></tr>
+    </table>
+  </div>
+</div>
+
+<div id="pause" class="panel">
+  <h2>Paused</h2>
+  <p id="pausesub"></p>
+  <label>Sound <input type="range" id="vsfx" min="0" max="1" step="0.05"></label>
+  <label>Music <input type="range" id="vmus" min="0" max="1" step="0.05"></label>
+  <div class="btns">
+    <button class="main" id="pResume">Resume<kbd>Esc</kbd></button>
+    <button id="pRestart">Restart<kbd>R</kbd></button>
+    <button id="pKeys">Keys<kbd>Tab</kbd></button>
+    <button id="pQuit">Heroes<kbd>Q</kbd></button>
+  </div>
+</div>
+
+<div id="over" class="panel">
+  <h2 id="ovwin"></h2>
+  <p id="ovsub"></p>
+  <table id="ovtab"></table>
+  <div class="btns">
+    <button class="main" id="oAgain">Rematch<kbd>R</kbd></button>
+    <button id="oNext">Next opponent<kbd>N</kbd></button>
+    <button id="oSel">Heroes<kbd>Enter</kbd></button>
+  </div>
+</div>
+
 <div id="select">
-  <h1>SHATTERED WORLDS 3D</h1>
-  <p id="pickline">Choose your hero</p>
-  <div id="grid"></div>
-  <label>Bot <select id="diff"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select></label>
+  <div id="selL">
+    <h1>SHATTERED WORLDS <em>3D</em></h1>
+    <p id="pickline">Choose your hero</p>
+    <div id="grid"></div>
+    <div id="selbar">
+      <label>MODE</label>
+      <div class="seg" id="modes"><button data-m="versus">Versus</button><button data-m="training">Training</button><button data-m="watch">Watch</button></div>
+      <label>BOT</label>
+      <div class="seg" id="diffs"><button data-d="easy">Easy</button><button data-d="normal">Normal</button><button data-d="hard">Hard</button></div>
+      <button id="rand">Random</button>
+      <button id="sndbtn">Sound on</button>
+    </div>
+  </div>
+  <div id="card">
+    <div id="chead"><div id="cvs"></div><h2 id="cname"></h2><p id="ctitle"></p><div id="cchips"></div></div>
+    <div id="cskills"></div>
+  </div>
 </div>
 <script type="module" src="./game.js"></script>
 </body>

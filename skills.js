@@ -429,11 +429,13 @@ export const KINDS = {
     c.lock(T1 + T2 + 0.5, 'm_ult'); c.invuln = Math.max(c.invuln, T1 + T2 + 0.5);
     g.cine = { who: c, until: g.now + T1, name: s.name }; g.sky(1, c.hero.color); g.bars(true);
     g.banner(s.name, c.hero.name, c.hero.color, 'assets/heroes/ult_' + c.hero.id + '.png');
+    g.snd.play('ult'); g.snd.duck(T1 + T2 + 0.9, 0.3);
     for (let k = 0; k < 4; k++) g.after(k * 0.25, () => g.fx.ring(c.pos.clone().setY(c.pos.y + 0.2), 3.2, 0.4, 0.5, col[0], UP, 0.05));      // rings closing in on the caster (a light column here filled the close-up with white)
     g.fx.mark(V(t.pos.x, 0.08, t.pos.z), 13, col[0], T1 + T2); g.fx.mark(V(t.pos.x, 0.08, t.pos.z), 7, col[0], T1 + T2);
     g.each(T1, () => { for (let k = 0; k < 3; k++) { const a = Math.random() * 6.28, r = 2 + Math.random() * 5; g.fx.glow.emit(c.center().add(V(Math.cos(a) * r, rnd(2), Math.sin(a) * r)), V(-Math.cos(a) * r * 2, 1, -Math.sin(a) * r * 2), 0.45, [0.5, 0.05], [...a0, 0.5], [...a2, 0], 0.5); } });
     g.after(T1, () => {
       g.cine = { who: t, until: g.now + T2 + 0.6, wide: true, high: true };
+      g.snd.play('ultsky');
       const landed = c.dist(t) < 80 && t.alive && t.invuln <= 0, blocked = landed && t.guarding() ? 0.5 : 1, at = flat(t.pos), hits = 12;
       if (landed) { t.stunT = Math.max(t.stunT, T2 + 0.2); t.state = 'hurt'; t.vel.set(0, 0, 0); }
       (THEMES[theme] || THEMES.storm)({ g, c, t, at, col, shape: sig(shape, c.hero), T: T2 });
@@ -444,9 +446,10 @@ export const KINDS = {
           else { m.position.copy(at).addScaledVector(dir, 9).setY(7 + Math.min(1, f * 4) * 3); m.lookAt(g.camPos()); }
         });
       }
-      for (let k = 0; k < hits; k++) g.after(0.25 + k * (T2 - 0.4) / hits, () => { if (landed && t.alive && g.phase === 'fight') { g.damage(c, t, total * blocked / hits, true); g.fx.hitSpark(t.center(), col, k % 3 === 0); t.stunT = Math.max(t.stunT, 0.5); } });
+      for (let k = 0; k < hits; k++) g.after(0.25 + k * (T2 - 0.4) / hits, () => { if (landed && t.alive && g.phase === 'fight') { g.damage(c, t, total * blocked / hits, true); g.snd.play('heavy', { gap: 0.1, g: 0.7 }); g.fx.hitSpark(t.center(), col, k % 3 === 0); t.stunT = Math.max(t.stunT, 0.5); } });
       g.after(T2, () => {                                              // the last beat
         const p = flat(t.pos); g.negative(80); g.after(0.08, () => g.impact('#ffffff', 60));
+        g.snd.play('bigboom');
         const own = FINALE[c.hero.style === 'prism' ? 'prism' : shape]; if (own) own(g, c, t, p, col);
         else { const bs = shape === 'bolt' || shape === 'beam' ? 'star' : sig(shape, c.hero), cl = bs === 'clone', big = thing(g, bs, col, 2); big.position.copy(p).setY(cl ? 0 : 3); if (cl) big.position.add(V(-c.dirTo(t.pos).z, 0, c.dirTo(t.pos).x).multiplyScalar(4.5)); big.lookAt(cl ? g.camPos().setY(0) : g.camPos()); g.each(1.1, (time, dt, f) => { if (cl) { big.scale.setScalar(2.6 + 1.4 * ease(f)); } else { big.scale.setScalar(6 + 18 * ease(f)); big.position.y = 5 + f * 5; } if (big.userData.tick) big.userData.tick(time); big.traverse((o) => { if (o.material && o.material.transparent !== undefined) { o.material.transparent = true; o.material.opacity = Math.min(o.material.opacity, 1 - f ** 3); } }); }, () => g.scene.remove(big)); }
         for (let k = 0; k < 40; k++) g.fx.smoke.emit(p.clone().add(V(rnd(4), 0.5, rnd(4))), V(rnd(5), 2 + Math.random() * 4, rnd(5)), 2.5 + Math.random() * 2, [3, 9], [0.2, 0.2, 0.22, 0.6], [0.3, 0.3, 0.32, 0], 1.2, rnd(0.5));
@@ -524,6 +527,7 @@ export function castSkill(g, c, slot) {
   col.hero = c.hero; col.dark = (DARKSTYLE.has(c.hero.style) || DARKNAME.test(s.name || '')) && !LIGHTNAME.test(s.name || '');      // a copy: these marks must not stick to the hero's shared colours      // a skill may have its own element's colours (data/skillcolors.json)
   const opts = (o = {}) => Object.assign({ stun: 26, kx: 4, ky: 2, heavy: false, fx: s.fx || [], skill: true }, o);
   c.face(t.pos); c.castId++;
+  if (slot !== 'ult') g.snd.cast(s.kind, { p: c.hero.pitch || 1 });
   g.fx.dust(c.pos, 3, 0.9);
   if (c.hero.style === 'kite' && slot !== 'ult') { const k = thing(g, 'kite', col, 3.4), rope = g.fx.tether('#f4f0e6', 0.05, 1.5); g.each(1.5, (time) => { k.position.copy(c.pos).add(V(Math.sin(c.yaw) * 1.2 + Math.cos(c.yaw) * 1.8, 3.6 + Math.sin(time * 3) * 0.3, Math.cos(c.yaw) * 1.2 - Math.sin(c.yaw) * 1.8)); k.lookAt(g.camPos()); rope.set(c.fig.hand(), k.position); }, () => g.scene.remove(k)); }
   (KINDS[s.kind] || KINDS.shot)({ g, c, t, s: Object.assign({ slot }, s), n, per: total / n, total, col, opts });
