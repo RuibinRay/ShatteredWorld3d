@@ -89,6 +89,7 @@
   #pause { left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(430px, 92vw); }
   #pause label { display: grid; grid-template-columns: 70px 1fr; align-items: center; gap: 10px; margin: 8px 0; }
   #pause input[type=range] { width: 100%; accent-color: #ffd070; }
+  #pause .seg button { pointer-events: auto; } #picnote { opacity: .65; margin-left: 8px; font-size: 11px; }
   #over { left: 4%; top: 50%; transform: translateY(-50%); width: min(470px, 46vw); }
   #over td { padding: 5px 0; font-size: 15px; font-variant-numeric: tabular-nums; } #over td:nth-child(2) { text-align: center; opacity: .7; font-size: 12px; letter-spacing: 1px; } #over td:last-child { text-align: right; }
   #over td.best { font-weight: 900; color: #ffd070; }
@@ -195,6 +196,7 @@
   <p id="pausesub"></p>
   <label>Sound <input type="range" id="vsfx" min="0" max="1" step="0.05"></label>
   <label>Music <input type="range" id="vmus" min="0" max="1" step="0.05"></label>
+  <label>Picture <span><span class="seg" id="pics"><button data-p="auto">Auto</button><button data-p="sharp">Sharp</button><button data-p="fast">Fast</button></span> <small id="picnote"></small></span></label>
   <div class="btns">
     <button class="main" id="pResume">Resume<kbd>Esc</kbd></button>
     <button id="pRestart">Restart<kbd>R</kbd></button>

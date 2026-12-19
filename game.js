@@ -40,7 +40,7 @@ const PX = 22, KX = 2.7, KY = 1.8, GRAV = 30, ARENA = 27, HP = 240, ULT_COST = 3
 const $ = (id) => document.getElementById(id);
 
 // ───────── picture ─────────
-const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });      // ask for the fast graphics card where the browser lets a page choose
 renderer.setSize(innerWidth, innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
@@ -53,9 +53,38 @@ const sun = new THREE.DirectionalLight(0xffe6c4, 2.4); sun.position.set(-30, 46,
 sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -36, right: 36, top: 36, bottom: -36, far: 140 }); scene.add(sun);
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.42, 0.5, 0.94));
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.42, 0.5, 0.94); composer.addPass(bloom);
 composer.addPass(new OutputPass());
-addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+addEventListener('resize', () => { setPicture(PIC.level, true); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+// ───────── how sharp the picture is (round 27) ─────────
+// On a laptop's built-in graphics the frame is bound by how many pixels are filled: measured on Intel UHD at 1600 x 900,
+// a city frame took 55 ms, 47 ms at a pixel ratio of 1.0, and 32 ms at 0.85 with the bloom at half size and a 1024
+// shadow map. So the picture has levels, and 'auto' steps down while most frames of a fight run late, and back up when
+// none do. Level 0 is what every earlier round drew; tests and stills always use it (fullPicture).
+const PIC = { level: 0, mode: 'auto', scales: [1, 0.85, 0.72, 0.6], n: 0, slow: 0, hold: 0, ups: 0, told: false };
+try { const o = JSON.parse(localStorage.getItem('sw3d_picture') || '{}'); if (['auto', 'sharp', 'fast'].includes(o.mode)) PIC.mode = o.mode; if (PIC.mode === 'auto' && o.level > 0 && o.level < 3) PIC.level = o.level; } catch (e) { /* private mode: defaults */ }
+function setPicture(level, quiet) {
+  level = Math.max(0, Math.min(PIC.scales.length - 1, level)); PIC.level = level;
+  const pr = Math.min(devicePixelRatio, 1.5) * PIC.scales[level];
+  renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight); composer.setPixelRatio(pr); composer.setSize(innerWidth, innerHeight);
+  if (level > 0) bloom.setSize(innerWidth * pr / 2, innerHeight * pr / 2);
+  const sm = level > 0 ? 1024 : 2048;
+  if (sun.shadow.mapSize.x !== sm) { sun.shadow.mapSize.set(sm, sm); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
+  if (!quiet) { try { localStorage.setItem('sw3d_picture', JSON.stringify({ mode: PIC.mode, level })); } catch (e) { /* private mode */ } }
+}
+const fullPicture = () => { if (PIC.level) setPicture(0, true); };
+function pictureMode(mode) { PIC.mode = mode; PIC.n = PIC.slow = PIC.ups = 0; PIC.hold = 0; setPicture(mode === 'fast' ? 3 : mode === 'sharp' ? 0 : Math.min(PIC.level, 2)); }
+// called once a drawn frame with the real time it took: 90 frames of a fight are counted, then the level may move
+function pictureAuto(real) {
+  if (PIC.mode !== 'auto' || g.phase !== 'fight' || g.paused || document.hidden) { PIC.n = PIC.slow = 0; return; }
+  PIC.n++; PIC.hold -= real; if (real > 0.0215) PIC.slow++;
+  if (PIC.n < 90) return;
+  const late = PIC.slow / PIC.n; PIC.n = PIC.slow = 0;
+  if (late > 0.6 && PIC.level < 2) { setPicture(PIC.level + 1); PIC.hold = 12; if (!PIC.told) { PIC.told = true; toast('Picture softened to keep the fight smooth (Esc: Picture)'); } }
+  else if (late < 0.05 && PIC.level > 0 && PIC.hold <= 0 && PIC.ups < 2) { PIC.ups++; setPicture(PIC.level - 1); PIC.hold = 20; }
+}
+if (PIC.mode === 'fast') PIC.level = 3;
+if (PIC.level) setPicture(PIC.level, true);
 // the modelled kit if it is there (add ?code to the address for the old code-built figures)
 const HAS_KIT = !Q.has('code') && await loadKit('./assets/fighter_kit.glb');
 const makeFigure = (hero) => (HAS_KIT ? new ModelFigure(hero) : new Figure(hero));
@@ -857,7 +886,7 @@ function showPanel(id, shade = false) {
 }
 let toastT = 0;
 function toast(msg) { const el = $('toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 1500); }
-function syncSound() { $('sndbtn').textContent = snd.vol.muted ? 'Sound off' : 'Sound on'; $('vsfx').value = snd.vol.sfx; $('vmus').value = snd.vol.music; }
+function syncSound() { $('sndbtn').textContent = snd.vol.muted ? 'Sound off' : 'Sound on'; $('vsfx').value = snd.vol.sfx; $('vmus').value = snd.vol.music; $('pics').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.p === PIC.mode)); $('picnote').textContent = PIC.mode === 'auto' ? ['full sharpness now', 'softened one step', 'softened two steps', 'softest'][PIC.level] : ''; }
 function setPause(on) {
   if (g.paused === on) return;
   g.paused = on; held.clear(); pressed.clear(); snd.play('pause'); syncSound();
@@ -967,6 +996,7 @@ function buildSelect() {
   $('sndbtn').onclick = () => { snd.mute(); syncSound(); };
   $('vsfx').oninput = (e) => { snd.setVol('sfx', +e.target.value); snd.play('hit', { gap: 0.1 }); };
   $('vmus').oninput = (e) => snd.setVol('music', +e.target.value);
+  $('pics').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; pictureMode(b.dataset.p); snd.play('tick'); syncSound(); };
   $('pResume').onclick = () => setPause(false); $('pRestart').onclick = rematch; $('pQuit').onclick = showSelect; $('pKeys').onclick = () => $('help').classList.toggle('show');
   $('oAgain').onclick = rematch; $('oNext').onclick = nextFoe; $('oSel').onclick = showSelect;
   addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('button'); if (b) b.blur(); });      // or Space and Enter would press the last button again
@@ -1037,19 +1067,21 @@ function frame(now) {
     padPoll();
     if (g.paused) pressed.clear();
     else { acc += real; let n = 0; while (acc >= 1 / 60 && n < 4) { tick(1 / 60 * g.timeScale); acc -= 1 / 60; n++; } cameraStep(real); }
-    draw(); hud(); if (PERF) perf(real);
+    draw(); hud(); pictureAuto(real); if (PERF) perf(real);
   }
   requestAnimationFrame(frame);
 }
 buildSelect(); buildStage();
 window.__sw = {
   g, HEROES, start: startMatch, kit: HAS_KIT, kitParts, renderer, snd, sel, menuKey, padPoll, showSelect, setStage, STAGES, ROSTER12, camera, scene,
-  get stage() { return stage; }, get stageId() { return stageId; }, perfLog,
+  get stage() { return stage; }, get stageId() { return stageId; }, perfLog, composer, bloom, sun, PIC, setPicture, pictureMode, pictureAuto,
+  // n whole frames (tick, camera, draw) at the picture level now set: for measuring what a level costs
+  raw(n = 1) { window.__manual = true; if (g.phase === 'intro') { g.introT = 0; g.phase = 'fight'; } for (let i = 0; i < n; i++) { const t0 = performance.now(); tick(1 / 60 * g.timeScale); cameraStep(1 / 60); g.tickMs = performance.now() - t0; draw(); g.drawMs = performance.now() - t0 - g.tickMs; } },
   // n ticks without drawing, calling fn(i) after each: for measuring a step at a time
-  steps(n, fn) { window.__manual = true; if (g.phase === 'intro') { g.introT = 0; g.phase = 'fight'; } for (let i = 0; i < n; i++) { tick(1 / 60 * g.timeScale); cameraStep(1 / 60); if (fn) fn(i); } },
+  steps(n, fn) { window.__manual = true; fullPicture(); if (g.phase === 'intro') { g.introT = 0; g.phase = 'fight'; } for (let i = 0; i < n; i++) { tick(1 / 60 * g.timeScale); cameraStep(1 / 60); if (fn) fn(i); } },
   // a still from a free camera, for stage pictures: from p, looking at q
-  async view(p, q, fov = 50, name = 'view') { window.__manual = true; camera.fov = fov; camera.updateProjectionMatrix(); camera.position.set(...p); camera.lookAt(...q); draw(); return name ? this.save(name) : 0; },
-  advance(sec, fight = true) { window.__manual = true; if (fight && g.phase === 'intro') { g.introT = 0; g.phase = 'fight'; } const n = Math.round(sec * 60); const t0 = performance.now(); for (let i = 0; i < n; i++) { tick(1 / 60 * g.timeScale); cameraStep(1 / 60); } g.tickMs = performance.now() - t0; draw(); g.drawMs = performance.now() - t0 - g.tickMs; hud(); return n; },
+  async view(p, q, fov = 50, name = 'view') { window.__manual = true; fullPicture(); camera.fov = fov; camera.updateProjectionMatrix(); camera.position.set(...p); camera.lookAt(...q); draw(); return name ? this.save(name) : 0; },
+  advance(sec, fight = true) { window.__manual = true; fullPicture(); if (fight && g.phase === 'intro') { g.introT = 0; g.phase = 'fight'; } const n = Math.round(sec * 60); const t0 = performance.now(); for (let i = 0; i < n; i++) { tick(1 / 60 * g.timeScale); cameraStep(1 / 60); } g.tickMs = performance.now() - t0; draw(); g.drawMs = performance.now() - t0 - g.tickMs; hud(); return n; },
   // a still of one skill: the hero casts it at a standing dummy 7 m away and the picture is taken `at` seconds in
   async still(id, slot, at = 0.6, name, close = false) { startMatch(id, id === 'brakk' ? 'kael' : 'brakk', { dummy: true }); this.advance(0.3); const A = g.P[0]; A.en = 300; A.pos.set(-3.5, 0, 0); g.P[1].pos.set(3.5, 0, 0); this.advance(0.1); if (slot === 'j') { for (let k = 0; k < 4; k++) { this.tap('KeyJ'); this.advance(0.16); } } else A.trySkill(slot); this.advance(at); if (close) { const f = V(Math.sin(A.yaw), 0, Math.cos(A.yaw)); camera.fov = 40; camera.updateProjectionMatrix(); camera.position.copy(A.pos).addScaledVector(f, 3.0).add(V(f.z * 2.6, 1.5, -f.x * 2.6)); camera.lookAt(A.pos.clone().setY(A.pos.y + 1.0)); draw(); } return this.save(name || id + '_' + slot); },
   // one hero's review set: look, melee, four skills and the ultimate, saved as r_<id>_0 .. r_<id>_7
@@ -1067,7 +1099,7 @@ window.__sw = {
   },
   // heroes standing in a row, close up: to judge the figures
   async lineup(ids, name = 'lineup', pose = 'idle', expr = null, close = false) {
-    window.__manual = true; showSelect(); selPreview(null); $('select').style.display = 'none'; buildStage(); for (const t of g.timers) { try { t.done && t.done(); } catch (e) { /* gone */ } } g.timers = []; fx.clear(); g.sky(0); g.dim = 0.01; g.skyStep(1); const figs = ids.map((id, i) => { const f = makeFigure(HEROES[id]); f.root.position.set((i - (ids.length - 1) / 2) * (close ? 0.55 : 1.15), 0, 0); f.root.rotation.y = -0.5; f.snap(pose === 'idle' ? f.stance : pose === 'run' ? f.run[0] : pose === 'run2' ? f.run[1] : pose); if (pose === 'run' || pose === 'run2') f.root.rotation.y = -1.0; if (expr && f.setExpr) f.setExpr(expr); if (close) f.root.rotation.y = 0; scene.add(f.root); return f; });
+    window.__manual = true; fullPicture(); showSelect(); selPreview(null); $('select').style.display = 'none'; buildStage(); for (const t of g.timers) { try { t.done && t.done(); } catch (e) { /* gone */ } } g.timers = []; fx.clear(); g.sky(0); g.dim = 0.01; g.skyStep(1); const figs = ids.map((id, i) => { const f = makeFigure(HEROES[id]); f.root.position.set((i - (ids.length - 1) / 2) * (close ? 0.55 : 1.15), 0, 0); f.root.rotation.y = -0.5; f.snap(pose === 'idle' ? f.stance : pose === 'run' ? f.run[0] : pose === 'run2' ? f.run[1] : pose); if (pose === 'run' || pose === 'run2') f.root.rotation.y = -1.0; if (expr && f.setExpr) f.setExpr(expr); if (close) f.root.rotation.y = 0; scene.add(f.root); return f; });
     const w = ids.length * 1.15; camera.fov = close ? 14 : 30; camera.updateProjectionMatrix(); camera.position.set(close ? 0 : w * 0.12, close ? 1.6 : 1.5, close ? 1.25 + ids.length * 0.75 : Math.max(4.6, w * 1.25)); camera.lookAt(0, close ? 1.55 : 0.98, 0); composer.render();      // close: faces only, looking straight at them
     const r = await this.save(name); figs.forEach((f) => scene.remove(f.root)); return r;
   },
