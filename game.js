@@ -10,7 +10,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import RAPIER from 'rapier';
 import { FX } from './fx.js';
-import { Figure, POSES, MOVES, STYLES, blend } from './figure.js';
+import { Figure, POSES, MOVES, STYLES, blend, follow } from './figure.js';
 import { make } from './shapes.js';
 import { loadKit, ModelFigure, kitParts } from './model.js';
 import { castSkill } from './skills.js';
@@ -215,7 +215,7 @@ const g = {
     if (!o.noflash) def.flashT = o.heavy ? 0.07 : 0.045;
     att.en = Math.min(att.enMax, att.en + dealt * 0.45); def.en = Math.min(def.enMax, def.en + dealt * 0.2);
     fx.hitSpark(at, att.hero.fx, !!o.heavy && !o.small); this.wreck(at, o.heavy ? 3 : 1.8, o.heavy ? 42 : 20); this.text(def, String(Math.max(1, Math.round(dealt))), o.heavy ? '#ffb040' : '#ffe9a8', !!o.heavy);      // a blow knocks what stands behind them
-    this.freeze = Math.max(this.freeze, o.soft ? 0 : o.heavy ? 0.09 : 0.045);
+    this.freeze = Math.max(this.freeze, o.soft ? 0 : o.stop ?? (o.heavy ? 0.09 : 0.045)); this.shaken = def; def.react = o.react || null; this.stopFx = o.stop !== undefined;
     const armored = def.armor > 0 || (def.buff && def.buff.armor);
     if (!armored) {
       const dir = flat(def.pos).sub(flat(att.pos)); if (dir.lengthSq() < 0.01) dir.set(Math.sin(att.yaw), 0, Math.cos(att.yaw)); dir.normalize();
@@ -277,7 +277,7 @@ const g = {
     const hitAt = f.center().add(V(fwd.x * (0.8 + a.reach * 0.4), 0.1, fwd.z * (0.8 + a.reach * 0.4)));
     if (a.kind === 'combo' && !f.fig.bladed) fx.ring(hitAt, 0.1, 1.2 + (a.i === 3 ? 1.2 : 0), 0.18, col[0], fwd, 0.09);      // an unarmed blow pushes a ring of air ahead of the fist
     if (a.kind === 'combo' && a.i === 3) {                                // the fourth hit: a white inner arc, a ring along the floor, dust
-      fx.slash(f.center().add(V(fwd.x * 0.5, 0.1, fwd.z * 0.5)), f.yaw, a.reach * 0.7, tilt, 0xffffff, 0.15, 2.0);
+      fx.slash(f.center().add(V(fwd.x * 0.5, 0.1, fwd.z * 0.5)), f.yaw, a.reach * 0.7, tilt, col[1], 0.12, 1.5);
       fx.ring(f.pos.clone().setY(f.pos.y + 0.12), 0.3, a.reach + 1.8, 0.3, col[0], UP, 0.1); fx.dust(f.pos, 6, 1.4);
     }
     for (let k = 0; k < 4; k++) fx.trail(at.clone().add(V((Math.random() - 0.5) * a.reach, (Math.random() - 0.5) * 0.8, (Math.random() - 0.5) * a.reach)), col, 0.5, 0.25);
@@ -285,8 +285,13 @@ const g = {
   // the last hit of the combo is the hero's own: their thing goes through the target (Nami's shark, Fenn's wolf, Corvin's crow)
   finisher(f, t) {
     const shape = f.hero.meleeShape, col = f.hero.meleeCol || f.hero.fx; if (!shape || shape === 'none') return;
-    const m = make(shape, col), dir = f.dirTo(t.pos), from = f.center().addScaledVector(dir, 0.4), far = 4.5; m.scale.setScalar(1.7); scene.add(m);
-    this.each(0.24, (time, dt, k) => { m.position.copy(from).addScaledVector(dir, k * far); m.position.y += Math.sin(k * Math.PI) * 0.5; m.lookAt(m.position.clone().add(dir)); if (m.userData.tick) m.userData.tick(time * 2); fx.trail(m.position, col, 1.0, 0.3); fx.trail(m.position.clone().addScaledVector(dir, -0.5), col, 0.7, 0.3); }, () => { scene.remove(m); fx.burst(m.position, col, 16, 7, [0.9, 0.05], 0.35); });
+    // round 26: it comes in from the side away from the camera and crosses through the target. It used to fly from the
+    // hero's own chest along the camera's line, and it was not placed until its timer first ran, so through the
+    // finisher's hit-stop it stood at the middle of the floor: both covered the hero or the target in the still
+    const m = make(shape, col), dir = f.dirTo(t.pos), right = V(dir.z, 0, -dir.x), sd = right.dot(camera.position.clone().sub(f.pos)) > 0 ? -1 : 1;
+    const from = f.center().addScaledVector(dir, 0.9).addScaledVector(right, sd * 1.1), to = t.center().addScaledVector(dir, 2.4).addScaledVector(right, -sd * 0.5), way = to.clone().sub(from).normalize();
+    m.scale.setScalar(1.5); m.position.copy(from); m.lookAt(from.clone().add(way)); scene.add(m);
+    this.each(0.24, (time, dt, k) => { m.position.copy(from).lerp(to, k); m.position.y += Math.sin(k * Math.PI) * 0.5; m.lookAt(m.position.clone().add(way)); if (m.userData.tick) m.userData.tick(time * 2); fx.trail(m.position, col, 1.0, 0.3); fx.trail(m.position.clone().addScaledVector(way, -0.5), col, 0.7, 0.3); }, () => { scene.remove(m); fx.burst(m.position, col, 12, 6, [0.7, 0.05], 0.3); });
     fx.ring(t.center(), 0.3, 3.2, 0.3, col[0], dir, 0.1);
   },
   // a copy of a hero in a pose, tinted in a colour: Rook's and Rue's clones, Vesper's afterimages. Its own materials, so it can fade
@@ -335,15 +340,18 @@ class Fighter {
     this.en -= cost; this.cds[slot] = slot === 'ult' ? 1 : Math.max(0.5, (s.cd || 60) / 60); g.stats[this.idx].skills++;
     return castSkill(g, this, slot);
   }
-  startAttack(kind, i = 0) {
+  startAttack(kind, i = 0, from = null) {
     const air = !this.onGround, list = kind === 'launcher' ? [DATA.launcher] : kind === 'sweep' ? [DATA.sweep] : kind === 'dive' ? [DIVE] : air ? DATA.air : this.hero.combo, d = list[Math.min(i, list.length - 1)], f = this.foe;
     const bl = this.fig.bladed, names = kind === 'launcher' ? ['up'] : kind === 'sweep' ? ['sw'] : kind === 'dive' ? ['dv'] : bl ? ['s1', 's2', 's3', 'a4'] : ['a1', 'a2', 'a3', 'a4'], nm = names[Math.min(i, names.length - 1)];
     const st = kind === 'combo' && !air ? (STYLES[this.hero.melee] || STYLES[bl ? 'sword' : 'fist'])[Math.min(i, 3)] : null, ex = (st && st[3]) || {};      // each hero's own way of fighting
     const reach = (d.box[0] + d.box[2]) / PX + 0.6 + (ex.far || 0);
     this.fig.unspin();
     if (this.dist(f) < 9) this.face(f.pos);
-    const gap = this.dist(f) - reach * 0.8;
-    this.atk = { d, i, n: list.length, kind, t: 0, hitDone: false, swung: false, queued: false, w: st ? POSES[st[0]] : POSES[nm + 'w'], s: st ? POSES[st[1]] : POSES[nm + 's'], tilt: st ? st[2] : null, ex, reach, lunge: this.onGround && gap > 0 && gap < 3.2 ? gap : 0 };
+    const gap = this.dist(f) - reach * 0.8, w = st ? POSES[st[0]] : POSES[nm + 'w'], s = st ? POSES[st[1]] : POSES[nm + 's'];
+    // round 26: the slide toward the target follows it through the wind-up (lunge, lungeLeft), and the body
+    // comes from the last blow's follow-through (from) and carries on into this one's (ft)
+    this.atk = { d, i, n: list.length, kind, t: 0, hitDone: false, swung: false, queued: false, w, s, ft: follow(w, s), from, spin: !!(s.yaw || s.pitch), tilt: st ? st[2] : null, ex, reach,
+      lunge: this.onGround && gap < 3.4, lungeLeft: 3.8 };
     this.state = 'attack'; this.atkSeq++;
     if (air && kind !== 'dive') this.vel.y = Math.max(this.vel.y, 2.5);
     if (kind === 'dive') this.atk.dir = this.dirTo(f.pos);
@@ -359,6 +367,10 @@ class Fighter {
     if (this.burn && g.now >= this.burn.next && this.alive) { this.burn.next += 0.5; g.damage(this.burn.by, this, 2.5, true); fx.burst(this.center(), ['#ff9a40', '#ffd24a', '#ff4d1f'], 8, 2, [0.6, 0.05], 0.5, 2.5); if (--this.burn.n <= 0) this.burn = null; }
     if (!this.alive) inp = NONE;
     this.inp = inp; this.blockT -= dt;
+    // round 26: a key pressed up to a quarter second before it can act is kept (J), a fifth of a second for skills and the dash
+    if (inp.atk) this.bufAtk = 0.25; else this.bufAtk = (this.bufAtk || 0) - dt;
+    if (inp.skill) { this.bufSkill = inp.skill; this.bufSkillT = 0.2; } else this.bufSkillT = (this.bufSkillT || 0) - dt;
+    if (inp.dash) this.bufDash = 0.2; else this.bufDash = (this.bufDash || 0) - dt;
     if (this.flashT > 0) { this.flashT -= dt; if (!this.lit) { this.lit = true; this.fig.tint(0xffffff, 0.4); } } else if (this.lit) { this.lit = false; this.fig.tint(0, 0); }      // struck: white for a few frames
     { const away = inp.move.lengthSq() > 0.02 && inp.move.dot(this.dirTo(f.pos)) < -0.45; this.backT = away ? this.backT + dt : 9; if (!away) this.backT = 9; else if (this.backT > 9) this.backT = 0; }     // holding away from them is a guard; just pressed, a perfect one
     const want = inp.move, moving = want.lengthSq() > 0.02;
@@ -383,8 +395,9 @@ class Fighter {
     const dashOut = inp.dash && this.state === 'cast' && !this.ultLock && this.dashCd <= 0 && this.lockMax - this.lockT > 0.24;      // a skill that has gone out can be dashed out of
     if (dashOut) { this.castId++; this.state = this.onGround ? 'move' : 'jump'; this.lockT = 0; this.fig.unspin && this.fig.unspin(); }
     if (this.free() || cancel || early) {
-      if (inp.skill && this.trySkill(inp.skill)) { /* the skill took over */ }
-      else if (inp.dash && this.dashCd <= 0) {
+      const sk = inp.skill || (this.bufSkillT > 0 ? this.bufSkill : null), took = sk ? (this.bufSkillT = 0, this.trySkill(sk)) : false;
+      if (took) { this.bufAtk = 0; this.bufDash = 0; }
+      else if ((inp.dash || this.bufDash > 0) && this.dashCd <= 0) { this.bufDash = 0; this.bufAtk = 0;
         const d = moving ? want.clone().normalize() : V(Math.sin(this.yaw), 0, Math.cos(this.yaw));
         this.state = 'dash'; this.t = 0; this.atk = null; this.vel.copy(d).multiplyScalar(19); this.invuln = 0.2; this.dashCd = 0.55; snd.play('dash', { p: this.hero.pitch }); this.yaw = Math.atan2(d.x, d.z); fx.dust(this.pos, 5); fx.burst(this.center(), this.hero.fx, 8, 3, [0.7, 0.05], 0.25, 0.3);
       }
@@ -394,7 +407,7 @@ class Fighter {
         else if (inp.launcher && this.onGround) this.startAttack('launcher');
         else if (inp.sweep && this.onGround) this.startAttack('sweep');
         else if (inp.dive && !this.onGround && this.pos.y > 0.8) this.startAttack('dive');
-        else if (inp.atk) this.startAttack('combo', 0);
+        else if (this.bufAtk > 0) { this.bufAtk = 0; this.startAttack('combo', 0); }
         else if (inp.guard && this.onGround && this.state !== 'guard') { this.state = 'guard'; this.guardT = 0; }
         else if (inp.charge && this.onGround && this.state === 'move' && !moving) this.state = 'charge';
       }
@@ -402,22 +415,37 @@ class Fighter {
     // each state's own work
     if (this.state === 'attack' && this.atk) {
       const a = this.atk, d = a.d; a.t += dt; const fr = a.t * 60;
-      if (inp.atk && fr > 2) a.queued = true;
+      if (a.kind !== 'combo' || a.i >= a.n - 1) this.bufAtk = 0;        // nothing follows the last blow: a J pressed during it is not kept
+      else if (this.bufAtk > 0 && !a.queued) { a.queued = true; this.bufAtk = 0; }
       if (a.kind === 'dive') { this.vel.copy(a.dir).multiplyScalar(13).setY(-17); fx.trail(this.center(), this.hero.fx, 0.8, 0.25); if (this.onGround && fr > 3) { fx.dust(this.pos, 8, 1.6); this.atk = null; this.state = 'move'; } }
       if (!this.atk) { /* the dive landed */ } else {
-      this.fig.setPose(fr < d.hitAt ? blend(a.w, a.s, Math.max(0, fr / d.hitAt) ** 2) : a.s, a.ex.fast ? 54 : 34);
-      if (fr < d.hitAt && a.lunge) this.pos.addScaledVector(V(Math.sin(this.yaw), 0, Math.cos(this.yaw)), a.lunge / (d.hitAt / 60) * dt);
+      { // three parts to a blow: in from the last one's follow-through, the strike, and on into its own follow-through
+        const p = fr / d.hitAt, lead = a.from ? 0.4 : 0; let pose;
+        if (fr < d.hitAt) pose = p < lead ? blend(a.from, a.w, p / lead) : blend(a.w, a.s, Math.max(0, (p - lead) / (1 - lead)) ** 2);
+        else {
+          pose = blend(a.s, a.ft, Math.sin(Math.min(1, (fr - d.hitAt) / Math.max(4, d.hitEnd - d.hitAt + 3)) * Math.PI / 2));
+          const rest = (fr - d.hitEnd - 3) / Math.max(1, d.dur - d.hitEnd - 3);
+          if (rest > 0 && !a.queued && !a.spin) pose = blend(pose, this.fig.stance, Math.min(1, rest) ** 2 * 0.7);
+        }
+        this.fig.setPose(pose, a.ex.fast ? 54 : 34);
+      }
+      if (fr < d.hitAt && a.lunge && this.onGround) {                      // turn with the target and close on it, wherever it has gone since the blow began
+        if (this.dist(f) < 9) { let turn = Math.atan2(f.pos.x - this.pos.x, f.pos.z - this.pos.z) - this.yaw; turn = Math.atan2(Math.sin(turn), Math.cos(turn)); this.yaw += Math.max(-10 * dt, Math.min(10 * dt, turn)); }
+        const step = Math.min(Math.max(0, this.dist(f) - a.reach * 0.72) / Math.max(1, Math.ceil(d.hitAt - fr)), a.lungeLeft);      // what is left of the gap, shared over the frames left: it arrives on the last one
+        if (step > 0) { this.pos.addScaledVector(V(Math.sin(this.yaw), 0, Math.cos(this.yaw)), step); a.lungeLeft -= step; }
+      }
       if (fr >= d.hitAt && !a.swung) { a.swung = true; g.swing(this, a); }
       if (!a.hitDone && fr >= d.hitAt && fr <= d.hitEnd + 1) {
         const to = f.pos.clone().sub(this.pos), ahead = to.x * Math.sin(this.yaw) + to.z * Math.cos(this.yaw), dy = Math.abs(to.y);
         if (flat(to).length() < a.reach && ahead > -0.3 && dy < 1.9) {
-          const last = (a.kind === 'combo' && a.i === a.n - 1) || a.kind === 'sweep' || a.kind === 'dive', lau = a.kind === 'launcher', air = a.kind === 'combo' && !this.onGround;
-          const r = g.hit(this, f, d.dmg * (this.hero.tune > 1 ? 1 + (this.hero.tune - 1) * 0.5 : 1), { kx: (d.kx || 1) * KX * (last ? 0.8 : 0.45), ky: lau ? 13 : air ? (a.i === a.n - 1 ? -9 : 5.5) : d.ky ? -d.ky * KY : 0, stun: d.stun + 6, heavy: !!d.heavy || lau || a.kind === 'dive', down: !!d.down || a.kind === 'sweep' || a.kind === 'dive', launch: lau });
+          const last = (a.kind === 'combo' && a.i === a.n - 1) || a.kind === 'sweep' || a.kind === 'dive', lau = a.kind === 'launcher', air = a.kind === 'combo' && !this.onGround, tl = a.tilt ?? 0;
+          const r = g.hit(this, f, d.dmg * (this.hero.tune > 1 ? 1 + (this.hero.tune - 1) * 0.5 : 1), { kx: (d.kx || 1) * KX * (last ? 0.8 : 0.45), ky: lau ? 13 : air ? (a.i === a.n - 1 ? -9 : 5.5) : d.ky ? -d.ky * KY : 0, stun: d.stun + 6, heavy: !!d.heavy || lau || a.kind === 'dive', down: !!d.down || a.kind === 'sweep' || a.kind === 'dive', launch: lau,
+            stop: a.kind === 'combo' && this.onGround ? (last ? 0.11 : a.i === a.n - 2 ? 0.06 : 0.04) : undefined, react: lau ? 'hurtUp' : a.kind !== 'combo' ? null : Math.abs(tl) > 1.3 ? (HEAVYHIT.has(this.hero.melee) || this.fig.bladed ? 'hurtDown' : 'hurtUp') : tl > 0.45 ? 'hurtL' : tl < -0.45 ? 'hurtR' : a.i % 2 ? 'hurt2' : 'hurt' });
           if (r !== 'miss') { a.hitDone = true; if (r === 'hit' && a.kind === 'combo' && a.i === a.n - 1 && this.onGround) g.finisher(this, f); if (air && a.i < a.n - 1) this.vel.y = Math.max(this.vel.y, 5.5); if (!this.fig.bladed) fx.burst(f.center(), this.hero.fx, 6, 4, [0.5, 0.05], 0.2, 0.2); }
         }
       }
       const next = a.queued && a.i < a.n - 1 && a.kind === 'combo';
-      if ((a.hitDone && next && fr >= d.hitEnd + 1) || fr >= d.dur) { if (next) this.startAttack('combo', a.i + 1); else { this.atk = null; this.fig.unspin(); this.state = this.onGround ? 'move' : 'jump'; } }
+      if ((a.hitDone && next && fr >= d.hitEnd + 1) || fr >= d.dur) { if (next) { const ft = Object.assign({}, a.ft); delete ft.yaw; delete ft.pitch; this.startAttack('combo', a.i + 1, ft); } else { this.atk = null; this.fig.unspin(); this.state = this.onGround ? 'move' : 'jump'; } }
       }
     }
     if (this.state === 'cast' && this.anim) { const a = this.anim; a.t += dt; while (a.i + 1 < a.keys.length && a.keys[a.i + 1][0] <= a.t) { a.i++; this.fig.setPose(a.keys[a.i][1], a.keys[a.i][2]); } }
@@ -472,7 +500,7 @@ class Fighter {
     if (this.blockT > 0 && this.state === 'move') fig.setPose('guard', 40);
     else if (this.state === 'dash') { fig.setPose('dash', 30); fx.trail(this.center(), this.hero.fx, 0.9, 0.25); }
     else if (this.state === 'charge') fig.setPose('charge', 14);
-    else if (this.state === 'hurt') { if (this.hp < (this.hpSeen ?? this.hp)) this.hurtK = !this.hurtK; fig.setPose(this.hurtK ? 'hurt2' : 'hurt', 30); }
+    else if (this.state === 'hurt') { if (this.hp < (this.hpSeen ?? this.hp)) this.hurtK = !this.hurtK; fig.setPose(this.react || (this.hurtK ? 'hurt2' : 'hurt'), 46); }
     else if (this.state === 'air') fig.setPose('air', 20);
     else if (this.state === 'down' || this.state === 'dead') fig.setPose(this.onGround ? 'down' : 'air', 16);
     else if (this.state === 'getup') fig.setPose('getup', 20);
@@ -486,6 +514,7 @@ class Fighter {
   }
 }
 const NONE = { move: V(), jump: false, atk: false, launcher: false, sweep: false, dive: false, dash: false, guard: false, charge: false, skill: null };
+const HEAVYHIT = new Set(['great', 'hammer', 'brawl', 'spear']);      // an overhead blow from these drives the target down; from the rest it lifts them
 const DIVE = { dur: 70, hitAt: 3, hitEnd: 68, box: [0, -40, 30, 40], dmg: 11, kx: 2, stun: 30, down: true };
 
 // ───────── input: the keyboard for player one, a bot for player two ─────────
@@ -569,7 +598,15 @@ const rematch = () => startMatch(g.heroes[0], g.heroes[1], { botP1: g.botP1, dum
 function nextFoe() { const ids = DATA.heroes.map((h) => h.id).filter((id) => id !== g.heroes[0] && id !== g.heroes[1]); startMatch(g.heroes[0], ids[Math.random() * ids.length | 0], { botP1: g.botP1, dummy: g.dummy, training: g.training }); }
 function tick(dt) {
   if (g.phase === 'select') { fx.update(dt); selStep(dt); return; }
-  if (g.freeze > 0) { g.freeze -= dt; return; }                        // hit-stop: the world holds still; keys pressed meanwhile are kept for the next step
+  if (g.freeze > 0) {                                                  // hit-stop: the world holds still and the struck fighter shudders; keys pressed meanwhile are kept for the next step
+    g.freeze -= dt;
+    if (g.stopFx) fx.update(dt);                                       // through a melee blow's stop the sparks and arcs live on while the bodies hold: the arc of a finisher stood at full white over the hero for the whole stop
+    if (g.shaken && g.shaken.fig && g.P.includes(g.shaken)) {
+      const s = g.shaken, r = s.fig.root.position; r.x = s.pos.x + (Math.random() - 0.5) * 0.07; r.z = s.pos.z + (Math.random() - 0.5) * 0.07;
+      if (s.flashT > 0) { s.flashT -= dt; if (s.flashT <= 0 && s.lit) { s.lit = false; s.fig.tint(0, 0); } }      // the white flash runs out inside the stop: held for all of it, the struck fighter was a white shape and no reaction showed
+    }
+    return;
+  }
   g.now += dt;
   const fighting = g.phase === 'fight', [A, B] = g.P;
   if (g.phase === 'intro') {
@@ -955,9 +992,13 @@ window.__sw = {
     { const cv = renderer.domElement; if (Math.abs(cv.width / cv.height - 16 / 9) > 0.03) throw new Error('review stills need a 16:9 page (resize the pane to 1280x720 first), got ' + cv.width + 'x' + cv.height); }      // round 13's first sheets were shot in a portrait pane and squashed
     const T = { shot: 0.3, rush: 0.22, rise: 0.42, strike: 0.8, pillar: 0.55, wave: 0.5, beam: 0.42, area: 0.3, field: 1.2, summon: 0.6, hold: 0.6, pull: 0.3, blink: 0.3, counter: 0.4, buff: 0.4 }, k = HEROES[id].skills, out = [];
     await this.lineup([id], 'r_' + id + '_0'); camera.fov = 50; camera.updateProjectionMatrix();
-    startMatch(id, id === 'brakk' ? 'kael' : 'brakk', { dummy: true }); this.advance(0.3); g.P[0].pos.set(-1.6, 0, 0); g.P[1].pos.set(1.6, 0, 0); this.advance(0.1); for (let i = 0; i < 3; i++) { this.tap('KeyJ'); this.advance(0.17); } this.tap('KeyJ'); this.advance(0.12); await this.save('r_' + id + '_1');
+    await this.meleeStill(id);
     let n = 2; for (const s of ['u', 'su', 'i', 'si', 'wo']) { if (!k[s] || n > 5) continue; await this.still(id, s, T[k[s].kind] || 0.4, 'r_' + id + '_' + n); out.push(s + ':' + k[s].kind); n++; }
     await this.still(id, 'ult', 2.4, 'r_' + id + '_6'); await this.still(id, 'ult', 3.95, 'r_' + id + '_7'); return out.join(' ');
+  },
+  // the melee panel of the review sheet alone: the fourth blow of J J J J, six frames into its contact
+  async meleeStill(id) {
+    startMatch(id, id === 'brakk' ? 'kael' : 'brakk', { dummy: true }); this.advance(0.3); g.P[0].pos.set(-1.6, 0, 0); g.P[1].pos.set(1.6, 0, 0); this.advance(0.1); { let k = 0; this.tap('KeyJ'); for (let i = 0; i < 300; i++) { this.advance(1 / 60); const a = g.P[0].atk; if (!a) { if (i > 40) break; continue; } if (a.i < 3 && !a.queued && a.t > 0.02) this.tap('KeyJ'); if (a.i >= 3 && a.hitDone && ++k >= 6) break; } } return this.save('r_' + id + '_1');      // round 26: the still is taken six frames into the fourth blow's contact, whatever the combo's timing (it was a fixed 0.63 s, which caught the third blow)
   },
   // heroes standing in a row, close up: to judge the figures
   async lineup(ids, name = 'lineup', pose = 'idle', expr = null, close = false) {
@@ -981,6 +1022,47 @@ window.__sw = {
         for (let i = 0; i < n && !hit; i++) { g.now += 1 / 60; A.update(1 / 60, NONE); B.update(1 / 60, NONE); g.runTimers(1 / 60); fx.update(1 / 60); world.timestep = 1 / 60; world.step(); if (i % 6 === 5) hit = pieces.some((p) => p.owner && p.owner.hw && !p.body.isSleeping()); }
         if (!hit) out.miss.push(id + '.' + s + ':' + HEROES[id].skills[s].kind);
       } catch (e) { out.errors.push(id + '.' + s + ': ' + String(e.stack || e).slice(0, 200)); }
+    }
+    return out;
+  },
+  // twelve stills of J J J J against a standing target, seen from the side: each blow at its wind-up, at contact and in
+  // its follow-through, saved as ms_<id>_<blow>_<w|c|f>.jpg (tools/melee_strip.py lays them out, one row a hero)
+  async meleeStrip(id) {
+    startMatch(id, id === 'ryo' ? 'kael' : 'ryo', { dummy: true }); this.advance(0.3); const [A, B] = g.P; A.pos.set(-0.9, 0, 0); B.pos.set(0.9, 0, 0); this.advance(0.1);
+    const shot = (name) => { const mid = A.pos.clone().lerp(B.pos, 0.5); camera.fov = 30; camera.updateProjectionMatrix(); camera.position.set(mid.x, 1.45, mid.z + 6.4); camera.lookAt(mid.x, 1.05, mid.z); draw(); return this.save(name); };
+    let blow = 0, stage = 0, n = 0; pressed.add('KeyJ');
+    for (let i = 0; i < 400 && blow < 4; i++) {
+      tick(1 / 60); const a = A.atk;
+      if (!a) { if (blow > 0 || i > 30) break; continue; }
+      const fr = a.t * 60; if (a.i > blow) { blow = a.i; stage = 0; }
+      if (a.i === blow && !a.queued && fr > 1 && blow < 3) pressed.add('KeyJ');
+      if (stage === 0 && fr >= a.d.hitAt * 0.55) { await shot(`ms_${id}_${blow}_w`); stage = 1; n++; }
+      else if (stage === 1 && a.hitDone) { await shot(`ms_${id}_${blow}_c`); stage = 2; n++; }
+      else if (stage === 2 && fr >= (blow === 3 ? a.d.hitEnd + 3 : a.d.hitEnd)) { await shot(`ms_${id}_${blow}_f`); stage = 3; n++; if (blow === 3) break; }      // a chained blow hands over one frame after its last active one
+    }
+    return n;
+  },
+  // J pressed `presses` times, `gap` seconds apart, against a target `dist` metres off that stands, walks away ('back',
+  // which is also a guard) or circles ('side'): per hero [blows that touched (hit or blocked), damage, seconds, hits that hurt].
+  // Steps the fight as tick() does, hit-stop included, without drawing (round 26: combo fluency)
+  meleeTest(ids, o = {}) {
+    const { dist = 1.6, mode = 'stand', gap = 0.16, presses = 4 } = o, out = {}, dt = 1 / 60;
+    for (const id of ids || DATA.heroes.map((h) => h.id)) {
+      startMatch(id, id === 'brakk' ? 'kael' : 'brakk', { dummy: true }); g.phase = 'fight'; g.botP1 = false;
+      const [A, B] = g.P; A.pos.set(-dist / 2, 0, 0); B.pos.set(dist / 2, 0, 0); A.face(B.pos); B.face(A.pos);
+      let t = 0, next = mode === 'stand' ? 0 : 0.3, n = 0, idle = 0, touched = 0, waiting = false; const hp0 = B.hp;
+      for (let i = 0; i < 480; i++) {
+        t += dt; if (n < presses && t >= next) { waiting = true; next = t + gap; n++; }
+        if (g.freeze > 0) { g.freeze -= dt; continue; }
+        g.now += dt;
+        const away = B.dirTo(A.pos).multiplyScalar(-1), walk = B.state === 'move' && mode !== 'stand';
+        const iA = Object.assign({}, NONE, { atk: waiting }), iB = walk ? Object.assign({}, NONE, { move: mode === 'back' ? away : V(-away.z, 0, away.x) }) : NONE;
+        waiting = false;
+        A.update(dt, iA); B.update(dt, iB); g.runTimers(dt); fx.update(dt);
+        if (A.atk && A.atk.hitDone && !A.atk.seen) { A.atk.seen = true; touched++; }
+        if (n >= presses && A.state !== 'attack' && ++idle > 24) break;
+      }
+      out[id] = [touched, Math.round(hp0 - B.hp), +t.toFixed(2), g.stats[0].hits];
     }
     return out;
   },

@@ -28,7 +28,7 @@ export const POSES = {
   fall:   { bend: -6, aL: [60, 60, 30], aR: [60, 60, 30], lL: [20, 30, 12], lR: [-10, 40, 12] },
   guard:  { hy: -0.12, bend: 14, aL: [85, -28, 125], aR: [85, -28, 125], lL: [22, 32, 10], lR: [-24, 30, 10] },
   dash:   { hy: -0.16, bend: 48, aL: [-80, 18, 10], aR: [-80, 18, 10], lL: [60, 50, 0], lR: [-50, 40, 0] },
-  hurt:   { bend: -24, head: 18, twist: -16, aL: [20, 50, 60], aR: [-10, 55, 50], lL: [10, 20, 8], lR: [-14, 26, 8] },
+  hurt:   { bend: -36, head: 24, twist: -20, hy: -0.03, aL: [10, 62, 50], aR: [-24, 66, 40], lL: [14, 24, 8], lR: [-24, 30, 8] },
   air:    { bend: -30, head: 10, aL: [-30, 70, 30], aR: [-20, 75, 30], lL: [40, 50, 16], lR: [10, 60, 16] },
   down:   { pitch: -84, hy: -0.72, aL: [0, 70, 10], aR: [0, 70, 10], lL: [6, 8, 12], lR: [-4, 10, 12] },
   cast:   { hy: -0.05, twist: -24, bend: 6, aR: [92, 4, 6], aL: [40, 18, 95], lL: [-18, 20, 8], lR: [26, 30, 8] },
@@ -113,7 +113,12 @@ export const POSES = {
   ias: { hy: -0.14, twist: -70, bend: 8, aR: [84, 64, 4], aL: [-20, 30, 60], lL: [-24, 28, 10], lR: [50, 48, 10] },
   getup: { hy: -0.4, bend: 44, aL: [40, 20, 60], aR: [-20, 30, 60], lL: [80, 120, 10], lR: [-10, 100, 10] },
   // round 8: authored motion for the modelled body. Ways of rushing, rising and bursting that differ by fighting style.
-  hurt2: { hy: -0.1, bend: 32, head: -12, twist: 22, aL: [34, 26, 84], aR: [44, 30, 96], lL: [16, 32, 8], lR: [-12, 34, 10] },      // folded at the gut
+  hurt2: { hy: -0.16, bend: 48, head: -16, twist: 22, aL: [40, 14, 110], aR: [50, 16, 116], lL: [20, 40, 8], lR: [-14, 42, 10] },      // folded at the gut, arms over it
+  // round 26: a reaction for the blow that landed. With hurt (thrown back) and hurt2 (folded) that makes six
+  hurtL: { hy: -0.06, bend: -10, lean: 26, twist: -52, head: 56, aL: [-10, 74, 30], aR: [40, 30, 70], lL: [8, 20, 16], lR: [-20, 28, 6] },
+  hurtR: { hy: -0.06, bend: -10, lean: -26, twist: 52, head: -56, aL: [40, 30, 70], aR: [-10, 74, 30], lL: [-20, 28, 6], lR: [8, 20, 16] },
+  hurtDown: { hy: -0.36, bend: 54, head: -26, aL: [60, 44, 60], aR: [60, 44, 60], lL: [36, 80, 16], lR: [-6, 76, 16] },
+  hurtUp: { hy: 0.1, bend: -40, head: 36, aL: [-30, 80, 14], aR: [-40, 76, 18], lL: [10, 4, 8], lR: [-10, 6, 8] },
   win2: { hy: 0, twist: 16, bend: -4, head: -12, aL: [36, -34, 112], aR: [38, -30, 108], lL: [8, 6, 12], lR: [-8, 6, 12] },          // arms crossed
   win3: { hy: -0.06, bend: -10, head: 6, aL: [34, 86, 118], aR: [34, 86, 118], lL: [6, 14, 22], lR: [-6, 14, 22] },                   // both arms flexed
   fkick: { hy: 0.34, pitch: -16, bend: -8, twist: -34, aL: [-34, 54, 40], aR: [34, 44, 64], lR: [90, 4, 0], lL: [34, 124, 0] },        // a flying kick
@@ -525,5 +530,14 @@ export const MOVES = {
   m_pull: [[0, 'thw', 32], [0.13, 'ths', 46], [0.33, 'pls', 44]],
   m_buff: [[0, 'exw', 20], [0.2, 'flex', 44]],
   m_ult: [[0, 'exw', 12], [0.5, 'flex', 12], [0.95, 'ult3', 30], [1.25, 'slw', 12], [3.5, 'sls', 40]],
+};
+// the pose a blow carries on to after it lands: the strike pushed a quarter further along the way it came from the
+// wind-up (body turn, lean and the arms; elbows never bend backwards; a spin or a flip is left as it is)
+export const follow = (w, s, k = 0.25) => {
+  const o = Object.assign({}, s);
+  for (const key of ['twist', 'bend', 'lean', 'head']) if (s[key] !== undefined || w[key] !== undefined) o[key] = (s[key] || 0) + ((s[key] || 0) - (w[key] || 0)) * k;
+  o.hy = (s.hy || 0) - 0.03;
+  for (const key of ['aL', 'aR']) { const a = s[key], b = w[key]; if (!a) continue; const d = b ? [a[0] - b[0], a[1] - b[1], a[2] - b[2]] : [0, 0, 0]; o[key] = [a[0] + d[0] * k, a[1] + d[1] * k * 0.5, Math.max(0, a[2] + d[2] * k * 0.5)]; }
+  return o;
 };
 export const blend = (a, b, k) => { const o = {}; for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) { const x = a[key] ?? (Array.isArray(b[key]) ? [0, 0, 0] : 0), y = b[key] ?? (Array.isArray(a[key]) ? [0, 0, 0] : 0); o[key] = Array.isArray(x) ? x.map((v, i) => v + ((y[i] || 0) - v) * k) : x + (y - x) * k; } return o; };
