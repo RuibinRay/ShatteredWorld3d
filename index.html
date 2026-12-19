@@ -105,6 +105,9 @@
   #grid button.cur { outline-color: var(--h); transform: scale(1.07); z-index: 2; box-shadow: 0 0 16px var(--c); }
   #grid button.p1::after { content: "P1"; position: absolute; top: 3px; left: 3px; font-size: 10px; font-weight: 900; background: var(--c); color: #fff; text-shadow: 0 1px 2px #000; padding: 0 5px; border-radius: 3px; }
   #grid b { display: block; font-size: clamp(10px, 1.75vh, 13px); line-height: 1.15; text-shadow: 0 1px 3px #000; } #grid span { font-size: clamp(9px, 1.5vh, 11px); opacity: .85; }
+  #grid.few { grid-template-columns: repeat(6, 1fr); }
+  #stagenote { margin: 1vh 0 0; font-size: 12px; opacity: .75; min-height: 1.3em; }
+  .seg kbd { font: inherit; font-size: 9px; opacity: .55; margin-left: 5px; }
   #selbar { display: flex; gap: 14px; align-items: center; margin-top: 1.4vh; flex-wrap: wrap; font-size: 12px; }
   #selbar label { opacity: .7; letter-spacing: 1px; font-size: 10px; margin-right: -8px; }
   .seg { display: inline-flex; border: 1px solid rgba(255, 255, 255, .3); border-radius: 6px; overflow: hidden; }
@@ -216,11 +219,14 @@
     <h1>SHATTERED WORLDS <em>3D</em></h1>
     <p id="pickline">Loading the fighters…</p>
     <div id="grid"></div>
+    <p id="stagenote"></p>
     <div id="selbar">
       <label>MODE</label>
       <div class="seg" id="modes"><button data-m="versus">Versus</button><button data-m="training">Training</button><button data-m="watch">Watch</button></div>
       <label>BOT</label>
       <div class="seg" id="diffs"><button data-d="easy">Easy</button><button data-d="normal">Normal</button><button data-d="hard">Hard</button></div>
+      <label>STAGE</label>
+      <div class="seg" id="stages"><button data-s="courtyard">Courtyard<kbd>1</kbd></button><button data-s="village">Village<kbd>2</kbd></button><button data-s="city">City<kbd>3</kbd></button></div>
       <button id="rand">Random</button>
       <button id="sndbtn">Sound on</button>
     </div>

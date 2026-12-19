@@ -13,8 +13,9 @@ import { FX } from './fx.js';
 import { Figure, POSES, MOVES, STYLES, blend, follow } from './figure.js';
 import { make } from './shapes.js';
 import { loadKit, ModelFigure, kitParts } from './model.js';
-import { castSkill } from './skills.js';
+import { castSkill as castSkillRaw } from './skills.js';
 import { Sound } from './sound.js';
+import { STAGES, ROSTER12, StageWorld, tagFor } from './stages.js';
 
 await RAPIER.init();
 const GOLD = ['#ffb428', '#ffe08a', '#ff7a1a'];
@@ -81,6 +82,7 @@ for (let i = 0; i < 14; i++) {                                    // far mountai
   const m = new THREE.Mesh(new THREE.ConeGeometry(50 + (i * 13 % 40), h, 7), new THREE.MeshStandardMaterial({ color: 0x5f7390, roughness: 1, flatShading: true }));
   m.position.set(Math.cos(a) * r, h / 2 - 2, Math.sin(a) * r); scene.add(m);
 }
+const TEMPLES = [];
 new GLTFLoader().load('./assets/temples.glb', (gltf) => {         // the temples of the wizard lab, set round the courtyard as scenery
   const put = { t_hall: [0, -52, 0], t_gate: [0, 46, 0], t_pagoda: [-50, -20, 0], t_pavilion: [44, 12, 0] }, groups = {};
   gltf.scene.updateMatrixWorld(true);
@@ -91,8 +93,31 @@ new GLTFLoader().load('./assets/temples.glb', (gltf) => {         // the temples
     const c = box.getCenter(V());
     list.forEach((o) => { o.castShadow = o.receiveShadow = true; grp.attach(o); });
     grp.position.set(put[k][0] - c.x, -box.min.y - 1.9, put[k][1] - c.z); scene.add(grp);
+    TEMPLES.push(grp); grp.visible = stageId !== 'city';
   }
 });
+
+// ───────── stages (branch sw3d-stages): the courtyard below is the default; ?stage=village or city, or the picker on the
+// hero select screen, stands a town from stages.js in its place. On those two the roster is the twelve of ROSTER12.
+let stageId = 'courtyard', stage = null;
+try { const o = JSON.parse(localStorage.getItem('sw3d_opts') || '{}'); if (STAGES[o.stage]) stageId = o.stage; } catch (e) { /* private mode */ }
+if (Q.get('stage')) stageId = STAGES[Q.get('stage')] ? Q.get('stage') : 'courtyard';
+const stageCache = {}, inRoster = (h) => stageId === 'courtyard' || ROSTER12.includes(h.id);
+// a cast on a town carries who cast it, so each kind of skill breaks a building in its own way
+const castSkill = (gm, c, slot) => castSkillRaw(stage ? tagFor(gm, c, slot) : gm, c, slot);
+function stageBuild() {
+  const court = stageId === 'courtyard';
+  floor.visible = curb.visible = court; for (const o of TEMPLES) o.visible = stageId !== 'city'; for (const o of scene.children) if (o.geometry && o.geometry.type === 'ConeGeometry') o.visible = court;
+  if (stage && stage.id !== stageId) { stage.unload(); stage = null; }
+  const sk = court ? null : (stageCache[stageId] ||= new StageWorld({ scene, RAPIER, g, fx, snd, camera, houses, piece, world: () => world }, stageId)).sky;
+  SKY0.set(sk ? sk.bg : 0x7d9cc8); FOG0.set(sk ? sk.fog : 0x8fa8cc); sun.color.set(sk ? sk.sun : 0xffe6c4); sun.position.set(...(sk ? sk.sunPos : [-30, 46, 24]));
+  if (g.dim < 0.02) { scene.background.copy(SKY0); scene.fog.color.copy(FOG0); }
+  grass.material.color.set(sk && sk.far ? sk.far : 0x5c7f3c);
+  if (court) return false;
+  stage = stageCache[stageId]; stage.load();
+  for (const m of batches.values()) { m.material = stage.pieceMat; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
+  syncPieces(true); return true;
+}
 
 let world; const pieces = [], pillars = [], houses = [], batches = new Map();
 const stoneMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 });
@@ -146,6 +171,7 @@ function buildStage() {
   batches.clear(); pieces.length = 0; pillars.length = 0; houses.length = 0;
   world = new RAPIER.World({ x: 0, y: -9.81, z: 0 }); world.integrationParameters.numSolverIterations = 4;
   world.createCollider(RAPIER.ColliderDesc.cuboid(300, 0.5, 300).setTranslation(0, -0.5, 0).setFriction(0.9));
+  if (stageBuild()) return;
   for (let i = 0; i < 10; i++) {                                    // ten pillars of stone drums round the floor
     const a = i / 10 * 6.283 + 0.31, x = Math.cos(a) * 17, z = Math.sin(a) * 17, pl = { x, z, r: 0.85, h: 6.4, alive: true };
     for (let k = 0; k < 7; k++) { const g = 0.72 + Math.random() * 0.14; piece([1.3, 0.8, 1.3], V(x, 0.4 + k * 0.8, z), 0, new THREE.Color(g, g * 0.97, g * 0.9), pl, true); }
@@ -235,6 +261,7 @@ const g = {
     return 'hit';
   },
   blast(at, r, power, quiet) {                                     // wake and throw the stage's pieces; a pillar that loses pieces stops being a wall
+    if (stage) stage.blast(at, r, power, this.tag);
     for (const p of pieces) {
       const t = p.body.translation(), d = V(t.x - at.x, t.y - at.y, t.z - at.z), L = d.length();
       if (L > r + 0.8) continue;
@@ -595,7 +622,7 @@ function startMatch(a, b, o = {}) {
   selPreview(null); showPanel(null); $('help').classList.remove('show'); $('select').style.display = 'none'; $('hud').style.display = 'block'; $('hud').classList.remove('done'); snd.music('fight'); newRound();
 }
 const rematch = () => startMatch(g.heroes[0], g.heroes[1], { botP1: g.botP1, dummy: g.dummy, training: g.training });
-function nextFoe() { const ids = DATA.heroes.map((h) => h.id).filter((id) => id !== g.heroes[0] && id !== g.heroes[1]); startMatch(g.heroes[0], ids[Math.random() * ids.length | 0], { botP1: g.botP1, dummy: g.dummy, training: g.training }); }
+function nextFoe() { const ids = DATA.heroes.filter(inRoster).map((h) => h.id).filter((id) => id !== g.heroes[0] && id !== g.heroes[1]); startMatch(g.heroes[0], ids[Math.random() * ids.length | 0], { botP1: g.botP1, dummy: g.dummy, training: g.training }); }
 function tick(dt) {
   if (g.phase === 'select') { fx.update(dt); selStep(dt); return; }
   if (g.freeze > 0) {                                                  // hit-stop: the world holds still and the struck fighter shudders; keys pressed meanwhile are kept for the next step
@@ -617,12 +644,14 @@ function tick(dt) {
   const live = fighting && !g.cineLock();
   const iA = live ? (g.botP1 ? bot(A) : keyboard()) : NONE;
   const iB = live ? (g.dummy ? (g.dummyMode === 2 ? bot(B) : g.dummyMode === 1 ? GUARD : NONE) : bot(B)) : NONE;
+  if (stage && live) { if (g.botP1) stage.steer(A, iA); if (!g.dummy || g.dummyMode === 2) stage.steer(B, iB); }
   pressed.clear();
   A.update(dt, iA); B.update(dt, iB);
   const dx = B.pos.x - A.pos.x, dz = B.pos.z - A.pos.z, d = Math.hypot(dx, dz);          // two bodies do not share a spot
   if (d < 0.8 && Math.abs(A.pos.y - B.pos.y) < 1.5 && A.state !== 'cast' && B.state !== 'cast' && A.state !== 'dash' && B.state !== 'dash') { const k = (0.8 - d) / 2 / (d || 1); A.pos.x -= dx * k; A.pos.z -= dz * k; B.pos.x += dx * k; B.pos.z += dz * k; }
   g.runTimers(dt);
   { const t0 = performance.now(); world.timestep = dt; world.step(); syncPieces(false); g.physMs = performance.now() - t0; }      // g.physMs: the last physics step, for tests
+  if (stage) { const t0 = performance.now(); stage.step(dt); g.stageMs = performance.now() - t0; }
   fx.update(dt); g.skyStep(dt);
   if (fighting) {
     g.matchT += dt; A.en = Math.min(A.enMax, A.en + 3 * dt); B.en = Math.min(B.enMax, B.en + 3 * dt);
@@ -684,7 +713,9 @@ function draw() {
       const mtx = new THREE.Matrix4(); p.mesh.getMatrixAt(p.index, mtx); hid.push([p, mtx]); p.mesh.setMatrixAt(p.index, ZEROM); p.mesh.instanceMatrix.needsUpdate = true;
     }
   }
+  if (stage) stage.preDraw(camera, g.P, g.phase);
   composer.render();
+  if (stage) stage.postDraw();
   for (const [m, s] of kept) m.scale.copy(s);
   for (const [p, mtx] of hid) { p.mesh.setMatrixAt(p.index, mtx); p.mesh.instanceMatrix.needsUpdate = true; }
 }
@@ -736,7 +767,7 @@ function cameraStep(dt) {
     }
     const r = Math.hypot(want.x, want.z); if (r > ARENA + 12) { want.x *= (ARENA + 12) / r; want.z *= (ARENA + 12) / r; }
     if (r > 19) want.y += Math.min(2.2, (r - 19) * 0.4);                 // over the low walls at the edge
-    for (const hs of houses) if (hs.alive) for (let k = 0; k <= 8; k++) {   // a shrine between the camera and you: rise over its roof
+    for (const hs of houses) if (hs.alive && !hs.cell) for (let k = 0; k <= 8; k++) {   // a shrine between the camera and you: rise over its roof
       const t = k / 8, L = toHouse(hs, { x: want.x + (p.x - want.x) * t, z: want.z + (p.z - want.z) * t });
       if (Math.abs(L.x) < hs.hw + 0.8 && Math.abs(L.z) < hs.hd + 0.8) { want.y = Math.max(want.y, hs.h + 1.5 - t * 3); break; }
     }
@@ -849,6 +880,18 @@ function showOver(w) {
 const SEL_AT = V(13, 0, 0), COLS = 10;
 const sel = { cur: 0, pick: [], mode: 'versus', fig: null, figs: new Map(), id: null, cheerT: 0, t: 0, tiles: [] };
 try { const o = JSON.parse(localStorage.getItem('sw3d_opts') || '{}'); if (o.mode) sel.mode = o.mode; if (o.diff && !Q.get('diff')) g.diff = o.diff; if (HEROES[o.last]) sel.cur = DATA.heroes.findIndex((h) => h.id === o.last); } catch (e) { /* private mode: defaults */ }
+const saveOpts = (last) => { try { const o = JSON.parse(localStorage.getItem('sw3d_opts') || '{}'); localStorage.setItem('sw3d_opts', JSON.stringify(Object.assign(o, { mode: sel.mode, diff: g.diff, stage: stageId }, last ? { last } : {}))); } catch (e) { /* private mode */ } };
+// the heroes offered on this stage, as places in the grid
+const rosterIdx = () => DATA.heroes.map((h, i) => i).filter((i) => inRoster(DATA.heroes[i]));
+function selNav(d) { const ok = rosterIdx(), at = Math.max(0, ok.indexOf(sel.cur)), cols = ok.length < 20 ? 6 : COLS, to = Math.abs(d) === 1 ? at + d : d < 0 ? (at >= cols ? at - cols : at) : Math.min(ok.length - 1, at + cols); selMove(ok[Math.max(0, Math.min(ok.length - 1, to))]); }
+function setStage(id, quiet) {
+  if (!STAGES[id]) return; const changed = id !== stageId; stageId = id;
+  $('grid').classList.toggle('few', id !== 'courtyard'); sel.tiles.forEach((b, i) => { b.style.display = inRoster(DATA.heroes[i]) ? '' : 'none'; });
+  $('stages').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.s === id)); $('stagenote').textContent = STAGES[id].note;
+  if (sel.pick.length && !inRoster(HEROES[sel.pick[0]])) { sel.pick = []; sel.tiles.forEach((t) => t.classList.remove('p1')); }
+  if (!inRoster(DATA.heroes[sel.cur])) selMove(rosterIdx()[0], true);
+  if (changed && g.phase === 'select') { buildStage(); if (!quiet) snd.play('tick'); saveOpts(); }
+}
 function selPreview(id) {
   if (sel.fig) { scene.remove(sel.fig.root); sel.fig = null; }
   sel.id = id; if (!id) return;
@@ -891,11 +934,11 @@ function selConfirm(id = DATA.heroes[sel.cur].id) {
   sel.pick.push(id);
   if (sel.pick.length === 2) {
     const [a, b] = sel.pick; sel.pick = []; sel.tiles.forEach((t) => t.classList.remove('p1'));
-    try { localStorage.setItem('sw3d_opts', JSON.stringify({ mode: sel.mode, diff: g.diff, last: a })); } catch (e) { /* private mode */ }
+    saveOpts(a);
     startMatch(a, b, { diff: g.diff, botP1: sel.mode === 'watch', dummy: sel.mode === 'training', training: sel.mode === 'training' });
   } else { sel.tiles[DATA.heroes.findIndex((h) => h.id === id)].classList.add('p1'); selSay(); selCard(DATA.heroes[sel.cur].id); }
 }
-function selRandom() { const i = Math.random() * DATA.heroes.length | 0; selMove(i, true); selConfirm(DATA.heroes[i].id); }
+function selRandom() { const ok = rosterIdx(), i = ok[Math.random() * ok.length | 0]; selMove(i, true); selConfirm(DATA.heroes[i].id); }
 function selBack() { if (!sel.pick.length) return; sel.pick = []; sel.tiles.forEach((t) => t.classList.remove('p1')); snd.play('back'); selSay(); selCard(DATA.heroes[sel.cur].id); }
 // a hero the 2D game has no roster picture for gets one taken of their 3D figure (Convergence, Itsuki awakened)
 const PORT = {}, heroImg = (id) => PORT[id] || `assets/heroes/hero_${id}.png`;
@@ -918,6 +961,8 @@ function buildSelect() {
   grid.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; selMove(+b.dataset.i, true); selConfirm(); };
   $('modes').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; sel.mode = b.dataset.m; snd.play('tick'); selSay(); selCard(DATA.heroes[sel.cur].id); };
   $('diffs').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; g.diff = b.dataset.d; snd.play('tick'); selSay(); };
+  $('stages').onclick = (e) => { const b = e.target.closest('button'); if (b) setStage(b.dataset.s); };
+  setStage(stageId, true);
   $('rand').onclick = selRandom;
   $('sndbtn').onclick = () => { snd.mute(); syncSound(); };
   $('vsfx').oninput = (e) => { snd.setVol('sfx', +e.target.value); snd.play('hit', { gap: 0.1 }); };
@@ -934,8 +979,9 @@ function menuKey(c, shift) {
   if (c === 'KeyM') { toast(snd.mute() ? 'Sound off' : 'Sound on'); syncSound(); return; }
   if (c === 'Tab' || c === 'F1') { $('help').classList.toggle('show'); return; }
   if (g.phase === 'select') {
-    if (c === 'ArrowLeft' || c === 'KeyA') selMove(sel.cur - 1); else if (c === 'ArrowRight' || c === 'KeyD') selMove(sel.cur + 1);
-    else if (c === 'ArrowUp' || c === 'KeyW') selMove(sel.cur >= COLS ? sel.cur - COLS : sel.cur); else if (c === 'ArrowDown' || c === 'KeyS') selMove(sel.cur + COLS);
+    if (c === 'ArrowLeft' || c === 'KeyA') selNav(-1); else if (c === 'ArrowRight' || c === 'KeyD') selNav(1);
+    else if (c === 'ArrowUp' || c === 'KeyW') selNav(-COLS); else if (c === 'ArrowDown' || c === 'KeyS') selNav(COLS);
+    else if (c === 'Digit1' || c === 'Digit2' || c === 'Digit3') setStage(Object.keys(STAGES)[+c.slice(5) - 1]);
     else if (c === 'Enter' || c === 'Space' || c === 'KeyJ') selConfirm(); else if (c === 'KeyR') selRandom(); else if (c === 'Backspace' || c === 'Escape' || c === 'KeyL') selBack();
     return;
   }
@@ -969,6 +1015,20 @@ function padPoll() {
   for (const c of [...padHeld]) if (!on.has(c)) { padHeld.delete(c); held.delete(c); }
 }
 
+// ?perf: frames a second, the physics step and the town's debris, in a corner (branch sw3d-stages)
+const PERF = Q.has('perf') ? document.body.appendChild(Object.assign(document.createElement('div'), { id: 'perf', style: 'position:fixed;left:8px;bottom:8px;z-index:9;font:12px/1.4 monospace;background:rgba(0,0,0,.65);color:#9f9;padding:4px 8px;white-space:pre;pointer-events:none' })) : null;
+const perfLog = { n: 0, sum: 0, worst: 0, phys: 0, physMax: 0, stageMax: 0, awakeMax: 0, calls: 0, tris: 0, all: { frames: 0, sum: 0, worst: 0, physMax: 0, stageMax: 0, awakeMax: 0, over16: 0, over33: 0 } };
+if (PERF) renderer.info.autoReset = false;
+function perf(real) {
+  const L = perfLog, ms = real * 1000, st = stage ? stage.stats() : null, awake = (st ? st.awake : 0) + pieces.reduce((n, p) => n + (p.body.isSleeping() ? 0 : 1), 0), A = L.all;
+  L.n++; L.sum += ms; L.worst = Math.max(L.worst, ms); L.phys += g.physMs || 0; L.physMax = Math.max(L.physMax, g.physMs || 0); L.stageMax = Math.max(L.stageMax, g.stageMs || 0); L.awakeMax = Math.max(L.awakeMax, awake);
+  L.calls = renderer.info.render.calls; L.tris = renderer.info.render.triangles; renderer.info.reset();
+  A.frames++; A.sum += ms; A.worst = Math.max(A.worst, ms); A.physMax = Math.max(A.physMax, g.physMs || 0); A.stageMax = Math.max(A.stageMax, g.stageMs || 0); A.awakeMax = Math.max(A.awakeMax, awake); if (ms > 16.9) A.over16++; if (ms > 33.5) A.over33++;
+  if (L.n < 30) return;
+  PERF.textContent = `${(1000 * L.n / L.sum).toFixed(0)} fps   worst frame ${L.worst.toFixed(1)} ms\nphysics ${(L.phys / L.n).toFixed(1)} ms (max ${L.physMax.toFixed(1)})   debris step max ${L.stageMax.toFixed(1)} ms\nawake ${awake} (max ${L.awakeMax})` + (st ? `   bodies ${st.phys}  flying ${st.fly}  rubble ${st.rest}\ncells ${st.standing}/${st.cells}  buildings ${st.buildings}` : '') + `\ndraw calls ${L.calls}   triangles ${(L.tris / 1000).toFixed(0)}k`;
+  L.n = 0; L.sum = 0; L.worst = 0; L.phys = 0; L.physMax = 0; L.stageMax = 0; L.awakeMax = 0;
+}
+
 // ───────── the loop ─────────
 let last = performance.now(), acc = 0;
 function frame(now) {
@@ -977,13 +1037,18 @@ function frame(now) {
     padPoll();
     if (g.paused) pressed.clear();
     else { acc += real; let n = 0; while (acc >= 1 / 60 && n < 4) { tick(1 / 60 * g.timeScale); acc -= 1 / 60; n++; } cameraStep(real); }
-    draw(); hud();
+    draw(); hud(); if (PERF) perf(real);
   }
   requestAnimationFrame(frame);
 }
 buildSelect(); buildStage();
 window.__sw = {
-  g, HEROES, start: startMatch, kit: HAS_KIT, kitParts, renderer, snd, sel, menuKey, padPoll, showSelect,
+  g, HEROES, start: startMatch, kit: HAS_KIT, kitParts, renderer, snd, sel, menuKey, padPoll, showSelect, setStage, STAGES, ROSTER12, camera, scene,
+  get stage() { return stage; }, get stageId() { return stageId; }, perfLog,
+  // n ticks without drawing, calling fn(i) after each: for measuring a step at a time
+  steps(n, fn) { window.__manual = true; if (g.phase === 'intro') { g.introT = 0; g.phase = 'fight'; } for (let i = 0; i < n; i++) { tick(1 / 60 * g.timeScale); cameraStep(1 / 60); if (fn) fn(i); } },
+  // a still from a free camera, for stage pictures: from p, looking at q
+  async view(p, q, fov = 50, name = 'view') { window.__manual = true; camera.fov = fov; camera.updateProjectionMatrix(); camera.position.set(...p); camera.lookAt(...q); draw(); return name ? this.save(name) : 0; },
   advance(sec, fight = true) { window.__manual = true; if (fight && g.phase === 'intro') { g.introT = 0; g.phase = 'fight'; } const n = Math.round(sec * 60); const t0 = performance.now(); for (let i = 0; i < n; i++) { tick(1 / 60 * g.timeScale); cameraStep(1 / 60); } g.tickMs = performance.now() - t0; draw(); g.drawMs = performance.now() - t0 - g.tickMs; hud(); return n; },
   // a still of one skill: the hero casts it at a standing dummy 7 m away and the picture is taken `at` seconds in
   async still(id, slot, at = 0.6, name, close = false) { startMatch(id, id === 'brakk' ? 'kael' : 'brakk', { dummy: true }); this.advance(0.3); const A = g.P[0]; A.en = 300; A.pos.set(-3.5, 0, 0); g.P[1].pos.set(3.5, 0, 0); this.advance(0.1); if (slot === 'j') { for (let k = 0; k < 4; k++) { this.tap('KeyJ'); this.advance(0.16); } } else A.trySkill(slot); this.advance(at); if (close) { const f = V(Math.sin(A.yaw), 0, Math.cos(A.yaw)); camera.fov = 40; camera.updateProjectionMatrix(); camera.position.copy(A.pos).addScaledVector(f, 3.0).add(V(f.z * 2.6, 1.5, -f.x * 2.6)); camera.lookAt(A.pos.clone().setY(A.pos.y + 1.0)); draw(); } return this.save(name || id + '_' + slot); },
@@ -1008,18 +1073,19 @@ window.__sw = {
   },
   key(code, down = true) { if (down) { held.add(code); pressed.add(code); } else held.delete(code); },
   tap(code) { pressed.add(code); },
-  state() { return { phase: g.phase, round: g.round, wins: g.wins, clock: +g.clock?.toFixed(1), P: g.P.map((f) => ({ hero: f.hero.id, hp: +f.hp.toFixed(1), en: +f.en.toFixed(0), state: f.state, pos: f.pos.toArray().map((v) => +v.toFixed(2)), combo: f.combo })), awake: pieces.filter((p) => !p.body.isSleeping()).length, pillars: pillars.filter((p) => p.alive).length, houses: houses.filter((h) => h.alive).length, pieces: pieces.length, live: fx.live.length, timers: g.timers.length }; },
-  save(name) { const bin = atob(renderer.domElement.toDataURL('image/jpeg', 0.86).split(',')[1]), arr = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i); return fetch('http://127.0.0.1:4193/' + name + '.jpg', { method: 'POST', body: arr }).then((r) => r.status).catch((e) => String(e)); },      // toDataURL is immediate; toBlob waits on a hidden page (2 s a still)
+  state() { return { phase: g.phase, round: g.round, wins: g.wins, clock: +g.clock?.toFixed(1), P: g.P.map((f) => ({ hero: f.hero.id, hp: +f.hp.toFixed(1), en: +f.en.toFixed(0), state: f.state, pos: f.pos.toArray().map((v) => +v.toFixed(2)), combo: f.combo })), awake: pieces.filter((p) => !p.body.isSleeping()).length, pillars: pillars.filter((p) => p.alive).length, houses: houses.filter((h) => h.alive).length, pieces: pieces.length, live: fx.live.length, timers: g.timers.length, stage: stage ? stage.stats() : null }; },
+  save(name) { const bin = atob(renderer.domElement.toDataURL('image/jpeg', 0.86).split(',')[1]), arr = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i); return fetch('http://127.0.0.1:' + (+Q.get('shots') || 4193) + '/' + name + '.jpg', { method: 'POST', body: arr }).then((r) => r.status).catch((e) => String(e)); },      // toDataURL is immediate; toBlob waits on a hidden page (2 s a still)
   // every skill cast at a target standing in front of a shrine: did any block of a shrine move? (Ray: every skill must damage buildings)
   wreckTest(ids, slots = ['u', 'su', 'i', 'si', 'wo', 'mode', 'ult', 'ju', 'ji', 'wu']) {
     const out = { cast: 0, miss: [], errors: [] };
     for (const id of ids || DATA.heroes.map((h) => h.id)) for (const s of slots) {
       if (!HEROES[id].skills[s]) continue;
       try {
-        startMatch(id, id === 'brakk' ? 'kael' : 'brakk', { dummy: true }); g.phase = 'fight'; const [A, B] = g.P; A.en = 300; A.pos.set(16.5, 0, 0.3); B.pos.set(19.8, 0, 0.3); A.face(B.pos); g.botP1 = false;
+        startMatch(id, id === 'brakk' ? 'kael' : 'brakk', { dummy: true }); g.phase = 'fight'; const [A, B] = g.P; A.en = 300; A.pos.set(16.5, 0, 0.3); B.pos.set(19.8, 0, 0.3); if (stage) { A.pos.set(...stage.testSpot.a); B.pos.set(...stage.testSpot.b); } A.face(B.pos); g.botP1 = false;
         A.trySkill(s); out.cast++;
         let hit = false; const n = (s === 'ult' ? 5 : 3) * 60;
-        for (let i = 0; i < n && !hit; i++) { g.now += 1 / 60; A.update(1 / 60, NONE); B.update(1 / 60, NONE); g.runTimers(1 / 60); fx.update(1 / 60); world.timestep = 1 / 60; world.step(); if (i % 6 === 5) hit = pieces.some((p) => p.owner && p.owner.hw && !p.body.isSleeping()); }
+        for (let i = 0; i < n && !hit; i++) { g.now += 1 / 60; A.update(1 / 60, NONE); B.update(1 / 60, NONE); g.runTimers(1 / 60); fx.update(1 / 60); world.timestep = 1 / 60; world.step(); if (stage) stage.step(1 / 60); else if (i % 6 === 5) hit = pieces.some((p) => p.owner && p.owner.hw && !p.body.isSleeping()); }
+        if (stage) { const st = stage.stat; hit = st.broken + st.chipped + st.cuts > 0; (out.did ||= {})[id + '.' + s] = HEROES[id].skills[s].kind + ': ' + Object.entries(st.verbs).map(([k, v]) => k + ' x' + v).join(', ') + ' | ' + st.broken + ' broken, ' + st.chipped + ' chipped' + (st.cuts ? ', ' + st.cuts + ' cut' : '') + (st.collapsed ? ', ' + st.collapsed + ' fell' : ''); }
         if (!hit) out.miss.push(id + '.' + s + ':' + HEROES[id].skills[s].kind);
       } catch (e) { out.errors.push(id + '.' + s + ': ' + String(e.stack || e).slice(0, 200)); }
     }
