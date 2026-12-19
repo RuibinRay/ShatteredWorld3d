@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { clouds, hills, PAL, lin, mul, mix, well, stall, tree, bush, lantern, bunting, glyph, groundCanvas, speckle, toonMat, roofPiece } from './stagekit.js';
 
-const H = Math.PI / 2, R = 106, GR = 114;
+const H = Math.PI / 2, R = 196, RV = 106, GR = 114;      // R: how far a hero may go; RV: the green Vale in the middle; GR: its painted ground
 const WALLS = [PAL.plaster, PAL.plasterWarm, PAL.plaster, PAL.plasterRose, lin('#e9e0cf')];
 const ROOFS = [PAL.tileTeal, PAL.tileRust, PAL.tileTeal, PAL.thatch, PAL.tilePlum];
 const ACC = [PAL.red, PAL.teal, PAL.navy, PAL.gold, lin('#7a3e7d')];
@@ -50,21 +50,42 @@ export const RIFTS = [
   { place: 'cross', x: 0, z: -2.5, final: true },      // the Great Rift: sealed until the other seven are closed
 ];
 const LAKE = { x: -88, z: 126, r: 48 };
+// the eight themed regions round the Vale: a = the bearing of its middle in degrees (east 0, south 90, north -90)
+export const REGIONS = [
+  { id: 'frost', name: 'The Frost Reach', a: -90, ground: '#e4ecf2', theme: 'snow and ice' },
+  { id: 'crystal', name: 'The Crystal Fields', a: -45, ground: '#b7a8d6', theme: 'crystal, light and stars' },
+  { id: 'iron', name: 'The Iron Yards', a: 0, ground: '#7f766b', theme: 'scrap and machines' },
+  { id: 'ember', name: 'The Ember Waste', a: 45, ground: '#3d3233', theme: 'fire and ash' },
+  { id: 'dune', name: 'The Dune Sea', a: 90, ground: '#d8be88', theme: 'sand and long roads' },
+  { id: 'tide', name: 'The Tide Coast', a: 135, ground: '#a9c2a0', theme: 'water' },
+  { id: 'mire', name: 'The Shadow Mire', a: 180, ground: '#4b5642', theme: 'shadow and rot' },
+  { id: 'storm', name: 'The Storm Heights', a: -135, ground: '#8d9296', theme: 'thunder and stone' },
+];
+// where each hero of the Vale stands: its own door or landmark. The heroes of the regions get theirs in build() (home()).
+export const HOMES = {
+  tarn: [-29, 6], rook: [15.5, 8.6], coda: [17, -7.2], rue: [-16.5, 7.8],
+  kiri: [-50.4, -5.0], pell: [-73.6, -5.2], lin: [-82.8, -3.9], apis: [-57.9, 19.6],
+  tessa: [66, -19.6], fumi: [78.5, 2.8], elixa: [53.5, -2.8],
+  aldric: [0, -70.2], ivo: [-2.5, -66], garo: [-7, -69], hart: [-6, -60.5], tor: [0, -53.3], taro: [3.4, -68],
+  sen: [48.3, -59.4], hollis: [58, -62], isa: [69.5, -69.6], mika: [67.7, -59.4], oda: [45, -70], ryo: [58, -43.4], itsuki: [72, -47.8], itsuki2: [63.5, -76.5],
+  corvin: [62.5, 62], gale: [-64.4, -49], sora: [-50, 66.2],
+};
 // roads: [x0, z0, x1, z1, width]
 const ROADS = [
-  [-GR, 0, GR, 0, 6.6], [0, -56, 0, GR, 5.6], [-62, -30, -62, 30, 5.2], [66, -30, 66, 30, 6.6],
+  [-190, 0, 190, 0, 6.6], [0, -56, 0, 190, 5.6], [0, -82, 0, -188, 4.2], [58, -76, 126, -126, 3.6], [47, 67, 128, 128, 3.6], [-70, 40, -132, 104, 3.4], [-66, -58, -128, -128, 3.6], [-62, -30, -62, 30, 5.2], [66, -30, 66, 30, 6.6],
   [-40, 0, -62, -44, 3.4], [40, 0, 58, -46, 3.2], [0, 56, 34, 60, 3.6], [0, 70, -46, 74, 3.4], [58, -46, 58, -62, 3.0],
 ];
 
 export function build(S) {
-  const r = S.rand, FOOT = [], OCC = [], TREES = [], FZS = -68;
+  const r = S.rand, FOOT = [], OCC = [], TREES = [], FZS = -68, OCC_HOME = [];
   S.sky = { bg: 0x8fb6d9, fog: 0xa9c4dc, sun: 0xffe2b8, sunPos: [-28, 46, 26], far: 0x6a9446 };
   S.testSpot = { a: [17, 0, -4.2], b: [17, 0, -7.4] };
   S.ultR = 15; S.clearR = 0.01;
-  S.open = { R, spawn: [0, 4], places: PLACES, domains: DOMAINS, lake: LAKE, roads: ROADS, chests: [], spar: [[9.5, 0, 10.5], [3.5, 0, FZS + 5]] };
+  S.open = { R, RV, spawn: [0, 4], places: PLACES, regions: REGIONS, domains: DOMAINS, homes: Object.assign({}, HOMES), lake: LAKE, roads: ROADS, chests: [], spar: [[9.5, 0, 10.5], [3.5, 0, FZS + 5]] };
+  for (const id in HOMES) OCC_HOME.push(HOMES[id]);
   const keep = (b, pave) => { FOOT.push({ x: b.x, z: b.z, yaw: b.yaw, nx: b.nx, nz: b.nz, pave }); OCC.push({ x: b.x, z: b.z, r: Math.hypot(b.nx, b.nz) * 1.5 + 1.6 }); return b; };
   const nearRoad = (x, z, pad) => ROADS.some(([a, b, c, d, w]) => { const dx = c - a, dz = d - b, t = Math.max(0, Math.min(1, ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a - dx * t, z - b - dz * t) < w / 2 + pad; });
-  const free = (x, z, pad) => !nearRoad(x, z, pad) && !OCC.some((o) => Math.hypot(x - o.x, z - o.z) < o.r + pad) && !RIFTS.some((o) => Math.hypot(x - o.x, z - o.z) < 9 + pad) && Math.hypot(x, z - 2) > 9 && Math.hypot(x - LAKE.x, z - LAKE.z) > LAKE.r + 4;
+  const free = (x, z, pad) => !nearRoad(x, z, pad) && !OCC.some((o) => Math.hypot(x - o.x, z - o.z) < o.r + pad) && !RIFTS.some((o) => Math.hypot(x - o.x, z - o.z) < 9 + pad) && Math.hypot(x, z - 2) > 9 && Math.hypot(x - LAKE.x, z - LAKE.z) > LAKE.r + 4 && !OCC_HOME.some((h) => Math.hypot(x - h[0], z - h[1]) < 2.2 + pad);
 
   // ───────── builders ─────────
   let nT = 0;
@@ -296,12 +317,88 @@ export function build(S) {
     const b = S.prop({ x, z, yaw, hw: 0.55, hd: 0.4, h: 0.8, hp: 1, solid: false, P: { wall: PAL.wood, timber: PAL.gold, dust: lin('#e9c66a') }, pieces: [['plank', PAL.wood], ['plank', PAL.woodLt], ['bit', PAL.gold], ['bit', PAL.gold], ['bit', PAL.gold], ['plank', PAL.wood]], make: (k) => { k.box(0, 0.26, 0, 1.0, 0.52, 0.66, PAL.wood); k.box(0, 0.62, 0, 1.04, 0.22, 0.7, PAL.woodLt); for (const s of [-0.34, 0.34]) k.box(s, 0.38, 0, 0.1, 0.78, 0.72, PAL.gold); k.box(0, 0.44, 0.35, 0.16, 0.2, 0.05, PAL.gold); } });
     S.open.chests.push({ x, z, cell: b.cells[0] }); OCC.push({ x, z, r: 1.2 });
   }
+  // ───────── round 4 (Ray: "make each hero in unique spot make open world map bigger differnet themed") ─────────
+  // Eight themed regions ring the Vale, from 113 m out to 196 m. Each hero who lives out there has a home or a landmark
+  // of its own; the hero stands in front of it, on the side toward the middle of the map.
+  const ICE = lin('#bfe6f5'), SNOW = lin('#f2f6fa'), RUST = lin('#8a4a2a'), STEEL = lin('#6f7780'), BASALT = lin('#2e2a2c'), LAVA = lin('#ff7a1a'), SANDST = lin('#c9a66a'), CACT = lin('#5f9a52'), DEADW = lin('#3a2e2a'), NIGHT = lin('#2a2438');
+  const CRYS = [lin('#b26bff'), lin('#6fd0ff'), lin('#ff8ad0'), lin('#8affc8'), lin('#ffe27a')], SHROOM = [lin('#c04a8a'), lin('#7a3e9a'), lin('#d9a441')];
+  const PO = (deg, rad) => [Math.cos(deg * Math.PI / 180) * rad, Math.sin(deg * Math.PI / 180) * rad];
+  const bits = (c, d) => [['bit', c], ['bit', d || mul(c, 0.8)], ['block', c], ['bit', c], ['slabB', d || c], ['bit', c]];
+  const spike = (x, z, h, col, n = 3) => prop({ x, z, yaw: r() * 6, hw: 0.7, hd: 0.7, h, hp: 2, lens: 1.2, P: { wall: col, timber: mul(col, 0.7), stone: col, dust: mix(col, [1, 1, 1], 0.4) }, pieces: bits(col), make: (k, rr) => { for (let j = 0; j < n; j++) { const a = j * 2.2 + rr(), d = j ? 0.35 + rr() * 0.3 : 0, hh = h * (j ? 0.45 + rr() * 0.35 : 1); k.cyl(Math.cos(a) * d, 0, Math.sin(a) * d, 0.36 - j * 0.04, 0.03, hh, 5, mul(col, 0.85 + rr() * 0.3), { turn: rr() * 3 }); } } });
+  const deadTree = (x, z, h, col = DEADW) => prop({ x, z, yaw: r() * 6, hw: 0.35, hd: 0.35, h, hp: 2, lens: 1.6, P: { wall: col, timber: col, dust: mul(col, 1.5) }, pieces: [['beam', col], ['beam', col], ['plank', col], ['bit', col], ['beam', col]], make: (k, rr) => { k.cyl(0, 0, 0, 0.24, 0.12, h * 0.72, 6, col); for (let j = 0; j < 4; j++) { const a = j * 1.6 + rr(); k.box(Math.cos(a) * 0.55, h * (0.5 + j * 0.1), Math.sin(a) * 0.55, 0.1, 1.5, 0.1, col, { rz: Math.cos(a) * 0.9, rx: -Math.sin(a) * 0.9 }); } } });
+  const cactus = (x, z, h) => prop({ x, z, yaw: r() * 6, hw: 0.4, hd: 0.4, h, hp: 1, lens: 1.2, P: { wall: CACT, timber: CACT, dust: lin('#a9c27a') }, pieces: [['block', CACT], ['bit', CACT], ['bit', CACT], ['block', CACT]], make: (k) => { k.cyl(0, 0, 0, 0.3, 0.26, h, 8, CACT); k.blob(0, h, 0, 0.27, CACT); for (const s of [-1, 1]) { k.box(s * 0.5, h * 0.5, 0, 0.5, 0.2, 0.2, CACT); k.cyl(s * 0.72, h * 0.5, 0, 0.16, 0.15, h * 0.32, 6, CACT); } } });
+  const scrap = (x, z, s = 1) => prop({ x, z, yaw: r() * 6, hw: 1.3 * s, hd: 1.1 * s, h: 1.6 * s, hp: 2, P: { wall: RUST, timber: STEEL, stone: STEEL, dust: lin('#6a4a3a') }, pieces: [['plank', RUST], ['block', STEEL], ['beam', STEEL], ['plank', RUST], ['bit', STEEL], ['bit', RUST], ['slabA', RUST]], make: (k, rr) => { for (let j = 0; j < 9; j++) k.box((rr() - 0.5) * 2 * s, 0.2 + rr() * 1.1 * s, (rr() - 0.5) * 1.6 * s, (0.4 + rr() * 0.9) * s, (0.2 + rr() * 0.5) * s, (0.4 + rr() * 0.8) * s, j % 3 ? mul(RUST, 0.7 + rr() * 0.5) : mul(STEEL, 0.8 + rr() * 0.3), { ry: rr() * 3, rz: (rr() - 0.5) * 0.8 }); k.cyl(0.4 * s, 0, 0.2 * s, 0.4 * s, 0.4 * s, 0.25, 10, PAL.iron); } });
+  const rod = (x, z, h) => prop({ x, z, yaw: 0, hw: 0.25, hd: 0.25, h, hp: 1, solid: false, lens: 1.5, P: { wall: PAL.iron, timber: PAL.iron }, pieces: [['beam', PAL.iron], ['beam', PAL.iron], ['bit', PAL.gold]], make: (k) => { k.cyl(0, 0, 0, 0.3, 0.2, 0.4, 6, PAL.stoneDk); k.cyl(0, 0.4, 0, 0.07, 0.04, h - 0.8, 6, PAL.iron); k.blob(0, h - 0.3, 0, 0.16, PAL.gold); } });
+  const grave = (x, z, yaw) => prop({ x, z, yaw, hw: 0.4, hd: 0.22, h: 1.15, hp: 1, solid: false, P: { wall: PAL.stone, timber: PAL.stoneDk, stone: PAL.stone }, pieces: [['block', PAL.stone], ['bit', PAL.stoneLt], ['bit', PAL.stone]], make: (k) => { k.box(0, 0.5, 0, 0.7, 1.0, 0.2, PAL.stone); k.box(0, 1.05, 0, 0.5, 0.16, 0.2, PAL.stoneLt); k.box(0, 0.08, 0.5, 0.8, 0.16, 1.2, lin('#4a4034'), { ink: false }); } });
+  const mushroom = (x, z, s, col) => prop({ x, z, yaw: r() * 6, hw: 0.5 * s, hd: 0.5 * s, h: 1.5 * s, hp: 1, solid: false, P: { wall: col, timber: PAL.cream, dust: mul(col, 1.2) }, pieces: [['bit', col], ['bit', PAL.cream], ['bit', col], ['plank', col]], make: (k, rr) => { k.cyl(0, 0, 0, 0.2 * s, 0.15 * s, 1.0 * s, 7, PAL.cream); k.blob(0, 1.05 * s, 0, 0.75 * s, col, { sy: 0.5 }); for (let j = 0; j < 4; j++) k.blob(Math.cos(j * 1.7) * 0.4 * s, 1.3 * s, Math.sin(j * 1.7) * 0.4 * s, 0.1 * s, PAL.cream, { ink: false }); } });
+  const pine = (x, z, h, col) => prop({ x, z, yaw: r() * 6, hw: 0.4, hd: 0.4, h, hp: 2, lens: 2.0, P: { wall: col, timber: PAL.trunk, dust: SNOW }, pieces: [['beam', PAL.trunk], ['bit', col], ['bit', SNOW], ['bit', col], ['plank', col], ['bit', SNOW]], make: (k) => { k.cyl(0, 0, 0, 0.2, 0.14, h * 0.3, 6, PAL.trunk); for (let j = 0; j < 3; j++) { k.cyl(0, h * (0.2 + j * 0.24), 0, 1.35 - j * 0.34, 0.06, h * 0.36, 7, col, { turn: j }); k.cyl(0, h * (0.36 + j * 0.24), 0, 0.7 - j * 0.18, 0.04, h * 0.2, 7, SNOW, { turn: j, ink: false }); } } });
+  const block = (x, z, yaw, nx, nz, levels, P2, feat) => keep(S.building({ x, z, yaw, nx, nz, levels, style: 'city', P: Object.assign({}, SP, { roofFlat: PAL.stoneDk }, P2), roof: { kind: 'flat' }, feat: feat || ((ix, iz, lv, d) => (lv === 0 && d === 3 && ix === 0 ? 'door' : d === 3 ? 'windows2' : (ix + iz + lv + d) % 2 ? 'window' : 'blank')) }));
+  const homes = S.open.homes;
+  // one hero's place out in a region: `make` builds its landmark at (x, z) facing the middle of the map
+  const home = (id, deg, rad, make, back = 5.5) => { const [hx, hz] = PO(deg, rad), [x, z] = PO(deg, rad + back); homes[id] = [hx, hz]; OCC.push({ x: hx, z: hz, r: 2.2 }); make(x, z, Math.atan2(-x, -z), hx, hz); };
+  // things set round a spot, never between the hero and the path
+  const ringOf = (x, z, n, r0, r1, fn) => { for (let j = 0, t = 0; j < n && t < n * 8; t++) { const a = r() * 6.28, d = r0 + r() * (r1 - r0), px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d; if (Math.hypot(px, pz) > R - 5 || !free(px, pz, 1.2)) continue; fn(px, pz, j); j++; } };
+
+  // the Frost Reach (north): snow, ice, pines
+  const FROST = { wall: lin('#dfe9f0'), timber: lin('#4a5a6a'), tile: SNOW };
+  home('isolde', -98, 150, (x, z, yaw) => { tower(x, z, 3, SNOW, Object.assign({}, SP, { wall: lin('#cfe0ea'), trim: ICE })); ringOf(x, z, 4, 4, 8, (a, b) => spike(a, b, 2.4 + r() * 2, ICE)); });
+  home('nyra', -82, 172, (x, z, yaw) => { block(x, z, yaw, 2, 1, 1, { wall: lin('#aeb9c4'), trim: STEEL, accent: ICE }); ringOf(x, z, 3, 4, 8, (a, b) => spike(a, b, 3 + r() * 2, lin('#9fd6f2'), 4)); });
+  home('yara', -78, 138, (x, z, yaw) => { timber(Object.assign({ x, z, yaw, nx: 2, nz: 1, levels: 1, hut: true }, FROST)); ringOf(x, z, 3, 4, 8, (a, b) => pine(a, b, 5, PAL.leafDk)); });
+  home('brann', -104, 178, (x, z, yaw) => { arch(x, z, yaw); ringOf(x, z, 4, 3, 7, (a, b) => rock(a, b, 1.5 + r() * 0.6)); });
+  // the Crystal Fields (north-east): crystal, light, stars
+  home('opal', -45, 135, (x, z) => { for (let j = 0; j < 6; j++) spike(x + Math.cos(j) * (1.5 + j * 0.5), z + Math.sin(j) * (1.5 + j * 0.5), 2.5 + (j % 3) * 1.4, CRYS[j % 5], 4); });
+  home('lux', -56, 160, (x, z) => { spike(x, z, 8.5, lin('#fff2c0'), 5); ringOf(x, z, 4, 3, 7, (a, b, j) => spike(a, b, 2 + r() * 2, CRYS[j % 5])); });
+  home('mira', -36, 158, (x, z, yaw) => { block(x, z, yaw, 2, 1, 2, { wall: PAL.plasterBlue, trim: PAL.white, accent: lin('#6fd0ff'), litChance: 0.8 }, (ix, iz, lv, d) => 'bay'); });
+  home('vega', -48, 184, (x, z) => { tower(x, z, 3, PAL.navy, Object.assign({}, SP, { wall: lin('#3a3558'), trim: PAL.gold, litChance: 0.9 })); ringOf(x, z, 3, 4, 8, (a, b, j) => spike(a, b, 2 + r() * 2, CRYS[(j + 1) % 5])); });
+  home('orin', -30, 136, (x, z, yaw) => { arch(x, z, yaw); spike(x + 3.4, z + 1, 3.4, CRYS[0]); spike(x - 3.4, z - 1, 3.0, CRYS[1]); });
+  home('convergence', -60, 186, (x, z) => { prop({ x, z, yaw: 0.4, hw: 1.0, hd: 1.0, h: 7.5, hp: 5, lens: 1.5, P: { wall: NIGHT, timber: NIGHT, stone: NIGHT, dust: lin('#6a5a8a') }, pieces: bits(NIGHT, lin('#b26bff')), make: (k) => { k.box(0, 3.7, 0, 1.6, 7.4, 1.6, NIGHT); k.box(0, 7.5, 0, 0.9, 0.3, 0.9, lin('#b26bff'), { ink: false, jit: 0 }); k.box(0, 0.2, 0, 2.6, 0.4, 2.6, PAL.stoneDk); } }); });
+  // the Iron Yards (east): scrap and machines
+  const IRONP = { wall: lin('#6a5a52'), trim: STEEL, trimDk: PAL.iron, accent: RUST, roofFlat: lin('#3a3836') };
+  home('mako', -6, 150, (x, z, yaw) => { block(x, z, yaw, 3, 2, 2, IRONP, (ix, iz, lv, d) => (lv === 0 && d === 3 ? 'arch' : 'blank')); scrap(x + 7, z + 3, 1.2); });
+  home('ferra', 10, 140, (x, z) => { scrap(x, z, 2.0); ringOf(x, z, 4, 3.5, 8, (a, b) => scrap(a, b, 0.8 + r() * 0.5)); });
+  home('vex', 14, 172, (x, z) => { tower(x, z, 3, PAL.iron, Object.assign({}, SP, IRONP)); rod(x + 4, z, 7); rod(x - 4, z + 1, 6); });
+  home('kael', -14, 128, (x, z, yaw) => { timber({ x, z, yaw, nx: 2, nz: 1, levels: 1, hut: true, wall: RUST, timber: PAL.iron, tile: STEEL }); scrap(x - 5, z + 2, 1); });
+  home('bando', 2, 182, (x, z) => { tower(x, z, 2, RUST, Object.assign({}, SP, { wall: PAL.wood, trim: PAL.timberDk })); scrap(x + 5, z - 2, 0.9); });
+  // the Ember Waste (south-east): fire and ash
+  home('ashka', 45, 150, (x, z, yaw) => { timber({ x, z, yaw, nx: 2, nz: 2, levels: 1, barn: true, wall: PAL.brickDk, timber: PAL.iron, tile: BASALT }); spike(x + 6, z, 5.5, BASALT, 4); });
+  home('pyra', 34, 168, (x, z, yaw) => { arch(x, z, yaw); for (const [dx, dz, hh, b] of [[4, 2, 3.4, false], [-4, 1, 2.0, true], [5, -3, 1.6, true], [-5, -3, 3.0, true]]) column(x + dx, z + dz, hh, b); });
+  home('kestra', 56, 134, (x, z, yaw) => { timber({ x, z, yaw, nx: 1, nz: 1, levels: 1, timber: PAL.red, wall: lin('#3a2a2a'), tile: PAL.tileRust, rise: 2.4 }); ringOf(x, z, 3, 4, 8, (a, b) => deadTree(a, b, 4, BASALT)); });
+  home('dyna', 58, 176, (x, z, yaw) => { timber({ x, z, yaw, nx: 2, nz: 1, levels: 1, hut: true, wall: lin('#5a4a42'), tile: PAL.tileRust }); for (let j = 0; j < 5; j++) S.block([0.62, 0.86, 0.62], x + 4 + (j % 3) * 0.75, 0.43, z + 2 + (j > 2 ? 0.75 : 0), 0, j % 2 ? PAL.red : PAL.wood, true); });
+  // the Dune Sea (south): sand and long roads
+  home('dune', 92, 160, (x, z, yaw) => { block(x, z, yaw, 2, 1, 1, { wall: SANDST, trim: lin('#a98850'), accent: PAL.teal, roofFlat: lin('#b39058') }); ringOf(x, z, 3, 4, 8, (a, b) => rock(a, b, 1.2)); });
+  home('jax', 80, 136, (x, z, yaw) => { timber({ x, z, yaw, nx: 2, nz: 2, levels: 2, balcony: true, shop: true, wall: lin('#c9a273'), tile: lin('#8a5e3a') }); ringOf(x, z, 3, 5, 9, (a, b) => cactus(a, b, 2.2 + r())); });
+  home('zara', 100, 134, (x, z, yaw) => { tent(x, z, yaw + H, PAL.cloth[0]); tent(x + 4, z + 2, yaw, PAL.cloth[2]); cactus(x - 4, z + 1, 2.6); });
+  home('tarek', 84, 182, (x, z) => { tower(x, z, 2, lin('#a98850'), Object.assign({}, SP, { wall: SANDST, trim: lin('#a98850') })); column(x + 4, z + 1, 3.4, false); column(x - 4, z - 1, 2.0, true); });
+  // the Tide Coast (south-west): the lake's far shores
+  home('maren', 141, 178, (x, z, yaw) => { timber({ x, z, yaw, nx: 2, nz: 1, levels: 1, hut: true, wall: lin('#d9e6e0'), tile: PAL.tileTeal }); rack(x + 5, z, 0.4); }, 4.5);
+  home('nami', 124.5, 170, (x, z, yaw) => { prop({ x, z, yaw: 0.5, hw: 3.4, hd: 1.3, h: 3.2, hp: 4, P: { wall: PAL.wood, timber: PAL.timberDk, dust: lin('#7a8f9a') }, pieces: [['plank', PAL.wood], ['plank', PAL.woodLt], ['beam', PAL.timberDk], ['plank', PAL.wood], ['beam', PAL.timberDk], ['bit', PAL.wood], ['plank', PAL.woodLt]], make: (k) => { k.box(0, 0.7, 0, 6.6, 1.4, 2.2, PAL.wood, { rz: 0.14 }); k.box(-2.2, 1.7, 0, 1.6, 0.9, 2.0, PAL.woodLt, { rz: 0.14 }); k.cyl(0.8, 1.2, 0, 0.14, 0.1, 4.2, 6, PAL.timberDk, { }); k.box(0.8, 3.6, 0, 0.1, 0.1, 2.6, PAL.timberDk); k.box(0.8, 2.9, 0.2, 0.04, 1.6, 1.8, PAL.cream, { ink: false }); } }); }, 4.5);
+  home('slick', 119, 178, (x, z) => { rock(x, z, 1.8); rock(x + 2.4, z + 1, 1.2); rock(x - 2.2, z + 1.4, 1.1); }, 4);
+  // the Shadow Mire (west): shadow and rot
+  const MIREP = { wall: lin('#4a4450'), timber: lin('#1f1a22'), tile: lin('#2f2a3a') };
+  home('moro', 180, 150, (x, z) => { for (let j = 0; j < 5; j++) column(x + Math.cos(j * 1.26) * 3.2, z + Math.sin(j * 1.26) * 3.2, 3 + (j % 3), j % 2 === 0); });
+  home('noct', 168, 178, (x, z, yaw) => { arch(x, z, yaw); deadTree(x + 4.5, z, 5); deadTree(x - 4.5, z + 1, 4.2); });
+  home('vesper', 192, 132, (x, z, yaw) => { timber(Object.assign({ x, z, yaw, nx: 2, nz: 2, levels: 1 }, MIREP)); ringOf(x, z, 3, 5, 9, (a, b) => deadTree(a, b, 4 + r() * 2)); });
+  home('thorne', 196, 170, (x, z, yaw) => { for (let j = 0; j < 7; j++) grave(x - 4.5 + (j % 4) * 3, z + (j > 3 ? 3 : 0), yaw); deadTree(x, z - 3, 5.5, lin('#d9d2c0')); });
+  home('ume', 172, 136, (x, z, yaw) => { timber(Object.assign({ x, z, yaw, nx: 1, nz: 1, levels: 1 }, MIREP)); ringOf(x, z, 6, 3, 8, (a, b, j) => mushroom(a, b, 1 + r() * 1.4, SHROOM[j % 3])); });
+  home('vesna', 186, 186, (x, z) => { prop({ x, z, yaw: 0, hw: 1.6, hd: 1.1, h: 1.6, hp: 3, P: { wall: PAL.stoneDk, timber: PAL.red, stone: PAL.stoneDk }, pieces: bits(PAL.stoneDk, PAL.red), make: (k) => { k.box(0, 0.5, 0, 3.0, 1.0, 1.8, PAL.stoneDk); k.box(0, 1.06, 0, 3.3, 0.14, 2.1, PAL.stone); k.box(0, 1.15, 0, 2.4, 0.04, 1.2, PAL.red, { ink: false }); for (const s of [-1, 1]) k.cyl(s * 1.9, 0, 0, 0.16, 0.12, 2.4, 6, PAL.iron); } }); deadTree(x + 5, z + 1, 5); });
+  home('hex', 200, 152, (x, z, yaw) => { tent(x, z, yaw + H, lin('#3a2a4a')); deadTree(x + 4, z + 1, 6, lin('#2a2030')); ringOf(x, z, 3, 3, 7, (a, b, j) => mushroom(a, b, 0.8, SHROOM[1])); });
+  // the Storm Heights (north-west): thunder and stone
+  home('brakk', -135, 150, (x, z) => { for (let j = 0; j < 6; j++) rock(x + Math.cos(j * 1.05) * 3.6, z + Math.sin(j * 1.05) * 3.6, 1.6 + (j % 2) * 0.7); });
+  home('fenn', -124, 134, (x, z, yaw) => { arch(x, z, yaw); rock(x + 4, z + 1, 1.6); rock(x - 4, z, 1.4); });
+  home('sable', -146, 172, (x, z) => { tower(x, z, 2, PAL.tileSlate, Object.assign({}, SP, { wall: lin('#8f9498') })); rod(x + 3.5, z, 9); rod(x - 3.5, z + 1, 8); rod(x, z + 4, 7); });
+  home('kova', -128, 180, (x, z, yaw) => { tent(x, z, yaw + H, lin('#8a6a4a')); tent(x + 4, z - 2, yaw + 0.6, lin('#6a5238')); rock(x - 4, z + 1, 1.3); });
+  // a relic chest in every region, a little way behind somebody's home
+  for (const [deg, rad] of [[-98, 161], [-36, 168], [10, 150], [45, 161], [80, 147], [141, 187], [192, 142], [-146, 181]]) { const [x, z] = PO(deg, rad); const b = S.prop({ x, z, yaw: r() * 3, hw: 0.55, hd: 0.4, h: 0.8, hp: 1, solid: false, P: { wall: PAL.wood, timber: PAL.gold, dust: lin('#e9c66a') }, pieces: [['plank', PAL.wood], ['plank', PAL.woodLt], ['bit', PAL.gold], ['bit', PAL.gold], ['bit', PAL.gold], ['plank', PAL.wood]], make: (k) => { k.box(0, 0.26, 0, 1.0, 0.52, 0.66, PAL.wood); k.box(0, 0.62, 0, 1.04, 0.22, 0.7, PAL.woodLt); for (const s of [-0.34, 0.34]) k.box(s, 0.38, 0, 0.1, 0.78, 0.72, PAL.gold); k.box(0, 0.44, 0.35, 0.16, 0.2, 0.05, PAL.gold); } }); S.open.chests.push({ x, z, cell: b.cells[0] }); OCC.push({ x, z, r: 1.2 }); }
+  // each region's own things scattered over it
+  const FILL = { frost: (x, z, j) => (j % 3 ? pine(x, z, 4.5 + r() * 2, j % 2 ? PAL.leafDk : lin('#5f8f7a')) : spike(x, z, 1.8 + r() * 2.4, ICE)), crystal: (x, z, j) => spike(x, z, 1.6 + r() * 3.4, CRYS[j % 5], 3 + (j % 2)), iron: (x, z, j) => (j % 4 === 3 ? rod(x, z, 6 + r() * 3) : scrap(x, z, 0.7 + r() * 0.8)), ember: (x, z, j) => (j % 3 === 0 ? deadTree(x, z, 3.5 + r() * 2, BASALT) : spike(x, z, 1.5 + r() * 2.6, j % 2 ? BASALT : lin('#4a3030'), 4)), dune: (x, z, j) => (j % 3 === 0 ? rock(x, z, 0.9 + r() * 0.6) : j % 3 === 1 ? cactus(x, z, 1.8 + r() * 1.4) : column(x, z, 1.6 + r() * 2.2, true)), tide: (x, z, j) => (j % 2 ? rock(x, z, 0.8 + r() * 0.6) : aTree(x, z, 4 + r(), 'leaf')), mire: (x, z, j) => (j % 3 === 0 ? mushroom(x, z, 0.8 + r() * 1.2, SHROOM[j % 3]) : deadTree(x, z, 3.6 + r() * 2.6)), storm: (x, z, j) => (j % 4 === 3 ? rod(x, z, 6 + r() * 4) : rock(x, z, 1.0 + r() * 1.3)) };
+  REGIONS.forEach((G) => { for (let j = 0, t = 0; j < 42 && t < 320; t++) { const [x, z] = PO(G.a - 21 + r() * 42, 118 + r() * 72); if (!free(x, z, 1.6)) continue; FILL[G.id](x, z, j); j++; } });
+
   // copses and single trees over the open country
   const KINDS = ['leaf', 'leaf', 'dark', 'autumn', 'leaf', 'dark', 'blossom'];
   for (const [cx, cz, n, rad] of [[-30, -28, 7, 9], [30, 28, 6, 8], [-28, 40, 7, 9], [28, -22, 5, 7], [-88, -36, 6, 8], [86, 46, 7, 9], [84, -44, 6, 8], [-86, 44, 6, 8], [-34, -84, 6, 8], [36, -88, 5, 8], [10, 90, 6, 9], [72, 78, 5, 8]]) {
-    for (let i = 0, tries = 0; i < n && tries < 60; tries++) { const a = r() * 6.28, d = Math.sqrt(r()) * rad, x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d; if (Math.hypot(x, z) > R - 4 || !free(x, z, 1.4)) continue; aTree(x, z, 4.2 + r() * 1.6, KINDS[(r() * KINDS.length) | 0]); i++; }
+    for (let i = 0, tries = 0; i < n && tries < 60; tries++) { const a = r() * 6.28, d = Math.sqrt(r()) * rad, x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d; if (Math.hypot(x, z) > RV - 4 || !free(x, z, 1.4)) continue; aTree(x, z, 4.2 + r() * 1.6, KINDS[(r() * KINDS.length) | 0]); i++; }
   }
-  for (let i = 0, tries = 0; i < 22 && tries < 300; tries++) { const a = r() * 6.28, d = 20 + r() * (R - 26), x = Math.cos(a) * d, z = Math.sin(a) * d; if (!free(x, z, 2.2)) continue; aTree(x, z, 4.4 + r() * 1.4, KINDS[(r() * KINDS.length) | 0]); i++; }
+  for (let i = 0, tries = 0; i < 22 && tries < 300; tries++) { const a = r() * 6.28, d = 20 + r() * (RV - 26), x = Math.cos(a) * d, z = Math.sin(a) * d; if (!free(x, z, 2.2)) continue; aTree(x, z, 4.4 + r() * 1.4, KINDS[(r() * KINDS.length) | 0]); i++; }
 
   // dry-stone walls in short runs beside the roads and round the fields: each run breaks on its own
   const stoneWall = (x0, z0, x1, z1) => {
@@ -337,15 +434,14 @@ export function build(S) {
     clouds(k, rr, 16); hills(k, rr, lin('#6f9a63'), lin('#8fa9c0'));
     // the edge of the vale: two rows of trees and a hedge, open where the lake is
     const inLake = (x, z, pad = 0) => Math.hypot(x - LAKE.x, z - LAKE.z) < LAKE.r + pad;
-    for (let i = 0; i < 150; i++) { const a = i / 150 * 6.2832 + rr() * 0.02, row = i % 2, d = R + 4.6 + row * 4.2 + rr() * 1.6, x = Math.cos(a) * d, z = Math.sin(a) * d; if (inLake(x, z, 2) || nearRoad(x, z, 1.5)) continue; tree(k, x, z, 5 + rr() * 2.6, [PAL.leaf, PAL.leafDk, PAL.leafDk, PAL.leaf, PAL.leafAutumn][(rr() * 5) | 0], rr); }
-    for (let i = 0; i < 180; i++) { const a = i / 180 * 6.2832, d = R + 2.2 + rr() * 0.8, x = Math.cos(a) * d, z = Math.sin(a) * d; if (inLake(x, z, 1) || nearRoad(x, z, 0.5)) continue; bush(k, x, z, 0.9 + rr() * 0.5, rr() < 0.5 ? PAL.leaf : PAL.leafDk); }
+    for (let i = 0; i < 150; i += 3) { const a = i / 150 * 6.2832 + rr() * 0.02, row = i % 2, d = RV + 4.6 + row * 4.2 + rr() * 1.6, x = Math.cos(a) * d, z = Math.sin(a) * d; if (inLake(x, z, 2) || nearRoad(x, z, 1.5)) continue; tree(k, x, z, 5 + rr() * 2.6, [PAL.leaf, PAL.leafDk, PAL.leafDk, PAL.leaf, PAL.leafAutumn][(rr() * 5) | 0], rr); }
+    for (let i = 0; i < 180; i += 4) { const a = i / 180 * 6.2832, d = RV + 2.2 + rr() * 0.8, x = Math.cos(a) * d, z = Math.sin(a) * d; if (inLake(x, z, 1) || nearRoad(x, z, 0.5)) continue; bush(k, x, z, 0.9 + rr() * 0.5, rr() < 0.5 ? PAL.leaf : PAL.leafDk); }
     // a gate where each road leaves the vale, barred
-    for (const [gx, gz] of [[R + 3, 0], [-R - 3, 0], [0, R + 3]]) {
+    for (const [gx, gz] of [[RV + 3, 0], [-RV - 3, 0], [0, RV + 3]]) {
       k.pushAt(gx, 0, gz, gz ? 0 : H);
       for (const s of [-1, 1]) { k.box(s * 4.3, 2.4, 0, 0.5, 4.8, 0.5, PAL.red); k.box(s * 4.3, 0.25, 0, 0.8, 0.5, 0.8, PAL.stone); }
       k.box(0, 4.3, 0, 9.8, 0.36, 0.42, PAL.red); k.box(0, 5.0, 0, 11.2, 0.4, 0.6, PAL.timberDk);
       roofPiece(k.push(new THREE.Matrix4().makeScale(3.9, 1, 0.75)), { nx: 1, nz: 1, H: 5.2, rise: 0.9, over: 0.5, gable: 0.1, tile: PAL.tileTeal, ridge: PAL.gold, P: { timber: PAL.timberDk, wall: PAL.plaster } }, 0, 0); k.pop();
-      for (const y of [0.9, 1.7]) k.box(0, y, 0, 8.2, 0.16, 0.14, PAL.wood); for (const s of [-1, 0, 1]) k.box(s * 2.6, 1.1, 0, 0.16, 2.2, 0.16, PAL.timberDk);
       k.pop();
     }
     // the lake's pier and reeds
@@ -353,8 +449,8 @@ export function build(S) {
     for (let i = 0; i < 46; i++) { const a = rr() * 6.28, x = LAKE.x + Math.cos(a) * (LAKE.r - 0.6 + rr() * 1.6), z = LAKE.z + Math.sin(a) * (LAKE.r - 0.6 + rr() * 1.6); if (Math.hypot(x, z) > 150) continue; for (let j = 0; j < 3; j++) k.box(x + (rr() - 0.5) * 0.6, 0.6, z + (rr() - 0.5) * 0.6, 0.05, 1.2 + rr() * 0.5, 0.05, PAL.leafDk, { ink: false, rz: (rr() - 0.5) * 0.2 }); }
     // grass tufts and flowers over the open ground, thicker toward the edge of the vale
     const BLOOM = [PAL.white, lin('#f2d04a'), lin('#e77fa0'), lin('#9c7be0'), lin('#f08a3c')];
-    for (let i = 0; i < 620; i++) { const a = rr() * 6.28, d = 12 + Math.sqrt(rr()) * (R + 4), x = Math.cos(a) * d, z = Math.sin(a) * d; if (!free(x, z, 0.4) || inLake(x, z, 1)) continue; const g = mul(rr() < 0.5 ? PAL.leaf : lin('#6fae48'), 0.9 + rr() * 0.3); for (let j = 0; j < 3; j++) k.box(x + (rr() - 0.5) * 0.3, 0.2, z + (rr() - 0.5) * 0.3, 0.07, 0.42 + rr() * 0.22, 0.05, g, { rz: (rr() - 0.5) * 0.7, ry: rr() * 3, ink: false, shadow: false, jit: 0 }); }
-    for (let i = 0; i < 90; i++) { const a = rr() * 6.28, d = 14 + Math.sqrt(rr()) * (R - 6), cx = Math.cos(a) * d, cz = Math.sin(a) * d, col = BLOOM[(rr() * BLOOM.length) | 0]; if (!free(cx, cz, 1.6) || inLake(cx, cz, 2)) continue; for (let j = 0; j < 7; j++) { const x = cx + (rr() - 0.5) * 2.6, z = cz + (rr() - 0.5) * 2.6; k.box(x, 0.16, z, 0.03, 0.32, 0.03, PAL.leafDk, { ink: false, shadow: false, jit: 0 }); k.blob(x, 0.36, z, 0.1, col, { ink: false, shadow: false, jit: 0 }); } }
+    for (let i = 0; i < 620; i++) { const a = rr() * 6.28, d = 12 + Math.sqrt(rr()) * (RV + 4), x = Math.cos(a) * d, z = Math.sin(a) * d; if (!free(x, z, 0.4) || inLake(x, z, 1)) continue; const g = mul(rr() < 0.5 ? PAL.leaf : lin('#6fae48'), 0.9 + rr() * 0.3); for (let j = 0; j < 3; j++) k.box(x + (rr() - 0.5) * 0.3, 0.2, z + (rr() - 0.5) * 0.3, 0.07, 0.42 + rr() * 0.22, 0.05, g, { rz: (rr() - 0.5) * 0.7, ry: rr() * 3, ink: false, shadow: false, jit: 0 }); }
+    for (let i = 0; i < 90; i++) { const a = rr() * 6.28, d = 14 + Math.sqrt(rr()) * (RV - 6), cx = Math.cos(a) * d, cz = Math.sin(a) * d, col = BLOOM[(rr() * BLOOM.length) | 0]; if (!free(cx, cz, 1.6) || inLake(cx, cz, 2)) continue; for (let j = 0; j < 7; j++) { const x = cx + (rr() - 0.5) * 2.6, z = cz + (rr() - 0.5) * 2.6; k.box(x, 0.16, z, 0.03, 0.32, 0.03, PAL.leafDk, { ink: false, shadow: false, jit: 0 }); k.blob(x, 0.36, z, 0.1, col, { ink: false, shadow: false, jit: 0 }); } }
     // milestones beside the roads
     for (const [x, z] of [[-30, 4.4], [30, -4.4], [3.9, 32], [-3.9, -30], [-3.9, 86], [92, 4.4], [-94, -4.4]]) { k.box(x, 0.45, z, 0.42, 0.9, 0.3, PAL.stoneLt); k.box(x, 0.94, z, 0.5, 0.1, 0.36, PAL.stone); }
     // the shrine hall's steps, low enough to walk over
@@ -366,12 +462,18 @@ export function build(S) {
     // crops standing in rows on the farm's fields, a scarecrow
     for (const [fx, fz, yaw, n, col] of [[64, 64, 0.1, 8, '#c9b458'], [22, 84, 0.3, 7, '#9cb04c'], [52, 84, -0.2, 7, '#c9b458']]) { k.pushAt(fx, 0, fz, yaw); for (let j = 0; j < n; j++) k.box(0, 0.16, -n + j * 2 + 1, 15, 0.32, 0.8, mul(lin(col), 0.9 + (j % 2) * 0.12), { ink: false }); k.pop(); }
     k.pushAt(64, 0, 64, 0.4); k.box(0, 1.1, 0, 0.1, 2.2, 0.1, PAL.wood); k.box(0, 1.6, 0, 1.5, 0.09, 0.09, PAL.wood); k.blob(0, 2.2, 0, 0.26, PAL.thatch); k.box(0, 1.5, 0, 0.5, 0.7, 0.24, PAL.red); k.pop();
-    // the country beyond: trees, farmsteads, far fields. Past the hedge nothing is inked or casts a shadow
+    // the paths out through the regions, in the colour of each one's earth; pools of lava, of mire water, of meltwater
+    const lane = (x0, z0, x1, z1, w, col) => { let t0 = 0; for (let t = 0; t <= 1; t += 0.02) { if (Math.hypot(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t) > 112.5) { t0 = t; break; } } const ax = x0 + (x1 - x0) * t0, az = z0 + (z1 - z0) * t0, L = Math.hypot(x1 - ax, z1 - az); k.box((ax + x1) / 2, 0.03, (az + z1) / 2, L, 0.03, w, col, { ry: -Math.atan2(z1 - az, x1 - ax), ink: false, shadow: false, jit: 0 }); };
+    lane(0, 0, 190, 0, 6.2, lin('#6a6058')); lane(0, 0, -190, 0, 6.2, lin('#3a4234')); lane(0, 0, 0, 190, 5.4, lin('#c9ac74')); lane(0, -82, 0, -188, 4.2, lin('#c9d6e0'));
+    lane(58, -76, 126, -126, 3.6, lin('#9f8fc4')); lane(47, 67, 128, 128, 3.6, lin('#2a2224')); lane(-70, 40, -132, 104, 3.4, lin('#c9b582')); lane(-66, -58, -128, -128, 3.6, lin('#75797c'));
+    const pool = (x, z, rad, col) => k.cyl(x, 0.02, z, rad, rad, 0.02, 12, col, { ink: false, shadow: false, jit: 0.02, turn: rr() * 3 });
+    for (let i = 0; i < 16; i++) { const [x, z] = PO(45 - 19 + rr() * 38, 122 + rr() * 66); if (free(x, z, 3)) { pool(x, z, 1.6 + rr() * 2.6, LAVA); pool(x, z, 0.8 + rr(), lin('#ffd24a')); } }
+    for (let i = 0; i < 14; i++) { const [x, z] = PO(180 - 19 + rr() * 38, 122 + rr() * 66); if (free(x, z, 3)) pool(x, z, 2 + rr() * 3, lin('#3a2f52')); }
+    for (let i = 0; i < 10; i++) { const [x, z] = PO(-90 - 19 + rr() * 38, 122 + rr() * 66); if (free(x, z, 3)) pool(x, z, 2 + rr() * 3, lin('#9fd6f2')); }
+    for (let i = 0; i < 26; i++) { const [x, z] = PO(90 - 20 + rr() * 40, 120 + rr() * 70); k.box(x, 0.05, z, 7 + rr() * 9, 0.06, 0.5, lin('#e6d09c'), { ry: 0.3 + rr() * 0.3, ink: false, shadow: false, jit: 0 }); }
+    // the edge of the world: a wall of low mountains, each in the colour of the region it closes
     k.far = true;
-    for (let i = 0; i < 110; i++) { const a = rr() * 6.28, d = R + 16 + rr() * 90, x = Math.cos(a) * d, z = Math.sin(a) * d; if (inLake(x, z, 3)) continue; tree(k, x, z, 4 + rr() * 3, rr() < 0.12 ? PAL.blossom : rr() < 0.3 ? PAL.leafAutumn : rr() < 0.65 ? PAL.leaf : PAL.leafDk, rr); }
-    const farm = (x, z, yaw, w, tile) => { k.pushAt(x, 0, z, yaw); k.box(0, 1.5, 0, w, 3, 5, PAL.plaster); k.box(0, 0.25, 0, w + 0.1, 0.5, 5.1, PAL.stone); for (const s of [-1, 1]) k.box(s * (w / 2 - 0.1), 1.5, 2.52, 0.2, 3, 0.1, PAL.timber); k.box(0, 2.9, 2.52, w, 0.2, 0.1, PAL.timber); k.box(0, 1.1, 2.53, 1, 2.1, 0.06, PAL.wood); k.prism([[-3.2, 2.9], [3.2, 2.9], [0, 5.3]], -w / 2 - 0.4, w / 2 + 0.4, tile, 'x'); k.pop(); };
-    for (const [x, z, yaw, w, t] of [[138, -40, 0.4, 7, PAL.tileRust], [146, 34, -0.6, 8, PAL.thatch], [-140, 38, 2.2, 7, PAL.tileTeal], [-144, -36, 1.1, 8, PAL.thatch], [40, 142, 3.0, 7, PAL.tileRust], [-34, -144, 0.2, 7, PAL.tileTeal], [96, -112, 1.4, 8, PAL.thatch], [110, 96, -1.2, 7, PAL.tileRust]]) farm(x, z, yaw, w, t);
-    for (const [x, z, yaw, c] of [[150, -8, 0.1, '#c9b458'], [-152, -4, -0.1, '#9cb04c'], [80, 140, 0.8, '#c9b458'], [-70, -140, 0.7, '#b8a04a'], [130, 70, 0.5, '#9cb04c']]) { k.pushAt(x, 0, z, yaw); for (let j = 0; j < 9; j++) k.box(0, 0.06, -8 + j * 2, 22, 0.12 + (j % 2) * 0.1, 1.6, mul(lin(c), 0.9 + (j % 2) * 0.12), { ink: false }); k.pop(); }
+    for (let i = 0; i < 96; i++) { const deg = i / 96 * 360, [x, z] = PO(deg, R + 12 + rr() * 6), G = REGIONS[((Math.round((deg + 90) / 45) % 8) + 8) % 8], s2 = 9 + rr() * 7; k.blob(x, s2 * 0.2, z, s2, mul(mix(lin(G.ground), PAL.stone, 0.45), 0.75 + rr() * 0.2), { sy: 0.8 + rr() * 0.5 }); }
     k.far = false;
   });
   // the lake, with ripples near its shore
@@ -421,6 +523,12 @@ export function build(S) {
   x.restore();
   // every building stands on a footing; a town house on a pavement too
   for (const f of FOOT) { x.save(); x.translate(f.x, f.z); x.rotate(-f.yaw); const w = f.nx * 3, d = f.nz * 3; if (f.pave) { x.fillStyle = '#b8b2a4'; x.fillRect(-w / 2 - 0.9, -d / 2 - 0.9, w + 1.8, d + 1.8); x.strokeStyle = 'rgba(70,64,56,0.45)'; x.lineWidth = 0.08; x.strokeRect(-w / 2 - 0.9, -d / 2 - 0.9, w + 1.8, d + 1.8); x.fillStyle = '#8d877a'; } else { x.fillStyle = '#9d8c6c'; x.fillRect(-w / 2 - 0.35, -d / 2 - 0.35, w + 0.7, d + 0.7); x.fillStyle = '#8f7d5d'; } x.fillRect(-w / 2, -d / 2, w, d); x.restore(); }
+  { const RS = [113, 120, 131, 146, 163, 181, 200, 236], SEG = 240, pos = [], col = [], idx = [], green = lin('#6f9a48');
+    const at = (deg) => { const d0 = (((deg + 90 + 22.5) % 360) + 360) % 360, i = Math.floor(d0 / 45) % 8, f = d0 / 45 - Math.floor(d0 / 45), c = lin(REGIONS[i].ground); return f < 0.12 ? mix(lin(REGIONS[(i + 7) % 8].ground), c, 0.5 + f / 0.24) : f > 0.88 ? mix(c, lin(REGIONS[(i + 1) % 8].ground), (f - 0.88) / 0.24) : c; };
+    RS.forEach((rad, j) => { for (let q = 0; q <= SEG; q++) { const deg = q / SEG * 360, a = deg * Math.PI / 180, c = j === 0 ? green : j === 1 ? mix(green, at(deg), 0.55) : at(deg), k2 = 0.93 + r() * 0.14; pos.push(Math.cos(a) * rad, 0.011, Math.sin(a) * rad); col.push(c[0] * k2, c[1] * k2, c[2] * k2); } });
+    for (let j = 0; j < RS.length - 1; j++) for (let q = 0; q < SEG; q++) { const A = j * (SEG + 1) + q, B = A + SEG + 1, C = A + 1, D = B + 1; idx.push(A, C, B, C, D, B); }
+    const og = new THREE.BufferGeometry(); og.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); og.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); og.setIndex(idx); og.computeVertexNormals();
+    const om = new THREE.Mesh(og, toonMat()); om.receiveShadow = true; S.add(om); }
   const gm = new THREE.Mesh(new THREE.CircleGeometry(GR, 96), toonMat({ vertexColors: false, map: G.texture() }));
   gm.rotation.x = -Math.PI / 2; gm.position.y = 0.012; gm.receiveShadow = true; S.ground(gm);
 }

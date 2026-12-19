@@ -1,7 +1,7 @@
 // openworld.js: who lives in the open world and what one hero does there (the map itself is stage_open.js).
 // Ray, 2026-12-19: nobody attacks. Every hero stands in a domain; walk up, press E, talk, and challenge them if you
 // like. The rest is for wrecking houses, looting and trying skills in peace.
-//   Residents: the other 64 heroes, standing where stage_open.js's DOMAINS puts them. They cannot be hurt and hurt nobody.
+//   Residents: the other 64 heroes, each at a spot of its own (stage_open.js: HOMES in the Vale, home() in the regions). They cannot be hurt and hurt nobody.
 //   E beside one: a conversation (E again for more, C to challenge, Q to leave). A challenge is a duel there and then,
 //   one against one with the duel's own bot; win or lose, they go back to their place and nobody else joins in.
 //   Sparring shades: two dark copies of your own hero that never strike back and reform when beaten. F aims at one.
@@ -24,7 +24,7 @@ const M_SHADE = flatMat(0xb26bff, 0.85), M_RIVAL = flatMat(0xffc23a, 0.95), M_AI
 // ───────── what they say. {name} {title} {element} {energy} {ult} {place} are filled from the hero's own table ─────────
 const SAY = {
   greet: ['{name}. Some call me {title}. You look like you have walked a long way.', 'Well met. {title}, they say. I just say {name}.', 'So you are the one knocking houses down? Ha. {name}. {title}.', '{place} is quiet today. It will not be if we fight. I am {name}.', 'I saw you coming a long way off. {name}. Stay a while.'],
-  place: { cross: 'Every road in the vale crosses here. So does every rumour.', willow: 'Willowbrook mends what it breaks. Mostly. Try not to test that.', quarter: 'The clock in the Quarter has never been right. The tower still makes a fine target.', fort: 'These walls stood before the roads did. We train in what is left of them.', shrine: 'Speak softly past the gates. Shout all you like in a duel.', fisher: 'The lake keeps what falls in it. Chests too, they say, though I never found one in the water.', farm: 'The harvest is in. Nobody will mind a field or two flattened.', mill: 'Nobody climbs to the mill without a reason. What is yours?' },
+  place: { cross: 'Every road in the vale crosses here. So does every rumour.', willow: 'Willowbrook mends what it breaks. Mostly. Try not to test that.', quarter: 'The clock in the Quarter has never been right. The tower still makes a fine target.', fort: 'These walls stood before the roads did. We train in what is left of them.', shrine: 'Speak softly past the gates. Shout all you like in a duel.', fisher: 'The lake keeps what falls in it. Chests too, they say, though I never found one in the water.', farm: 'The harvest is in. Nobody will mind a field or two flattened.', mill: 'Nobody climbs to the mill without a reason. What is yours?', vale: 'The Vale is green and easy. Walk out any road and it stops being either.', frost: 'Mind the ice. It holds until you swing at it.', crystal: 'Every crystal here rings a different note when it breaks. Try a few.', iron: 'Everything in the Yards was something else once. So was I.', ember: 'The ground is warm here. Stand still long enough and you will see why.', dune: 'The sand moves at night. The road does not, so keep to it.', tide: 'The water is shallow a long way out. Walk in. It will not mind.', mire: 'Things grow in the Mire that should not. I would not eat the bright ones.', storm: 'Count after the flash. If you get to two, you are standing in the wrong place.' },
   power: ['{element} is my way. {energy} is what it runs on, and there is never enough.', 'Ask anyone here what {element} does to a wall. Then ask about {ult}.', 'I keep my {energy} for one move: {ult}. You would remember it.', 'People fear {element}. They should fear whoever holds it.', 'Break a few houses if you need gold. I did, when I was learning {element}.'],
   dare: ['If it is a duel you want, say so. I will not hold back.', 'Fight me here, now. The loser pays for the next roof.', 'Draw when you are ready. I will show you why they call me {title}.', 'Nobody here will jump you. But ask me, and I will give you a fight.'],
   beaten: ['You fight well. Again, whenever you like.', 'I am still counting my bruises. Come back and I will return them.', 'A fair win. Next time I open with {ult}.'],
@@ -138,19 +138,23 @@ export class OpenWorld {
   drop(f) { const { scene } = this.c; scene.remove(f.fig.root); scene.remove(f.ice); if (f.mark) scene.remove(f.mark); f.ice.geometry.dispose(); f.ice.material.dispose(); this.keep(f.hero, f.fig); }
 
   // ───────── residents ─────────
-  // every hero but your own takes its place: a ring round the middle of its domain, wherever the ground is open
+  // every hero but your own stands at its own spot (stage_open.js: HOMES for the Vale, home() for the regions), moved
+  // a step or two if something stands there, facing the middle of its place or, out in a region, the middle of the map
   settle() {
-    const { HEROES } = this.c, mine = this.me.hero.id;
-    for (const D of this.O.domains) {
-      const place = this.O.places.find((p) => p.id === D.place), n = D.heroes.length;
-      D.heroes.forEach((id, i) => {
-        const hero = HEROES[id]; if (!hero || id === mine) return;
-        const a = i / n * 6.2832 + 0.4; let x = D.x, z = D.z;
-        for (let r = D.r0; r < D.r0 + 12; r += 0.8) { const px = D.x + Math.cos(a) * r, pz = D.z + Math.sin(a) * r; if (this.open(px, pz, 1.0) && !this.folk.some((q) => Math.hypot(q.x - px, q.z - pz) < 2.4) && Math.hypot(px - this.O.spawn[0], pz - this.O.spawn[1]) > 3) { x = px; z = pz; break; } }
-        const yaw = Math.atan2(D.x - x, D.z - z);
-        this.folk.push({ hero, x, z, yaw, yaw0: yaw, place, fig: null, beaten: false, met: false, line: 0, said: null, k: i });
-      });
+    const { HEROES } = this.c, mine = this.me.hero.id, O = this.O; let k = 0;
+    for (const id in O.homes) {
+      const hero = HEROES[id]; if (!hero || id === mine) continue;
+      let [x, z] = O.homes[id];
+      if (!this.open(x, z, 0.8)) search: for (let rad = 0.8; rad < 7; rad += 0.8) for (let a = 0; a < 6.28; a += 0.7) { const px = O.homes[id][0] + Math.cos(a) * rad, pz = O.homes[id][1] + Math.sin(a) * rad; if (this.open(px, pz, 0.8)) { x = px; z = pz; break search; } }
+      const place = this.where(x, z) || { id: 'vale', name: 'The Vale' }, c = place.r ? place : { x: 0, z: 0 }, yaw = Math.atan2(c.x - x, c.z - z);
+      this.folk.push({ hero, x, z, yaw, yaw0: yaw, place, fig: null, beaten: false, met: false, line: 0, said: null, k: k++ });
     }
+  }
+  // which place or region a point is in
+  where(x, z) {
+    const O = this.O, p = O.places.find((q) => Math.hypot(x - q.x, z - q.z) < q.r); if (p) return p;
+    if (Math.hypot(x, z) < O.RV + 6) return null;
+    const deg = Math.atan2(z, x) * 180 / Math.PI; return O.regions[((Math.round((deg + 90) / 45) % 8) + 8) % 8];
   }
   // a hero's shade: its body and skills, drained of colour, a streak of the hero's own colour left in the trim
   shade(id) {
@@ -332,8 +336,8 @@ export class OpenWorld {
       if (got || o.t > 45) { this.c.scene.remove(o.mesh); this.orbs.splice(i, 1); }
     }
     // where you are
-    const here = this.O.places.find((p) => Math.hypot(me.pos.x - p.x, me.pos.z - p.z) < p.r) || null;
-    if (here !== this.place) { this.place = here; if (here && t > 4) { const D = this.O.domains.find((q) => q.place === here.id); this.c.toast(here.name + (D ? ': ' + D.theme : '')); } }
+    const here = this.where(me.pos.x, me.pos.z);
+    if (here !== this.place) { this.place = here; if (here && t > 4) this.c.toast(here.name + (here.theme ? ': ' + here.theme : '')); }
   }
 
   // what the camera must be able to see: you, and the one you are fighting
@@ -372,6 +376,8 @@ export class OpenWorld {
     const x = this.base.getContext('2d'), O = this.O, S = this.S, k = 352 / (O.R * 2 + 10), P = (v) => 176 + v * k;
     x.clearRect(0, 0, 352, 352); x.save(); x.beginPath(); x.arc(176, 176, 176, 0, 7); x.clip();
     x.fillStyle = 'rgba(60,92,48,.9)'; x.fillRect(0, 0, 352, 352);
+    for (const G of O.regions) { const a = G.a * Math.PI / 180; x.fillStyle = G.ground; x.globalAlpha = 0.6; x.beginPath(); x.moveTo(176, 176); x.arc(176, 176, 180, a - 0.3927, a + 0.3927); x.closePath(); x.fill(); } x.globalAlpha = 1;
+    x.fillStyle = 'rgb(66,100,52)'; x.beginPath(); x.arc(176, 176, O.RV * k, 0, 7); x.fill();
     x.fillStyle = '#3f7fa3'; x.beginPath(); x.arc(P(O.lake.x), P(O.lake.z), O.lake.r * k, 0, 7); x.fill();
     x.strokeStyle = '#b79a6c'; x.lineCap = 'round'; for (const [a, b, c, d, w] of O.roads) { x.lineWidth = Math.max(1.6, w * k * 0.8); x.beginPath(); x.moveTo(P(a), P(b)); x.lineTo(P(c), P(d)); x.stroke(); }
     let down = 0;
@@ -411,7 +417,7 @@ export class OpenWorld {
     x.clearRect(0, 0, 352, 352); x.drawImage(this.base, 0, 0);
     for (const ch of O.chests) if (ch.seen && !ch.got) { x.fillStyle = '#ffd24a'; x.strokeStyle = '#3a2a08'; x.lineWidth = 1.5; x.fillRect(P(ch.x) - 4, P(ch.z) - 3, 8, 6); x.strokeRect(P(ch.x) - 4, P(ch.z) - 3, 8, 6); }
     for (const o of this.orbs) { x.fillStyle = o.heal ? '#7dffa0' : '#ffd24a'; x.fillRect(P(o.x) - 1.5, P(o.z) - 1.5, 3, 3); }
-    for (const q of this.folk) { x.fillStyle = q.beaten ? 'rgba(255,255,255,.45)' : q.hero.color; x.strokeStyle = '#000'; x.lineWidth = 1; x.beginPath(); x.arc(P(q.x), P(q.z), 3.6, 0, 7); x.fill(); x.stroke(); }
+    for (const q of this.folk) { x.fillStyle = q.beaten ? 'rgba(255,255,255,.45)' : q.hero.color; x.strokeStyle = '#000'; x.lineWidth = 1; x.beginPath(); x.arc(P(q.x), P(q.z), 3, 0, 7); x.fill(); x.stroke(); }
     for (const f of this.foes) { if (!f.alive) continue; x.fillStyle = f.kind === 'rival' ? '#ffb020' : '#b26bff'; x.beginPath(); x.arc(P(f.pos.x), P(f.pos.z), f.kind === 'rival' ? 6 : 4, 0, 7); x.fill(); }
     x.save(); x.translate(P(me.pos.x), P(me.pos.z)); x.rotate(-this.yaw + Math.PI); x.fillStyle = '#fff'; x.strokeStyle = '#000'; x.lineWidth = 2; x.beginPath(); x.moveTo(0, -11); x.lineTo(7, 8); x.lineTo(0, 4); x.lineTo(-7, 8); x.closePath(); x.fill(); x.stroke(); x.restore();
   }

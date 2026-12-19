@@ -14,7 +14,7 @@ export const STAGES = {
   village: { name: 'Willowbrook Village', note: 'Timber houses, a well and a market. Everything breaks.', build: buildVillage },
   city: { name: 'Lantern Quarter', note: 'Shop streets under a clock tower. Everything breaks.', build: buildCity },
   // the open world: arena = how far from the middle a fighter may go; open = openworld.js runs the enemies
-  world: { name: 'The Shattered Vale', note: 'Open world: nobody attacks. Find the heroes in their eight domains, press E to talk and challenge them, break and loot the rest.', build: buildOpen, open: true, arena: 106, seed: 23, kit: 7 },
+  world: { name: 'The Shattered Vale', note: 'Open world: nobody attacks. Find the heroes in their eight domains, press E to talk and challenge them, break and loot the rest.', build: buildOpen, open: true, arena: 196, seed: 23, kit: 7 },
 };
 // the twelve heroes offered on the new stages (docs/sw3d_stages.md, section 5)
 export const ROSTER12 = ['isolde', 'nami', 'brakk', 'fenn', 'brann', 'opal', 'maren', 'vega', 'tor', 'sen', 'kestra', 'fumi'];
