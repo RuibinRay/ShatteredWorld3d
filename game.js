@@ -16,6 +16,7 @@ import { loadKit, ModelFigure, kitParts } from './model.js';
 import { castSkill as castSkillRaw } from './skills.js';
 import { Sound } from './sound.js';
 import { STAGES, ROSTER12, StageWorld, tagFor } from './stages.js';
+import { OpenWorld } from './openworld.js';
 
 await RAPIER.init();
 const GOLD = ['#ffb428', '#ffe08a', '#ff7a1a'];
@@ -36,7 +37,7 @@ const HEROES = Object.fromEntries(DATA.heroes.map((h) => [h.id, h]));
 for (const h of DATA.heroes) { let k = 0; for (const ch of h.id) k = (k * 31 + ch.charCodeAt(0)) % 997; h.pitch = 0.86 + (k % 29) / 100; }
 const Q = new URLSearchParams(location.search);
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0), flat = (v) => v.clone().setY(0);
-const PX = 22, KX = 2.7, KY = 1.8, GRAV = 30, ARENA = 27, HP = 240, ULT_COST = 300;     // 22 px of the 2D game = 1 m
+const PX = 22, KX = 2.7, KY = 1.8, GRAV = 30, HP = 240, ULT_COST = 300; let ARENA = 27;     // 22 px of the 2D game = 1 m
 const $ = (id) => document.getElementById(id);
 
 // ───────── picture ─────────
@@ -58,7 +59,7 @@ composer.addPass(new OutputPass());
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
 // the modelled kit if it is there (add ?code to the address for the old code-built figures)
 const HAS_KIT = !Q.has('code') && await loadKit('./assets/fighter_kit.glb');
-const makeFigure = (hero) => (HAS_KIT ? new ModelFigure(hero) : new Figure(hero));
+const makeFigure = (hero) => (ow && ow.figure(hero)) || (HAS_KIT ? new ModelFigure(hero) : new Figure(hero));      // ow: the open world keeps the bodies of its fallen enemies to use again
 const fx = new FX(scene, camera); fx.runeGain = 0.6; fx.ringGain = 0.45;
 { const boom = fx.explosion.bind(fx); fx.explosion = (at, size = 1) => { snd.play('boom', { g: Math.min(1, 0.35 + size * 0.4), p: 1.35 - Math.min(0.55, size * 0.2), gap: 0.12 }); return boom(at, size); }; }
 for (const h of DATA.heroes) { if (h.aura) { h.fx = h.aura; continue; } const a = new THREE.Color(h.fx[0]).lerp(new THREE.Color(h.color), 0.55); h.fx = ['#' + a.getHexString(), h.fx[1], h.color]; }     // effects in the hero's own strong colour: the 2D game's pale highlights turn to white under bloom
@@ -93,13 +94,13 @@ new GLTFLoader().load('./assets/temples.glb', (gltf) => {         // the temples
     const c = box.getCenter(V());
     list.forEach((o) => { o.castShadow = o.receiveShadow = true; grp.attach(o); });
     grp.position.set(put[k][0] - c.x, -box.min.y - 1.9, put[k][1] - c.z); scene.add(grp);
-    TEMPLES.push(grp); grp.visible = stageId !== 'city';
+    TEMPLES.push(grp); grp.visible = stageId !== 'city' && !STAGES[stageId].open;
   }
 });
 
 // ───────── stages (branch sw3d-stages): the courtyard below is the default; ?stage=village or city, or the picker on the
 // hero select screen, stands a town from stages.js in its place. On those two the roster is the twelve of ROSTER12.
-let stageId = 'courtyard', stage = null;
+let stageId = 'courtyard', stage = null, ow = null, owMade = null;      // ow: the open world's enemies (openworld.js), there only on a stage marked open
 try { const o = JSON.parse(localStorage.getItem('sw3d_opts') || '{}'); if (STAGES[o.stage]) stageId = o.stage; } catch (e) { /* private mode */ }
 if (Q.get('stage')) stageId = STAGES[Q.get('stage')] ? Q.get('stage') : 'courtyard';
 const stageCache = {}, inRoster = (h) => stageId === 'courtyard' || ROSTER12.includes(h.id);
@@ -107,8 +108,9 @@ const stageCache = {}, inRoster = (h) => stageId === 'courtyard' || ROSTER12.inc
 const castSkill = (gm, c, slot) => castSkillRaw(stage ? tagFor(gm, c, slot) : gm, c, slot);
 function stageBuild() {
   const court = stageId === 'courtyard';
-  floor.visible = curb.visible = court; for (const o of TEMPLES) o.visible = stageId !== 'city'; for (const o of scene.children) if (o.geometry && o.geometry.type === 'ConeGeometry') o.visible = court;
+  floor.visible = curb.visible = court; for (const o of TEMPLES) o.visible = stageId !== 'city' && !STAGES[stageId].open; for (const o of scene.children) if (o.geometry && o.geometry.type === 'ConeGeometry') o.visible = court;
   if (stage && stage.id !== stageId) { stage.unload(); stage = null; }
+  ARENA = STAGES[stageId].arena || 27; if (ow && !STAGES[stageId].open) { ow.clear(); ow = null; }
   const sk = court ? null : (stageCache[stageId] ||= new StageWorld({ scene, RAPIER, g, fx, snd, camera, houses, piece, world: () => world }, stageId)).sky;
   SKY0.set(sk ? sk.bg : 0x7d9cc8); FOG0.set(sk ? sk.fog : 0x8fa8cc); sun.color.set(sk ? sk.sun : 0xffe6c4); sun.position.set(...(sk ? sk.sunPos : [-30, 46, 24]));
   if (g.dim < 0.02) { scene.background.copy(SKY0); scene.fog.color.copy(FOG0); }
@@ -116,6 +118,7 @@ function stageBuild() {
   if (court) return false;
   stage = stageCache[stageId]; stage.load();
   for (const m of batches.values()) { m.material = stage.pieceMat; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
+  if (STAGES[stageId].open) ow = owMade ||= new OpenWorld({ g, scene, fx, snd, camera, Fighter, HEROES, DATA, ROSTER: ROSTER12, bot, stage: () => stage, houses, camDir, held, pressed, $, toast, sun, canvas: renderer.domElement });
   syncPieces(true); return true;
 }
 
@@ -568,7 +571,7 @@ function bot(me) {
 
 // ───────── a match ─────────
 const INTRO = 2.0, GUARD = Object.assign({}, NONE, { guard: true });
-function clearFighters() { for (const f of g.P) { scene.remove(f.fig.root); scene.remove(f.ice); } g.P = []; }
+function clearFighters() { for (const f of g.P) { scene.remove(f.fig.root); scene.remove(f.ice); } if (ow) ow.clear(); g.P = []; }
 function newRound() {
   const [a, b] = g.heroes; clearFighters(); buildStage();
   for (const t of g.timers) { try { t.done && t.done(); } catch (e) { /* its fighter is gone */ } } fx.clear();
@@ -577,6 +580,7 @@ function newRound() {
   const final = g.wins[0] === 1 && g.wins[1] === 1;
   g.banner(g.training ? 'TRAINING' : final ? 'FINAL ROUND' : 'ROUND ' + g.round, HEROES[a].name + '  vs  ' + HEROES[b].name, '#fff', '', INTRO * 1000 - 450); snd.play('gong');
   hudNames(); camPos.set(0, 5, 17); camLook.set(0, 1.2, 0); camera.fov = 50; camera.updateProjectionMatrix(); g.snapCam = !window.__manual;
+  if (ow) ow.begin();                                               // the open world: one hero, enemies out of the rifts
 }
 // o: diff, botP1 (a bot plays player one: watch mode), dummy (player two stands still), training (no clock, no knockout, energy and health come back)
 function startMatch(a, b, o = {}) {
@@ -596,14 +600,15 @@ function tick(dt) {
     if (g.introT <= 0.5 && !g.fightCalled) { g.fightCalled = true; g.banner('FIGHT!', '', '#ffd070', '', 900); snd.play('fight'); }
     if (g.introT <= 0) g.phase = 'fight';
   }
-  const live = fighting && !g.cineLock();
+  const live = fighting && !g.cineLock(), open = ow && ow.on;
   const iA = live ? (g.botP1 ? bot(A) : keyboard()) : NONE;
-  const iB = live ? (g.dummy ? (g.dummyMode === 2 ? bot(B) : g.dummyMode === 1 ? GUARD : NONE) : bot(B)) : NONE;
+  const iB = live && !open ? (g.dummy ? (g.dummyMode === 2 ? bot(B) : g.dummyMode === 1 ? GUARD : NONE) : bot(B)) : NONE;
   if (stage && live) { if (g.botP1) stage.steer(A, iA); if (!g.dummy || g.dummyMode === 2) stage.steer(B, iB); }
+  if (open) ow.pre(dt, live);
   pressed.clear();
-  A.update(dt, iA); B.update(dt, iB);
+  A.update(dt, iA); if (open) ow.step(dt, live); else B.update(dt, iB);
   const dx = B.pos.x - A.pos.x, dz = B.pos.z - A.pos.z, d = Math.hypot(dx, dz);          // two bodies do not share a spot
-  if (d < 0.8 && Math.abs(A.pos.y - B.pos.y) < 1.5 && A.state !== 'cast' && B.state !== 'cast' && A.state !== 'dash' && B.state !== 'dash') { const k = (0.8 - d) / 2 / (d || 1); A.pos.x -= dx * k; A.pos.z -= dz * k; B.pos.x += dx * k; B.pos.z += dz * k; }
+  if (!open && d < 0.8 && Math.abs(A.pos.y - B.pos.y) < 1.5 && A.state !== 'cast' && B.state !== 'cast' && A.state !== 'dash' && B.state !== 'dash') { const k = (0.8 - d) / 2 / (d || 1); A.pos.x -= dx * k; A.pos.z -= dz * k; B.pos.x += dx * k; B.pos.z += dz * k; }
   g.runTimers(dt);
   { const t0 = performance.now(); world.timestep = dt; world.step(); syncPieces(false); g.physMs = performance.now() - t0; }      // g.physMs: the last physics step, for tests
   if (stage) { const t0 = performance.now(); stage.step(dt); g.stageMs = performance.now() - t0; }
@@ -668,7 +673,7 @@ function draw() {
       const mtx = new THREE.Matrix4(); p.mesh.getMatrixAt(p.index, mtx); hid.push([p, mtx]); p.mesh.setMatrixAt(p.index, ZEROM); p.mesh.instanceMatrix.needsUpdate = true;
     }
   }
-  if (stage) stage.preDraw(camera, g.P, g.phase);
+  if (stage) stage.preDraw(camera, ow && ow.on ? ow.seen() : g.P, g.phase);
   composer.render();
   if (stage) stage.postDraw();
   for (const [m, s] of kept) m.scale.copy(s);
@@ -692,7 +697,7 @@ function cameraStep(dt) {
     if (camera.fov !== 30) { camera.fov = 30; camera.updateProjectionMatrix(); }
     camera.position.set(SEL_AT.x - dist, 0.98, SEL_AT.z - sh); camera.lookAt(SEL_AT.x, 0.98, SEL_AT.z - sh); return;
   }
-  const [A, B] = g.P, p = A.pos, q = B.pos;
+  const A = g.P[0], B = ow && ow.on ? ow.look : g.P[1], p = A.pos, q = B.pos;      // the open world looks at the one you are fighting, or ahead of you
   const d = flat(p).sub(flat(q)), sep = d.length(); if (sep > 0.8) camDir.lerp(d.normalize(), Math.min(1, dt * 2.5)).normalize();
   let want, look, fov = 50;
   if (g.phase === 'over' && !window.__manual) {                        // the winner, from the front, in the right half; the results are on the left
@@ -721,7 +726,7 @@ function cameraStep(dt) {
       want.lerp(cw, k); look.lerp(mid.setY(1.35 + (p.y + q.y) * 0.3), k); fov = 50 - 3 * k;
     }
     const r = Math.hypot(want.x, want.z); if (r > ARENA + 12) { want.x *= (ARENA + 12) / r; want.z *= (ARENA + 12) / r; }
-    if (r > 19) want.y += Math.min(2.2, (r - 19) * 0.4);                 // over the low walls at the edge
+    if (r > 19 && !STAGES[stageId].open) want.y += Math.min(2.2, (r - 19) * 0.4);                 // over the low walls at the edge
     for (const hs of houses) if (hs.alive && !hs.cell) for (let k = 0; k <= 8; k++) {   // a shrine between the camera and you: rise over its roof
       const t = k / 8, L = toHouse(hs, { x: want.x + (p.x - want.x) * t, z: want.z + (p.z - want.z) * t });
       if (Math.abs(L.x) < hs.hw + 0.8 && Math.abs(L.z) < hs.hd + 0.8) { want.y = Math.max(want.y, hs.h + 1.5 - t * 3); break; }
@@ -741,7 +746,8 @@ function cameraStep(dt) {
   camera.fov += (fov - camera.fov) * Math.min(1, dt * 6); camera.updateProjectionMatrix();
   camera.position.copy(camPos); camera.lookAt(camLook);
   camFwd.copy(flat(camLook).sub(flat(camPos))).normalize();
-  sun.target.position.set(0, 0, 0);
+  if (ow && ow.on && !ow.tgt) camFwd.set(Math.sin(ow.yaw), 0, Math.cos(ow.yaw));      // roaming with no enemy: W is straight ahead, not toward the point the camera looks at from its place at your shoulder
+  sun.target.position.set(0, 0, 0); if (ow && ow.on) ow.light(sun);
   fx.applyShake(camera); camera.rotateZ((Math.random() * 2 - 1) * Math.min(1, fx.shake) ** 2 * 0.05);      // the shake turns the camera too, by the square of its strength
 }
 
@@ -886,7 +892,7 @@ function selMove(i, quiet) {
 function selConfirm(id = DATA.heroes[sel.cur].id) {
   snd.play('pick', { p: sel.pick.length ? 1.25 : 1 }); sel.cheerT = 0.9;
   sel.pick.push(id);
-  if (sel.pick.length === 2) {
+  if (sel.pick.length === 2 || (STAGES[stageId].open && sel.mode !== 'training')) {      // the open world takes one hero
     const [a, b] = sel.pick; sel.pick = []; sel.tiles.forEach((t) => t.classList.remove('p1'));
     saveOpts(a);
     startMatch(a, b, { diff: g.diff, botP1: sel.mode === 'watch', dummy: sel.mode === 'training', training: sel.mode === 'training' });
@@ -922,7 +928,7 @@ function menuKey(c, shift) {
   if (g.phase === 'select') {
     if (c === 'ArrowLeft' || c === 'KeyA') selNav(-1); else if (c === 'ArrowRight' || c === 'KeyD') selNav(1);
     else if (c === 'ArrowUp' || c === 'KeyW') selNav(-COLS); else if (c === 'ArrowDown' || c === 'KeyS') selNav(COLS);
-    else if (c === 'Digit1' || c === 'Digit2' || c === 'Digit3') setStage(Object.keys(STAGES)[+c.slice(5) - 1]);
+    else if (c === 'Digit1' || c === 'Digit2' || c === 'Digit3' || c === 'Digit4') setStage(Object.keys(STAGES)[+c.slice(5) - 1]);
     else if (c === 'Enter' || c === 'Space' || c === 'KeyJ') selConfirm(); else if (c === 'KeyR') selRandom(); else if (c === 'Backspace' || c === 'Escape' || c === 'KeyL') selBack();
     return;
   }
@@ -978,14 +984,14 @@ function frame(now) {
     padPoll();
     if (g.paused) pressed.clear();
     else { acc += real; let n = 0; while (acc >= 1 / 60 && n < 4) { tick(1 / 60 * g.timeScale); acc -= 1 / 60; n++; } cameraStep(real); }
-    draw(); hud(); if (PERF) perf(real);
+    draw(); hud(); if (ow && ow.on) ow.hud(); if (PERF) perf(real);
   }
   requestAnimationFrame(frame);
 }
 buildSelect(); buildStage();
 window.__sw = {
   g, HEROES, start: startMatch, kit: HAS_KIT, kitParts, renderer, snd, sel, menuKey, padPoll, showSelect, setStage, STAGES, ROSTER12, camera, scene,
-  get stage() { return stage; }, get stageId() { return stageId; }, perfLog,
+  get stage() { return stage; }, get stageId() { return stageId; }, get ow() { return ow; }, perfLog,
   // n ticks without drawing, calling fn(i) after each: for measuring a step at a time
   steps(n, fn) { window.__manual = true; if (g.phase === 'intro') { g.introT = 0; g.phase = 'fight'; } for (let i = 0; i < n; i++) { tick(1 / 60 * g.timeScale); cameraStep(1 / 60); if (fn) fn(i); } },
   // a still from a free camera, for stage pictures: from p, looking at q

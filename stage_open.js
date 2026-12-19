@@ -1,0 +1,330 @@
+// stage_open.js: the Shattered Vale, an open world about 210 m across. Eight places on a road network: the Crossroads
+// in the middle, Willowbrook to the west, the Lantern Quarter to the east, the Old Fort to the north, farms, a mill, a
+// shrine and a fishing hamlet between them. Every building is made of the same breakable cells as the village and the
+// city (stages.js), so every hero's attacks take it apart. Six rifts stand in it; openworld.js sends the enemies out of
+// them. S is the StageWorld; the shapes come from stagekit.js. x runs east, z runs south, the front of a building is +z.
+import * as THREE from 'three';
+import { clouds, hills, PAL, lin, mul, mix, well, stall, tree, bush, lantern, bunting, glyph, groundCanvas, speckle, toonMat, roofPiece } from './stagekit.js';
+
+const H = Math.PI / 2, R = 106, GR = 114;
+const WALLS = [PAL.plaster, PAL.plasterWarm, PAL.plaster, PAL.plasterRose, lin('#e9e0cf')];
+const ROOFS = [PAL.tileTeal, PAL.tileRust, PAL.tileTeal, PAL.thatch, PAL.tilePlum];
+const ACC = [PAL.red, PAL.teal, PAL.navy, PAL.gold, lin('#7a3e7d')];
+const LOOKS = [
+  { wall: PAL.brick, trim: PAL.stoneLt, trimDk: PAL.stone, stone: PAL.stoneDk, tile: PAL.tileSlate, accent: PAL.teal, awning: PAL.red, sign: PAL.navy, piers: true, shutters: true, roof: 'gable' },
+  { wall: PAL.plasterWarm, trim: PAL.timber, trimDk: PAL.timberDk, stone: PAL.stone, tile: PAL.tileTeal, accent: PAL.red, awning: PAL.teal, sign: PAL.red, piers: true, shutters: true, roof: 'gable', frame: PAL.timberDk },
+  { wall: PAL.brickTan, trim: PAL.cream, trimDk: PAL.stoneLt, stone: PAL.stone, tile: PAL.tileRust, accent: PAL.navy, awning: PAL.gold, sign: lin('#3d6b4a'), piers: true, shutters: false, roof: 'flat' },
+  { wall: PAL.plasterBlue, trim: PAL.white, trimDk: PAL.stoneLt, stone: PAL.stoneDk, tile: PAL.tilePlum, accent: lin('#7a3e7d'), awning: lin('#7a3e7d'), sign: PAL.tilePlum, piers: false, shutters: true, roof: 'gable' },
+  { wall: PAL.plasterRose, trim: PAL.stoneLt, trimDk: PAL.stone, stone: PAL.stone, tile: PAL.tileSlate, accent: PAL.teal, awning: PAL.navy, sign: PAL.teal, piers: true, shutters: true, roof: 'flat' },
+  { wall: PAL.stoneLt, trim: PAL.stone, trimDk: PAL.stoneDk, stone: PAL.stoneDk, tile: PAL.tileRust, accent: PAL.red, awning: PAL.red, sign: PAL.timberDk, piers: true, shutters: false, roof: 'gable' },
+];
+
+// the places, for the map and the banner that names where you are
+export const PLACES = [
+  { id: 'cross', name: 'The Crossroads', x: 0, z: 0, r: 24 },
+  { id: 'willow', name: 'Willowbrook', x: -62, z: 0, r: 30 },
+  { id: 'quarter', name: 'The Lantern Quarter', x: 66, z: 0, r: 31 },
+  { id: 'fort', name: 'The Old Fort', x: 0, z: -68, r: 22 },
+  { id: 'farm', name: 'Harrow Farm', x: 38, z: 58, r: 24 },
+  { id: 'mill', name: 'Miller\'s Rise', x: -64, z: -48, r: 18 },
+  { id: 'shrine', name: 'The Blossom Shrine', x: 58, z: -58, r: 20 },
+  { id: 'fisher', name: 'Fisher\'s Rest', x: -50, z: 76, r: 18 },
+];
+// where the rifts stand: open ground in the middle of a place
+export const RIFTS = [
+  { place: 'willow', x: -62, z: 1.5 }, { place: 'quarter', x: 66, z: -1.5 }, { place: 'farm', x: 37, z: 59 },
+  { place: 'fort', x: 0, z: -66 }, { place: 'fisher', x: -50, z: 76 }, { place: 'shrine', x: 58, z: -52 },
+];
+const LAKE = { x: -88, z: 126, r: 48 };
+// roads: [x0, z0, x1, z1, width]
+const ROADS = [
+  [-GR, 0, GR, 0, 6.6], [0, -56, 0, GR, 5.6], [-62, -30, -62, 30, 5.2], [66, -30, 66, 30, 6.6],
+  [-40, 0, -62, -44, 3.4], [40, 0, 58, -46, 3.2], [0, 56, 34, 60, 3.6], [0, 70, -46, 74, 3.4], [58, -46, 58, -62, 3.0],
+];
+
+export function build(S) {
+  const r = S.rand, FOOT = [], OCC = [];
+  S.sky = { bg: 0x8fb6d9, fog: 0xa9c4dc, sun: 0xffe2b8, sunPos: [-28, 46, 26], far: 0x6a9446 };
+  S.testSpot = { a: [17, 0, -4.2], b: [17, 0, -7.4] };
+  S.ultR = 15; S.clearR = 0.01;
+  S.open = { R, spawn: [0, 2.5], places: PLACES, rifts: RIFTS, lake: LAKE, roads: ROADS };
+  const keep = (b, pave) => { FOOT.push({ x: b.x, z: b.z, yaw: b.yaw, nx: b.nx, nz: b.nz, pave }); OCC.push({ x: b.x, z: b.z, r: Math.hypot(b.nx, b.nz) * 1.5 + 1.6 }); return b; };
+  const nearRoad = (x, z, pad) => ROADS.some(([a, b, c, d, w]) => { const dx = c - a, dz = d - b, t = Math.max(0, Math.min(1, ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a - dx * t, z - b - dz * t) < w / 2 + pad; });
+  const free = (x, z, pad) => !nearRoad(x, z, pad) && !OCC.some((o) => Math.hypot(x - o.x, z - o.z) < o.r + pad) && !RIFTS.some((o) => Math.hypot(x - o.x, z - o.z) < 9 + pad) && Math.hypot(x, z - 2) > 9 && Math.hypot(x - LAKE.x, z - LAKE.z) > LAKE.r + 4;
+
+  // ───────── builders ─────────
+  let nT = 0;
+  // a timber house. h: { x, z, yaw, nx, nz, levels, shop, balcony, inn, granary, barn, hut, tile, wall, timber }
+  const timber = (h) => {
+    const i = nT++, wall = h.wall || (h.barn ? lin('#a8483a') : WALLS[i % WALLS.length]), tile = h.tile || (h.granary || h.hut ? PAL.thatch : h.barn ? PAL.tileRust : ROOFS[(i * 2 + 1) % ROOFS.length]), acc = ACC[(i * 3 + 1) % ACC.length];
+    const P = { wall, timber: h.timber || (h.barn ? PAL.cream : PAL.timber), stone: i % 2 ? PAL.stone : PAL.stoneDk, tile, ridge: tile === PAL.thatch ? PAL.timberDk : PAL.gold, accent: acc, gable: wall, trim: h.timber || PAL.timber, litChance: h.barn ? 0.05 : 0.3 };
+    const mid = (h.nx - 1) >> 1;
+    return keep(S.building(Object.assign({}, h, {
+      style: 'timber', P,
+      roof: { rise: h.rise || (h.granary ? 2.4 : 0.5 * h.nz * 1.5 + 0.75), over: tile === PAL.thatch ? 0.75 : 0.62, gable: 0.42 },
+      feat: (ix, iz, lv, d, rr) => {
+        if (h.granary) return lv === 0 && d === 3 ? 'door' : d === 3 ? 'window' : 'brace';
+        if (h.barn) return lv === 0 && d === 3 && ix === mid ? 'door' : lv === 1 && d === 3 && ix === mid ? 'window' : (ix + iz + lv + d) % 2 ? 'brace' : 'plain';
+        if (lv === 0) {
+          if (d === 3) return ix === mid ? 'door' : h.shop ? 'shop' : rr() < 0.5 ? 'windowbox' : 'window';
+          if (d === 2) return rr() < 0.45 ? 'window' : rr() < 0.5 ? 'brace' : 'plain';
+          return rr() < 0.55 ? 'window' : 'brace';
+        }
+        if (d === 3) return ix === mid && h.balcony ? 'balcony' : 'windows2';
+        return rr() < 0.6 ? 'window' : 'brace';
+      },
+      extra: (k, ix, iz, lv, c) => {
+        if (lv === h.levels && ix === h.nx - 1 && iz === 0 && i % 3 !== 2 && !h.granary && !h.barn && !h.hut) { const cx = (ix - (h.nx - 1) / 2) * 3 + 0.4, y = h.levels * 3; k.box(cx, y + 1.5, -h.nz * 1.5 + 1.7, 0.7, 2.6, 0.7, PAL.stone); k.box(cx, y + 2.85, -h.nz * 1.5 + 1.7, 0.86, 0.14, 0.86, PAL.stoneLt); }
+        if (h.inn && lv === 1 && ix === h.nx - 1 && iz === h.nz - 1) { const x = (h.nx / 2) * 3 + 0.75, z = h.nz * 1.5 - 0.6; k.box(x - 0.35, 5.5, z, 0.9, 0.07, 0.07, PAL.iron); k.box(x, 4.95, z, 0.06, 0.9, 0.9, PAL.navy); k.box(x, 4.95, z, 0.03, 1.02, 1.02, PAL.gold); k.cyl(x + 0.05, 4.8, z, 0.2, 0.14, 0.3, 8, PAL.cream, { ink: false }); }
+        if (lv === 0 && ix === 0 && iz === 0 && i % 2 === 0) { for (let a = 0; a < 3; a++) k.box(-h.nx * 1.5 - 0.42, 0.16 + a * 0.3, -h.nz * 1.5 + 1.1 + a * 0.16, 0.6, 0.28, 1.3 - a * 0.32, a % 2 ? PAL.woodLt : PAL.wood); }
+        if (h.hut && lv === 0 && ix === h.nx - 1 && iz === h.nz - 1) { const x = h.nx * 1.5 + 0.5; for (let a = 0; a < 3; a++) k.box(x, 1.0 + a * 0.5, h.nz * 1.5 - 1.2, 0.05, 0.05, 2.0, PAL.rope, { ink: false }); for (const e of [-1, 1]) k.box(x, 1.1, h.nz * 1.5 - 1.2 + e * 1.0, 0.1, 2.2, 0.1, PAL.wood); }
+      },
+    })));
+  };
+  let nC = 0;
+  // a town building of the Quarter. d: { x, z, yaw, nx, nz, levels }
+  const town = (d) => {
+    const n = ++nC, L = LOOKS[(n * 5 + (d.look || 0)) % LOOKS.length], levels = d.levels;
+    const P = Object.assign({}, L, { ridge: PAL.timberDk, gable: L.wall, timber: L.trim, litChance: 0.42, roofFlat: mul(L.stone, 0.8), door: [PAL.navy, PAL.red, PAL.teal, PAL.timberDk][n % 4], shopwood: n % 2 ? PAL.timberDk : PAL.wood });
+    const door = n % d.nx, hang = (n * 2 + 1) % d.nx, tall = levels >= 4;
+    return keep(S.building({
+      x: d.x, z: d.z, yaw: d.yaw, nx: d.nx, nz: d.nz, levels, style: 'city', P,
+      roof: { kind: L.roof, rise: 1.9, over: 0.45, gable: 0.3 },
+      feat: (ix, iz, lv, dd, rr) => {
+        if (lv === 0) { if (dd === 3) return ix === door ? 'door' : 'shop'; if (dd === 2) return rr() < 0.5 ? 'blank' : 'window'; return rr() < 0.45 ? 'shop' : rr() < 0.5 ? 'door' : 'window'; }
+        if (dd === 3) return (ix + lv) % 3 === 1 ? 'balcony' : (ix + lv) % 3 === 2 ? 'bay' : 'windows2';
+        if (dd === 2) return rr() < 0.55 ? 'window' : 'blank';
+        return rr() < 0.7 ? 'windows2' : 'window';
+      },
+      extra: (k, ix, iz, lv) => {
+        const cx = (ix - (d.nx - 1) / 2) * 3, zf = d.nz * 1.5, y0 = lv * 3;
+        if (lv === 1 && iz === d.nz - 1 && ix === hang) {
+          k.box(cx + 1.2, y0 + 2.2, zf + 0.5, 0.07, 0.07, 1.0, PAL.iron); k.box(cx + 1.2, y0 + 1.5, zf + 0.62, 0.1, 1.1, 0.8, P.sign); k.box(cx + 1.2, y0 + 1.5, zf + 0.62, 0.06, 1.24, 0.94, PAL.gold);
+          for (const s of [-1, 1]) { k.pushAt(cx + 1.2, 0, zf + 0.62, s * H); for (let j = 0; j < 2; j++) glyph(k, 0, y0 + 1.75 - j * 0.5, 0.06, 0.36, r, PAL.cream); k.pop(); }
+        }
+        if (tall && lv === 2 && iz === d.nz - 1 && ix === (hang + 1) % d.nx) { const col = PAL.cloth[(n + ix) % 5]; k.box(cx - 1.38, y0 + 1.0, zf + 0.2, 0.5, 4.6, 0.04, col); k.box(cx - 1.38, y0 + 3.34, zf + 0.2, 0.62, 0.08, 0.08, PAL.timberDk); for (let j = 0; j < 4; j++) glyph(k, cx - 1.38, y0 + 2.6 - j * 0.85, zf + 0.23, 0.34, r, PAL.cream); }
+        if (lv === 0 && iz === d.nz - 1 && ix === door) for (const s of [-1, 1]) { k.cyl(cx + s * 1.05, 0, zf + 0.45, 0.2, 0.26, 0.42, 8, PAL.tileRust); k.blob(cx + s * 1.05, 0.75, zf + 0.45, 0.36, s > 0 ? PAL.leaf : PAL.leafDk); }
+        if (lv === levels && L.roof === 'gable' && ix === 0 && iz === 0) { k.box(cx + 0.3, levels * 3 + 1.6, -zf + 1.9, 0.75, 2.4, 0.75, P.wall === PAL.brick ? PAL.brickDk : PAL.brick); k.box(cx + 0.3, levels * 3 + 2.85, -zf + 1.9, 0.9, 0.14, 0.9, PAL.stoneLt); }
+      },
+    }), true);
+  };
+  // stone work for the fort: a wall with a walk and merlons, a tower with a pointed roof
+  const SP = { wall: PAL.stoneLt, trim: PAL.stone, trimDk: PAL.stoneDk, stone: PAL.stoneDk, tile: PAL.tileSlate, accent: PAL.red, piers: true, ridge: PAL.gold, timber: PAL.stone, litChance: 0.12, dust: lin('#b9b3a6'), room: mul(PAL.stone, 0.8) };
+  const crenel = (k, RR, ix, iz) => { const xc = (ix - (RR.nx - 1) / 2) * 3, zc = (iz - (RR.nz - 1) / 2) * 3, y = RR.H; k.box(xc, y + 0.12, zc, 3, 0.24, 3, PAL.stoneDk); for (const sz of [-1, 1]) for (const dx of [-1, 0, 1]) k.box(xc + dx, y + 0.62, zc + sz * 1.3, 0.64, 0.76, 0.38, dx ? PAL.stoneLt : PAL.stone); };
+  const spire = (tile) => (k, RR, ix, iz) => { const xc = (ix - (RR.nx - 1) / 2) * 3, zc = (iz - (RR.nz - 1) / 2) * 3, y = RR.H; k.box(xc, y + 0.15, zc, 3.5, 0.3, 3.5, PAL.stone); k.cyl(xc, y + 0.3, zc, 2.35, 0.1, 3.3, 8, tile, { turn: 0.39 }); k.cyl(xc, y + 3.5, zc, 0.07, 0.03, 1.1, 6, PAL.gold); };
+  const wallRun = (x, z, yaw, nx, skip) => keep(S.building({ x, z, yaw, nx, nz: 1, levels: 1, style: 'city', P: SP, skip, roof: { kind: crenel, rise: 0.9 }, feat: (ix, iz, lv, d) => (d >= 2 && ix % 3 === 1 ? 'blank' : 'plain') }));
+  const tower = (x, z, levels, tile = PAL.tileSlate, P = SP) => keep(S.building({ x, z, yaw: 0, nx: 1, nz: 1, levels, style: 'city', P, roof: { kind: spire(tile), rise: 4.4 }, feat: (ix, iz, lv, d) => (lv === 0 ? (d === 3 ? 'arch' : 'plain') : (lv + d) % 2 ? 'window' : 'plain') }));
+
+  // ───────── the Crossroads: an inn, a smithy, a stable and a cottage where the two roads meet ─────────
+  timber({ x: 17, z: -12, yaw: 0, nx: 3, nz: 2, levels: 2, balcony: true, inn: true });
+  timber({ x: -15, z: -11.5, yaw: 0.06, nx: 2, nz: 2, levels: 1, shop: true, tile: PAL.tileSlate });
+  timber({ x: -16.5, z: 12.5, yaw: Math.PI - 0.05, nx: 3, nz: 2, levels: 1, barn: true, wall: lin('#8a5e3a'), timber: PAL.timberDk });
+  timber({ x: 15.5, z: 13, yaw: Math.PI + 0.08, nx: 2, nz: 2, levels: 2 });
+
+  // ───────── Willowbrook: eleven houses round a green ─────────
+  const VX = -62;
+  for (const h of [
+    { x: 11.5, z: -9.6, yaw: 0.04, nx: 3, nz: 2, levels: 1, shop: true }, { x: 20.6, z: -8.2, yaw: -0.12, nx: 2, nz: 2, levels: 2, balcony: true },
+    { x: -11.6, z: -9.7, yaw: -0.05, nx: 3, nz: 2, levels: 2, balcony: true, inn: true }, { x: -20.8, z: -8.4, yaw: 0.14, nx: 2, nz: 2, levels: 1 },
+    { x: -12.0, z: 9.7, yaw: Math.PI + 0.05, nx: 3, nz: 2, levels: 1 }, { x: -21.0, z: 8.2, yaw: Math.PI - 0.1, nx: 2, nz: 2, levels: 2 },
+    { x: 20.4, z: 8.6, yaw: Math.PI + 0.08, nx: 2, nz: 2, levels: 2, balcony: true }, { x: 8.6, z: 19.6, yaw: -H, nx: 3, nz: 2, levels: 1, shop: true },
+    { x: -7.6, z: 18.7, yaw: H - 0.05, nx: 2, nz: 2, levels: 1 }, { x: 7.7, z: -18.6, yaw: -H + 0.06, nx: 2, nz: 2, levels: 1 }, { x: -8.1, z: -19.2, yaw: H, nx: 3, nz: 2, levels: 1 },
+  ]) timber(Object.assign({}, h, { x: VX + h.x }));
+
+  // ───────── the Lantern Quarter: twelve town houses round a square, the clock tower at its north side ─────────
+  const CX = 66, BL = [{ x: 12.5, z: 7, nx: 3, nz: 2, face: 'street' }, { x: 7, z: 15.5, nx: 3, nz: 2, face: 'cross' }, { x: 20.5, z: 7, nx: 2, nz: 2, face: 'street' }];
+  const LV = { '1,1': [4, 3, 3], '1,-1': [3, 4, 2], '-1,1': [3, 2, 4], '-1,-1': [4, 3, 2] };
+  for (const sx of [1, -1]) for (const sz of [1, -1]) BL.forEach((d, i) => town({ x: CX + sx * d.x, z: sz * d.z, yaw: d.face === 'street' ? (sz > 0 ? Math.PI : 0) : sx > 0 ? -H : H, nx: d.nx, nz: d.nz, levels: LV[sx + ',' + sz][i], look: i * 2 + (sx > 0 ? 0 : 3) }));
+  const TL = 6, TH = TL * 3, TP = Object.assign({}, SP, { tile: PAL.tileTeal, litChance: 0.5 });
+  const ngon = (n, rad, cx = 0, cy = 0) => Array.from({ length: n }, (_, i) => [cx + Math.cos(i / n * 6.2832) * rad, cy + Math.sin(i / n * 6.2832) * rad]);
+  keep(S.building({
+    x: CX, z: -24.5, yaw: 0, nx: 2, nz: 2, levels: TL, style: 'city', P: TP,
+    feat: (ix, iz, lv, dd) => (lv === 0 ? (dd === 3 ? 'arch' : 'blank') : lv === TL - 1 ? 'blank' : (lv + dd) % 2 ? 'window' : 'blank'),
+    roof: { rise: 7.6, kind: (k, RR, ix, iz) => {
+      const sx = ix ? 1 : -1, sz = iz ? 1 : -1;
+      k.box(sx * 2.65, TH + 1.2, sz * 2.65, 0.6, 2.4, 0.6, PAL.stoneLt); k.box(sx * 1.5, TH + 2.5, sz * 2.7, 3.0, 0.4, 0.5, PAL.red); k.box(sx * 2.7, TH + 2.5, sz * 1.5, 0.5, 0.4, 3.0, PAL.red);
+      k.box(sx * 1.5, TH + 0.12, sz * 1.5, 3.0, 0.24, 3.0, PAL.stone);
+      k.box(sx * 1.95, TH + 2.85, sz * 1.95, 3.9, 0.3, 3.9, PAL.gold); k.box(sx * 1.25, TH + 3.6, sz * 1.25, 2.5, 1.3, 2.5, PAL.tileTeal); k.box(sx * 0.6, TH + 4.9, sz * 0.6, 1.2, 1.3, 1.2, PAL.red); k.box(sx * 0.35, TH + 6.4, sz * 0.35, 0.7, 1.8, 0.7, PAL.tileTeal);
+      if (ix === 0 && iz === 0) { k.cyl(0, TH + 1.1, 0, 0.75, 0.42, 1.0, 10, PAL.gold); k.cyl(0, TH + 7.3, 0, 0.09, 0.03, 1.5, 6, PAL.gold); k.blob(0, TH + 8.9, 0, 0.3, PAL.gold, { sy: 1 }); }
+    } },
+    extra: (k, ix, iz, lv) => {
+      if (lv !== TL - 1) return;
+      const face = (axis, at) => {
+        const y = (TL - 1) * 3 + 1.45, s = Math.sign(at);
+        k.prism(ngon(20, 1.42, 0, y), at, at + s * 0.1, PAL.cream, axis, { jit: 0 }); k.prism(ngon(20, 1.62, 0, y), at - s * 0.02, at + s * 0.06, PAL.gold, axis, { jit: 0 });
+        const hand = (a, len, w) => { const u = Math.cos(a) * len / 2, v = y + Math.sin(a) * len / 2; if (axis === 'z') k.box(u, v, at + s * 0.14, w, len, 0.04, PAL.iron, { rz: a - H, ink: false, jit: 0 }); else k.box(at + s * 0.14, v, u, 0.04, len, w, PAL.iron, { rx: -(a - H), ink: false, jit: 0 }); };
+        hand(2.3, 0.8, 0.12); hand(0.5, 1.15, 0.08);
+      };
+      if (ix === 1 && iz === 1) face('z', 3.0); if (ix === 0 && iz === 0) face('z', -3.0); if (ix === 1 && iz === 0) face('x', 3.0); if (ix === 0 && iz === 1) face('x', -3.0);
+    },
+  }), true);
+
+  // ───────── the Old Fort: a square of wall with a gate to the south, four towers, a keep ─────────
+  const FZ = -68;
+  wallRun(0, FZ + 12, 0, 7, (ix) => ix >= 2 && ix <= 4); wallRun(0, FZ - 12, Math.PI, 7);
+  wallRun(-12, FZ, -H, 7); wallRun(12, FZ, H, 7);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) tower(sx * 12, FZ + sz * 12, 3);
+  keep(S.building({ x: 0, z: FZ - 6.5, yaw: 0, nx: 2, nz: 2, levels: 3, style: 'city', P: Object.assign({}, SP, { litChance: 0.4 }), roof: { kind: crenel, rise: 0.9 }, feat: (ix, iz, lv, d) => (lv === 0 ? (d === 3 ? 'arch' : 'blank') : d === 3 ? 'windows2' : (lv + d + ix) % 2 ? 'window' : 'blank') }));
+
+  // ───────── Harrow Farm: two barns, the farmhouse, a granary, a windmill ─────────
+  timber({ x: 27, z: 55, yaw: 0.25, nx: 3, nz: 2, levels: 2, barn: true });
+  timber({ x: 47, z: 67, yaw: -1.25, nx: 2, nz: 2, levels: 2, barn: true });
+  timber({ x: 41, z: 47.5, yaw: Math.PI - 0.2, nx: 2, nz: 2, levels: 1 });
+  timber({ x: 29.5, z: 69, yaw: 0.6, nx: 1, nz: 1, levels: 2, granary: true });
+  // a windmill: a round-shouldered tower, a cap, four sails on the side that faces +z
+  const windmill = (x, z, yaw) => keep(S.building({
+    x, z, yaw, nx: 1, nz: 1, levels: 3, style: 'timber', P: { wall: PAL.plaster, timber: PAL.timberDk, stone: PAL.stone, tile: PAL.thatch, ridge: PAL.timberDk, accent: PAL.navy, gable: PAL.plaster, trim: PAL.timberDk, litChance: 0.2 },
+    feat: (ix, iz, lv, d) => (lv === 0 ? (d === 3 ? 'door' : 'brace') : d === 3 ? 'plain' : 'window'),
+    roof: { rise: 6.2, kind: (k) => {
+      k.cyl(0, 9, 0, 2.3, 1.4, 1.5, 8, PAL.thatch, { turn: 0.39 }); k.cyl(0, 10.5, 0, 1.4, 0.2, 0.9, 8, PAL.timberDk, { turn: 0.39 });
+      k.box(0, 9.6, 1.9, 0.3, 0.3, 1.6, PAL.timberDk);
+      for (let i = 0; i < 4; i++) { const a = 0.5 + i * H; k.box(Math.cos(a + H) * 3.1, 9.6 + Math.sin(a + H) * 3.1, 2.62, 0.16, 6.2, 0.1, PAL.timberDk, { rz: a, jit: 0 }); k.box(Math.cos(a + H) * 3.6 - Math.sin(a + H) * 0.55, 9.6 + Math.sin(a + H) * 3.6 + Math.cos(a + H) * 0.55, 2.66, 1.0, 4.6, 0.04, PAL.cream, { rz: a, jit: 0, ink: false }); }
+    } },
+  }));
+  windmill(54, 45, 2.6);
+
+  // ───────── Miller's Rise: the old mill, the miller's house, a granary ─────────
+  windmill(-66, -52, 0.5);
+  timber({ x: -55, z: -44, yaw: 2.5, nx: 2, nz: 2, levels: 2, balcony: true });
+  timber({ x: -74.5, z: -42, yaw: 0.9, nx: 1, nz: 1, levels: 2, granary: true });
+
+  // ───────── the Blossom Shrine: a red hall on the hilltop, two small shrines, gates on the path ─────────
+  timber({ x: 58, z: -67, yaw: 0, nx: 3, nz: 2, levels: 1, timber: PAL.red, wall: PAL.cream, tile: PAL.tileTeal, rise: 3.0 });
+  timber({ x: 47.5, z: -62, yaw: 0.5, nx: 1, nz: 1, levels: 1, timber: PAL.red, wall: PAL.cream, tile: PAL.tileTeal, rise: 2.2 });
+  timber({ x: 68.5, z: -62, yaw: -0.5, nx: 1, nz: 1, levels: 1, timber: PAL.red, wall: PAL.cream, tile: PAL.tileTeal, rise: 2.2 });
+
+  // ───────── Fisher's Rest: thatched huts by the lake ─────────
+  for (const [x, z, nx, nz] of [[-42, 69, 2, 1], [-58.5, 70, 2, 2], [-41, 82, 2, 1], [-59, 83, 2, 1]]) timber({ x, z, yaw: Math.atan2(-50 - x, 76 - z), nx, nz, levels: 1, hut: true, wall: lin('#d9c9a3') });
+
+  // ───────── things that break and are not houses ─────────
+  const stonePieces = [['block', PAL.stone], ['block', PAL.stoneDk], ['block', PAL.stone], ['beam', PAL.timber], ['beam', PAL.timber], ['tile', PAL.tileTeal], ['bit', PAL.stone], ['bit', PAL.stoneLt], ['plank', PAL.wood]];
+  const prop = (o) => { OCC.push({ x: o.x, z: o.z, r: Math.max(o.hw, o.hd) + 0.6 }); return S.prop(o); };
+  const aWell = (x, z, yaw) => prop({ x, z, yaw, hw: 1.15, hd: 1.15, h: 3.3, hp: 3, P: { wall: PAL.stone, tile: PAL.tileTeal, timber: PAL.timber, stone: PAL.stone, ridge: PAL.gold }, pieces: stonePieces, make: (k) => well(k, { stone: PAL.stone, timber: PAL.timber, tile: PAL.tileTeal, ridge: PAL.gold, wall: PAL.plaster }) });
+  const aStall = (x, z, yaw, i) => { const col = PAL.cloth[i % 5]; prop({ x, z, yaw, hw: 1.3, hd: 1.05, h: 2.6, hp: 1, P: { wall: PAL.woodLt, tile: col, timber: PAL.wood, accent: col }, pieces: [['beam', PAL.wood], ['beam', PAL.wood], ['plank', col], ['plank', PAL.white], ['block', PAL.woodLt], ['plank', col], ['bit', PAL.red], ['bit', PAL.gold], ['bit', PAL.leaf], ['plank', PAL.wood]], make: (k, rr) => stall(k, col, rr) }); };
+  const aTree = (x, z, h, kind) => { const col = kind === 'blossom' ? PAL.blossom : kind === 'autumn' ? PAL.leafAutumn : kind === 'dark' ? PAL.leafDk : PAL.leaf; prop({ x, z, yaw: r() * 6, hw: 0.4, hd: 0.4, h: h + 1.4, hp: 2, lens: 2.4, P: { wall: col, timber: PAL.trunk, dust: mul(col, 0.9) }, pieces: [['beam', PAL.trunk], ['beam', PAL.trunk], ['block', PAL.trunk], ['bit', col], ['bit', col], ['bit', mul(col, 0.85)], ['bit', col], ['bit', col], ['plank', col], ['bit', col]], make: (k, rr) => tree(k, 0, 0, h, col, rr) }); };
+  const aLamp = (x, z, yaw, iron) => prop({ x, z, yaw, hw: 0.2, hd: 0.2, h: 3.5, hp: 1, solid: false, lens: 2.5, P: { wall: PAL.iron, timber: iron ? PAL.iron : PAL.timberDk }, pieces: [['beam', iron ? PAL.iron : PAL.timberDk], ['bit', iron ? PAL.glassLit : PAL.red], ['bit', PAL.gold], ['plank', PAL.timberDk]],
+    make: (k) => { if (iron) { k.cyl(0, 0, 0, 0.16, 0.11, 0.35, 6, PAL.iron); k.cyl(0, 0.35, 0, 0.065, 0.05, 2.9, 6, PAL.iron); k.box(0, 3.25, 0.28, 0.06, 0.06, 0.66, PAL.iron); k.box(0, 2.96, 0.56, 0.3, 0.44, 0.3, PAL.glassLit, { jit: 0 }); k.box(0, 3.22, 0.56, 0.42, 0.07, 0.42, PAL.iron); } else { k.cyl(0, 0, 0, 0.13, 0.09, 2.9, 6, PAL.wood); k.box(0, 2.9, 0.3, 0.09, 0.09, 0.8, PAL.wood); k.push(new THREE.Matrix4()); lantern(k, 0, 2.5, 0.62, PAL.red); k.pop(); } } });
+  const hay = (x, z, s = 1) => prop({ x, z, yaw: r() * 6, hw: 1.1 * s, hd: 1.1 * s, h: 2.0 * s, hp: 1, P: { wall: PAL.thatch, timber: PAL.thatch, dust: lin('#d8c27a') }, pieces: [['bit', PAL.thatch], ['plank', PAL.thatch], ['bit', mul(PAL.thatch, 0.85)], ['plank', PAL.thatch], ['bit', PAL.thatch], ['bit', mul(PAL.thatch, 1.1)], ['plank', mul(PAL.thatch, 0.9)]], make: (k) => { k.cyl(0, 0, 0, 1.2 * s, 1.0 * s, 1.1 * s, 9, PAL.thatch); k.blob(0, 1.1 * s, 0, 1.05 * s, mul(PAL.thatch, 1.06), { sy: 0.8 }); } });
+  const rock = (x, z, s = 1) => prop({ x, z, yaw: r() * 6, hw: 0.9 * s, hd: 0.8 * s, h: 1.5 * s, hp: 3, P: { wall: PAL.stone, timber: PAL.stoneDk, stone: PAL.stone, dust: lin('#9a958c') }, pieces: [['block', PAL.stone], ['block', PAL.stoneDk], ['bit', PAL.stone], ['bit', PAL.stoneLt], ['block', PAL.stone], ['bit', PAL.stoneDk]], make: (k) => { k.blob(0, 0.55 * s, 0, 0.95 * s, PAL.stone, { sy: 0.8 }); k.blob(0.6 * s, 0.3 * s, 0.3 * s, 0.55 * s, PAL.stoneDk, { sy: 0.8 }); } });
+  const stoneLantern = (x, z) => prop({ x, z, yaw: 0, hw: 0.4, hd: 0.4, h: 2.1, hp: 2, solid: false, lens: 1.4, P: { wall: PAL.stoneLt, timber: PAL.stone, stone: PAL.stone }, pieces: [['block', PAL.stoneLt], ['block', PAL.stone], ['bit', PAL.glassLit], ['bit', PAL.stoneLt], ['bit', PAL.stone]], make: (k) => { k.box(0, 0.15, 0, 0.8, 0.3, 0.8, PAL.stone); k.cyl(0, 0.3, 0, 0.17, 0.14, 0.9, 6, PAL.stoneLt); k.box(0, 1.28, 0, 0.62, 0.14, 0.62, PAL.stone); k.box(0, 1.56, 0, 0.42, 0.42, 0.42, PAL.glassLit, { jit: 0 }); k.cyl(0, 1.78, 0, 0.56, 0.06, 0.4, 4, PAL.stoneDk, { turn: 0.785 }); } });
+  // a gate of two red posts and two beams, on the shrine path
+  const gate = (x, z, yaw) => prop({ x, z, yaw, hw: 2.6, hd: 0.35, h: 5.2, hp: 3, solid: false, lens: -1.6, P: { wall: PAL.red, timber: PAL.red, stone: PAL.stone, tile: PAL.timberDk }, pieces: [['beam', PAL.red], ['beam', PAL.red], ['beam', PAL.red], ['plank', PAL.timberDk], ['beam', PAL.red], ['block', PAL.stone], ['bit', PAL.red], ['plank', PAL.timberDk]], make: (k) => { for (const s of [-1, 1]) { k.cyl(s * 2.1, 0, 0, 0.3, 0.3, 0.4, 8, PAL.stone); k.cyl(s * 2.1, 0.4, 0, 0.2, 0.17, 4.3, 8, PAL.red); } k.box(0, 4.0, 0, 5.0, 0.26, 0.26, PAL.red); k.box(0, 4.75, 0, 6.2, 0.3, 0.4, PAL.red); k.box(0, 4.98, 0, 6.6, 0.16, 0.56, PAL.timberDk); k.box(0, 4.38, 0, 0.5, 0.6, 0.1, PAL.gold); } });
+  // the waystone at the Crossroads, and a signpost
+  prop({ x: -6.5, z: 7, yaw: 0.3, hw: 0.9, hd: 0.9, h: 4.2, hp: 4, P: { wall: PAL.stoneLt, timber: PAL.stone, stone: PAL.stone, tile: PAL.gold }, pieces: stonePieces, make: (k) => { k.box(0, 0.25, 0, 1.9, 0.5, 1.9, PAL.stone); k.box(0, 0.65, 0, 1.4, 0.3, 1.4, PAL.stoneLt); k.cyl(0, 0.8, 0, 0.5, 0.36, 2.9, 6, PAL.stoneLt); k.cyl(0, 3.7, 0, 0.62, 0.05, 0.6, 6, PAL.gold); for (let j = 0; j < 4; j++) glyph(k, 0, 2.9 - j * 0.5, 0.47, 0.34, r, PAL.red); } });
+  prop({ x: 5.4, z: -5.6, yaw: 0, hw: 0.25, hd: 0.25, h: 3.2, hp: 1, solid: false, lens: 2.0, P: { wall: PAL.wood, timber: PAL.wood }, pieces: [['beam', PAL.wood], ['plank', PAL.woodLt], ['plank', PAL.woodLt], ['bit', PAL.wood]], make: (k) => { k.cyl(0, 0, 0, 0.11, 0.09, 3.0, 6, PAL.wood); for (let j = 0; j < 4; j++) k.box(0.55 * (j % 2 ? -1 : 1), 2.7 - j * 0.32, 0, 1.1, 0.22, 0.06, PAL.woodLt, { ry: j * 0.8 }); } });
+  aWell(6.4, 7.2, 0.4); aStall(-6.6, -8.4, 0.2, 0); aStall(7.6, -8.8, -0.1, 2);
+  // Willowbrook's well, market and lamps
+  aWell(VX + 1.6, -6.6, 0.4);
+  [[8.6, 8.4, 2.5], [12.8, 9.6, 2.9], [9.6, 12.6, 1.2]].forEach(([x, z, yaw], i) => aStall(VX + x, z, yaw, i + 1));
+  for (const [x, z] of [[6.8, -5.4], [-6.6, -5.6], [-6.8, 5.6], [5.2, 6.4]]) aLamp(VX + x, z, Math.atan2(-x, -z), false);
+  for (const [x, z] of [[-3.6, 7.4], [15.5, -15.5], [-15.0, -13.2], [-15.5, 15.2], [16.5, 16.5]]) aTree(VX + x, z, 4.6, x < 0 ? 'blossom' : 'leaf');
+  // the Quarter's fountain, lamps and trees
+  prop({ x: CX, z: 8.6, yaw: 0, hw: 1.7, hd: 1.7, h: 2.3, hp: 3, P: { wall: PAL.stoneLt, stone: PAL.stone, timber: PAL.stone, tile: lin('#3f7fa3') }, pieces: [['block', PAL.stoneLt], ['block', PAL.stone], ['block', PAL.stoneLt], ['slabB', PAL.stoneLt], ['block', PAL.stone], ['bit', lin('#7fc4e0')], ['bit', lin('#7fc4e0')], ['bit', PAL.stoneLt], ['bit', lin('#bfe6f5')], ['bit', PAL.stone]],
+    make: (k) => { k.cyl(0, 0, 0, 1.75, 1.7, 0.55, 14, PAL.stoneLt); k.cyl(0, 0.55, 0, 1.82, 1.82, 0.1, 14, PAL.stone); k.cyl(0, 0.56, 0, 1.5, 1.5, 0.06, 14, lin('#3f7fa3'), { ink: false }); k.cyl(0, 0.5, 0, 0.3, 0.22, 1.2, 8, PAL.stoneLt); k.cyl(0, 1.7, 0, 0.3, 0.85, 0.14, 10, PAL.stone); k.cyl(0, 1.84, 0, 0.1, 0.06, 0.5, 6, PAL.gold); } });
+  for (const [x, z] of [[4.2, 12.5], [-4.2, 12.5], [4.2, -12.5], [-4.2, -12.5], [24.5, 4.1], [-24.5, -4.1], [24.5, -4.1], [-24.5, 4.1]]) aLamp(CX + x, z, Math.atan2(-x, -z), true);
+  for (const [x, z, kind] of [[7.4, -8.6, 'blossom'], [-7.4, 8.6, 'leaf'], [7.4, 8.6, 'autumn'], [-7.4, -8.6, 'leaf']]) aTree(CX + x, z, 4.2, kind);
+  // the shrine's gates, lanterns and blossom
+  gate(58, -47, 0); gate(58, -39.5, 0);
+  for (const s of [-1, 1]) { stoneLantern(58 + s * 3.2, -57.5); stoneLantern(58 + s * 3.2, -43.4); }
+  for (const [x, z] of [[49, -54], [67, -54], [45, -69], [71, -69], [52, -74], [64, -74]]) aTree(x, z, 4.8, 'blossom');
+  // the farm's hay, the mill's sacks of it, rocks by the fort and the lake
+  for (const [x, z, s] of [[33, 63.5, 1], [35.6, 65, 0.8], [21, 62, 1], [50, 56, 0.9], [58, 52, 1], [-60, -40, 0.9], [-70, -46, 1]]) hay(x, z, s);
+  for (const [x, z, s] of [[-18, -52, 1.2], [19, -54, 1], [-22, -74, 1.4], [24, -80, 1.1], [-34, 84, 1.2], [-66, 88, 1], [-30, 64, 0.9], [84, 40, 1.2], [-88, 30, 1.1], [30, -30, 1], [-30, 30, 0.9], [-92, -24, 1.3]]) if (free(x, z, 1)) rock(x, z, s);
+  // copses and single trees over the open country
+  const KINDS = ['leaf', 'leaf', 'dark', 'autumn', 'leaf', 'dark', 'blossom'];
+  for (const [cx, cz, n, rad] of [[-30, -28, 7, 9], [30, 28, 6, 8], [-28, 40, 7, 9], [28, -22, 5, 7], [-88, -36, 6, 8], [86, 46, 7, 9], [84, -44, 6, 8], [-86, 44, 6, 8], [-34, -84, 6, 8], [36, -88, 5, 8], [10, 90, 6, 9], [72, 78, 5, 8]]) {
+    for (let i = 0, tries = 0; i < n && tries < 60; tries++) { const a = r() * 6.28, d = Math.sqrt(r()) * rad, x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d; if (Math.hypot(x, z) > R - 4 || !free(x, z, 1.4)) continue; aTree(x, z, 4.2 + r() * 1.6, KINDS[(r() * KINDS.length) | 0]); i++; }
+  }
+  for (let i = 0, tries = 0; i < 22 && tries < 300; tries++) { const a = r() * 6.28, d = 20 + r() * (R - 26), x = Math.cos(a) * d, z = Math.sin(a) * d; if (!free(x, z, 2.2)) continue; aTree(x, z, 4.4 + r() * 1.4, KINDS[(r() * KINDS.length) | 0]); i++; }
+
+  // flags over the Quarter's streets and Willowbrook's green
+  const flags = (a, b, sag) => { const dx = b[0] - a[0], dz = b[2] - a[2], L = Math.hypot(dx, dz), top = Math.max(a[1], b[1]); S.prop({ x: (a[0] + b[0]) / 2, z: (a[2] + b[2]) / 2, yaw: Math.atan2(-dz, dx), hw: L / 2, hd: 0.3, h: top + 0.2, y0: top - sag - 0.6, hp: 1, solid: false, lens: 0.6 - L / 2, P: { wall: PAL.cloth[0], timber: PAL.rope }, pieces: [['plank', PAL.cloth[0]], ['plank', PAL.cloth[1]], ['bit', PAL.cloth[2]], ['bit', PAL.cloth[3]], ['plank', PAL.cloth[4]]], make: (k, rr) => bunting(k, [-L / 2, a[1], 0], [L / 2, b[1], 0], rr, sag) }); };
+  flags([CX + 9, 6.4, 3.9], [CX + 9, 6.2, -3.9], 0.9); flags([CX - 9, 6.4, 3.9], [CX - 9, 6.2, -3.9], 0.9); flags([CX + 17, 6.8, 3.9], [CX + 17, 6.6, -3.9], 1.0); flags([CX - 17, 6.8, 3.9], [CX - 17, 6.6, -3.9], 1.0);
+  flags([VX + 7.0, 5.6, -6.9], [VX - 6.2, 5.8, -6.9], 1.0);
+
+  // ───────── loose things: fences, barrels, crates, carts, benches. Ordinary sleeping blocks ─────────
+  const fence = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(L / 1.8)), yaw = -Math.atan2(z1 - z0, x1 - x0); for (let i = 0; i <= n; i++) { const t = i / n; S.block([0.14, 1.0, 0.14], x0 + (x1 - x0) * t, 0.5, z0 + (z1 - z0) * t, yaw, PAL.wood); if (i < n) { const t2 = (i + 0.5) / n; for (const y of [0.45, 0.82]) S.block([L / n - 0.16, 0.09, 0.07], x0 + (x1 - x0) * t2, y, z0 + (z1 - z0) * t2, yaw, PAL.woodLt); } } };
+  const barrel = (x, z) => S.block([0.62, 0.86, 0.62], x, 0.43, z, 0, PAL.wood, true);
+  const crate = (x, z, s = 0.7, y = 0) => S.block([s, s, s], x, y + s / 2, z, r() * 0.3, r() < 0.5 ? PAL.woodLt : PAL.wood);
+  const cart = (x, z, yaw) => { S.block([1.9, 0.14, 1.1], x, 0.62, z, yaw, PAL.woodLt); for (const s of [-1, 1]) S.block([0.8, 0.8, 0.12], x + s * 0.66 * Math.sin(yaw), 0.4, z + s * 0.66 * Math.cos(yaw), yaw, PAL.timberDk); S.block([0.6, 0.5, 0.6], x - 0.2, 0.95, z, yaw, PAL.gold); };
+  const bench = (x, z, yaw) => { const c = Math.cos(yaw), s = Math.sin(yaw); S.block([1.7, 0.09, 0.44], x, 0.5, z, yaw, PAL.woodLt); for (const e of [-1, 1]) S.block([0.1, 0.44, 0.4], x + e * 0.7 * c, 0.225, z - e * 0.7 * s, yaw, PAL.iron); };
+  fence(49, 50, 61, 50); fence(61, 50, 62, 60); fence(62, 60, 51, 61); fence(20, 66, 20, 74); fence(20, 74, 28, 76);        // the farm's paddock and yard
+  fence(VX + 15.6, -4.9, VX + 23.4, -4.4); fence(VX - 16.6, -5.0, VX - 23.6, -4.2); fence(VX - 4.6, 15.2, VX - 4.6, 21.6);
+  fence(-10, -18, -20, -18); fence(9, 18.5, 9, 26); fence(-52, -38, -46, -44);
+  for (const [x, z] of [[21.6, -8.4], [22.3, -8.9], [-10.6, -8.4], [-11, 9.4], [VX + 6.6, -11.4], [VX - 16.0, 6.3], [VX + 15.2, 11.2], [CX + 9.6, 10.6], [CX - 10.4, -10.8], [CX + 18.4, 10.9], [24, 52.6], [43, 62], [-45, 73.5], [-55, 78], [-58, -47]]) barrel(x, z);
+  for (const [x, z] of [[11.6, -8.2], [12.4, -8.7], [-19, 9.2], [VX + 11.0, 15.2], [VX + 6.4, 10.4], [VX - 9.0, 5.4], [CX + 2.6, 10.4], [CX - 11.2, 10.8], [CX + 12.2, -11.3], [31, 51.5], [45, 60.5], [-47, 80], [-62, -45], [3.6, -60], [-4.4, -61]]) crate(x, z);
+  crate(12, -8.45, 0.55, 0.71); crate(VX - 9.4, 5.7, 0.55, 0.71);
+  cart(-8.6, 4.2, 0.5); cart(VX + 16.6, 6.6, 0.5); cart(CX - 15.4, 3.6, 0.1); cart(34, 54, 1.2);
+  bench(CX + 4.6, -8.2, 0.78); bench(CX - 4.6, -8.2, -0.78); bench(3.4, 9.4, 0.3);
+  // boats pulled up at Fisher's Rest
+  for (const [x, z, yaw] of [[-46, 86, 0.6], [-52.5, 86.5, -0.3]]) { S.block([2.6, 0.36, 0.95], x, 0.2, z, yaw, PAL.woodLt); S.block([2.2, 0.1, 0.6], x, 0.45, z, yaw, PAL.wood); }
+
+  // ───────── scenery that does not break ─────────
+  S.scenery((k, rr) => {
+    clouds(k, rr, 16); hills(k, rr, lin('#6f9a63'), lin('#8fa9c0'));
+    // the edge of the vale: two rows of trees and a hedge, open where the lake is
+    const inLake = (x, z, pad = 0) => Math.hypot(x - LAKE.x, z - LAKE.z) < LAKE.r + pad;
+    for (let i = 0; i < 150; i++) { const a = i / 150 * 6.2832 + rr() * 0.02, row = i % 2, d = R + 4.6 + row * 4.2 + rr() * 1.6, x = Math.cos(a) * d, z = Math.sin(a) * d; if (inLake(x, z, 2) || nearRoad(x, z, 1.5)) continue; tree(k, x, z, 5 + rr() * 2.6, [PAL.leaf, PAL.leafDk, PAL.leafDk, PAL.leaf, PAL.leafAutumn][(rr() * 5) | 0], rr); }
+    for (let i = 0; i < 180; i++) { const a = i / 180 * 6.2832, d = R + 2.2 + rr() * 0.8, x = Math.cos(a) * d, z = Math.sin(a) * d; if (inLake(x, z, 1) || nearRoad(x, z, 0.5)) continue; bush(k, x, z, 0.9 + rr() * 0.5, rr() < 0.5 ? PAL.leaf : PAL.leafDk); }
+    // a gate where each road leaves the vale, barred
+    for (const [gx, gz] of [[R + 3, 0], [-R - 3, 0], [0, R + 3]]) {
+      k.pushAt(gx, 0, gz, gz ? 0 : H);
+      for (const s of [-1, 1]) { k.box(s * 4.3, 2.4, 0, 0.5, 4.8, 0.5, PAL.red); k.box(s * 4.3, 0.25, 0, 0.8, 0.5, 0.8, PAL.stone); }
+      k.box(0, 4.3, 0, 9.8, 0.36, 0.42, PAL.red); k.box(0, 5.0, 0, 11.2, 0.4, 0.6, PAL.timberDk);
+      roofPiece(k.push(new THREE.Matrix4().makeScale(3.9, 1, 0.75)), { nx: 1, nz: 1, H: 5.2, rise: 0.9, over: 0.5, gable: 0.1, tile: PAL.tileTeal, ridge: PAL.gold, P: { timber: PAL.timberDk, wall: PAL.plaster } }, 0, 0); k.pop();
+      for (const y of [0.9, 1.7]) k.box(0, y, 0, 8.2, 0.16, 0.14, PAL.wood); for (const s of [-1, 0, 1]) k.box(s * 2.6, 1.1, 0, 0.16, 2.2, 0.16, PAL.timberDk);
+      k.pop();
+    }
+    // the lake's pier and reeds
+    { const a = Math.atan2(LAKE.z, LAKE.x), dx = Math.cos(a), dz = Math.sin(a); k.pushAt(dx * 108, 0, dz * 108, -a + H); k.box(0, 0.5, 0, 2.2, 0.12, 16, PAL.woodLt); for (let j = 0; j < 6; j++) for (const s of [-1, 1]) k.cyl(s * 1.0, -0.2, -7 + j * 2.8, 0.11, 0.11, 1.1, 6, PAL.wood); k.pop(); }
+    for (let i = 0; i < 46; i++) { const a = rr() * 6.28, x = LAKE.x + Math.cos(a) * (LAKE.r - 0.6 + rr() * 1.6), z = LAKE.z + Math.sin(a) * (LAKE.r - 0.6 + rr() * 1.6); if (Math.hypot(x, z) > 150) continue; for (let j = 0; j < 3; j++) k.box(x + (rr() - 0.5) * 0.6, 0.6, z + (rr() - 0.5) * 0.6, 0.05, 1.2 + rr() * 0.5, 0.05, PAL.leafDk, { ink: false, rz: (rr() - 0.5) * 0.2 }); }
+    // crops standing in rows on the farm's fields, a scarecrow
+    for (const [fx, fz, yaw, n, col] of [[64, 64, 0.1, 8, '#c9b458'], [22, 84, 0.3, 7, '#9cb04c'], [52, 84, -0.2, 7, '#c9b458']]) { k.pushAt(fx, 0, fz, yaw); for (let j = 0; j < n; j++) k.box(0, 0.16, -n + j * 2 + 1, 15, 0.32, 0.8, mul(lin(col), 0.9 + (j % 2) * 0.12), { ink: false }); k.pop(); }
+    k.pushAt(64, 0, 64, 0.4); k.box(0, 1.1, 0, 0.1, 2.2, 0.1, PAL.wood); k.box(0, 1.6, 0, 1.5, 0.09, 0.09, PAL.wood); k.blob(0, 2.2, 0, 0.26, PAL.thatch); k.box(0, 1.5, 0, 0.5, 0.7, 0.24, PAL.red); k.pop();
+    // the country beyond: trees, farmsteads, far fields
+    for (let i = 0; i < 110; i++) { const a = rr() * 6.28, d = R + 16 + rr() * 90, x = Math.cos(a) * d, z = Math.sin(a) * d; if (inLake(x, z, 3)) continue; tree(k, x, z, 4 + rr() * 3, rr() < 0.12 ? PAL.blossom : rr() < 0.3 ? PAL.leafAutumn : rr() < 0.65 ? PAL.leaf : PAL.leafDk, rr); }
+    const farm = (x, z, yaw, w, tile) => { k.pushAt(x, 0, z, yaw); k.box(0, 1.5, 0, w, 3, 5, PAL.plaster); k.box(0, 0.25, 0, w + 0.1, 0.5, 5.1, PAL.stone); for (const s of [-1, 1]) k.box(s * (w / 2 - 0.1), 1.5, 2.52, 0.2, 3, 0.1, PAL.timber); k.box(0, 2.9, 2.52, w, 0.2, 0.1, PAL.timber); k.box(0, 1.1, 2.53, 1, 2.1, 0.06, PAL.wood); k.prism([[-3.2, 2.9], [3.2, 2.9], [0, 5.3]], -w / 2 - 0.4, w / 2 + 0.4, tile, 'x'); k.pop(); };
+    for (const [x, z, yaw, w, t] of [[138, -40, 0.4, 7, PAL.tileRust], [146, 34, -0.6, 8, PAL.thatch], [-140, 38, 2.2, 7, PAL.tileTeal], [-144, -36, 1.1, 8, PAL.thatch], [40, 142, 3.0, 7, PAL.tileRust], [-34, -144, 0.2, 7, PAL.tileTeal], [96, -112, 1.4, 8, PAL.thatch], [110, 96, -1.2, 7, PAL.tileRust]]) farm(x, z, yaw, w, t);
+    for (const [x, z, yaw, c] of [[150, -8, 0.1, '#c9b458'], [-152, -4, -0.1, '#9cb04c'], [80, 140, 0.8, '#c9b458'], [-70, -140, 0.7, '#b8a04a'], [130, 70, 0.5, '#9cb04c']]) { k.pushAt(x, 0, z, yaw); for (let j = 0; j < 9; j++) k.box(0, 0.06, -8 + j * 2, 22, 0.12 + (j % 2) * 0.1, 1.6, mul(lin(c), 0.9 + (j % 2) * 0.12), { ink: false }); k.pop(); }
+  });
+  // the lake
+  const water = new THREE.Mesh(new THREE.CircleGeometry(LAKE.r, 64), toonMat({ vertexColors: false, color: 0x3f7fa3 })); water.rotation.x = -Math.PI / 2; water.position.set(LAKE.x, 0.02, LAKE.z); water.receiveShadow = true; S.add(water);
+
+  // ───────── the ground: grass, fields, roads, the paved Quarter, yards and footings ─────────
+  const G = groundCanvas(GR * 2, 4096), x = G.x;
+  x.fillStyle = '#6f9a48'; x.fillRect(-GR, -GR, GR * 2, GR * 2);
+  for (let i = 0; i < 70; i++) { const a = r() * 6.28, d = Math.sqrt(r()) * GR; x.fillStyle = ['rgba(118,164,80,0.35)', 'rgba(96,140,62,0.35)', 'rgba(132,170,84,0.3)'][i % 3]; x.beginPath(); x.ellipse(Math.cos(a) * d, Math.sin(a) * d, 6 + r() * 12, 4 + r() * 8, r() * 3, 0, 7); x.fill(); }
+  speckle(G, 30000, ['#76a04e', '#6a9544', '#789f50', '#689343', '#7fa856'], r, GR, 0.14, 0.6);
+  // the farm's fields and the lake's sand
+  for (const [fx, fz, yaw, n, col] of [[64, 64, 0.1, 8, '#a48a52'], [22, 84, 0.3, 7, '#8f7a4a'], [52, 84, -0.2, 7, '#a48a52']]) { x.save(); x.translate(fx, fz); x.rotate(-yaw); x.fillStyle = col; x.fillRect(-8.4, -n - 0.4, 16.8, n * 2 + 0.8); x.restore(); }
+  x.fillStyle = '#d9c692'; x.beginPath(); x.arc(LAKE.x, LAKE.z, LAKE.r + 5, 0, 7); x.fill(); x.fillStyle = '#c9b582'; x.beginPath(); x.arc(LAKE.x, LAKE.z, LAKE.r + 1.6, 0, 7); x.fill();
+  x.fillStyle = '#3f7fa3'; x.beginPath(); x.arc(LAKE.x, LAKE.z, LAKE.r + 0.3, 0, 7); x.fill();
+  // roads: packed earth with a paler crown and wheel ruts
+  x.lineCap = 'round'; x.lineJoin = 'round';
+  for (const pass of [0, 1, 2]) for (const [a, b, c, d, w] of ROADS) { x.strokeStyle = ['#9c8358', '#b79a6c', 'rgba(120,96,62,0.5)'][pass]; if (pass < 2) { x.lineWidth = w + (pass ? 0 : 0.7); x.beginPath(); x.moveTo(a, b); x.lineTo(c, d); x.stroke(); } else { const L = Math.hypot(c - a, d - b), nx = -(d - b) / L, nz = (c - a) / L; x.lineWidth = 0.18; for (const o of [-w * 0.19, w * 0.19]) { x.beginPath(); x.moveTo(a + nx * o, b + nz * o); x.lineTo(c + nx * o, d + nz * o); x.stroke(); } } }
+  // yards: the Crossroads, Willowbrook's green, the fort's court, the farmyard, the shrine's court, the mill, the hamlet
+  const yard = (cx, cz, rx, rz, col, rot = 0) => { x.fillStyle = col; x.beginPath(); x.ellipse(cx, cz, rx, rz, rot, 0, 7); x.fill(); };
+  yard(0, 0, 11, 11, '#b79a6c'); yard(VX, 0, 10.4, 10.4, '#b79a6c'); yard(VX + 11.2, 10.8, 6.4, 5.4, '#b79a6c', 0.5); yard(37, 59, 13, 9, '#a98f62', 0.2); yard(-64, -47, 9, 7, '#b09668', 0.4); yard(-50, 76, 10, 9, '#cdb98a');
+  x.fillStyle = '#a7a08f'; x.fillRect(-10.5, FZ - 10.5, 21, 21); x.fillStyle = '#b3ad9e'; x.fillRect(48, -75, 20, 30);
+  speckle(G, 2200, ['#b0946a', '#bda174', '#ae9266', '#ba9e70'], r, 11, 0.1, 0.3);
+  // flagstone rings on the two greens
+  for (const cx of [0, VX]) { x.strokeStyle = 'rgba(90,72,48,0.45)'; x.lineWidth = 0.09; for (const rad of [2.2, 4.4, 6.6, 8.8]) { x.beginPath(); x.arc(cx, 0, rad, 0, 7); x.stroke(); const n = Math.round(rad * 3.2); for (let i = 0; i < n; i++) { const a = i / n * 6.283 + rad; x.beginPath(); x.moveTo(cx + Math.cos(a) * rad, Math.sin(a) * rad); x.lineTo(cx + Math.cos(a) * (rad + 2.2), Math.sin(a) * (rad + 2.2)); x.stroke(); } } x.fillStyle = 'rgba(214,196,150,0.55)'; x.beginPath(); x.arc(cx, 0, 2.2, 0, 7); x.fill(); }
+  // the Quarter: paving, streets of setts, the square with a compass rose
+  x.save(); x.translate(CX, 0);
+  x.fillStyle = '#9a9486'; x.fillRect(-27, -28.5, 54, 52);
+  x.fillStyle = '#8f8a7e'; x.fillRect(-27, -3.5, 54, 7); x.fillRect(-3.5, -20, 7, 43.5);
+  x.strokeStyle = 'rgba(60,56,50,0.3)'; x.lineWidth = 0.06;
+  for (let v = -3.5; v <= 3.5; v += 0.5) { x.beginPath(); x.moveTo(-27, v); x.lineTo(27, v); x.moveTo(v, -20); x.lineTo(v, 23.5); x.stroke(); }
+  x.strokeStyle = '#6f6a60'; x.lineWidth = 0.24; for (const o of [-3.5, 3.5]) { x.beginPath(); x.moveTo(-27, o); x.lineTo(27, o); x.moveTo(o, -20); x.lineTo(o, 23.5); x.stroke(); }
+  x.fillStyle = '#b3ad9e'; x.fillRect(-8.2, -8.2, 16.4, 16.4);
+  x.strokeStyle = 'rgba(70,64,56,0.4)'; x.lineWidth = 0.07; for (let v = -8.2; v <= 8.2; v += 1.025) { x.beginPath(); x.moveTo(-8.2, v); x.lineTo(8.2, v); x.moveTo(v, -8.2); x.lineTo(v, 8.2); x.stroke(); }
+  x.strokeStyle = '#7d3f31'; x.lineWidth = 0.4; x.strokeRect(-8, -8, 16, 16);
+  x.fillStyle = '#c9c2b0'; x.beginPath(); x.arc(0, 0, 4.2, 0, 7); x.fill(); x.strokeStyle = '#7d3f31'; x.lineWidth = 0.24; x.beginPath(); x.arc(0, 0, 4.2, 0, 7); x.stroke(); x.beginPath(); x.arc(0, 0, 3.3, 0, 7); x.stroke();
+  for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, L = i % 2 ? 2.2 : 3.3, w = 0.5; x.fillStyle = i % 2 ? '#2c3e63' : '#a5553f'; x.beginPath(); x.moveTo(Math.cos(a) * L, Math.sin(a) * L); x.lineTo(Math.cos(a + H) * w, Math.sin(a + H) * w); x.lineTo(Math.cos(a - H) * w, Math.sin(a - H) * w); x.fill(); }
+  x.fillStyle = '#d9a441'; x.beginPath(); x.arc(0, 0, 0.5, 0, 7); x.fill();
+  x.restore();
+  // every building stands on a footing; a town house on a pavement too
+  for (const f of FOOT) { x.save(); x.translate(f.x, f.z); x.rotate(-f.yaw); const w = f.nx * 3, d = f.nz * 3; if (f.pave) { x.fillStyle = '#b8b2a4'; x.fillRect(-w / 2 - 0.9, -d / 2 - 0.9, w + 1.8, d + 1.8); x.strokeStyle = 'rgba(70,64,56,0.45)'; x.lineWidth = 0.08; x.strokeRect(-w / 2 - 0.9, -d / 2 - 0.9, w + 1.8, d + 1.8); x.fillStyle = '#8d877a'; } else { x.fillStyle = '#9d8c6c'; x.fillRect(-w / 2 - 0.35, -d / 2 - 0.35, w + 0.7, d + 0.7); x.fillStyle = '#8f7d5d'; } x.fillRect(-w / 2, -d / 2, w, d); x.restore(); }
+  const gm = new THREE.Mesh(new THREE.CircleGeometry(GR, 96), toonMat({ vertexColors: false, map: G.texture() }));
+  gm.rotation.x = -Math.PI / 2; gm.position.y = 0.012; gm.receiveShadow = true; S.ground(gm);
+}

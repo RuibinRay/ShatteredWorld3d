@@ -1,0 +1,16 @@
+Wreck test on the open world (The Shattered Vale), 2026-12-19: the twelve heroes, ten skills each, cast at a target
+standing in front of the Crossroads inn (__sw.wreckTest on ?stage=world). 120 casts, 0 misses, 0 errors.
+Per skill: cells broken (b), cells chipped (c), and the verbs it used.
+
+isolde: u=6b0c[punch*1] su=14b0c[level*1] i=6b0c[punch*2] si=9b0c[shaft*2] wo=10b0c[crater*2] mode=0b6c[level*1] ult=45b0c[shaft*3, level*1] ju=3b0c[punch*1] ji=6b0c[punch*2] wu=3b0c[shaft*1]
+nami: u=6b0c[punch*2] su=0b0c[cut*1] i=6b0c[punch*2] si=9b9c[chip*3] wo=3b0c[shaft*1] mode=0b6c[level*1] ult=45b0c[level*1] ju=1b0c[cut*2] ji=6b0c[punch*1] wu=3b0c[shaft*1]
+brakk: u=6b0c[punch*1] su=14b0c[level*1, punch*1] i=6b0c[punch*2] si=18b0c[carve*2] wo=19b0c[crater*3] mode=0b6c[level*1] ult=45b0c[shaft*3, level*1] ju=3b0c[punch*1] ji=6b0c[punch*2] wu=3b0c[shaft*1]
+fenn: u=3b0c[punch*1] su=14b0c[level*1, punch*1] i=9b0c[punch*2] si=3b0c[shaft*1] wo=9b0c[punch*2] mode=0b6c[level*1] ult=45b0c[level*1] ju=3b0c[punch*1] ji=6b0c[punch*1] wu=3b0c[shaft*1]
+brann: u=9b0c[punch*1] su=14b0c[level*1, punch*1] i=9b0c[punch*1] si=9b0c[punch*1] wo=3b0c[shaft*1] mode=0b6c[level*1] ult=45b0c[level*1] ju=9b0c[punch*1] ji=18b0c[punch*1] wu=3b0c[shaft*1]
+opal: u=3b0c[punch*1] su=9b0c[shaft*3] i=9b0c[shaft*3] si=9b9c[chip*3] wo=11b0c[crater*3] mode=0b6c[level*1] ult=45b0c[shaft*2, level*1] ju=3b0c[punch*1] ji=6b0c[punch*2] wu=3b0c[shaft*1]
+maren: u=6b0c[carve*2] su=3b3c[chip*3] i=18b0c[carve*2] si=9b9c[chip*3] wo=18b0c[carve*2] mode=0b6c[level*1] ult=54b0c[carve*15, level*1] ju=3b0c[punch*1] ji=6b0c[punch*2] wu=3b0c[shaft*1]
+vega: u=3b0c[punch*1] su=14b0c[level*1, punch*1] i=18b37c[chip*4] si=3b0c[shaft*1] wo=18b37c[chip*4] mode=0b6c[level*1] ult=47b0c[implode*5, level*1] ju=3b0c[punch*1] ji=6b0c[punch*2] wu=3b0c[shaft*1]
+tor: u=6b0c[punch*1] su=3b0c[punch*1] i=14b0c[level*1, punch*1] si=0b6c[level*1] wo=0b6c[level*1] mode=0b6c[level*1] ult=54b0c[carve*15, level*1] ju=3b0c[punch*1] ji=6b0c[punch*1] wu=3b0c[shaft*1]
+sen: u=1b0c[cut*2] su=3b0c[shaft*1] i=2b0c[cut*3] si=1b0c[cut*2] wo=3b3c[chip*3] mode=0b6c[level*1] ult=36b0c[cut*4, level*1] ju=1b0c[cut*2] ji=6b0c[punch*2] wu=3b0c[shaft*1]
+kestra: u=0b5c[chip*1] su=18b0c[carve*2] i=18b0c[carve*2] si=3b0c[shaft*1] wo=18b0c[punch*2] mode=0b6c[level*1] ult=45b0c[level*1] ju=3b0c[punch*1] ji=6b0c[punch*2] wu=3b0c[shaft*1]
+fumi: u=6b0c[carve*2] su=3b0c[punch*1] i=17b0c[level*2] si=3b0c[shaft*1] wo=17b0c[level*2] mode=0b6c[level*1] ult=45b0c[crater*5, level*1] ju=3b0c[punch*1] ji=6b0c[punch*2] wu=3b0c[shaft*1]

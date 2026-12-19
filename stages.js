@@ -7,11 +7,14 @@ import * as THREE from 'three';
 import { Kit, toonMat, inkMat, CELL, rng, mix, mul, PAL, wallFace, roomCore, roofPiece, flatRoofPiece, ruin, ramp } from './stagekit.js';
 import { build as buildVillage } from './stage_village.js';
 import { build as buildCity } from './stage_city.js';
+import { build as buildOpen } from './stage_open.js';
 
 export const STAGES = {
   courtyard: { name: 'Temple Courtyard', note: 'The first stage: pillars, walls and four shrines.' },
   village: { name: 'Willowbrook Village', note: 'Timber houses, a well and a market. Everything breaks.', build: buildVillage },
   city: { name: 'Lantern Quarter', note: 'Shop streets under a clock tower. Everything breaks.', build: buildCity },
+  // the open world: arena = how far from the middle a fighter may go; open = openworld.js runs the enemies
+  world: { name: 'The Shattered Vale', note: 'Open world: roam eight places, break anything, close the six rifts. G calls a pack of Shades.', build: buildOpen, open: true, arena: 106, seed: 23, kit: 7 },
 };
 // the twelve heroes offered on the new stages (docs/sw3d_stages.md, section 5)
 export const ROSTER12 = ['isolde', 'nami', 'brakk', 'fenn', 'brann', 'opal', 'maren', 'vega', 'tor', 'sen', 'kestra', 'fumi'];
@@ -64,11 +67,11 @@ class Building {
 export class StageWorld {
   // ctx: { scene, RAPIER, g, fx, snd, camera, houses, piece, world() }
   constructor(ctx, id) {
-    this.ctx = ctx; this.id = id; this.def = STAGES[id]; this.rand = rng(id === 'city' ? 77 : 11);
-    this.kit = new Kit(id === 'city' ? 5 : 3); this.kitS = new Kit(9);
+    this.ctx = ctx; this.id = id; this.def = STAGES[id]; this.rand = rng(this.def.seed || (id === 'city' ? 77 : 11));
+    this.kit = new Kit(this.def.kit || (id === 'city' ? 5 : 3)); this.kitS = new Kit(9);
     this.buildings = []; this.cells = []; this.cols = []; this.loose = []; this.extras = []; this.sky = null; this.groundMesh = null;
     this.group = new THREE.Group(); this.group.name = 'stage_' + id;
-    this.t = 0; this.queue = []; this.slabs = []; this.stumps = []; this.pulls = []; this.cutSet = new Set();
+    this.t = 0; this.queue = []; this.slabs = []; this.stumps = []; this.pulls = []; this.cutSet = new Set(); this.cutQ = []; this.sliced = 0;
     this.phys = []; this.fly = []; this.rest = []; this.sink = []; this.spawned = 0; this.dustN = 0; this.soundT = 0;
     this.stat = { verbs: {}, broken: 0, chipped: 0, cuts: 0, collapsed: 0, last: '' };
     this.def.build(this);
@@ -176,7 +179,7 @@ export class StageWorld {
     M.pos.array.set(M.pos0); M.col.array.set(M.col0); M.pos.clearUpdateRanges(); M.col.clearUpdateRanges(); M.pos.needsUpdate = true; M.col.needsUpdate = true;
     for (const s of this.stumps) { this.group.remove(s.mesh, s.ink); s.g.dispose(); }
     for (const s of this.slabs) { this.group.remove(s.mesh, s.ink); s.g.dispose(); }
-    this.stumps = []; this.slabs = []; this.queue = []; this.pulls = []; this.cutSet.clear(); this.t = 0;
+    this.stumps = []; this.slabs = []; this.queue = []; this.pulls = []; this.cutQ = []; this.sliced = 0; this.cutSet.clear(); this.t = 0;
     for (const c of this.cells) { c.alive = true; c.hp = c.hp0; c.shown = true; c.geo = M; c.gone = false; c.sooty = false; if (c.orig) { Object.assign(c, c.orig); c.orig = null; } }
     for (const b of this.buildings) { b.down = false; b.cutT = -9; }
     const w = this.ctx.world();
@@ -379,7 +382,10 @@ export class StageWorld {
       const H = Math.max(...b.cells.filter((c) => c.alive).map((c) => c.box[4]), 0); if (H < 2.4) { hit += this.carve(p, dir, 2.5, 4); continue; }
       const cam = this.ctx.camera.position, sd0 = V(-dir.z, 0, dir.x), flip = sd0.x * (cam.x - b.x) + sd0.z * (cam.z - b.z) > 0 ? 1 : -1, th = 0.22, side = V(-dir.z, 0, dir.x).multiplyScalar(flip), n = UP.clone().multiplyScalar(Math.cos(th)).addScaledVector(side, Math.sin(th)).normalize();
       const y = Math.min(1.7 + 0.1 * H, H - 1.2), plane = new THREE.Plane().setFromNormalAndCoplanarPoint(n, V(b.x, y, b.z));
-      if (this.slice(b, plane, side.clone().negate())) { hit += 3; this.stat.cuts++; b.cutT = this.t; b.cutTag = tag ? tag.id : 0; }
+      // one building is cut in a step and the rest wait their turn: Sen's ultimate cut eleven at once in the open world, 128 ms in one step
+      const fl = this.flav, job = () => { const keep = this.flav; this.flav = fl; const ok = this.slice(b, plane, side.clone().negate()); this.flav = keep; if (ok) this.stat.cuts++; return ok; };
+      b.cutT = this.t; b.cutTag = tag ? tag.id : 0; hit += 3;
+      if (this.sliced++ < 1) job(); else this.cutQ.push(job);
     }
     return hit;
   }
@@ -530,7 +536,8 @@ export class StageWorld {
 
   // ───────── every tick ─────────
   step(dt) {
-    this.t += dt; this.spawned = 0; this.dustN = 0;
+    this.t += dt; this.spawned = 0; this.dustN = 0; this.sliced = 0;
+    if (this.cutQ.length) { this.sliced = 1; this.cutQ.shift()(); }
     // cells whose time has come break now, but no more than about 36 new bodies in one step: the rest wait a frame
     if (this.queue.length) { const due = [], keep = []; for (const q of this.queue) (q.at <= this.t ? due : keep).push(q); this.queue = keep; for (const q of due) { if (this.spawned >= 36 && this.t - q.at < 0.25) { keep.push(q); continue; } this.flav = q.flav; this.destroy(q.cell, q.vel, q.o); } this.flav = null; }
     // physical pieces follow their bodies; one that has lain still, or is old, becomes plain rubble
