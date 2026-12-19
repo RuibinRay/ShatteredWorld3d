@@ -37,6 +37,13 @@ for (const h of DATA.heroes) { let k = 0; for (const ch of h.id) k = (k * 31 + c
 const Q = new URLSearchParams(location.search);
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0), flat = (v) => v.clone().setY(0);
 const PX = 22, KX = 2.7, KY = 1.8, GRAV = 30, ARENA = 27, HP = 240, ULT_COST = 300;     // 22 px of the 2D game = 1 m
+// Round 30 (Ray: "all skills don't waste energy, just have cooldown"): a skill costs no energy. What it used to cost is added
+// to its cooldown instead (CD_PER_ENERGY seconds for each point), or the cheap ones could be thrown without a pause: the 2D
+// game's cooldowns were set with the energy price beside them (U: 0.2 to 1.25 s). Energy is now the ultimate's bar and the
+// guard's. S + O (10 s of +30% damage) cost a third of the bar and had no cooldown of its own: it gets CD_MODE.
+// `?cdper=0` in the address plays with the 2D game's cooldowns alone.
+const CD_PER_ENERGY = +(new URLSearchParams(location.search).get('cdper') ?? 0.03), CD_MIN = 1, CD_MODE = 20;
+const cdOf = (slot, s) => slot === 'ult' ? 1 : slot === 'mode' ? CD_MODE : Math.max(CD_MIN, (s.cd || 60) / 60 + (s.cost || 25) * CD_PER_ENERGY);
 const $ = (id) => document.getElementById(id);
 
 // ───────── picture ─────────
@@ -391,9 +398,9 @@ class Fighter {
   trySkill(slot) {
     if (!this.onGround && slot === 'u') slot = 'au'; else if (!this.onGround && slot === 'i') slot = 'ai';      // U and I are different moves in the air
     const s = this.hero.skills[slot]; if (!s || (this.cds[slot] || 0) > 0) return false;
-    const cost = slot === 'ult' ? ULT_COST : (s.cost || (slot === 'mode' ? 100 : 25));
+    const cost = slot === 'ult' ? ULT_COST : 0;                        // only the ultimate spends the bar
     if (this.en < cost) { if (this.idx === 0 && !g.botP1) { $('slots').classList.add('low'); setTimeout(() => $('slots').classList.remove('low'), 200); snd.play('deny'); } return false; }
-    this.en -= cost; this.cds[slot] = slot === 'ult' ? 1 : Math.max(0.5, (s.cd || 60) / 60); g.stats[this.idx].skills++;
+    this.en -= cost; this.cds[slot] = cdOf(slot, s); g.stats[this.idx].skills++;
     return castSkill(g, this, slot);
   }
   startAttack(kind, i = 0, from = null) {
@@ -607,12 +614,12 @@ function bot(me) {
   if (ai.guardT > 0 && me.onGround) { inp.guard = true; return inp; }
   const to = me.dirTo(o.pos), side = V(-to.z, 0, to.x).multiplyScalar(ai.strafe);
   if (!me.onGround && me.pos.y > 1.5 && d < 7 && ai.think <= 0) { ai.think = 0.4; if (Math.random() < 0.5) inp.dive = true; else inp.skill = Math.random() < 0.5 ? 'u' : 'i'; return inp; }
-  const ready = (set) => ['u', 'su', 'i', 'si', 'wo'].filter((s) => me.hero.skills[s] && set.has(me.hero.skills[s].kind) && (me.cds[s] || 0) <= 0 && me.en >= (me.hero.skills[s].cost || 25));
+  const ready = (set) => ['u', 'su', 'i', 'si', 'wo'].filter((s) => me.hero.skills[s] && set.has(me.hero.skills[s].kind) && (me.cds[s] || 0) <= 0);
   if (ai.planT <= 0) { ai.planT = 1.2 + Math.random() * 1.6; ai.plan = Math.random() < 0.7 ? 'close' : 'range'; if (Math.random() < 0.3) ai.strafe *= -1; }
   if (me.en >= ULT_COST && o.hp < o.hpMax * 0.55 && d < 30 && ai.think <= 0) { inp.skill = 'ult'; ai.think = 0.5; return inp; }
   if (me.state === 'attack' && me.atk) {                              // in a combo: keep pressing, then cancel into a skill
     if (me.atk.hitDone && me.atk.i >= 2 && Math.random() < D.skill * 0.06) { const s = ready(CLOSE).concat(ready(RANGED)); if (s.length) inp.skill = s[Math.random() * s.length | 0]; }
-    if (me.atk.hitDone && me.atk.i >= 1 && !inp.skill && Math.random() < D.skill * 0.02 && me.en >= 30) inp.skill = Math.random() < 0.5 ? 'ju' : 'ji';
+    if (me.atk.hitDone && me.atk.i >= 1 && !inp.skill && Math.random() < D.skill * 0.02) inp.skill = Math.random() < 0.5 ? 'ju' : 'ji';
     if (ai.press <= 0 && me.atk.i < D.combo - 1) { inp.atk = true; ai.press = 0.12; }
     return inp;
   }
@@ -832,7 +839,7 @@ function hudNames() {
   });
   $('rnd').textContent = g.training ? 'TRAINING · DUMMY ' + DUMMY[g.dummyMode].toUpperCase() : g.wins[0] === 1 && g.wins[1] === 1 ? 'FINAL ROUND' : 'ROUND ' + g.round;
   $('slots').style.setProperty('--c', g.P[0].hero.color);
-  $('slots').innerHTML = SLOTS.map(([s, k]) => { const sk = g.P[0].hero.skills[s]; return sk ? `<div class="slot" id="s_${s}" title="${sk.desc.replace(/"/g, '&quot;')}"><em>${k}</em><b>${sk.name}</b><span>${s === 'ult' ? 'full' : sk.cost || ''} · ${sk.kind}</span><s></s><u></u></div>` : ''; }).join('');
+  $('slots').innerHTML = SLOTS.map(([s, k]) => { const sk = g.P[0].hero.skills[s]; return sk ? `<div class="slot" id="s_${s}" title="${sk.desc.replace(/"/g, '&quot;')}"><em>${k}</em><b>${sk.name}</b><span>${s === 'ult' ? 'full bar' : +cdOf(s, sk).toFixed(1) + ' s'} · ${sk.kind}</span><s></s><u></u></div>` : ''; }).join('');
   $('hint').innerHTML = '<b>Tab</b> keys &nbsp; <b>Esc</b> pause &nbsp; <b>M</b> sound' + (g.training ? ' &nbsp; <b>T</b> dummy' : '');
 }
 const pool = [];
@@ -858,7 +865,7 @@ function hud() {
   });
   if (g.winsShown !== g.wins.join()) { g.winsShown = g.wins.join(); for (const i of [0, 1]) $('w' + i).innerHTML = [0, 1].map((k) => `<s class="${g.wins[i] > k ? 'on' : ''}"></s>`).join(''); }      // the round pips, as soon as a round is won
   $('clk').textContent = g.phase === 'over' ? '' : g.training ? '∞' : Math.max(0, Math.ceil(g.clock)); $('clock').classList.toggle('late', !g.training && g.clock < 10.5);
-  for (const [s] of SLOTS) { const el = $('s_' + s); if (!el) continue; const sk = me.hero.skills[s], cd = Math.max(0, me.cds[s] || 0), cost = s === 'ult' ? ULT_COST : sk.cost || 0; el.classList.toggle('no', me.en < cost); el.lastChild.style.height = Math.min(100, cd / Math.max(0.5, (sk.cd || 60) / 60) * 100) + '%'; el.children[3].textContent = cd > 0.05 ? cd.toFixed(1) : ''; if (el._cd > 0.05 && cd <= 0.05) { el.classList.remove('ready'); void el.offsetWidth; el.classList.add('ready'); if (!g.botP1) snd.play('ready'); } el._cd = cd; }
+  for (const [s] of SLOTS) { const el = $('s_' + s); if (!el) continue; const sk = me.hero.skills[s], cd = Math.max(0, me.cds[s] || 0), cost = s === 'ult' ? ULT_COST : 0; el.classList.toggle('no', me.en < cost || cd > 0.05); el.lastChild.style.height = Math.min(100, cd / cdOf(s, sk) * 100) + '%'; el.children[3].textContent = cd > 0.05 ? cd.toFixed(1) : ''; if (el._cd > 0.05 && cd <= 0.05) { el.classList.remove('ready'); void el.offsetWidth; el.classList.add('ready'); if (!g.botP1) snd.play('ready'); } el._cd = cd; }
   const full = me.en >= ULT_COST;
   $('ultcue').classList.toggle('on', full && fighting && !g.botP1);
   if (full && !me.wasFull && fighting && !g.botP1) snd.play('full');

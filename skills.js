@@ -400,7 +400,7 @@ export const KINDS = {
     c.counter = { until: g.now + 0.9, total, cost: s.cost }; g.wreck(c.center(), 5.5, 30);
     const ward = thing(g, 'shield', col, 1.6); ward.children.forEach((k) => { k.material = k.material.clone(); k.material.transparent = true; k.material.opacity = 0.5; });
     g.each(0.9, () => { ward.position.copy(c.center()).addScaledVector(V(Math.sin(c.yaw), 0, Math.cos(c.yaw)), 0.8); ward.rotation.y = c.yaw; ward.visible = !!c.counter; if (c.counter) g.fx.trail(c.center().add(V(rnd(0.7), rnd(0.6), rnd(0.7))), col, 0.5); }, () => g.scene.remove(ward));
-    g.after(0.92, () => { if (c.counter) { c.counter = null; c.en = Math.min(c.enMax, c.en + s.cost * 0.6); } });
+    g.after(0.92, () => { if (c.counter) c.counter = null; });      // (it used to give back 60% of its energy price when nothing struck it; a skill has no price now)
   },
   blink({ g, c, t, n, total, col, opts }) {
     const id = c.castId, m = Math.min(n, 5); c.lock(0.5 + m * 0.07, 'dash'); c.invuln = Math.max(c.invuln, 0.25);
