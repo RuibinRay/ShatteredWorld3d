@@ -166,7 +166,8 @@ export class ModelFigure {
     // the weapon, in the hand as the code figure holds it
     const hi = new THREE.Color(L.weaponColor || L.trim || hero.colorHi), wp = hero.weapon, off = hero.offhand || 'none', two = ['twin', 'claw', 'claws', 'gauntlet', 'twinguns', 'tonfa', 'needles'].includes(wp);
     const FIST = [1.12, 0.62, 1.3], openStyle = ['palm', 'caster', 'throw', 'claw'].includes(hero.melee);
-    const inHand = (bone, w) => { if (!bone) return; const k = new THREE.Group(); k.scale.set(1 / FIST[0], 1 / FIST[1], 1 / FIST[2]); k.position.y = -0.075; k.add(w); bone.add(k); };
+    this.weapons = [];                                                  // everything held, either hand (game.js measures how far a blow's striking part reaches)
+    const inHand = (bone, w) => { if (!bone) return; this.weapons.push(w); const k = new THREE.Group(); k.scale.set(1 / FIST[0], 1 / FIST[1], 1 / FIST[2]); k.position.y = -0.075; k.add(w); bone.add(k); };
     this.kind = wp; this.held = { _r: !['none', 'bow', 'shield', 'kite'].includes(wp), _l: two || wp === 'bow' || (['dagger', 'gun', 'flask', 'lantern', 'book'].includes(off) && !two) };
     if (!['none', 'bow', 'shield', 'kite'].includes(wp)) { const w = weapon(wp, hi, fxc); if (wp === 'gun') { w.scale.setScalar(1.3); w.rotation.x = -Math.PI / 2; } inHand(this.b.hand_r, w); this.weapon = w; }      // a revolver big enough to read
     if (two) inHand(this.b.hand_l, weapon(wp, hi, fxc));

@@ -530,12 +530,15 @@ Object.assign(POSES, {
   // a finger thrust at a low point, the other hand drawn back to the hip
   fnw: { hy: -0.14, twist: 62, bend: 6, aR: [8, 8, 132], aL: [70, -6, 30], lL: [30, 36, 8], lR: [-26, 32, 8] },
   fns: { hy: -0.18, twist: -62, bend: 10, aR: [74, -8, 0], aL: [-34, 22, 96], lL: [-22, 28, 8], lR: [46, 44, 8] },
+  // (round 31: a thrust's strike is nearly square-on (twist -14) with the arm turned so the blade lies along the line to the
+  // target (tR). Measured before: the point ended 1.06 m to the left of the target and 0.47 m forward. From the side-on fight
+  // camera that cannot be seen, which is why it stood since round 28)
   // a stab from the hip. The blade lies across the hand, so it points forward only while the hand is low: forward
   // angle plus 0.86 of the elbow is near 0 in both poses
   tsw: { hy: -0.1, twist: 54, bend: 4, aR: [-42, 12, 44], aL: [62, -4, 36], lL: [30, 34, 8], lR: [-26, 30, 8] },
-  tss: { hy: -0.22, twist: -62, bend: 14, aR: [22, -8, 0], aL: [-40, 30, 64], lL: [-28, 24, 8], lR: [58, 56, 8] },
+  tss: { hy: -0.22, twist: -14, tR: 24, bend: 14, aR: [22, -8, 0], aL: [-40, 30, 64], lL: [-28, 24, 8], lR: [58, 56, 8] },
   // the same stab with the whole body thrown after it
-  lgs: { hy: -0.32, twist: -70, bend: 22, aR: [30, -8, 0], aL: [-56, 34, 30], lL: [-40, 14, 8], lR: [70, 74, 8] },
+  lgs: { hy: -0.32, twist: -14, tR: 24, bend: 22, aR: [30, -8, 0], aL: [-56, 34, 30], lL: [-40, 14, 8], lR: [70, 74, 8] },
   // a rising cut from the right hip to the left shoulder
   rcw: { twist: 52, bend: 10, hy: -0.12, aR: [-4, 52, 22], aL: [40, 10, 90], lL: [26, 34, 8], lR: [-24, 30, 8] },
   rcs: { twist: -44, bend: -8, hy: 0.04, aR: [146, -36, 24], aL: [0, 40, 60], lL: [-18, 22, 8], lR: [34, 30, 8] },
@@ -548,10 +551,10 @@ Object.assign(POSES, {
   // a spear thrust from a deep crouch, at the legs
   // (round 28b: the hand stays at the hip in both, or the shaft stands up instead of pointing at the target)
   plw: { twist: 62, hy: -0.28, bend: 16, aR: [-40, 16, 50], aL: [50, -22, 62], lL: [40, 56, 8], lR: [-34, 50, 8] },
-  pls2: { twist: -44, hy: -0.4, bend: 24, aR: [14, -10, 0], aL: [72, -22, 18], lL: [-30, 34, 8], lR: [60, 74, 8] },
+  pls2: { twist: -14, tR: 21, hy: -0.4, bend: 24, aR: [14, -10, 0], aL: [72, -22, 18], lL: [-30, 34, 8], lR: [60, 74, 8] },
   // a spear thrust at the chest with the shaft level: the hand at the hip, the lead hand guiding
   ptw: { twist: 60, hy: -0.1, bend: 4, aR: [-46, 14, 48], aL: [58, -16, 40], lL: [34, 34, 8], lR: [-30, 34, 8] },
-  pts: { twist: -52, hy: -0.2, bend: 12, aR: [24, -8, 0], aL: [70, -20, 30], lL: [-28, 26, 8], lR: [56, 52, 8] },
+  pts: { twist: -14, tR: 21, hy: -0.2, bend: 12, aR: [24, -8, 0], aL: [70, -20, 30], lL: [-28, 26, 8], lR: [56, 52, 8] },
   // a cut at the shins from a deep crouch, the blade level and low
   lcw: { hy: -0.26, twist: 56, bend: 18, aR: [-20, 50, 16], aL: [40, 10, 90], lL: [34, 50, 8], lR: [-28, 44, 8] },
   lcs: { hy: -0.42, twist: -66, bend: 26, aR: [8, -44, 0], aL: [-10, 40, 60], lL: [-26, 40, 8], lR: [56, 78, 8] },
@@ -564,6 +567,11 @@ Object.assign(POSES, {
   // folds to the knees, which read as a stumble on a robe)
   tdw: { hy: 0.04, bend: -14, twist: 40, aR: [164, 16, 74], aL: [70, 6, 20], lL: [20, 16, 8], lR: [-22, 26, 8] },
   tds: { hy: -0.08, bend: 18, twist: -44, aR: [58, -12, 4], aL: [-30, 30, 70], lL: [-18, 22, 8], lR: [34, 34, 8] },
+  // round 31, guns and the bow. Fanning the hammer: the gun held at the hip, the left hand slapping across it
+  hfw: { twist: 22, hy: -0.1, bend: 8, aR: [8, 12, 96], aL: [34, -24, 112], lL: [28, 30, 10], lR: [-26, 28, 10] },
+  hfs: { twist: -8, hy: -0.16, bend: 14, aR: [12, 8, 90], aL: [62, -44, 96], lL: [32, 36, 10], lR: [-30, 32, 10] },
+  // the arrow let go: the string hand flicks back past the ear
+  bwl: { hy: -0.04, twist: 66, bend: 0, head: -52, aL: [90, -4, 4], aR: [70, 64, 70], lL: [22, 16, 12], lR: [-18, 20, 12] },
   // a level cut at the waist (the quick-draw's first)
   lvs: { hy: -0.16, twist: -64, bend: 10, aR: [18, -46, 0], aL: [-20, 30, 60], lL: [-22, 28, 10], lR: [46, 44, 10] },
 });
@@ -587,7 +595,7 @@ export const BLOWS = {
   draw: ['iaw', 'lvs', 0.1, { fast: 1 }], draw2: ['iaw', 'lcs', -0.2, { fast: 1, react: 'hurt2' }], drawfar: ['iaw', 'ias', 0.05, { fast: 1, far: 1.5 }], risecut: ['s2w', 'rsl', -1.2, { spin: 1, react: 'hurtUp' }],
   slam: ['slw', 'sls', 1.4, DOWN], ground: ['gdw', 'gds', 1.5, DOWN], thrust: ['ptw', 'pts', 0, { react: 'hurt' }], lowthrust: ['plw', 'pls2', 0.05, { react: 'hurt2' }], lowcut: ['lcw', 'lcs', 0.1, { react: 'hurt2' }], leapcut: ['lpw', 'lps', 1.45, DOWN],
   // thrown, shot and cast: these reach
-  shoot: ['gnw', 'gns', 0, { far: 4 }], shootL: ['gnw', 'g2s', 0, { far: 4, left: 1 }], fanfire: ['gnw', 'gns', 0, { far: 5 }], throw: ['thw', 'ths', 0, { far: 3.5 }], throwL: ['thLw', 'thLs', 0, { far: 3.5, left: 1 }], throwfar: ['hsw', 'hss', 0.1, { far: 4 }],
+  shoot: ['gnw', 'gns', 0, { far: 4 }], shootL: ['gnw', 'g2s', 0, { far: 4, left: 1 }], fanfire: ['hfw', 'hfs', 0, { far: 5, fan: 1 }], bowshot: ['bowdraw', 'bwl', 0, { far: 3.5, left: 1, proj: 'arrow', react: 'hurt' }], throw: ['thw', 'ths', 0, { far: 3.5 }], throwL: ['thLw', 'thLs', 0, { far: 3.5, left: 1 }], throwfar: ['hsw', 'hss', 0.1, { far: 4 }],
   throwdown: ['tdw', 'tds', 1.3, { far: 3.5, react: 'hurtDown' }], spinthrow: ['thw', 'spn', 0.05, { far: 3.5, spin: 1 }], throwlob: ['bdw', 'phs', 1.3, { far: 3.5, react: 'hurtUp' }], airthrow: ['lpw', 'ats', 1.2, { far: 3.5, react: 'hurtDown' }],
   cast1: ['a1w', 'a1s', 0, { far: 1.5 }], cast2: ['a2w', 'a2s', 0, { far: 1.5, left: 1 }], castpalm: ['pmw', 'pms', 0, { far: 2 }], castburst: ['exw', 'exs', 0, { far: 2 }], castup: ['slw', 'sls', 1.4, { far: 2, react: 'hurtDown' }],
   castsweep: ['smw', 'sms', 0.3, { far: 2 }], castpoint: ['grs', 'ult3', 0, { far: 2 }], castpull: ['grw', 'grs', 0, { far: 2, react: 'hurt2' }],
@@ -620,8 +628,8 @@ const COMBO_OF = {
   // thrown things
   zara: ['throw', 'throwL', 'frontkick', 'throwfar'], hex: ['throw', 'sidekick', 'airthrow', 'throwfar'], elixa: ['throwlob', 'sidekick', 'throwdown', 'castburst'],
   // claws, kicks, twin blades, the quick-draw and the gun
-  fenn: ['haymaker', 'lowkick', 'pounce', 'claws'], kova: ['claws', 'lowkick', 'haymaker', 'flykick'], tarn: ['frontkick', 'lowkick', 'spinkick', 'axe'], yara: ['frontkickL', 'sidekick', 'knee', 'flykick'],
-  sable: ['leftcut', 'lowcut', 'claws', 'whirl'], mika: ['leftcut', 'stab', 'spinkick', 'claws'], sen: ['draw', 'cutup', 'draw2', 'drawfar'], jax: ['shoot', 'shootL', 'frontkick', 'fanfire'],
+  fenn: ['haymaker', 'lowkick', 'pounce', 'claws'], kova: ['claws', 'lowkick', 'haymaker', 'flykick'], tarn: ['frontkick', 'lowkick', 'spinkick', 'axe'], yara: ['bowshot', 'sidekick', 'knee', 'flykick'],
+  sable: ['leftcut', 'lowcut', 'claws', 'whirl'], mika: ['leftcut', 'stab', 'spinkick', 'claws'], sen: ['draw', 'cutup', 'draw2', 'drawfar'], jax: ['shoot', 'pommel', 'frontkick', 'fanfire'],
 };
 // a hero's combo as blows; a hero without an entry keeps their style's four
 export function comboFor(hero, bladed) {

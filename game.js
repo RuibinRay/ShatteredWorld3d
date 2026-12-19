@@ -51,6 +51,22 @@ const CD_PER_ENERGY = +(new URLSearchParams(location.search).get('cdper') ?? 0.0
 const FALLS = { flip: { vx: 4.5, vy: 13 }, spin: { vx: 9, vy: 9.5 }, slam: { vx: 2.4, vy: 4.6, pin: 0.16 }, blow: { vx: 11.5, vy: 6.5 } };
 const wrapDeg = (a) => ((a + 180) % 360 + 360) % 360 - 180;
 const unwind = (f) => { if (f.fall && !f.fall.landed) { const c = f.fig.cur; c.yaw = wrapDeg(c.yaw || 0); c.pitch = wrapDeg(c.pitch || 0); } f.fall = null; };      // struck again while turning over in the air: drop the whole turns
+// Round 31 (Ray: "Blades and Jax", then "think about guns and other weapons"): a blow should land with the part that strikes.
+// strikeReach measures, in the pose a fighter is drawn in, how far in front of them that part is: the farthest of the
+// weapons' tips and of the hands, feet, knees and head. A Fighter takes it once for each of its four blows (snapped to the
+// strike pose), and the lunge stops where that part meets the body: a weapon's tip at the middle of the target, a hand or
+// foot at its surface. Before, every blow stopped at 72% of its reach: a greatsword went half a metre through and out the
+// other side, and a fist stopped half a metre short.
+const OLDSTOP = location.search.includes('oldstop');      // `?oldstop`: every blow stops at 72% of its reach, as before round 31 (to measure against)
+const STRIKE_BONES = ['hand_l', 'hand_r', 'foot_l', 'foot_r', 'shin_l', 'shin_r', 'head'], _sc = V();
+function strikeReach(fig) {
+  if (!fig.b || !fig.b.hand_r) return null;
+  fig.root.updateMatrixWorld(true);
+  const o = fig.root.getWorldPosition(V()), fw = V(0, 0, 1).applyQuaternion(fig.root.getWorldQuaternion(new THREE.Quaternion())); let far = -9, weapon = false;
+  for (const n of STRIKE_BONES) if (fig.b[n]) { const d = fig.b[n].getWorldPosition(_sc).sub(o).dot(fw); if (d > far) far = d; }
+  for (const w of fig.weapons || []) w.traverse((m) => { if (!m.isMesh || !m.geometry) return; const ge = m.geometry; if (!ge.boundingBox) ge.computeBoundingBox(); const b = ge.boundingBox; for (let k = 0; k < 8; k++) { const d = _sc.set(k & 1 ? b.max.x : b.min.x, k & 2 ? b.max.y : b.min.y, k & 4 ? b.max.z : b.min.z).applyMatrix4(m.matrixWorld).sub(o).dot(fw); if (d > far + 0.02) { far = d; weapon = true; } } });
+  return { far, weapon };
+}
 const cdOf = (slot, s) => slot === 'ult' ? 1 : slot === 'mode' ? CD_MODE : Math.max(CD_MIN, (s.cd || 60) / 60 + (s.cost || 25) * CD_PER_ENERGY);
 const $ = (id) => document.getElementById(id);
 
@@ -339,11 +355,15 @@ const g = {
   swing(f, a) {
     const col = f.hero.meleeCol || f.hero.fx, fwd = V(Math.sin(f.yaw), 0, Math.cos(f.yaw)), tilt = (a.tilt ?? [0.9, -0.9, 0.12, 1.45][a.i % 4]) * (a.kind === 'launcher' ? 1.6 : 1), style = f.hero.melee;
     snd.play(style === 'gun' && a.ex.far ? 'gun' : f.fig.bladed ? 'blade' : 'swing', { p: f.hero.pitch * (0.9 + (a.i || 0) * 0.07) });
-    if (a.kind === 'combo' && (style === 'gun' || style === 'throw' || style === 'caster') && a.ex.far) {
+    if (a.kind === 'combo' && (style === 'gun' || style === 'throw' || style === 'caster' || a.ex.proj) && a.ex.far) {      // shot, thrown or cast: it leaves the hand (a.ex.proj: a blow that carries its own missile, the bow's arrow)
       const from = f.fig.hand(!(a.ex.left || a.s === POSES.g2s)), to = f.foe.center();
       fx.burst(from, col, 10, 5, [0.7, 0.05], 0.18, 0.3, 0.3);
-      if (style === 'gun') { fx.line(from, from.clone().add(to.clone().sub(from).setLength(Math.min(a.reach + 1, from.distanceTo(to) + 0.5))), col[0], 0.07, 0.12); fx.flash(from, col[0], 60, 0.12, 12); }
-      else { const m = make(f.hero.meleeShape && f.hero.meleeShape !== 'none' ? f.hero.meleeShape : 'orb', col), dir = to.clone().sub(from).normalize(); m.scale.setScalar(0.6); scene.add(m); this.each(0.14, (t, dt, k) => { m.position.copy(from).addScaledVector(dir, k * a.reach); m.lookAt(m.position.clone().add(dir)); if (m.userData.tick) m.userData.tick(t); fx.trail(m.position, col, 0.5, 0.2); }, () => scene.remove(m)); }
+      if (style === 'gun' && !a.ex.proj) {                               // round 31: the flash lit the gunman and the target white (power 60, 12 m). A small one at the muzzle, and the fanned shots are three tracers
+        const end = (dy) => from.clone().add(to.clone().setY(to.y + dy).sub(from).setLength(Math.min(a.reach + 1, from.distanceTo(to) + 0.5)));
+        fx.line(from, end(0), col[0], 0.07, 0.12); fx.flash(from, col[0], 9, 0.07, 3);
+        if (a.ex.fan) for (const [k, dy] of [[1, 0.35], [2, -0.3]]) this.after(0.05 * k, () => { const h = f.fig.hand(true); fx.line(h, end(dy), col[0], 0.06, 0.1); fx.flash(h, col[0], 7, 0.06, 3); fx.burst(h, col, 5, 4, [0.5, 0.05], 0.14, 0.3, 0.3); });
+      }
+      else { const m = make(a.ex.proj || (f.hero.meleeShape && f.hero.meleeShape !== 'none' ? f.hero.meleeShape : 'orb'), col), dir = to.clone().sub(from).normalize(); m.scale.setScalar(a.ex.proj ? 1.4 : 0.6); if (a.ex.proj) fx.line(from, to, col[0], 0.05, 0.2); scene.add(m); this.each(0.14, (t, dt, k) => { m.position.copy(from).addScaledVector(dir, k * a.reach); m.lookAt(m.position.clone().add(dir)); if (m.userData.tick) m.userData.tick(t); fx.trail(m.position, col, 0.5, 0.2); }, () => scene.remove(m)); }
       return;
     }
     const at = f.center().add(V(fwd.x * 0.5, 0.1, fwd.z * 0.5));
@@ -394,7 +414,7 @@ class Fighter {
   constructor(hero, idx) {
     Object.assign(this, { hero, idx, pos: V(idx ? 6 : -6, 0, 0), vel: V(), yaw: idx ? -Math.PI / 2 : Math.PI / 2, hpMax: HP, hp: HP, enMax: 300, en: 100, state: 'move', t: 0, onGround: true, jumps: 0,
       atk: null, cds: {}, inp: null, backT: 9, blockT: 0, stunT: 0, invuln: 0, armor: 0, lockT: 0, castId: 0, counter: null, buff: null, slowT: 0, burn: null, frozenT: 0, statusLock: 0, guardT: 0, dashCd: 0, comboTaken: 0, combo: 0, comboT: 0, alive: true, atkSeq: 0, phase: 0, foe: null });
-    this.fig = makeFigure(hero); scene.add(this.fig.root); this.blows = comboFor(hero, this.fig.bladed);      // the four blows of J J J J, this hero's own (figure.js COMBO_OF)
+    this.fig = makeFigure(hero); scene.add(this.fig.root); this.blows = comboFor(hero, this.fig.bladed); this.strike = this.blows.map((b) => { this.fig.snap(typeof b[1] === 'string' ? POSES[b[1]] : b[1]); return strikeReach(this.fig); }); this.fig.snap(this.fig.stance);      // the four blows of J J J J, this hero's own (figure.js COMBO_OF)
     this.ice = new THREE.Mesh(new THREE.BoxGeometry(1, 2, 1), new THREE.MeshStandardMaterial({ color: 0xbfe8ff, transparent: true, opacity: 0.45, roughness: 0.1, emissive: 0x4080a0, emissiveIntensity: 0.4 }));
     this.ice.visible = false; scene.add(this.ice);
   }
@@ -431,13 +451,15 @@ class Fighter {
     const bl = this.fig.bladed, names = kind === 'launcher' ? ['up'] : kind === 'sweep' ? ['sw'] : kind === 'dive' ? ['dv'] : bl ? ['s1', 's2', 's3', 'a4'] : ['a1', 'a2', 'a3', 'a4'], nm = names[Math.min(i, names.length - 1)];
     const st = kind === 'combo' && !air ? this.blows[Math.min(i, 3)] : null, ex = (st && st[3]) || {};      // each hero's own four blows
     const reach = (d.box[0] + d.box[2]) / PX + 0.6 + (ex.far || 0);
+    const sr = st && !ex.far && this.strike ? this.strike[Math.min(i, 3)] : null, big = this.fig.root.scale.x > 1.2 ? 1.08 : 0.92;      // where the lunge stops: the striking part on the body, never nearer than two bodies can stand, never past the blow's reach
+    const stop = sr && !OLDSTOP ? Math.max(big, Math.min(reach * 0.93, sr.weapon ? sr.far - 0.05 : sr.far + 0.25)) : reach * 0.72;
     this.fig.unspin();
     if (this.dist(f) < 9) this.face(f.pos);
     const gap = this.dist(f) - reach * 0.8, w = st ? POSES[st[0]] : POSES[nm + 'w'], s = st ? POSES[st[1]] : POSES[nm + 's'];
     // round 26: the slide toward the target follows it through the wind-up (lunge, lungeLeft), and the body
     // comes from the last blow's follow-through (from) and carries on into this one's (ft)
-    this.atk = { d, i, n: list.length, kind, t: 0, hitDone: false, swung: false, queued: false, w, s, ft: follow(w, s), from, spin: !!(s.yaw || s.pitch), tilt: st ? st[2] : null, ex, reach,
-      lunge: this.onGround && gap < 3.4, lungeLeft: 3.8 };
+    this.atk = { d, i, n: list.length, kind, t: 0, hitDone: false, swung: false, queued: false, w, s, ft: follow(w, s), from, spin: !!(s.yaw || s.pitch), tilt: st ? st[2] : null, ex, reach, stop,
+      lunge: this.onGround && gap < 3.4, lungeLeft: 3.8, backLeft: OLDSTOP ? 0 : sr && sr.weapon ? 1.3 : 0.25 };
     this.state = 'attack'; this.atkSeq++;
     if (air && kind !== 'dive') this.vel.y = Math.max(this.vel.y, 2.5);
     if (kind === 'dive') this.atk.dir = this.dirTo(f.pos);
@@ -518,8 +540,9 @@ class Fighter {
       }
       if (fr < d.hitAt && a.lunge && this.onGround) {                      // turn with the target and close on it, wherever it has gone since the blow began
         if (this.dist(f) < 9) { let turn = Math.atan2(f.pos.x - this.pos.x, f.pos.z - this.pos.z) - this.yaw; turn = Math.atan2(Math.sin(turn), Math.cos(turn)); this.yaw += Math.max(-10 * dt, Math.min(10 * dt, turn)); }
-        const step = Math.min(Math.max(0, this.dist(f) - a.reach * 0.72) / Math.max(1, Math.ceil(d.hitAt - fr)), a.lungeLeft);      // what is left of the gap, shared over the frames left: it arrives on the last one
+        const left = Math.max(1, Math.ceil(d.hitAt - fr)), want = (this.dist(f) - a.stop) / left, step = want >= 0 ? Math.min(want, a.lungeLeft) : Math.max(want, -a.backLeft);      // what is left of the gap, shared over the frames left: it arrives on the last one. Too close for the weapon: a short step back
         if (step > 0) { this.pos.addScaledVector(V(Math.sin(this.yaw), 0, Math.cos(this.yaw)), step); a.lungeLeft -= step; }
+        else if (step < 0) { this.pos.addScaledVector(V(Math.sin(this.yaw), 0, Math.cos(this.yaw)), step); a.backLeft += step; }
       }
       if (fr >= d.hitAt && !a.swung) { a.swung = true; g.swing(this, a); }
       if (!a.hitDone && fr >= d.hitAt && fr <= d.hitEnd + 1) {
@@ -1110,6 +1133,7 @@ function frame(now) {
 }
 buildSelect(); buildStage();
 window.__sw = {
+  POSES, strikeReach,
   g, HEROES, start: startMatch, kit: HAS_KIT, kitParts, renderer, snd, sel, menuKey, padPoll, showSelect, setStage, STAGES, ROSTER12, camera, scene,
   get stage() { return stage; }, get stageId() { return stageId; }, perfLog, composer, bloom, sun, PIC, setPicture, pictureMode, pictureAuto,
   // n whole frames (tick, camera, draw) at the picture level now set: for measuring what a level costs
@@ -1163,8 +1187,10 @@ window.__sw = {
   // twelve stills of J J J J against a standing target, seen from the side: each blow at its wind-up, at contact and in
   // its follow-through, saved as ms_<id>_<blow>_<w|c|f>.jpg (tools/melee_strip.py lays them out, one row a hero)
   async meleeStrip(id) {
-    startMatch(id, id === 'ryo' ? 'kael' : 'ryo', { dummy: true }); this.advance(0.3); const [A, B] = g.P; A.pos.set(-0.9, 0, 0); B.pos.set(0.9, 0, 0); this.advance(0.1);
-    const shot = (name) => { const mid = A.pos.clone().lerp(B.pos, 0.5); camera.fov = 30; camera.updateProjectionMatrix(); camera.position.set(mid.x, 1.45, mid.z + 6.4); camera.lookAt(mid.x, 1.05, mid.z); draw(); return this.save(name); };
+    startMatch(id, id === 'ryo' ? 'kael' : 'ryo', { dummy: true }); this.advance(0.3); const [A, B] = g.P;
+    const s0 = A.strike && A.strike[0], half = s0 && s0.weapon && s0.far > 1.65 ? Math.min(3.2, s0.far + 0.25) / 2 : 0.9;      // a long weapon starts from its own distance: from 1.8 m a greatsword's first blow would begin inside the target
+    A.pos.set(-half, 0, 0); B.pos.set(half, 0, 0); this.advance(0.1);
+    const shot = (name) => { const mid = A.pos.clone().lerp(B.pos, 0.5), z = 6.4 * Math.max(1, (A.dist(B) + 1.3) / 3.1); camera.fov = 30; camera.updateProjectionMatrix(); camera.position.set(mid.x, 1.45, mid.z + z); camera.lookAt(mid.x, 1.05, mid.z); draw(); return this.save(name); };      // pulled back when the two stand far apart, so both stay in the strip's crop
     let blow = 0, stage = 0, n = 0; pressed.add('KeyJ');
     for (let i = 0; i < 400 && blow < 4; i++) {
       tick(1 / 60); const a = A.atk;
@@ -1179,6 +1205,24 @@ window.__sw = {
     const shotB = (name, low) => { const hd = B.fig.b && B.fig.b.head ? B.fig.b.head.getWorldPosition(V()) : B.pos, cx = (B.pos.x + hd.x) / 2; camera.fov = 30; camera.updateProjectionMatrix(); camera.position.set(cx, low ? 1.2 : 1.45, B.pos.z + 6.4); camera.lookAt(cx, low ? 0.7 : 1.05, B.pos.z); draw(); return this.save(name); };
     if (blow === 3) { let st = 0; for (let i = 0; i < 240 && st < 2; i++) { tick(1 / 60); if (st === 0 && (B.fall ? B.fall.t >= B.fall.T * 0.5 : i > 12)) { await shotB(`ms_${id}_3_a`); st = 1; n++; } else if (st === 1 && ((B.state === 'down' && B.t > 0.42) || (B.state === 'dead' && B.onGround) || i > 200)) { await shotB(`ms_${id}_3_d`, true); st = 2; n++; } } }
     return n;
+  },
+  // round 31: where each blow's striking part is when it lands. Per hero and blow: [metres past the middle of the target (a weapon
+  // should be near 0, a hand or foot near -0.25: at the surface), 'w' for a weapon, the gap between the two fighters]. The fighters
+  // start `dist` apart, so the lunge sets the spacing as it does in a fight
+  contactCheck(ids, dist = 3.0) {
+    const out = {};
+    for (const id of ids || DATA.heroes.map((h) => h.id)) {
+      startMatch(id, id === 'ryo' ? 'kael' : 'ryo', { dummy: true }); this.advance(0.3); const [A, B] = g.P; A.pos.set(-dist / 2, 0, 0); B.pos.set(dist / 2, 0, 0); this.advance(0.1);
+      let blow = 0, got = -1; const row = []; pressed.add('KeyJ');
+      for (let i = 0; i < 400 && blow < 4; i++) {
+        tick(1 / 60); const a = A.atk; if (!a) { if (blow > 0 || i > 30) break; continue; }
+        const fr = a.t * 60; if (a.i > blow) blow = a.i;
+        if (a.i === blow && !a.queued && fr > 1 && blow < 3) pressed.add('KeyJ');
+        if (a.hitDone && got < blow) { got = blow; if (a.ex.far) row.push(['far']); else { const r = strikeReach(A.fig), d = A.dist(B); row.push(r ? [+(r.far - d).toFixed(2), r.weapon ? 'w' : '', +d.toFixed(2)] : ['?']); } if (blow === 3) break; }
+      }
+      out[id] = row;
+    }
+    return out;
   },
   // heroes whose four blows are the same as another's (round 28: there should be none), and blows nobody uses
   comboCheck() { const by = {}; for (const h of DATA.heroes) { const n = comboNames(h.id); (by[n ? n.join(' ') : 'style:' + h.melee] ||= []).push(h.id); } const used = new Set(DATA.heroes.flatMap((h) => comboNames(h.id) || [])); return { shared: Object.entries(by).filter(([, v]) => v.length > 1), without: DATA.heroes.filter((h) => !comboNames(h.id)).map((h) => h.id), unused: Object.keys(BLOWS).filter((b) => !used.has(b)), blows: Object.keys(BLOWS).length, missingPose: Object.entries(BLOWS).filter(([, b]) => !POSES[b[0]] || !POSES[b[1]]).map(([k]) => k) }; },
