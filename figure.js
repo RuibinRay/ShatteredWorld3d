@@ -546,12 +546,21 @@ Object.assign(POSES, {
   // a cut at the shins from a deep crouch, the blade level and low
   lcw: { hy: -0.26, twist: 56, bend: 18, aR: [-20, 50, 16], aL: [40, 10, 90], lL: [34, 50, 8], lR: [-28, 44, 8] },
   lcs: { hy: -0.42, twist: -66, bend: 26, aR: [8, -44, 0], aL: [-10, 40, 60], lL: [-26, 40, 8], lR: [56, 78, 8] },
+  // round 29: a leaping cut. Off the floor with the weapon overhead, then down with the whole body. A floor-length cloak
+  // cannot crouch (it sinks into a heap), but it can leave the ground
+  lpw: { hy: 0.34, bend: -16, twist: 24, aR: [172, 10, 24], aL: [60, 30, 60], lL: [34, 76, 6], lR: [-6, 64, 6] },
+  lps: { hy: 0.24, pitch: 26, bend: 18, twist: -34, aR: [44, -20, 6], aL: [-30, 40, 50], lL: [-16, 50, 8], lR: [-40, 70, 8] },      // still in the air at the hit: landed, it read as any other down-cut
+  ats: { hy: 0.3, pitch: 14, bend: 12, twist: -40, aR: [64, -12, 4], aL: [-30, 30, 70], lL: [10, 70, 6], lR: [-30, 80, 6] },          // a throw from the top of a jump
+  // an overhead throw: the arm cocked behind the head, then whipped forward and down. The body stays up (the sky-chop `sls`
+  // folds to the knees, which read as a stumble on a robe)
+  tdw: { hy: 0.04, bend: -14, twist: 40, aR: [164, 16, 74], aL: [70, 6, 20], lL: [20, 16, 8], lR: [-22, 26, 8] },
+  tds: { hy: -0.08, bend: 18, twist: -44, aR: [58, -12, 4], aL: [-30, 30, 70], lL: [-18, 22, 8], lR: [34, 34, 8] },
   // a level cut at the waist (the quick-draw's first)
   lvs: { hy: -0.16, twist: -64, bend: 10, aR: [18, -46, 0], aL: [-20, 30, 60], lL: [-22, 28, 10], lR: [46, 44, 10] },
 });
 // the same pose thrown from the other side: left and right limbs change places and the body turns the other way
 const mirror = (p) => { const o = Object.assign({}, p); [o.aL, o.aR] = [p.aR, p.aL]; [o.lL, o.lR] = [p.lR, p.lL]; for (const k of ['twist', 'lean', 'head']) if (p[k] !== undefined) o[k] = -p[k]; for (const k of ['aL', 'aR', 'lL', 'lR']) if (o[k] === undefined) delete o[k]; return o; };
-for (const [name, from] of [['hkL', 'hk'], ['thL', 'th'], ['s1L', 's1'], ['bdL', 'bd']]) { POSES[name + 'w'] = mirror(POSES[from + 'w']); POSES[name + 's'] = mirror(POSES[from + 's']); }
+for (const [name, from] of [['hkL', 'hk'], ['thL', 'th'], ['s1L', 's1'], ['bdL', 'bd'], ['upL', 'up']]) { POSES[name + 'w'] = mirror(POSES[from + 'w']); POSES[name + 's'] = mirror(POSES[from + 's']); }
 const DOWN = { react: 'hurtDown' }, UPR = { react: 'hurtUp' };
 export const BLOWS = {
   // bare hands
@@ -559,6 +568,7 @@ export const BLOWS = {
   upper: ['upw', 'ups', 1.5, UPR], backfist: ['bfw', 'bfs', 0.6], elbow: ['elw', 'els', -0.3], haymaker: ['hmw', 'hms', 0.6], haymakerL: ['hlw', 'hls', -0.6],
   headbutt: ['hbw', 'hbs', 1.4, { react: 'hurt' }], smash: ['a4w', 'a4s', 1.45, DOWN], palms: ['pmw', 'pms', 0, { react: 'hurt' }], palmheel: ['phw', 'phs', 1.4, UPR], chop: ['chw', 'chs', 0.95],
   finger: ['fnw', 'fns', 0, { react: 'hurt2', fast: 1 }], claws: ['xw', 'xs', 0], shoulder: ['brace', 'shc', 0.1, { react: 'hurt' }], bash: ['bsw', 'bss', 0.1, { react: 'hurt' }],
+  bashup: ['upLw', 'upLs', -1.5, UPR], spinback: ['bfw', 'spn', 0.1, { spin: 1 }], liftpalms: ['pmw', 'rpm', 1.4, UPR], pounce: ['flipw', 'pnc', 0.3, DOWN],
   // legs
   frontkick: ['a3w', 'a3s', 1.2, { react: 'hurt2' }], frontkickL: ['k2w', 'k2s', -1.2, { react: 'hurt2' }], lowkick: ['lkw', 'lks', 0.3, { react: 'hurt2' }], sidekick: ['skw', 'sks', 0.1, { react: 'hurt' }],
   knee: ['knw', 'kns', 1.4, { react: 'hurt2' }], spinkick: ['rkw', 'rks', 0.1, { spin: 1 }], axe: ['akw', 'aks', 1.5, DOWN], stamp: ['stw', 'sts', 1.4, DOWN], flykick: ['flipw', 'fkick', 0.2, { react: 'hurt' }], sweep: ['sww', 'sws', 0.2, { react: 'hurt2' }],
@@ -566,9 +576,10 @@ export const BLOWS = {
   cutdown: ['s1w', 's1s', 0.9], cutup: ['s2w', 's2s', -0.9], flat: ['s3w', 's3s', 0.12], riser: ['rcw', 'rcs', -1.1, UPR], stab: ['tsw', 'tss', 0, { react: 'hurt2', fast: 1 }], lunge: ['tsw', 'lgs', 0, { react: 'hurt', far: 0.6 }],
   cleave: ['a4w', 'a4s', 1.45, DOWN], wide: ['hsw', 'hss', 0.1], whirl: ['hsw', 'spn', 0.05, { spin: 1 }], pommel: ['pbw', 'pbs', 0.2, { react: 'hurt' }], leftcut: ['s1Lw', 's1Ls', -0.9],
   draw: ['iaw', 'lvs', 0.1, { fast: 1 }], draw2: ['iaw', 'lcs', -0.2, { fast: 1, react: 'hurt2' }], drawfar: ['iaw', 'ias', 0.05, { fast: 1, far: 1.5 }], risecut: ['s2w', 'rsl', -1.2, { spin: 1, react: 'hurtUp' }],
-  slam: ['slw', 'sls', 1.4, DOWN], ground: ['gdw', 'gds', 1.5, DOWN], thrust: ['ptw', 'pts', 0, { react: 'hurt' }], lowthrust: ['plw', 'pls2', 0.05, { react: 'hurt2' }], lowcut: ['lcw', 'lcs', 0.1, { react: 'hurt2' }],
+  slam: ['slw', 'sls', 1.4, DOWN], ground: ['gdw', 'gds', 1.5, DOWN], thrust: ['ptw', 'pts', 0, { react: 'hurt' }], lowthrust: ['plw', 'pls2', 0.05, { react: 'hurt2' }], lowcut: ['lcw', 'lcs', 0.1, { react: 'hurt2' }], leapcut: ['lpw', 'lps', 1.45, DOWN],
   // thrown, shot and cast: these reach
   shoot: ['gnw', 'gns', 0, { far: 4 }], shootL: ['gnw', 'g2s', 0, { far: 4, left: 1 }], fanfire: ['gnw', 'gns', 0, { far: 5 }], throw: ['thw', 'ths', 0, { far: 3.5 }], throwL: ['thLw', 'thLs', 0, { far: 3.5, left: 1 }], throwfar: ['hsw', 'hss', 0.1, { far: 4 }],
+  throwdown: ['tdw', 'tds', 1.3, { far: 3.5, react: 'hurtDown' }], spinthrow: ['thw', 'spn', 0.05, { far: 3.5, spin: 1 }], throwlob: ['bdw', 'phs', 1.3, { far: 3.5, react: 'hurtUp' }], airthrow: ['lpw', 'ats', 1.2, { far: 3.5, react: 'hurtDown' }],
   cast1: ['a1w', 'a1s', 0, { far: 1.5 }], cast2: ['a2w', 'a2s', 0, { far: 1.5, left: 1 }], castpalm: ['pmw', 'pms', 0, { far: 2 }], castburst: ['exw', 'exs', 0, { far: 2 }], castup: ['slw', 'sls', 1.4, { far: 2, react: 'hurtDown' }],
   castsweep: ['smw', 'sms', 0.3, { far: 2 }], castpoint: ['grs', 'ult3', 0, { far: 2 }], castpull: ['grw', 'grs', 0, { far: 2, react: 'hurt2' }],
   caststamp: ['stw', 'sts', 1.4, { far: 2, react: 'hurtDown' }], castraise: ['charge', 'cuw', 1.4, { far: 2, react: 'hurtUp' }],
@@ -579,28 +590,28 @@ const COMBO_OF = {
   kael: ['jab', 'body', 'hook', 'upper'], dyna: ['jab', 'backfist', 'frontkick', 'smash'], bando: ['jab', 'upper', 'haymaker', 'smash'], rook: ['elbow', 'backfist', 'lowkick', 'spinkick'],
   ivo: ['jab', 'body', 'hookL', 'axe'], vex: ['body', 'upper', 'sidekick', 'smash'], slick: ['backfist', 'lowkick', 'headbutt', 'stamp'], rue: ['cross', 'hookL', 'knee', 'upper'],
   // open hands
-  gale: ['palmheel', 'chop', 'sidekick', 'palms'], hollis: ['chop', 'palmheel', 'palms', 'stamp'], lin: ['finger', 'chop', 'sweep', 'palmheel'], oda: ['palmheel', 'backfist', 'headbutt', 'palms'],
+  gale: ['palmheel', 'chop', 'sidekick', 'palms'], hollis: ['chop', 'liftpalms', 'spinback', 'stamp'], lin: ['finger', 'chop', 'sweep', 'palmheel'], oda: ['palmheel', 'backfist', 'headbutt', 'palms'],
   taro: ['palms', 'palmheel', 'shoulder', 'stamp'], ryo: ['chop', 'palms', 'lowkick', 'palmheel'], itsuki: ['jab', 'palmheel', 'frontkick', 'palms'], itsuki2: ['palmheel', 'elbow', 'spinkick', 'palms'],
   // brawlers
-  brakk: ['haymaker', 'haymakerL', 'headbutt', 'smash'], ashka: ['hook', 'bodyL', 'knee', 'haymaker'], brann: ['hook', 'haymakerL', 'claws', 'smash'], dune: ['backfist', 'upper', 'knee', 'smash'],
-  fumi: ['body', 'upper', 'shoulder', 'haymaker'], tor: ['bash', 'hook', 'shoulder', 'smash'],
+  brakk: ['haymaker', 'body', 'upper', 'smash'], ashka: ['hook', 'bodyL', 'knee', 'haymaker'], brann: ['claws', 'haymakerL', 'stamp', 'smash'], dune: ['backfist', 'upper', 'knee', 'smash'],
+  fumi: ['body', 'knee', 'upper', 'palms'], tor: ['bash', 'frontkick', 'bashup', 'shoulder'],
   // casters
-  pyra: ['cast1', 'castsweep', 'caststamp', 'castburst'], vega: ['castpoint', 'castsweep', 'castpull', 'castpalm'], moro: ['castsweep', 'castraise', 'castpull', 'caststamp'], pell: ['castpull', 'caststamp', 'cast2', 'castraise'],
+  pyra: ['castraise', 'cast1', 'spinkick', 'castburst'], vega: ['thrust', 'castraise', 'whirl', 'castpalm'], moro: ['castsweep', 'castraise', 'castpull', 'caststamp'], pell: ['castpull', 'caststamp', 'cast2', 'castraise'],
   ume: ['castpalm', 'castraise', 'castsweep', 'castburst'], opal: ['caststamp', 'castpalm', 'castpoint', 'castraise'],
   // swords and what is held like one
-  nyra: ['cutdown', 'lowcut', 'riser', 'cleave'], vesper: ['stab', 'lowkick', 'cutup', 'risecut'], mira: ['cutup', 'lowcut', 'stab', 'whirl'], noct: ['stab', 'flat', 'riser', 'cleave'],
-  tessa: ['stab', 'pommel', 'riser', 'lunge'], ferra: ['cleave', 'wide', 'pommel', 'ground'], corvin: ['flat', 'riser', 'slam', 'whirl'], thorne: ['wide', 'cutdown', 'frontkick', 'cleave'],
+  nyra: ['cutdown', 'lowcut', 'riser', 'cleave'], vesper: ['stab', 'lowkick', 'cutup', 'risecut'], mira: ['cutup', 'lowcut', 'stab', 'whirl'], noct: ['stab', 'whirl', 'riser', 'cleave'],
+  tessa: ['riser', 'lowcut', 'frontkick', 'lunge'], ferra: ['wide', 'frontkick', 'riser', 'ground'], corvin: ['flat', 'frontkick', 'whirl', 'leapcut'], thorne: ['wide', 'cutdown', 'frontkick', 'cleave'],
   isa: ['cutup', 'stab', 'slam', 'riser'], convergence: ['lowcut', 'stab', 'whirl', 'cleave'], apis: ['stab', 'lunge', 'lowkick', 'riser'],
   // spears and staffs
-  isolde: ['thrust', 'wide', 'whirl', 'slam'], orin: ['cutup', 'thrust', 'frontkick', 'slam'], maren: ['thrust', 'lowthrust', 'wide', 'slam'], lux: ['lowthrust', 'thrust', 'cutup', 'whirl'], hart: ['lowthrust', 'wide', 'thrust', 'cleave'],
+  isolde: ['lowthrust', 'riser', 'whirl', 'slam'], orin: ['cutup', 'thrust', 'frontkick', 'slam'], maren: ['thrust', 'lowthrust', 'wide', 'slam'], lux: ['lowthrust', 'thrust', 'cutup', 'whirl'], hart: ['lowthrust', 'wide', 'thrust', 'cleave'],
   // sweeping weapons: fan, chain, ribbon, kite, paper
   kiri: ['chop', 'wide', 'sidekick', 'whirl'], kestra: ['flat', 'lowcut', 'spinkick', 'whirl'], tarek: ['slam', 'wide', 'lowkick', 'whirl'], coda: ['cutup', 'lowcut', 'risecut', 'whirl'], sora: ['wide', 'frontkick', 'slam', 'whirl'],
   // great weapons
   aldric: ['cleave', 'wide', 'whirl', 'ground'], nami: ['wide', 'riser', 'cleave', 'whirl'], garo: ['wide', 'whirl', 'shoulder', 'ground'], vesna: ['riser', 'lowcut', 'wide', 'whirl'], mako: ['cleave', 'wide', 'upper', 'ground'],
   // thrown things
-  zara: ['throw', 'throwL', 'frontkick', 'throwfar'], hex: ['throwL', 'throw', 'castpoint', 'throwfar'], elixa: ['throw', 'lowkick', 'throwL', 'castup'],
+  zara: ['throw', 'throwL', 'frontkick', 'throwfar'], hex: ['throw', 'sidekick', 'airthrow', 'throwfar'], elixa: ['throwlob', 'sidekick', 'throwdown', 'castburst'],
   // claws, kicks, twin blades, the quick-draw and the gun
-  fenn: ['haymaker', 'haymakerL', 'claws', 'upper'], kova: ['claws', 'lowkick', 'haymaker', 'flykick'], tarn: ['frontkick', 'lowkick', 'spinkick', 'axe'], yara: ['frontkickL', 'sidekick', 'knee', 'flykick'],
+  fenn: ['haymaker', 'lowkick', 'pounce', 'claws'], kova: ['claws', 'lowkick', 'haymaker', 'flykick'], tarn: ['frontkick', 'lowkick', 'spinkick', 'axe'], yara: ['frontkickL', 'sidekick', 'knee', 'flykick'],
   sable: ['leftcut', 'lowcut', 'claws', 'whirl'], mika: ['leftcut', 'stab', 'spinkick', 'claws'], sen: ['draw', 'cutup', 'draw2', 'drawfar'], jax: ['shoot', 'shootL', 'frontkick', 'fanfire'],
 };
 // a hero's combo as blows; a hero without an entry keeps their style's four

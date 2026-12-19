@@ -1,0 +1,652 @@
+{
+"kael": {
+"name": "Kael",
+"style": "fist",
+"blows": [
+"jab",
+"body",
+"hook",
+"upper"
+]
+},
+"dyna": {
+"name": "Dyna",
+"style": "fist",
+"blows": [
+"jab",
+"backfist",
+"frontkick",
+"smash"
+]
+},
+"bando": {
+"name": "Bando",
+"style": "fist",
+"blows": [
+"jab",
+"upper",
+"haymaker",
+"smash"
+]
+},
+"rook": {
+"name": "Rook",
+"style": "fist",
+"blows": [
+"elbow",
+"backfist",
+"lowkick",
+"spinkick"
+]
+},
+"ivo": {
+"name": "Ivo",
+"style": "fist",
+"blows": [
+"jab",
+"body",
+"hookL",
+"axe"
+]
+},
+"vex": {
+"name": "Vex",
+"style": "fist",
+"blows": [
+"body",
+"upper",
+"sidekick",
+"smash"
+]
+},
+"slick": {
+"name": "Slick",
+"style": "fist",
+"blows": [
+"backfist",
+"lowkick",
+"headbutt",
+"stamp"
+]
+},
+"rue": {
+"name": "Rue",
+"style": "fist",
+"blows": [
+"cross",
+"hookL",
+"knee",
+"upper"
+]
+},
+"gale": {
+"name": "Gale",
+"style": "palm",
+"blows": [
+"palmheel",
+"chop",
+"sidekick",
+"palms"
+]
+},
+"hollis": {
+"name": "Hollis",
+"style": "palm",
+"blows": [
+"chop",
+"liftpalms",
+"spinback",
+"stamp"
+]
+},
+"lin": {
+"name": "Lin",
+"style": "palm",
+"blows": [
+"finger",
+"chop",
+"sweep",
+"palmheel"
+]
+},
+"oda": {
+"name": "Oda",
+"style": "palm",
+"blows": [
+"palmheel",
+"backfist",
+"headbutt",
+"palms"
+]
+},
+"taro": {
+"name": "Taro",
+"style": "palm",
+"blows": [
+"palms",
+"palmheel",
+"shoulder",
+"stamp"
+]
+},
+"ryo": {
+"name": "Ryo",
+"style": "palm",
+"blows": [
+"chop",
+"palms",
+"lowkick",
+"palmheel"
+]
+},
+"itsuki": {
+"name": "Itsuki",
+"style": "palm",
+"blows": [
+"jab",
+"palmheel",
+"frontkick",
+"palms"
+]
+},
+"itsuki2": {
+"name": "Itsuki \u00b7 Awakened",
+"style": "palm",
+"blows": [
+"palmheel",
+"elbow",
+"spinkick",
+"palms"
+]
+},
+"brakk": {
+"name": "Brakk",
+"style": "brawl",
+"blows": [
+"haymaker",
+"body",
+"upper",
+"smash"
+]
+},
+"ashka": {
+"name": "Ashka",
+"style": "brawl",
+"blows": [
+"hook",
+"bodyL",
+"knee",
+"haymaker"
+]
+},
+"brann": {
+"name": "Brann",
+"style": "brawl",
+"blows": [
+"claws",
+"haymakerL",
+"stamp",
+"smash"
+]
+},
+"dune": {
+"name": "Dune",
+"style": "brawl",
+"blows": [
+"backfist",
+"upper",
+"knee",
+"smash"
+]
+},
+"fumi": {
+"name": "Fumi",
+"style": "brawl",
+"blows": [
+"body",
+"knee",
+"upper",
+"palms"
+]
+},
+"tor": {
+"name": "Tor",
+"style": "brawl",
+"blows": [
+"bash",
+"frontkick",
+"bashup",
+"shoulder"
+]
+},
+"fenn": {
+"name": "Fenn",
+"style": "claw",
+"blows": [
+"haymaker",
+"lowkick",
+"pounce",
+"claws"
+]
+},
+"kova": {
+"name": "Kova",
+"style": "claw",
+"blows": [
+"claws",
+"lowkick",
+"haymaker",
+"flykick"
+]
+},
+"tarn": {
+"name": "Tarn",
+"style": "kick",
+"blows": [
+"frontkick",
+"lowkick",
+"spinkick",
+"axe"
+]
+},
+"yara": {
+"name": "Yara",
+"style": "kick",
+"blows": [
+"frontkickL",
+"sidekick",
+"knee",
+"flykick"
+]
+},
+"nyra": {
+"name": "Nyra",
+"style": "sword",
+"blows": [
+"cutdown",
+"lowcut",
+"riser",
+"cleave"
+]
+},
+"vesper": {
+"name": "Vesper",
+"style": "sword",
+"blows": [
+"stab",
+"lowkick",
+"cutup",
+"risecut"
+]
+},
+"mira": {
+"name": "Mira",
+"style": "sword",
+"blows": [
+"cutup",
+"lowcut",
+"stab",
+"whirl"
+]
+},
+"noct": {
+"name": "Noct",
+"style": "sword",
+"blows": [
+"stab",
+"whirl",
+"riser",
+"cleave"
+]
+},
+"tessa": {
+"name": "Tessa",
+"style": "sword",
+"blows": [
+"riser",
+"lowcut",
+"frontkick",
+"lunge"
+]
+},
+"ferra": {
+"name": "Ferra",
+"style": "sword",
+"blows": [
+"wide",
+"frontkick",
+"riser",
+"ground"
+]
+},
+"corvin": {
+"name": "Corvin",
+"style": "sword",
+"blows": [
+"flat",
+"frontkick",
+"whirl",
+"leapcut"
+]
+},
+"thorne": {
+"name": "Thorne",
+"style": "sword",
+"blows": [
+"wide",
+"cutdown",
+"frontkick",
+"cleave"
+]
+},
+"isa": {
+"name": "Isa",
+"style": "sword",
+"blows": [
+"cutup",
+"stab",
+"slam",
+"riser"
+]
+},
+"convergence": {
+"name": "Convergence",
+"style": "sword",
+"blows": [
+"lowcut",
+"stab",
+"whirl",
+"cleave"
+]
+},
+"apis": {
+"name": "Apis",
+"style": "sword",
+"blows": [
+"stab",
+"lunge",
+"lowkick",
+"riser"
+]
+},
+"sen": {
+"name": "Sen",
+"style": "iai",
+"blows": [
+"draw",
+"cutup",
+"draw2",
+"drawfar"
+]
+},
+"sable": {
+"name": "Sable",
+"style": "twin",
+"blows": [
+"leftcut",
+"lowcut",
+"claws",
+"whirl"
+]
+},
+"mika": {
+"name": "Mika",
+"style": "twin",
+"blows": [
+"leftcut",
+"stab",
+"spinkick",
+"claws"
+]
+},
+"aldric": {
+"name": "Aldric",
+"style": "great",
+"blows": [
+"cleave",
+"wide",
+"whirl",
+"ground"
+]
+},
+"nami": {
+"name": "Nami",
+"style": "great",
+"blows": [
+"wide",
+"riser",
+"cleave",
+"whirl"
+]
+},
+"garo": {
+"name": "Garo",
+"style": "great",
+"blows": [
+"wide",
+"whirl",
+"shoulder",
+"ground"
+]
+},
+"vesna": {
+"name": "Vesna",
+"style": "great",
+"blows": [
+"riser",
+"lowcut",
+"wide",
+"whirl"
+]
+},
+"mako": {
+"name": "Mako",
+"style": "hammer",
+"blows": [
+"cleave",
+"wide",
+"upper",
+"ground"
+]
+},
+"isolde": {
+"name": "Isolde",
+"style": "spear",
+"blows": [
+"lowthrust",
+"riser",
+"whirl",
+"slam"
+]
+},
+"orin": {
+"name": "Orin",
+"style": "spear",
+"blows": [
+"cutup",
+"thrust",
+"frontkick",
+"slam"
+]
+},
+"maren": {
+"name": "Maren",
+"style": "spear",
+"blows": [
+"thrust",
+"lowthrust",
+"wide",
+"slam"
+]
+},
+"lux": {
+"name": "Lux",
+"style": "spear",
+"blows": [
+"lowthrust",
+"thrust",
+"cutup",
+"whirl"
+]
+},
+"hart": {
+"name": "Hart",
+"style": "spear",
+"blows": [
+"lowthrust",
+"wide",
+"thrust",
+"cleave"
+]
+},
+"kiri": {
+"name": "Kiri",
+"style": "sweep",
+"blows": [
+"chop",
+"wide",
+"sidekick",
+"whirl"
+]
+},
+"kestra": {
+"name": "Kestra",
+"style": "sweep",
+"blows": [
+"flat",
+"lowcut",
+"spinkick",
+"whirl"
+]
+},
+"tarek": {
+"name": "Tarek",
+"style": "sweep",
+"blows": [
+"slam",
+"wide",
+"lowkick",
+"whirl"
+]
+},
+"coda": {
+"name": "Coda",
+"style": "sweep",
+"blows": [
+"cutup",
+"lowcut",
+"risecut",
+"whirl"
+]
+},
+"sora": {
+"name": "Sora",
+"style": "sweep",
+"blows": [
+"wide",
+"frontkick",
+"slam",
+"whirl"
+]
+},
+"pyra": {
+"name": "Pyra",
+"style": "caster",
+"blows": [
+"castraise",
+"cast1",
+"spinkick",
+"castburst"
+]
+},
+"vega": {
+"name": "Vega",
+"style": "caster",
+"blows": [
+"thrust",
+"castraise",
+"whirl",
+"castpalm"
+]
+},
+"moro": {
+"name": "Moro",
+"style": "caster",
+"blows": [
+"castsweep",
+"castraise",
+"castpull",
+"caststamp"
+]
+},
+"pell": {
+"name": "Pell",
+"style": "caster",
+"blows": [
+"castpull",
+"caststamp",
+"cast2",
+"castraise"
+]
+},
+"ume": {
+"name": "Ume",
+"style": "caster",
+"blows": [
+"castpalm",
+"castraise",
+"castsweep",
+"castburst"
+]
+},
+"opal": {
+"name": "Opal",
+"style": "caster",
+"blows": [
+"caststamp",
+"castpalm",
+"castpoint",
+"castraise"
+]
+},
+"zara": {
+"name": "Zara",
+"style": "throw",
+"blows": [
+"throw",
+"throwL",
+"frontkick",
+"throwfar"
+]
+},
+"hex": {
+"name": "Hex",
+"style": "throw",
+"blows": [
+"throw",
+"sidekick",
+"airthrow",
+"throwfar"
+]
+},
+"elixa": {
+"name": "Elixa",
+"style": "throw",
+"blows": [
+"throwlob",
+"sidekick",
+"throwdown",
+"castburst"
+]
+},
+"jax": {
+"name": "Jax",
+"style": "gun",
+"blows": [
+"shoot",
+"shootL",
+"frontkick",
+"fanfire"
+]
+}
+}
