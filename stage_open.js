@@ -30,7 +30,20 @@ export const PLACES = [
   { id: 'shrine', name: 'The Blossom Shrine', x: 58, z: -58, r: 24 },
   { id: 'fisher', name: 'Fisher\'s Rest', x: -50, z: 76, r: 21 },
 ];
-// where the rifts stand: open ground in the middle of a place
+// where every hero lives (Ray, 2026-12-19: no attackers; each hero stands in a domain, to be talked to and challenged).
+// openworld.js stands them in a ring round (x, z), from r0 outward, wherever the ground is open. Move a hero by moving its
+// id to another list; a hero in no list is not in the world.
+export const DOMAINS = [
+  { place: 'cross', x: 0, z: 0, r0: 9, theme: 'wanderers and chancers', heroes: ['kael', 'tarn', 'jax', 'zara', 'bando', 'rue', 'dyna', 'rook'] },
+  { place: 'willow', x: -62, z: 0, r0: 7, theme: 'beasts, gardens and craft', heroes: ['fenn', 'brann', 'kova', 'apis', 'ume', 'kiri', 'pell', 'coda', 'lin'] },
+  { place: 'quarter', x: 66, z: 0, r0: 6.5, theme: 'machines, science and time', heroes: ['tessa', 'fumi', 'mako', 'ferra', 'vex', 'elixa', 'pyra', 'nyra', 'mira'] },
+  { place: 'fort', x: 0, z: -66, r0: 6, theme: 'warriors and oaths', heroes: ['aldric', 'tor', 'hart', 'garo', 'ivo', 'taro', 'brakk', 'yara', 'tarek'] },
+  { place: 'shrine', x: 58, z: -55, r0: 7, theme: 'sages and spirit', heroes: ['hollis', 'oda', 'ryo', 'sen', 'mika', 'lux', 'opal', 'isa', 'itsuki', 'itsuki2'] },
+  { place: 'fisher', x: -50, z: 76, r0: 6, theme: 'water, ice and wind', heroes: ['maren', 'nami', 'isolde', 'slick', 'sora', 'gale'] },
+  { place: 'farm', x: 37, z: 59, r0: 7, theme: 'earth, fire and storm', heroes: ['dune', 'sable', 'kestra', 'ashka', 'corvin', 'thorne'] },
+  { place: 'mill', x: -64, z: -48, r0: 7, theme: 'shadow and the uncanny', heroes: ['vesper', 'noct', 'moro', 'hex', 'vesna', 'orin', 'vega', 'convergence'] },
+];
+// open ground kept clear of trees in the middle of each place (the rifts stood here until Ray had the attackers removed)
 export const RIFTS = [
   { place: 'willow', x: -62, z: 1.5 }, { place: 'quarter', x: 66, z: -1.5 }, { place: 'farm', x: 37, z: 59 },
   { place: 'fort', x: 0, z: -66 }, { place: 'fisher', x: -50, z: 77 }, { place: 'shrine', x: 58, z: -52 }, { place: 'mill', x: -63, z: -46.5 },
@@ -44,11 +57,11 @@ const ROADS = [
 ];
 
 export function build(S) {
-  const r = S.rand, FOOT = [], OCC = [], TREES = [];
+  const r = S.rand, FOOT = [], OCC = [], TREES = [], FZS = -68;
   S.sky = { bg: 0x8fb6d9, fog: 0xa9c4dc, sun: 0xffe2b8, sunPos: [-28, 46, 26], far: 0x6a9446 };
   S.testSpot = { a: [17, 0, -4.2], b: [17, 0, -7.4] };
   S.ultR = 15; S.clearR = 0.01;
-  S.open = { R, spawn: [0, 4], places: PLACES, rifts: RIFTS, lake: LAKE, roads: ROADS, chests: [] };
+  S.open = { R, spawn: [0, 4], places: PLACES, domains: DOMAINS, lake: LAKE, roads: ROADS, chests: [], spar: [[9.5, 0, 10.5], [3.5, 0, FZS + 5]] };
   const keep = (b, pave) => { FOOT.push({ x: b.x, z: b.z, yaw: b.yaw, nx: b.nx, nz: b.nz, pave }); OCC.push({ x: b.x, z: b.z, r: Math.hypot(b.nx, b.nz) * 1.5 + 1.6 }); return b; };
   const nearRoad = (x, z, pad) => ROADS.some(([a, b, c, d, w]) => { const dx = c - a, dz = d - b, t = Math.max(0, Math.min(1, ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a - dx * t, z - b - dz * t) < w / 2 + pad; });
   const free = (x, z, pad) => !nearRoad(x, z, pad) && !OCC.some((o) => Math.hypot(x - o.x, z - o.z) < o.r + pad) && !RIFTS.some((o) => Math.hypot(x - o.x, z - o.z) < 9 + pad) && Math.hypot(x, z - 2) > 9 && Math.hypot(x - LAKE.x, z - LAKE.z) > LAKE.r + 4;

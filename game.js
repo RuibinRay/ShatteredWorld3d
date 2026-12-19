@@ -120,7 +120,7 @@ function stageBuild() {
   if (court) return false;
   stage = stageCache[stageId]; stage.load();
   for (const m of batches.values()) { m.material = stage.pieceMat; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
-  if (STAGES[stageId].open) ow = owMade ||= new OpenWorld({ g, scene, fx, snd, camera, Fighter, HEROES, DATA, ROSTER: ROSTER12, bot, stage: () => stage, houses, camDir, held, pressed, $, toast, sun, canvas: renderer.domElement });
+  if (STAGES[stageId].open) ow = owMade ||= new OpenWorld({ g, scene, fx, snd, camera, Fighter, makeFigure, HEROES, DATA, ROSTER: ROSTER12, bot, stage: () => stage, houses, camDir, held, pressed, $, toast, sun, canvas: renderer.domElement });
   syncPieces(true); return true;
 }
 
@@ -606,7 +606,7 @@ function tick(dt) {
   const iA = live ? (g.botP1 ? bot(A) : keyboard()) : NONE;
   const iB = live && !open ? (g.dummy ? (g.dummyMode === 2 ? bot(B) : g.dummyMode === 1 ? GUARD : NONE) : bot(B)) : NONE;
   if (stage && live) { if (g.botP1) stage.steer(A, iA); if (!g.dummy || g.dummyMode === 2) stage.steer(B, iB); }
-  if (open) ow.pre(dt, live);
+  if (open) ow.pre(dt, live, live && !g.botP1 ? iA : null);      // it may take the keys away: E beside a hero is talk, not charge
   pressed.clear();
   A.update(dt, iA); if (open) ow.step(dt, live); else B.update(dt, iB);
   const dx = B.pos.x - A.pos.x, dz = B.pos.z - A.pos.z, d = Math.hypot(dx, dz);          // two bodies do not share a spot
