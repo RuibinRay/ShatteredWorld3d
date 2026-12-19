@@ -698,7 +698,7 @@ function cameraStep(dt) {
     camera.position.set(SEL_AT.x - dist, 0.98, SEL_AT.z - sh); camera.lookAt(SEL_AT.x, 0.98, SEL_AT.z - sh); return;
   }
   const A = g.P[0], B = ow && ow.on ? ow.look : g.P[1], p = A.pos, q = B.pos;      // the open world looks at the one you are fighting, or ahead of you
-  const d = flat(p).sub(flat(q)), sep = d.length(); if (sep > 0.8) camDir.lerp(d.normalize(), Math.min(1, dt * 2.5)).normalize();
+  const d = flat(p).sub(flat(q)), sep = d.length(); if (sep > 0.8) camDir.lerp(d.normalize(), Math.min(1, dt * (ow && ow.on && ow.swingT > 0 ? 8 : 2.5))).normalize();      // a new target in the open world: the camera comes round fast
   let want, look, fov = 50;
   if (g.phase === 'over' && !window.__manual) {                        // the winner, from the front, in the right half; the results are on the left
     const w = g.P.find((f) => f.state === 'win') || A, t = (performance.now() - (g.overAt || 0)) / 1000, dist = 4.6; fov = 40;

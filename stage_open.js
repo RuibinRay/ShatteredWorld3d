@@ -43,7 +43,7 @@ const ROADS = [
 ];
 
 export function build(S) {
-  const r = S.rand, FOOT = [], OCC = [];
+  const r = S.rand, FOOT = [], OCC = [], TREES = [];
   S.sky = { bg: 0x8fb6d9, fog: 0xa9c4dc, sun: 0xffe2b8, sunPos: [-28, 46, 26], far: 0x6a9446 };
   S.testSpot = { a: [17, 0, -4.2], b: [17, 0, -7.4] };
   S.ultR = 15; S.clearR = 0.01;
@@ -201,7 +201,7 @@ export function build(S) {
   const prop = (o) => { OCC.push({ x: o.x, z: o.z, r: Math.max(o.hw, o.hd) + 0.6 }); return S.prop(o); };
   const aWell = (x, z, yaw) => prop({ x, z, yaw, hw: 1.15, hd: 1.15, h: 3.3, hp: 3, P: { wall: PAL.stone, tile: PAL.tileTeal, timber: PAL.timber, stone: PAL.stone, ridge: PAL.gold }, pieces: stonePieces, make: (k) => well(k, { stone: PAL.stone, timber: PAL.timber, tile: PAL.tileTeal, ridge: PAL.gold, wall: PAL.plaster }) });
   const aStall = (x, z, yaw, i) => { const col = PAL.cloth[i % 5]; prop({ x, z, yaw, hw: 1.3, hd: 1.05, h: 2.6, hp: 1, P: { wall: PAL.woodLt, tile: col, timber: PAL.wood, accent: col }, pieces: [['beam', PAL.wood], ['beam', PAL.wood], ['plank', col], ['plank', PAL.white], ['block', PAL.woodLt], ['plank', col], ['bit', PAL.red], ['bit', PAL.gold], ['bit', PAL.leaf], ['plank', PAL.wood]], make: (k, rr) => stall(k, col, rr) }); };
-  const aTree = (x, z, h, kind) => { const col = kind === 'blossom' ? PAL.blossom : kind === 'autumn' ? PAL.leafAutumn : kind === 'dark' ? PAL.leafDk : PAL.leaf; prop({ x, z, yaw: r() * 6, hw: 0.4, hd: 0.4, h: h + 1.4, hp: 2, lens: 2.4, P: { wall: col, timber: PAL.trunk, dust: mul(col, 0.9) }, pieces: [['beam', PAL.trunk], ['beam', PAL.trunk], ['block', PAL.trunk], ['bit', col], ['bit', col], ['bit', mul(col, 0.85)], ['bit', col], ['bit', col], ['plank', col], ['bit', col]], make: (k, rr) => tree(k, 0, 0, h, col, rr) }); };
+  const aTree = (x, z, h, kind) => { TREES.push([x, z]); const col = kind === 'blossom' ? PAL.blossom : kind === 'autumn' ? PAL.leafAutumn : kind === 'dark' ? PAL.leafDk : PAL.leaf; prop({ x, z, yaw: r() * 6, hw: 0.4, hd: 0.4, h: h + 1.4, hp: 2, lens: 2.4, P: { wall: col, timber: PAL.trunk, dust: mul(col, 0.9) }, pieces: [['beam', PAL.trunk], ['beam', PAL.trunk], ['block', PAL.trunk], ['bit', col], ['bit', col], ['bit', mul(col, 0.85)], ['bit', col], ['bit', col], ['plank', col], ['bit', col]], make: (k, rr) => tree(k, 0, 0, h, col, rr) }); };
   const aLamp = (x, z, yaw, iron) => prop({ x, z, yaw, hw: 0.2, hd: 0.2, h: 3.5, hp: 1, solid: false, lens: 2.5, P: { wall: PAL.iron, timber: iron ? PAL.iron : PAL.timberDk }, pieces: [['beam', iron ? PAL.iron : PAL.timberDk], ['bit', iron ? PAL.glassLit : PAL.red], ['bit', PAL.gold], ['plank', PAL.timberDk]],
     make: (k) => { if (iron) { k.cyl(0, 0, 0, 0.16, 0.11, 0.35, 6, PAL.iron); k.cyl(0, 0.35, 0, 0.065, 0.05, 2.9, 6, PAL.iron); k.box(0, 3.25, 0.28, 0.06, 0.06, 0.66, PAL.iron); k.box(0, 2.96, 0.56, 0.3, 0.44, 0.3, PAL.glassLit, { jit: 0 }); k.box(0, 3.22, 0.56, 0.42, 0.07, 0.42, PAL.iron); } else { k.cyl(0, 0, 0, 0.13, 0.09, 2.9, 6, PAL.wood); k.box(0, 2.9, 0.3, 0.09, 0.09, 0.8, PAL.wood); k.push(new THREE.Matrix4()); lantern(k, 0, 2.5, 0.62, PAL.red); k.pop(); } } });
   const hay = (x, z, s = 1) => prop({ x, z, yaw: r() * 6, hw: 1.1 * s, hd: 1.1 * s, h: 2.0 * s, hp: 1, P: { wall: PAL.thatch, timber: PAL.thatch, dust: lin('#d8c27a') }, pieces: [['bit', PAL.thatch], ['plank', PAL.thatch], ['bit', mul(PAL.thatch, 0.85)], ['plank', PAL.thatch], ['bit', PAL.thatch], ['bit', mul(PAL.thatch, 1.1)], ['plank', mul(PAL.thatch, 0.9)]], make: (k) => { k.cyl(0, 0, 0, 1.2 * s, 1.0 * s, 1.1 * s, 9, PAL.thatch); k.blob(0, 1.1 * s, 0, 1.05 * s, mul(PAL.thatch, 1.06), { sy: 0.8 }); } });
@@ -237,6 +237,13 @@ export function build(S) {
   }
   for (let i = 0, tries = 0; i < 22 && tries < 300; tries++) { const a = r() * 6.28, d = 20 + r() * (R - 26), x = Math.cos(a) * d, z = Math.sin(a) * d; if (!free(x, z, 2.2)) continue; aTree(x, z, 4.4 + r() * 1.4, KINDS[(r() * KINDS.length) | 0]); i++; }
 
+  // dry-stone walls in short runs beside the roads and round the fields: each run breaks on its own
+  const stoneWall = (x0, z0, x1, z1) => {
+    const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(L / 4.2)), hw = L / n / 2, yaw = Math.atan2(-(z1 - z0), x1 - x0);
+    for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; prop({ x: x0 + (x1 - x0) * t, z: z0 + (z1 - z0) * t, yaw, hw, hd: 0.32, h: 1.05, hp: 2, P: { wall: PAL.stone, timber: PAL.stoneDk, stone: PAL.stone, dust: lin('#9a958c') }, pieces: [['block', PAL.stone], ['block', PAL.stoneDk], ['block', PAL.stoneLt], ['bit', PAL.stone], ['block', PAL.stone], ['bit', PAL.stoneDk], ['bit', PAL.stoneLt]],
+      make: (k, rr) => { for (let c = 0; c < 2; c++) { let u = -hw; while (u < hw - 0.05) { const w = Math.min(hw - u, 0.55 + rr() * 0.5); k.box(u + w / 2, 0.24 + c * 0.47, (rr() - 0.5) * 0.06, w - 0.03, 0.46, 0.5 + rr() * 0.1, mul(PAL.stone, 0.82 + rr() * 0.3), { ry: (rr() - 0.5) * 0.08 }); u += w; } } for (let j = 0; j < 4; j++) k.box(-hw + (j + 0.5) * hw / 2, 1.0, 0, 0.5, 0.16, 0.42, mul(PAL.stoneLt, 0.9 + rr() * 0.15), { rz: (rr() - 0.5) * 0.2 }); } }); }
+  };
+  for (const [a, b, c, d] of [[-24, -4.9, -37, -4.9], [21, 5, 34, 5], [-4.6, 26, -4.6, 39], [4.6, -26, 4.6, -40], [42, 40, 54, 36], [6, 80, 12.5, 87], [56, 72, 72, 70], [-36, -12, -44, -26], [34, -10, 44, -24], [-30, 54, -40, 62], [78, 26, 92, 30], [-84, -14, -96, -18]]) stoneWall(a, b, c, d);
   // flags over the Quarter's streets and Willowbrook's green
   const flags = (a, b, sag) => { const dx = b[0] - a[0], dz = b[2] - a[2], L = Math.hypot(dx, dz), top = Math.max(a[1], b[1]); S.prop({ x: (a[0] + b[0]) / 2, z: (a[2] + b[2]) / 2, yaw: Math.atan2(-dz, dx), hw: L / 2, hd: 0.3, h: top + 0.2, y0: top - sag - 0.6, hp: 1, solid: false, lens: 0.6 - L / 2, P: { wall: PAL.cloth[0], timber: PAL.rope }, pieces: [['plank', PAL.cloth[0]], ['plank', PAL.cloth[1]], ['bit', PAL.cloth[2]], ['bit', PAL.cloth[3]], ['plank', PAL.cloth[4]]], make: (k, rr) => bunting(k, [-L / 2, a[1], 0], [L / 2, b[1], 0], rr, sag) }); };
   flags([CX + 9, 6.4, 3.9], [CX + 9, 6.2, -3.9], 0.9); flags([CX - 9, 6.4, 3.9], [CX - 9, 6.2, -3.9], 0.9); flags([CX + 17, 6.8, 3.9], [CX + 17, 6.6, -3.9], 1.0); flags([CX - 17, 6.8, 3.9], [CX - 17, 6.6, -3.9], 1.0);
@@ -278,6 +285,12 @@ export function build(S) {
     // the lake's pier and reeds
     { const a = Math.atan2(LAKE.z, LAKE.x), dx = Math.cos(a), dz = Math.sin(a); k.pushAt(dx * 108, 0, dz * 108, -a + H); k.box(0, 0.5, 0, 2.2, 0.12, 16, PAL.woodLt); for (let j = 0; j < 6; j++) for (const s of [-1, 1]) k.cyl(s * 1.0, -0.2, -7 + j * 2.8, 0.11, 0.11, 1.1, 6, PAL.wood); k.pop(); }
     for (let i = 0; i < 46; i++) { const a = rr() * 6.28, x = LAKE.x + Math.cos(a) * (LAKE.r - 0.6 + rr() * 1.6), z = LAKE.z + Math.sin(a) * (LAKE.r - 0.6 + rr() * 1.6); if (Math.hypot(x, z) > 150) continue; for (let j = 0; j < 3; j++) k.box(x + (rr() - 0.5) * 0.6, 0.6, z + (rr() - 0.5) * 0.6, 0.05, 1.2 + rr() * 0.5, 0.05, PAL.leafDk, { ink: false, rz: (rr() - 0.5) * 0.2 }); }
+    // grass tufts and flowers over the open ground, thicker toward the edge of the vale
+    const BLOOM = [PAL.white, lin('#f2d04a'), lin('#e77fa0'), lin('#9c7be0'), lin('#f08a3c')];
+    for (let i = 0; i < 620; i++) { const a = rr() * 6.28, d = 12 + Math.sqrt(rr()) * (R + 4), x = Math.cos(a) * d, z = Math.sin(a) * d; if (!free(x, z, 0.4) || inLake(x, z, 1)) continue; const g = mul(rr() < 0.5 ? PAL.leaf : lin('#6fae48'), 0.9 + rr() * 0.3); for (let j = 0; j < 3; j++) k.box(x + (rr() - 0.5) * 0.3, 0.2, z + (rr() - 0.5) * 0.3, 0.07, 0.42 + rr() * 0.22, 0.05, g, { rz: (rr() - 0.5) * 0.7, ry: rr() * 3, ink: false, shadow: false, jit: 0 }); }
+    for (let i = 0; i < 90; i++) { const a = rr() * 6.28, d = 14 + Math.sqrt(rr()) * (R - 6), cx = Math.cos(a) * d, cz = Math.sin(a) * d, col = BLOOM[(rr() * BLOOM.length) | 0]; if (!free(cx, cz, 1.6) || inLake(cx, cz, 2)) continue; for (let j = 0; j < 7; j++) { const x = cx + (rr() - 0.5) * 2.6, z = cz + (rr() - 0.5) * 2.6; k.box(x, 0.16, z, 0.03, 0.32, 0.03, PAL.leafDk, { ink: false, shadow: false, jit: 0 }); k.blob(x, 0.36, z, 0.1, col, { ink: false, shadow: false, jit: 0 }); } }
+    // milestones beside the roads
+    for (const [x, z] of [[-30, 4.4], [30, -4.4], [3.9, 32], [-3.9, -30], [-3.9, 86], [92, 4.4], [-94, -4.4]]) { k.box(x, 0.45, z, 0.42, 0.9, 0.3, PAL.stoneLt); k.box(x, 0.94, z, 0.5, 0.1, 0.36, PAL.stone); }
     // crops standing in rows on the farm's fields, a scarecrow
     for (const [fx, fz, yaw, n, col] of [[64, 64, 0.1, 8, '#c9b458'], [22, 84, 0.3, 7, '#9cb04c'], [52, 84, -0.2, 7, '#c9b458']]) { k.pushAt(fx, 0, fz, yaw); for (let j = 0; j < n; j++) k.box(0, 0.16, -n + j * 2 + 1, 15, 0.32, 0.8, mul(lin(col), 0.9 + (j % 2) * 0.12), { ink: false }); k.pop(); }
     k.pushAt(64, 0, 64, 0.4); k.box(0, 1.1, 0, 0.1, 2.2, 0.1, PAL.wood); k.box(0, 1.6, 0, 1.5, 0.09, 0.09, PAL.wood); k.blob(0, 2.2, 0, 0.26, PAL.thatch); k.box(0, 1.5, 0, 0.5, 0.7, 0.24, PAL.red); k.pop();
@@ -299,6 +312,7 @@ export function build(S) {
   for (const [fx, fz, yaw, n, col] of [[64, 64, 0.1, 8, '#a48a52'], [22, 84, 0.3, 7, '#8f7a4a'], [52, 84, -0.2, 7, '#a48a52']]) { x.save(); x.translate(fx, fz); x.rotate(-yaw); x.fillStyle = col; x.fillRect(-8.4, -n - 0.4, 16.8, n * 2 + 0.8); x.restore(); }
   x.fillStyle = '#d9c692'; x.beginPath(); x.arc(LAKE.x, LAKE.z, LAKE.r + 5, 0, 7); x.fill(); x.fillStyle = '#c9b582'; x.beginPath(); x.arc(LAKE.x, LAKE.z, LAKE.r + 1.6, 0, 7); x.fill();
   x.fillStyle = '#3f7fa3'; x.beginPath(); x.arc(LAKE.x, LAKE.z, LAKE.r + 0.3, 0, 7); x.fill();
+  for (const [tx, tz] of TREES) { x.fillStyle = 'rgba(60,104,46,0.32)'; x.beginPath(); x.ellipse(tx + 0.5, tz + 0.4, 2.6, 2.1, 0.6, 0, 7); x.fill(); }
   // roads: packed earth with a paler crown and wheel ruts
   x.lineCap = 'round'; x.lineJoin = 'round';
   for (const pass of [0, 1, 2]) for (const [a, b, c, d, w] of ROADS) { x.strokeStyle = ['#9c8358', '#b79a6c', 'rgba(120,96,62,0.5)'][pass]; if (pass < 2) { x.lineWidth = w + (pass ? 0 : 0.7); x.beginPath(); x.moveTo(a, b); x.lineTo(c, d); x.stroke(); } else { const L = Math.hypot(c - a, d - b), nx = -(d - b) / L, nz = (c - a) / L; x.lineWidth = 0.18; for (const o of [-w * 0.19, w * 0.19]) { x.beginPath(); x.moveTo(a + nx * o, b + nz * o); x.lineTo(c + nx * o, d + nz * o); x.stroke(); } } }

@@ -34,6 +34,8 @@ export class OpenWorld {
     g.blast = function (at, r, power, quiet) { if (self.on) self.sweep(this, at, r); return blast0.call(this, at, r, power, quiet); };
     g.wreck = function (p, r, power) { if (self.on) self.sweep(this, p, r); return wreck0.call(this, p, r, power); };
     g.stageHit = function (p, r, soft) { if (self.on) self.sweep(this, p, r + 0.4); return stageHit0.call(this, p, r, soft); };
+    // cracks in the ground fade sooner here: with eight fighters thrown about, the long-lived ones covered the streets in black
+    const fx = this.c.fx, crack0 = fx.crack.bind(fx); fx.crack = (at, radius = 3, life = 14) => (self.on ? crack0(at, radius * 0.8, Math.min(life, 3)) : crack0(at, radius, life));
   }
   // a blow: an enemy's is weaker by its kind; yours that lands also strikes the enemies standing round the one it hit
   hit(gm, att, def, dmg, o = {}, at) {
@@ -92,11 +94,11 @@ export class OpenWorld {
     me.team = 0; me.pos.set(this.O.spawn[0], 0, this.O.spawn[1]); this.yaw = Math.PI / 2; me.yaw = this.yaw;
     d.team = 9; d.alive = false; d.fig.root.visible = false; d.pos.set(me.pos.x + 9.5, 0, me.pos.z);
     this.tgt = null; this.look = this.free; this.free.pos.copy(d.pos); this.c.camDir.set(-1, 0, 0);
-    this.deadT = 0; this.restT = 0; this.callCd = 0; this.calls = 0; this.mapT = 0; this.place = null; this.scoutT = 3.2; this.doneT = 0;
+    this.deadT = 0; this.restT = 0; this.swingT = 0; this.callCd = 0; this.calls = 0; this.mapT = 0; this.place = null; this.scoutT = 3.2; this.doneT = 0;
     const ids = this.c.DATA.heroes.map((h) => h.id).filter((id) => id !== me.hero.id);
     this.cast = []; while (this.cast.length < 8 && ids.length) this.cast.push(ids.splice((Math.random() * ids.length) | 0, 1)[0]);     // this run's shades: eight heroes' copies
     this.rifts = this.O.rifts.map((o, i) => this.rift(o, i));
-    this.box.style.display = 'block'; $('w0').style.visibility = $('w1').style.visibility = 'hidden'; $('sideB').style.visibility = 'hidden';
+    this.box.style.display = 'block'; $('w0').style.visibility = $('w1').style.visibility = 'hidden'; this.frame(null);
     $('hint').innerHTML = '<b>G</b> call a pack &nbsp; <b>F</b> next target &nbsp; <b>&larr; &rarr;</b> or drag: look<br><b>Tab</b> keys &nbsp; <b>Esc</b> pause &nbsp; <b>M</b> sound';
     g.banner('THE SHATTERED VALE', 'Close the six rifts. Break anything in your way.', '#d9b8ff', '', 2600); snd.play('gong');
     this.mapStatic();
@@ -164,7 +166,8 @@ export class OpenWorld {
     const geo = new THREE.ShapeGeometry(sh), tear = new THREE.Group();
     for (const a of [0, Math.PI / 2]) { const m = new THREE.Mesh(geo, glow); m.rotation.y = a; tear.add(m); }
     grp.add(tear);
-    for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283 + i, m = new THREE.Mesh(new THREE.OctahedronGeometry(0.5, 0), dark), s = 0.5 + ((k * 7 + i * 3) % 5) * 0.14; m.scale.set(s, s * (2.2 + (k % 3) * 0.7), s); m.position.set(Math.cos(a) * 1.7, s * 0.9, Math.sin(a) * 1.7); m.rotation.set(Math.sin(a) * 0.5, a, -Math.cos(a) * 0.5); m.castShadow = true; grp.add(m); }
+    // dark shards round its foot, knee-high: taller ones stood between the camera and a fight at the rift
+    for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283 + i, m = new THREE.Mesh(new THREE.OctahedronGeometry(0.5, 0), dark), s = 0.28 + ((k * 7 + i * 3) % 5) * 0.07; m.scale.set(s, s * (1.8 + (k % 3) * 0.4), s); m.position.set(Math.cos(a) * 2.0, s * 0.7, Math.sin(a) * 2.0); m.rotation.set(Math.sin(a) * 0.5, a, -Math.cos(a) * 0.5); m.castShadow = true; grp.add(m); }
     grp.position.set(o.x, 0, o.z); this.c.scene.add(grp);
     const place = this.O.places.find((p) => p.id === o.place);
     return { x: o.x, z: o.z, place, mesh: grp, tear, glow, state: 'asleep', pack: 0, nextT: 0, i };
@@ -210,7 +213,7 @@ export class OpenWorld {
     let t = this.tgt;
     if (t && (!t.alive || me.dist(t) > UNLOCK)) t = null;
     if (!t) t = this.nearest(LOCK);
-    if (t !== this.tgt) { this.tgt = t; this.frame(t); }
+    this.swingT -= dt; if (t !== this.tgt) { this.tgt = t; this.frame(t); this.swingT = 0.7; }
     if (t) { this.look = t; this.yaw = Math.atan2(-camDir.x, -camDir.z); }
     else {
       // no enemy: the camera stays behind you; arrows or a drag turn it, and it comes round slowly as you run sideways
@@ -231,10 +234,10 @@ export class OpenWorld {
     return best;
   }
   // F: the next enemy out, by distance; after the farthest, the nearest again
-  next() { const me = this.me, L = this.foes.filter((f) => f.alive && me.dist(f) < UNLOCK).sort((a, b) => me.dist(a) - me.dist(b)); if (L.length < 2 && L[0] === this.tgt) return; const t = L[(L.indexOf(this.tgt) + 1) % L.length]; if (t) { this.tgt = t; this.frame(t); this.c.snd.play('tick'); } }
+  next() { const me = this.me, L = this.foes.filter((f) => f.alive && me.dist(f) < UNLOCK).sort((a, b) => me.dist(a) - me.dist(b)); if (L.length < 2 && L[0] === this.tgt) return; const t = L[(L.indexOf(this.tgt) + 1) % L.length]; if (t) { this.tgt = t; this.frame(t); this.swingT = 0.7; this.c.snd.play('tick'); } }
   // the target's name and health, top right
   frame(f) {
-    const $ = this.c.$; $('sideB').style.visibility = f ? 'visible' : 'hidden'; if (!f) return;
+    const $ = this.c.$; $('sideB').style.visibility = f ? 'visible' : 'hidden'; if (!f) { $('pf1').style.visibility = 'hidden'; return; }      // the portrait sets its own visibility, so it is hidden by name
     $('sideB').style.setProperty('--c', f.hero.color); const img = $('pf1'); img.style.visibility = 'visible'; img.onerror = () => { img.style.visibility = 'hidden'; }; img.src = `assets/heroes/hero_${f.hero.id}.png`;
     $('nm1').textContent = f.hero.name; $('tt1').textContent = f.kind === 'champion' ? 'Champion  ·  ' + f.hero.title : f.hero.title;
     $('hp1').style.background = f.kind === 'champion' ? `linear-gradient(90deg, ${f.hero.color}, ${f.hero.colorHi})` : 'linear-gradient(90deg, #6a3fa0, #c58cff)'; $('combo1').style.setProperty('--c', f.hero.colorHi);
