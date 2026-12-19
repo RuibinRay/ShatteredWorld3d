@@ -302,7 +302,7 @@ const g = {
     snd.play('ko'); snd.duck(2.6, 0.3);
     def.alive = false; def.hp = 0; def.state = 'dead'; def.atk = null; def.castId++;
     def.vel.copy(att.dirTo(def.pos)).multiplyScalar(8).setY(9); def.onGround = false;
-    this.phase = 'ko'; this.timeScale = 0.25; this.impact('#ffffff', 80); this.banner(word, att.hero.name + ' takes the round', att.hero.color); this.wins[att.idx]++;
+    this.phase = 'ko'; this.timeScale = 0.25; this.impact('#ffffff', 80); this.banner(word, att.hero.name + ' takes the round', att.hero.color, '', 3000); this.wins[att.idx]++;
     fx.ring(def.center(), 0.5, 14, 0.9, att.hero.fx[0], UP, 0.1); fx.burst(def.center(), att.hero.fx, 60, 12, [1.4, 0.1], 0.9, 2);
     this.koAt = performance.now(); att.winT = 0;
   },
@@ -458,7 +458,15 @@ class Fighter {
     }
     // the pose and the body
     const sp = Math.hypot(this.vel.x, this.vel.z), fig = this.fig;
-    if (this.state === 'move') { if (sp > 1) { this.phase += dt * sp * 1.9; if ((Math.sin(this.phase) > 0) !== this.stepSide) { this.stepSide = !this.stepSide; snd.play('step', { g: this.idx ? 0.6 : 1, p: 0.8 + Math.random() * 0.4, gap: 0.08 }); } const sw = Math.sin(this.phase), rp = blend(fig.run[0], fig.run[1], 0.5 + 0.5 * sw); rp.hy = (rp.hy || 0) + 0.05 * (1 - Math.abs(sw)); rp.lean = 3 * sw; fig.setPose(rp, 30); if (Math.random() < dt * 6) fx.dust(this.pos, 1, 0.7); } else fig.setPose(fig.stance, 10); }
+    if (this.state === 'move') {
+      if (sp > 1) {                                                    // each hero's own run (figure.js RUN_OF): its two poses, its cadence, bounce and rock
+        const R = fig.run; this.phase += dt * sp * 1.9 * (R.rate || 1);
+        const sw = Math.sin(this.phase), rp = blend(R[0], R[1], 0.5 + 0.5 * sw);
+        if ((sw > 0) !== this.stepSide) { this.stepSide = sw > 0; if (!R.quiet) snd.play('step', { g: this.idx ? 0.6 : 1, p: 0.8 + Math.random() * 0.4, gap: 0.08 }); }
+        rp.hy = (rp.hy || 0) + (R.bob ?? 0.05) * (1 - Math.abs(sw)); rp.lean = (rp.lean || 0) + (R.sway ?? 3) * sw;
+        fig.setPose(rp, 30); if (!R.quiet && Math.random() < dt * 6) fx.dust(this.pos, 1, 0.7);
+      } else fig.setPose(fig.stance, 10);
+    }
     else if (this.state === 'jump') fig.setPose(this.vel.y > 0 ? 'jump' : 'fall', 14);
     else if (this.state === 'guard') fig.setPose('guard', 26);
     if (this.blockT > 0 && this.state === 'move') fig.setPose('guard', 40);
@@ -657,9 +665,9 @@ const camPos = V(0, 5, 17), camLook = V(0, 1.2, 0), camDir = V(-1, 0, 0);
 let castK = 0;      // while a skill is cast the camera swings out to the side, so what crosses between the fighters is seen across the picture
 function cameraStep(dt) {
   if (g.phase === 'select') {                                         // the hero under the cursor stands in the right half, a shrine behind
-    const dist = 5.7, wide = 2 * Math.tan(15 * Math.PI / 180) * dist * camera.aspect, sh = wide * 0.295;
+    const dist = 6.2, wide = 2 * Math.tan(15 * Math.PI / 180) * dist * camera.aspect, sh = wide * 0.295;
     if (camera.fov !== 30) { camera.fov = 30; camera.updateProjectionMatrix(); }
-    camera.position.set(SEL_AT.x - dist, 0.98, SEL_AT.z - sh); camera.lookAt(SEL_AT.x, 0.98, SEL_AT.z - sh); return;
+    camera.position.set(SEL_AT.x - dist, 0.86, SEL_AT.z - sh); camera.lookAt(SEL_AT.x, 0.86, SEL_AT.z - sh); return;
   }
   const [A, B] = g.P, p = A.pos, q = B.pos;
   const d = flat(p).sub(flat(q)), sep = d.length(); if (sep > 0.8) camDir.lerp(d.normalize(), Math.min(1, dt * 2.5)).normalize();
@@ -703,7 +711,7 @@ function cameraStep(dt) {
   }
   if (g.phase === 'intro' && !window.__manual) {                       // the round opens on a sweep round the two fighters into the fighting view
     const e = Math.max(0, g.introT / INTRO) ** 2, mid = p.clone().lerp(q, 0.5), v = want.clone().sub(mid), a = e * 1.7, cs = Math.cos(a), sn = Math.sin(a);
-    want.set(mid.x + (v.x * cs - v.z * sn) * (1 + 0.5 * e), want.y + 2.2 * e, mid.z + (v.x * sn + v.z * cs) * (1 + 0.5 * e));
+    want.set(mid.x + (v.x * cs - v.z * sn) * (1 + 0.15 * e), want.y + 1.0 * e, mid.z + (v.x * sn + v.z * cs) * (1 + 0.15 * e));
     if (g.snapCam) { g.snapCam = false; camPos.copy(want); camLook.copy(look); }
   }
   camPos.lerp(want, Math.min(1, dt * 6)); camLook.lerp(look, Math.min(1, dt * 9));
@@ -715,17 +723,17 @@ function cameraStep(dt) {
 }
 
 // ───────── the HUD ─────────
+const DUMMY = ['stands', 'guards', 'fights back'];
 const SLOTS = [['u', 'U'], ['su', 'S+U'], ['i', 'I'], ['si', 'S+I'], ['wo', 'O'], ['mode', 'S+O'], ['ult', 'P']];
 function hudNames() {
   g.P.forEach((f, i) => {
     $(i ? 'sideB' : 'sideA').style.setProperty('--c', f.hero.color);
-    const img = $('pf' + i); img.style.visibility = 'visible'; img.onerror = () => { img.style.visibility = 'hidden'; }; img.src = `assets/heroes/hero_${f.hero.id}.png`;
+    const img = $('pf' + i); img.style.visibility = 'visible'; img.onerror = () => { img.style.visibility = 'hidden'; }; img.src = heroImg(f.hero.id);
     $('nm' + i).textContent = f.hero.name; $('tt' + i).textContent = f.hero.title;
     $('hp' + i).style.background = `linear-gradient(90deg, ${f.hero.color}, ${f.hero.colorHi})`;
-    $('w' + i).innerHTML = [0, 1].map((k) => `<s class="${g.wins[i] > k ? 'on' : ''}"></s>`).join('');
     $('combo' + i).style.setProperty('--c', f.hero.colorHi);
   });
-  $('rnd').textContent = g.training ? 'TRAINING' : g.wins[0] === 1 && g.wins[1] === 1 ? 'FINAL ROUND' : 'ROUND ' + g.round;
+  $('rnd').textContent = g.training ? 'TRAINING · DUMMY ' + DUMMY[g.dummyMode].toUpperCase() : g.wins[0] === 1 && g.wins[1] === 1 ? 'FINAL ROUND' : 'ROUND ' + g.round;
   $('slots').style.setProperty('--c', g.P[0].hero.color);
   $('slots').innerHTML = SLOTS.map(([s, k]) => { const sk = g.P[0].hero.skills[s]; return sk ? `<div class="slot" id="s_${s}" title="${sk.desc.replace(/"/g, '&quot;')}"><em>${k}</em><b>${sk.name}</b><span>${s === 'ult' ? 'full' : sk.cost || ''} · ${sk.kind}</span><s></s><u></u></div>` : ''; }).join('');
   $('hint').innerHTML = '<b>Tab</b> keys &nbsp; <b>Esc</b> pause &nbsp; <b>M</b> sound' + (g.training ? ' &nbsp; <b>T</b> dummy' : '');
@@ -751,7 +759,8 @@ function hud() {
     if (c > 1 && c !== f.hudCombo) { el.innerHTML = `<b>${c}<small>HITS</small></b><span>${Math.round(f.comboDmg || 0)} damage</span>`; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
     el.style.opacity = c > 1 ? 1 : 0; f.hudCombo = c;
   });
-  $('clk').textContent = g.training ? '∞' : Math.max(0, Math.ceil(g.clock)); $('clock').classList.toggle('late', !g.training && g.clock < 10.5);
+  if (g.winsShown !== g.wins.join()) { g.winsShown = g.wins.join(); for (const i of [0, 1]) $('w' + i).innerHTML = [0, 1].map((k) => `<s class="${g.wins[i] > k ? 'on' : ''}"></s>`).join(''); }      // the round pips, as soon as a round is won
+  $('clk').textContent = g.phase === 'over' ? '' : g.training ? '∞' : Math.max(0, Math.ceil(g.clock)); $('clock').classList.toggle('late', !g.training && g.clock < 10.5);
   for (const [s] of SLOTS) { const el = $('s_' + s); if (!el) continue; const sk = me.hero.skills[s], cd = Math.max(0, me.cds[s] || 0), cost = s === 'ult' ? ULT_COST : sk.cost || 0; el.classList.toggle('no', me.en < cost); el.lastChild.style.height = Math.min(100, cd / Math.max(0.5, (sk.cd || 60) / 60) * 100) + '%'; el.children[3].textContent = cd > 0.05 ? cd.toFixed(1) : ''; if (el._cd > 0.05 && cd <= 0.05) { el.classList.remove('ready'); void el.offsetWidth; el.classList.add('ready'); if (!g.botP1) snd.play('ready'); } el._cd = cd; }
   const full = me.en >= ULT_COST;
   $('ultcue').classList.toggle('on', full && fighting && !g.botP1);
@@ -795,7 +804,7 @@ function showOver(w) {
   const rows = [['DAMAGE', 'dmg'], ['HITS', 'hits'], ['BEST COMBO', 'best'], ['PERFECT GUARDS', 'perfect'], ['SKILLS', 'skills']];
   $('ovtab').innerHTML = `<tr><th style="color:${A.hero.colorHi}">${A.hero.name}</th><th></th><th style="color:${B.hero.colorHi}">${B.hero.name}</th></tr>`
     + rows.map(([lab, k]) => { const a = Math.round(S[0][k]), b = Math.round(S[1][k]); return `<tr><td class="${a > b ? 'best' : ''}">${a}</td><td>${lab}</td><td class="${b > a ? 'best' : ''}">${b}</td></tr>`; }).join('');
-  g.overAt = performance.now(); $('vig').style.opacity = 0;
+  g.overAt = performance.now(); $('vig').style.opacity = 0; $('rnd').textContent = 'MATCH OVER'; $('over').style.setProperty('--c', win.hero.color);
   $('hud').classList.add('done'); showPanel('over'); snd.music('menu'); snd.play(w === 0 || g.botP1 ? 'win' : 'lose');
 }
 
@@ -851,10 +860,23 @@ function selConfirm(id = DATA.heroes[sel.cur].id) {
 }
 function selRandom() { const i = Math.random() * DATA.heroes.length | 0; selMove(i, true); selConfirm(DATA.heroes[i].id); }
 function selBack() { if (!sel.pick.length) return; sel.pick = []; sel.tiles.forEach((t) => t.classList.remove('p1')); snd.play('back'); selSay(); selCard(DATA.heroes[sel.cur].id); }
+// a hero the 2D game has no roster picture for gets one taken of their 3D figure (Convergence, Itsuki awakened)
+const PORT = {}, heroImg = (id) => PORT[id] || `assets/heroes/hero_${id}.png`;
+function snapPortrait(id) {
+  const f = makeFigure(HEROES[id]), ps = new THREE.Scene(), pc = new THREE.PerspectiveCamera(20, 1, 0.1, 20), cvs = renderer.domElement, pr = renderer.getPixelRatio(), S = Math.min(cvs.width, cvs.height, 320);
+  ps.background = new THREE.Color(HEROES[id].color).multiplyScalar(0.2); ps.add(new THREE.HemisphereLight(0xffffff, 0x445066, 1.3));
+  const dl = new THREE.DirectionalLight(0xffffff, 2); dl.position.set(-2, 3, 4); ps.add(dl);
+  f.snap(f.stance); f.root.rotation.y = 0.4; ps.add(f.root); f.update(0.016); pc.position.set(0.2, 1.52, 3.0); pc.lookAt(0, 1.4, 0);
+  renderer.setRenderTarget(null); renderer.setViewport(0, 0, S / pr, S / pr); renderer.render(ps, pc);
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128; cv.getContext('2d').drawImage(cvs, 0, cvs.height - S, S, S, 0, 0, 128, 128);
+  renderer.setViewport(0, 0, cvs.width / pr, cvs.height / pr);
+  return cv.toDataURL('image/jpeg', 0.86);
+}
 function buildSelect() {
   const grid = $('grid');
   grid.innerHTML = DATA.heroes.map((h, i) => `<button data-i="${i}" style="--c:${h.color};--h:${h.colorHi};background-image:linear-gradient(180deg, transparent 42%, rgba(8,10,18,.94)), url(assets/heroes/hero_${h.id}.png)"><b>${h.name}</b><span>${h.element}</span></button>`).join('');
   sel.tiles = [...grid.querySelectorAll('button')];
+  DATA.heroes.forEach((h, i) => { const im = new Image(); im.onerror = () => { try { PORT[h.id] = snapPortrait(h.id); sel.tiles[i].style.backgroundImage = `linear-gradient(180deg, transparent 42%, rgba(8,10,18,.94)), url(${PORT[h.id]})`; } catch (e) { /* no picture: the tile stays plain */ } }; im.src = `assets/heroes/hero_${h.id}.png`; });
   grid.onmouseover = (e) => { const b = e.target.closest('button'); if (b) selMove(+b.dataset.i); };
   grid.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; selMove(+b.dataset.i, true); selConfirm(); };
   $('modes').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; sel.mode = b.dataset.m; snd.play('tick'); selSay(); selCard(DATA.heroes[sel.cur].id); };
@@ -884,7 +906,7 @@ function menuKey(c, shift) {
   if (g.paused) { if (c === 'Escape') setPause(false); else if (c === 'KeyR') rematch(); else if (c === 'KeyQ') showSelect(); return; }
   if (c === 'Escape' && (g.phase === 'intro' || g.phase === 'fight')) setPause(true);
   else if (c === 'KeyR' && shift && g.heroes) rematch();
-  else if (c === 'KeyT' && g.training) { g.dummyMode = (g.dummyMode + 1) % 3; toast('Dummy ' + ['stands', 'guards', 'fights back'][g.dummyMode]); }
+  else if (c === 'KeyT' && g.training) { g.dummyMode = (g.dummyMode + 1) % 3; toast('Dummy ' + DUMMY[g.dummyMode]); $('rnd').textContent = 'TRAINING · DUMMY ' + DUMMY[g.dummyMode].toUpperCase(); }
 }
 function showSelect() {
   g.phase = 'select'; g.paused = false; clearFighters(); showPanel(null); $('help').classList.remove('show');
@@ -939,7 +961,7 @@ window.__sw = {
   },
   // heroes standing in a row, close up: to judge the figures
   async lineup(ids, name = 'lineup', pose = 'idle', expr = null, close = false) {
-    window.__manual = true; showSelect(); selPreview(null); $('select').style.display = 'none'; buildStage(); for (const t of g.timers) { try { t.done && t.done(); } catch (e) { /* gone */ } } g.timers = []; fx.clear(); g.sky(0); g.dim = 0.01; g.skyStep(1); const figs = ids.map((id, i) => { const f = makeFigure(HEROES[id]); f.root.position.set((i - (ids.length - 1) / 2) * (close ? 0.55 : 1.15), 0, 0); f.root.rotation.y = -0.5; f.snap(pose === 'idle' ? f.stance : pose); if (expr && f.setExpr) f.setExpr(expr); if (close) f.root.rotation.y = 0; scene.add(f.root); return f; });
+    window.__manual = true; showSelect(); selPreview(null); $('select').style.display = 'none'; buildStage(); for (const t of g.timers) { try { t.done && t.done(); } catch (e) { /* gone */ } } g.timers = []; fx.clear(); g.sky(0); g.dim = 0.01; g.skyStep(1); const figs = ids.map((id, i) => { const f = makeFigure(HEROES[id]); f.root.position.set((i - (ids.length - 1) / 2) * (close ? 0.55 : 1.15), 0, 0); f.root.rotation.y = -0.5; f.snap(pose === 'idle' ? f.stance : pose === 'run' ? f.run[0] : pose === 'run2' ? f.run[1] : pose); if (pose === 'run' || pose === 'run2') f.root.rotation.y = -1.0; if (expr && f.setExpr) f.setExpr(expr); if (close) f.root.rotation.y = 0; scene.add(f.root); return f; });
     const w = ids.length * 1.15; camera.fov = close ? 14 : 30; camera.updateProjectionMatrix(); camera.position.set(close ? 0 : w * 0.12, close ? 1.6 : 1.5, close ? 1.25 + ids.length * 0.75 : Math.max(4.6, w * 1.25)); camera.lookAt(0, close ? 1.55 : 0.98, 0); composer.render();      // close: faces only, looking straight at them
     const r = await this.save(name); figs.forEach((f) => scene.remove(f.root)); return r;
   },

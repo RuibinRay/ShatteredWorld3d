@@ -214,7 +214,7 @@ const SFX = {
 // each effect's level, set from measured peaks (an offline render of every effect): blows about 0.3, swings and steps
 // about 0.1, menus about 0.1, skills 0.2 to 0.3, the music about 0.15
 const TRIM = {
-  hit: 2.7, heavy: 2.6, cut: 2, block: 2.5, perfect: 1.3, break: 3, swing: 5, blade: 3.5, gun: 2.2, dash: 4, jump: 2.7, step: 24, thud: 2.7,
+  hit: 2.7, heavy: 2.6, cut: 2, block: 2.5, perfect: 1.3, break: 3, swing: 7, blade: 5, gun: 2.2, dash: 4, jump: 2.7, step: 36, thud: 2.7,
   charge: 1.3, heal: 1.3, crumble: 0.9, boom: 1.4, gong: 1.2, fight: 0.7, ko: 1.2, win: 0.6, lose: 1.2, tick: 6, pick: 2.8, back: 3.3, deny: 3.3,
   pause: 1.3, ready: 5, full: 1.2, c_shot: 5, c_rush: 3, c_strike: 2.5, c_wave: 2.5, c_area: 1.1, c_field: 1.8, c_summon: 1.5, c_rise: 3,
   c_blink: 1.7, c_hold: 1.5, c_counter: 3, ult: 1.1,

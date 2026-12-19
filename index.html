@@ -49,18 +49,18 @@
   #slots.low .slot { border-color: #ff6060; }
   .slot { position: relative; width: 104px; padding: 5px 6px 6px; background: rgba(10, 14, 24, .8); border: 1px solid rgba(255, 255, 255, .3); border-top: 2px solid var(--c, #ffd070); border-radius: 6px; overflow: hidden; }
   .slot em { font-style: normal; font-weight: 800; color: #111; background: #ffd070; border-radius: 3px; padding: 0 4px; margin-right: 5px; font-size: 11px; }
-  .slot b { font-size: 12px; } .slot span { display: block; font-size: 10px; opacity: .65; }
+  .slot b { font-size: 12px; } .slot span { display: block; font-size: 11px; opacity: .7; }
   .slot u { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: rgba(0, 0, 0, .62); }
   .slot s { position: absolute; inset: 0; display: grid; place-items: center; font-size: 22px; font-weight: 900; text-decoration: none; color: #fff; text-shadow: 0 2px 4px #000; z-index: 2; }
-  .slot.no { opacity: .5; }
+  .slot.no { opacity: .64; }
   .slot.ready { animation: rdy .35s ease-out; }
   @keyframes rdy { 0% { box-shadow: 0 0 0 0 #ffe066; border-color: #ffe066; } 100% { box-shadow: 0 0 18px 8px rgba(255, 224, 102, 0); } }
-  #hint { position: absolute; left: 14px; bottom: 84px; font-size: 12px; opacity: .85; text-shadow: 0 1px 3px #000, 0 0 6px #000; }
+  #hint { position: absolute; left: 14px; bottom: 84px; font-size: 12px; background: rgba(10, 14, 24, .62); padding: 3px 9px; border-radius: 5px; }
   #hud.done #slots, #hud.done #hint, #hud.done .combo, #hud.done #ultcue, #hud.done .tags { display: none; }
   #hint b { color: #ffd070; }
   #vig { position: fixed; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at center, transparent 52%, rgba(200, 20, 10, .6) 100%); }
   #banner { position: fixed; left: 0; right: 0; top: 30%; text-align: center; pointer-events: none; opacity: 0; }
-  #banner b { display: block; font-size: 72px; font-weight: 900; font-style: italic; letter-spacing: 3px; text-shadow: 0 4px 0 rgba(0, 0, 0, .55), 0 0 30px rgba(0, 0, 0, .7); }
+  #banner b { display: block; font-size: 72px; font-weight: 900; font-style: italic; letter-spacing: 3px; -webkit-text-stroke: 5px rgba(14, 12, 20, .85); paint-order: stroke fill; text-shadow: 0 4px 0 rgba(0, 0, 0, .55), 0 0 30px rgba(0, 0, 0, .7); }
   #banner span { font-size: 20px; letter-spacing: 1px; text-shadow: 0 2px 4px #000; }
   #banner.show { animation: ban var(--d, 2.4s) ease-out forwards; }
   @keyframes ban { 0% { opacity: 0; transform: scale(1.5); } 10% { opacity: 1; transform: scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px); } }
@@ -73,7 +73,7 @@
   body.cine::before, body.cine::after { height: 9vh; }
 
   /* panels: all keys, pause, results */
-  .panel { display: none; position: fixed; z-index: 9; background: rgba(10, 13, 22, .93); border: 1px solid rgba(255, 255, 255, .22); border-radius: 10px; box-shadow: 0 20px 60px rgba(0, 0, 0, .6); padding: 20px 26px; }
+  .panel { display: none; position: fixed; z-index: 9; background: rgba(10, 13, 22, .94); border: 3px solid #14121a; border-top: 5px solid var(--c, #ffd070); border-radius: 10px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .3), 0 20px 60px rgba(0, 0, 0, .6); padding: 20px 26px; }
   .panel.show { display: block; }
   .panel h2 { margin: 0 0 4px; font-size: 34px; font-style: italic; font-weight: 900; letter-spacing: 1px; }
   .panel p { margin: 0 0 12px; opacity: .8; }
@@ -99,12 +99,12 @@
   #select { position: fixed; inset: 0; display: flex; background: linear-gradient(90deg, rgba(8, 10, 18, .95) 0%, rgba(8, 10, 18, .92) 50%, rgba(8, 10, 18, .35) 64%, rgba(8, 10, 18, 0) 78%); }
   #selL { width: 59%; box-sizing: border-box; padding: 2.2vh 0 1.8vh 2vw; display: flex; flex-direction: column; min-width: 0; }
   #selL h1 { font-size: clamp(22px, 4.8vh, 46px); font-style: italic; font-weight: 900; margin: 0; letter-spacing: 2px; line-height: 1.1; } #selL h1 em { color: #ffd070; font-style: inherit; }
-  #pickline { margin: .5vh 0 1.3vh; opacity: .9; font-size: clamp(12px, 2.1vh, 16px); min-height: 1.4em; } #pickline b { color: #ffd070; }
+  #pickline { margin: .5vh 0 1.3vh; font-size: clamp(13px, 2.5vh, 19px); min-height: 1.4em; } #pickline b { color: #ffd070; }
   #grid { display: grid; grid-template-columns: repeat(10, 1fr); grid-auto-rows: 1fr; gap: .8vh; flex: 1; min-height: 0; }
   #grid button { all: unset; cursor: pointer; position: relative; display: flex; flex-direction: column; justify-content: flex-end; text-align: center; padding: 0 2px 3px; border-radius: 5px; background-color: #1a1d28; background-size: cover; background-position: center 15%; image-rendering: pixelated; outline: 2px solid transparent; outline-offset: -2px; overflow: hidden; min-height: 0; transition: transform .08s; }
   #grid button.cur { outline-color: var(--h); transform: scale(1.07); z-index: 2; box-shadow: 0 0 16px var(--c); }
   #grid button.p1::after { content: "P1"; position: absolute; top: 3px; left: 3px; font-size: 10px; font-weight: 900; background: var(--c); color: #fff; text-shadow: 0 1px 2px #000; padding: 0 5px; border-radius: 3px; }
-  #grid b { display: block; font-size: clamp(10px, 1.75vh, 13px); line-height: 1.15; text-shadow: 0 1px 3px #000; } #grid span { font-size: clamp(8px, 1.3vh, 10px); opacity: .8; }
+  #grid b { display: block; font-size: clamp(10px, 1.75vh, 13px); line-height: 1.15; text-shadow: 0 1px 3px #000; } #grid span { font-size: clamp(9px, 1.5vh, 11px); opacity: .85; }
   #selbar { display: flex; gap: 14px; align-items: center; margin-top: 1.4vh; flex-wrap: wrap; font-size: 12px; }
   #selbar label { opacity: .7; letter-spacing: 1px; font-size: 10px; margin-right: -8px; }
   .seg { display: inline-flex; border: 1px solid rgba(255, 255, 255, .3); border-radius: 6px; overflow: hidden; }
@@ -120,8 +120,8 @@
   #cchips { margin-top: 6px; display: flex; gap: 6px; justify-content: flex-end; }
   #cchips span { font-size: 11px; font-weight: 700; letter-spacing: 1px; padding: 2px 9px; border-radius: 4px; background: rgba(10, 14, 24, .78); border: 1px solid var(--c, #fff); }
   #cskills { position: absolute; bottom: 1.8vh; left: 6%; right: 5%; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 6px; }
-  #cskills div { background: rgba(10, 14, 24, .78); border-left: 2px solid var(--c, #ffd070); border-radius: 4px; padding: 3px 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; }
-  #cskills em { font-style: normal; font-weight: 800; color: #ffd070; margin-right: 6px; font-size: 11px; } #cskills span { opacity: .6; font-size: 10px; margin-left: 5px; }
+  #cskills div { background: rgba(10, 14, 24, .78); border-left: 2px solid var(--c, #ffd070); border-radius: 4px; padding: 3px 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
+  #cskills em { font-style: normal; font-weight: 800; color: #ffd070; margin-right: 6px; font-size: 11px; } #cskills span { opacity: .65; font-size: 11px; margin-left: 5px; }
   #cskills div.ult { grid-column: 1 / 3; border-left-color: #ffe066; }
 </style>
 <script type="importmap">
@@ -214,7 +214,7 @@
 <div id="select">
   <div id="selL">
     <h1>SHATTERED WORLDS <em>3D</em></h1>
-    <p id="pickline">Choose your hero</p>
+    <p id="pickline">Loading the fighters…</p>
     <div id="grid"></div>
     <div id="selbar">
       <label>MODE</label>

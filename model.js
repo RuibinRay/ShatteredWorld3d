@@ -19,7 +19,43 @@ const DAMP = { hy: 0.9, pitch: 0.9, yaw: 0.85, lL0: 0.85, lR0: 0.85, lL1: 0.85, 
 const RAMP = new THREE.DataTexture(new Uint8Array([105, 105, 105, 255, 185, 185, 185, 255, 255, 255, 255, 255]), 3, 1); RAMP.minFilter = RAMP.magFilter = THREE.NearestFilter; RAMP.needsUpdate = true;
 let KIT = null; const PARTS = new Set();
 export async function loadKit(url) {
-  try { const g = await new GLTFLoader().loadAsync(url); KIT = g.scene; KIT.traverse((o) => { if (o.isMesh) PARTS.add(o.name.split('__')[0]); }); return PARTS.has('body'); } catch (e) { KIT = null; return false; }
+  try { const g = await new GLTFLoader().loadAsync(url); KIT = g.scene; KIT.traverse((o) => { if (o.isMesh) PARTS.add(o.name.split('__')[0]); }); hangSkirts(); return PARTS.has('body'); } catch (e) { KIT = null; return false; }
+}
+// Long skirts hang (round 25). With one leg forward and one back, a robe's cloth was stretched between the two thighs
+// into a fan of faces: pale where the rim light caught them, black where the ink shell came through. It showed on 17
+// heroes at every stride, from the side and from behind, which is where the game's camera is. For the four long outfits:
+//   - shin and foot weights go to the thigh of the same side;
+//   - from the hip down part of the thighs' weight goes to the pelvis, 30% at the front of the skirt and 62% at the back;
+//   - under a robe or a kimono the trousers are drawn in the robe's own cloth (the material line in ModelFigure), so
+//     where a knee presses through the hanging skirt it reads as the cloth lying over the leg.
+// Tried first and dropped: 62% all round with dark trousers (a standing leg showed through the front of six
+// ankle-length skirts, and the reviewer marked them down), and moving only the shin and foot weights (the fan stayed:
+// it is made by the two thighs pulling apart, not by the shins).
+function hangSkirts() {
+  const done = new Set();
+  KIT.traverse((o) => {
+    if (!o.isSkinnedMesh || !/^out_(robe|kimono|coat|dress)__/.test(o.name) || done.has(o.geometry)) return;
+    done.add(o.geometry);
+    const names = o.skeleton.bones.map((bn) => bn.name), ix = (n) => names.indexOf(n);
+    const up = new Map([[ix('shin_l'), ix('thigh_l')], [ix('foot_l'), ix('thigh_l')], [ix('shin_r'), ix('thigh_r')], [ix('foot_r'), ix('thigh_r')]]);
+    const P = o.geometry.attributes.position, SI = o.geometry.attributes.skinIndex, SW = o.geometry.attributes.skinWeight;
+    const pel = ix('pelvis'), legs = [ix('thigh_l'), ix('thigh_r')], FRONT = 0.3, BACK = 0.62;
+    if (!SI || !SW || pel < 0) return;
+    for (let v = 0; v < P.count; v++) {
+      const w = new Map();
+      for (let k = 0; k < 4; k++) {
+        const x = SW.getComponent(v, k); if (x <= 0) continue;
+        let bn = SI.getComponent(v, k); if (up.has(bn)) bn = up.get(bn);
+        w.set(bn, (w.get(bn) || 0) + x);
+      }
+      // below the hips part of the thighs' pull goes to the pelvis: a little at the front, most at the back
+      const down = Math.min(1, Math.max(0, (0.9 - P.getY(v)) / 0.5)), back = Math.min(1, Math.max(0, 0.5 - P.getZ(v) / 0.12)), share = down * (FRONT + (BACK - FRONT) * back);
+      if (share > 0) for (const bn of legs) { const x = w.get(bn); if (!x) continue; w.set(bn, x * (1 - share)); w.set(pel, (w.get(pel) || 0) + x * share); }
+      const top = [...w.entries()].sort((p, q) => q[1] - p[1]).slice(0, 4), sum = top.reduce((t, e) => t + e[1], 0) || 1;
+      for (let k = 0; k < 4; k++) { SI.setComponent(v, k, top[k] ? top[k][0] : 0); SW.setComponent(v, k, top[k] ? top[k][1] / sum : 0); }
+    }
+    SI.needsUpdate = true; SW.needsUpdate = true;
+  });
 }
 export const kitParts = () => [...PARTS];
 
@@ -107,7 +143,7 @@ export class ModelFigure {
       if (!o.isMesh) return;
       const [part, s] = o.name.split('__'), isFace = part.startsWith('face');
       if ((!want.has(part) && !under.has(o.name)) || ([...only].some((q) => q.startsWith(part + '__')) && !only.has(o.name))) { drop.push(o); return; }
-      o.material = under.has(o.name) ? underM : part === 'legs_boots' ? boots : part === 'head_mask' ? maskM : s === 'white' && part.startsWith('head_') ? paleM : isFace && s === 'dark' ? faceLine : slot[s] || slot.cloth; o.castShadow = !isFace; o.frustumCulled = false;
+      o.material = under.has(o.name) ? underM : part === 'legs_boots' ? boots : part === 'legs_pants' && (outfit === 'robe' || outfit === 'kimono') ? slot.cloth : part === 'head_mask' ? maskM : s === 'white' && part.startsWith('head_') ? paleM : isFace && s === 'dark' ? faceLine : slot[s] || slot.cloth; o.castShadow = !isFace; o.frustumCulled = false;
       if (isFace && part !== 'face') { const e = part.split('_').pop(); (this.faces[e] ||= []).push(o); if (s === 'white' || s === 'iris') { o.userData.expr = e; this.eyeBits.push(o); } }
       if (o.isSkinnedMesh && !isFace) outlines.push(o);
     });
