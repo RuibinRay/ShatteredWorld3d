@@ -107,7 +107,7 @@ const stageCache = {}, inRoster = (h) => stageId === 'courtyard' || ROSTER12.inc
 const castSkill = (gm, c, slot) => castSkillRaw(stage ? tagFor(gm, c, slot) : gm, c, slot);
 function stageBuild() {
   const court = stageId === 'courtyard';
-  floor.visible = curb.visible = court; for (const o of TEMPLES) o.visible = stageId !== 'city';
+  floor.visible = curb.visible = court; for (const o of TEMPLES) o.visible = stageId !== 'city'; for (const o of scene.children) if (o.geometry && o.geometry.type === 'ConeGeometry') o.visible = court;
   if (stage && stage.id !== stageId) { stage.unload(); stage = null; }
   const sk = court ? null : (stageCache[stageId] ||= new StageWorld({ scene, RAPIER, g, fx, snd, camera, houses, piece, world: () => world }, stageId)).sky;
   SKY0.set(sk ? sk.bg : 0x7d9cc8); FOG0.set(sk ? sk.fog : 0x8fa8cc); sun.color.set(sk ? sk.sun : 0xffe6c4); sun.position.set(...(sk ? sk.sunPos : [-30, 46, 24]));

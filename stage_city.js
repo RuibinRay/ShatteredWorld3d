@@ -3,9 +3,9 @@
 // arm closed by the clock tower), four blocks of four buildings each, two to five storeys. A canal rings the quarter;
 // the city beyond it is scenery. S is the StageWorld (stages.js); the shapes come from stagekit.js.
 import * as THREE from 'three';
-import { clouds, PAL, lin, mul, mix, tree, lantern, bunting, glyph, groundCanvas, speckle, toonMat } from './stagekit.js';
+import { clouds, hills, PAL, lin, mul, mix, tree, lantern, bunting, glyph, groundCanvas, speckle, toonMat } from './stagekit.js';
 
-const H = Math.PI / 2;
+const H = Math.PI / 2, HILL = [lin('#8f9c8a'), lin('#a3b1c6')];
 // six looks; a building takes one by its place
 const LOOKS = [
   { wall: PAL.brick, trim: PAL.stoneLt, trimDk: PAL.stone, stone: PAL.stoneDk, tile: PAL.tileSlate, accent: PAL.teal, awning: PAL.red, sign: PAL.navy, piers: true, shutters: true, roof: 'gable' },
@@ -32,7 +32,7 @@ function quarter(k, sx, sz, a, b, y0, y1, col) {
 
 export function build(S) {
   const r = S.rand;
-  S.sky = { bg: 0x9fb8d8, fog: 0xc0cad9, sun: 0xffd9a8, sunPos: [-34, 34, 20], far: 0x8f8a7c };
+  S.sky = { bg: 0x9fb8d8, fog: 0xc0cad9, sun: 0xffd9a8, sunPos: [-20, 50, 15], far: 0x8f8a7c };
   S.testSpot = { a: [13.5, 0, -1], b: [13.5, 0, 2.3] };
   S.ultR = 17;
 
@@ -108,10 +108,18 @@ export function build(S) {
     S.prop({ x, z, yaw: Math.atan2(-x, -z), hw: 0.2, hd: 0.2, h: 3.6, hp: 1, solid: false, lens: 2.5, P: { wall: PAL.iron, timber: PAL.iron }, pieces: [['beam', PAL.iron], ['bit', PAL.glassLit], ['bit', PAL.iron], ['plank', PAL.iron]],
       make: (k) => { k.cyl(0, 0, 0, 0.16, 0.11, 0.35, 6, PAL.iron); k.cyl(0, 0.35, 0, 0.065, 0.05, 2.9, 6, PAL.iron); k.box(0, 3.25, 0.28, 0.06, 0.06, 0.66, PAL.iron); k.box(0, 2.96, 0.56, 0.3, 0.44, 0.3, PAL.glassLit, { jit: 0 }); k.box(0, 3.22, 0.56, 0.42, 0.07, 0.42, PAL.iron); k.box(0, 2.72, 0.56, 0.2, 0.05, 0.2, PAL.iron); } });
   }
-  for (const [x, z, col] of [[6.6, -6.6, PAL.blossom], [-6.6, 6.6, PAL.leaf], [6.6, 6.6, PAL.leafAutumn], [-6.6, -6.6, PAL.leaf], [24.6, -3.2, PAL.leaf], [-24.6, 3.2, PAL.leafAutumn], [3.2, 24.8, PAL.leaf]]) {
+  for (const [x, z, col] of [[7.2, -8.4, PAL.blossom], [-7.2, 8.4, PAL.leaf], [7.2, 8.4, PAL.leafAutumn], [-7.2, -8.4, PAL.leaf], [24.6, -3.2, PAL.leaf], [-24.6, 3.2, PAL.leafAutumn], [3.2, 24.8, PAL.leaf]]) {
     S.prop({ x, z, yaw: 0.3, hw: 0.75, hd: 0.75, h: 5.2, hp: 2, lens: 2.2, P: { wall: col, timber: PAL.trunk, stone: PAL.stoneLt, dust: mul(col, 0.9) }, pieces: [['beam', PAL.trunk], ['block', PAL.stoneLt], ['block', PAL.stone], ['bit', col], ['bit', col], ['bit', mul(col, 0.85)], ['bit', col], ['plank', col], ['bit', col], ['bit', col]],
       make: (k, rr) => { k.box(0, 0.25, 0, 1.5, 0.5, 1.5, PAL.stoneLt); k.box(0, 0.5, 0, 1.3, 0.06, 1.3, lin('#5a4630'), { ink: false }); tree(k, 0, 0, 4.2, col, rr); } });
   }
+
+  // a line of flags between two points: it comes down with whatever is blasted near it
+  const flags = (a, b, sag) => { const dx = b[0] - a[0], dz = b[2] - a[2], L = Math.hypot(dx, dz), top = Math.max(a[1], b[1]); S.prop({ x: (a[0] + b[0]) / 2, z: (a[2] + b[2]) / 2, yaw: Math.atan2(-dz, dx), hw: L / 2, hd: 0.3, h: top + 0.2, y0: top - sag - 0.6, hp: 1, solid: false, lens: 0.6 - L / 2, P: { wall: PAL.cloth[0], timber: PAL.rope }, pieces: [['plank', PAL.cloth[0]], ['plank', PAL.cloth[1]], ['bit', PAL.cloth[2]], ['bit', PAL.cloth[3]], ['plank', PAL.cloth[4]]], make: (k, rr) => bunting(k, [-L / 2, a[1], 0], [L / 2, b[1], 0], rr, sag) }); };
+  flags([9.2, 6.4, 3.9], [9.2, 6.2, -3.9], 0.9);
+  flags([-9.2, 6.4, 3.9], [-9.2, 6.2, -3.9], 0.9);
+  flags([3.9, 6.2, 10.8], [-3.9, 6.4, 10.8], 0.9);
+  flags([19.6, 7.2, 3.9], [19.6, 7.0, -3.9], 1.1);
+  flags([-19.6, 7.2, 3.9], [-19.6, 7.0, -3.9], 1.1);
 
   // loose things, ordinary sleeping blocks: crates, barrels, benches, cafe tables, a cart
   const barrel = (x, z) => S.block([0.62, 0.86, 0.62], x, 0.43, z, 0, PAL.wood, true);
@@ -119,17 +127,17 @@ export function build(S) {
   const bench = (x, z, yaw) => { const c = Math.cos(yaw), s = Math.sin(yaw); S.block([1.7, 0.09, 0.44], x, 0.5, z, yaw, PAL.woodLt); for (const e of [-1, 1]) S.block([0.1, 0.44, 0.4], x + e * 0.7 * c, 0.225, z - e * 0.7 * s, yaw, PAL.iron); };
   const table = (x, z) => { S.block([0.14, 0.72, 0.14], x, 0.36, z, 0, PAL.iron); S.block([0.95, 0.06, 0.95], x, 0.76, z, 0.3, PAL.white); for (const [dx, dz] of [[0.85, 0], [-0.85, 0.1]]) S.block([0.42, 0.46, 0.42], x + dx, 0.23, z + dz, 0.2, PAL.wood); };
   for (const [x, z] of [[9.6, 10.6], [10.3, 11.2], [-10.4, -10.8], [19.4, 10.9], [-19.2, -10.8], [-9.4, 11.0], [10.6, -10.9], [11.3, -11.4]]) barrel(x, z);
-  for (const [x, z] of [[2.6, 9.8], [-11.2, 10.8], [-10.4, 11.5], [19.0, -10.8], [-22.6, 10.9], [12.2, 11.3], [-12.0, -10.8]]) crate(x, z);
-  crate(-10.8, 11.15, 0.55, 0.71);
+  for (const [x, z] of [[2.6, 9.8], [-11.2, 10.8], [-10.7, 11.6], [19.0, -10.8], [-22.6, 10.9], [12.2, 11.3], [-12.0, -10.8]]) crate(x, z);
+  crate(-10.95, 11.2, 0.55, 0.71);
   bench(4.6, -8.2, 0.78); bench(-4.6, -8.2, -0.78); bench(7.4, 4.4, H); bench(-7.4, -4.4, H);
   table(5.2, 4.6); table(-5.4, 4.9); table(-5.0, -4.8);
   S.block([2.0, 0.14, 1.1], -15.4, 0.62, 3.4, 0.1, PAL.woodLt); for (const s of [-1, 1]) S.block([0.8, 0.8, 0.12], -15.4 + s * 0.66 * Math.sin(0.1), 0.4, 3.4 + s * 0.66 * Math.cos(0.1), 0.1, PAL.timberDk); S.block([0.6, 0.5, 0.6], -15.7, 0.95, 3.4, 0.1, PAL.red); S.block([0.5, 0.4, 0.5], -14.9, 0.9, 3.4, 0.1, PAL.teal);
 
   // ───────── scenery that does not break ─────────
   S.scenery((k, rr) => {
-    clouds(k, rr, 10);
+    clouds(k, rr, 14); hills(k, rr, HILL[0], HILL[1]);
     // flags across the streets where they leave the square
-    bunting(k, [9.2, 6.4, 3.9], [9.2, 6.2, -3.9], rr, 0.9); bunting(k, [-9.2, 6.4, 3.9], [-9.2, 6.2, -3.9], rr, 0.9); bunting(k, [3.9, 6.2, 10.8], [-3.9, 6.4, 10.8], rr, 0.9); bunting(k, [19.6, 7.2, 3.9], [19.6, 7.0, -3.9], rr, 1.1); bunting(k, [-19.6, 7.2, 3.9], [-19.6, 7.0, -3.9], rr, 1.1);
+        
     // the quay round the quarter: a kerb, a rail, the canal, the far bank
     const N = 120;
     for (let i = 0; i < N; i++) {
@@ -153,8 +161,19 @@ export function build(S) {
     const block = (x, z, yaw, w, d, h, L, flat) => {
       const wall = mix(L.wall, haze, 0.3), trim = mix(L.trim, haze, 0.3), tile = mix(L.tile, haze, 0.25);
       k.pushAt(x, 0, z, yaw); k.box(0, h / 2, 0, w, h, d, wall); k.box(0, 0.4, 0, w + 0.1, 0.8, d + 0.1, mix(L.stone, haze, 0.3));
-      const nf = Math.floor(h / 3), nb = Math.max(2, Math.floor(w / 2.2));
-      for (let f = 0; f < nf; f++) { k.box(0, f * 3 + 2.95, d / 2 + 0.03, w, 0.14, 0.1, trim, { ink: false }); for (let b = 0; b < nb; b++) { const lit = rr() < 0.3; k.box(-w / 2 + (b + 0.5) * w / nb, f * 3 + 1.55, d / 2 + 0.02, 0.9, f ? 1.5 : 1.9, 0.06, lit ? PAL.glassLit : mix(PAL.glassDark, haze, 0.25), { ink: false, jit: 0.03 }); } }
+      const nf = Math.floor(h / 3), nb = Math.max(2, Math.floor(w / 2.2)), acc = mix(L.accent, haze, 0.3), aw = mix(L.awning, haze, 0.25);
+      for (let f = 0; f < nf; f++) {
+        k.box(0, f * 3 + 2.95, d / 2 + 0.03, w + 0.1, 0.16, 0.14, trim, { ink: false });
+        for (let b = 0; b < nb; b++) {
+          const x = -w / 2 + (b + 0.5) * w / nb, lit = rr() < 0.3;
+          if (f === 0) { k.box(x, 1.25, d / 2 + 0.02, w / nb - 0.5, 1.9, 0.06, mix(PAL.glassDark, haze, 0.2), { ink: false, jit: 0.03 }); k.box(x, 2.45, d / 2 + 0.5, w / nb - 0.3, 0.08, 1.0, b % 2 ? aw : mix(PAL.white, haze, 0.2), { rx: 0.35, ink: false, jit: 0 }); continue; }
+          k.box(x, f * 3 + 1.5, d / 2 + 0.02, 1.2, 1.8, 0.05, trim, { ink: false, jit: 0 });
+          k.box(x, f * 3 + 1.55, d / 2 + 0.04, 0.9, 1.5, 0.05, lit ? PAL.glassLit : mix(PAL.glassDark, haze, 0.25), { ink: false, jit: 0.03 });
+          if (L.shutters) for (const sd of [-1, 1]) k.box(x + sd * 0.62, f * 3 + 1.55, d / 2 + 0.04, 0.26, 1.5, 0.04, acc, { ink: false, jit: 0 });
+        }
+      }
+      for (const sd of [-1, 1]) k.box(sd * (w / 2 - 0.12), h / 2, d / 2 + 0.03, 0.3, h, 0.12, trim, { ink: false });
+      if (!flat) { k.box(w * 0.25, h + d * 0.2 + 0.9, 0, 0.9, 2.2, 0.9, mix(PAL.brickDk, haze, 0.3)); }
       if (flat) { k.box(0, h + 0.35, 0, w + 0.3, 0.7, d + 0.3, trim); } else k.prism([[-d / 2 - 0.4, h], [d / 2 + 0.4, h], [0, h + d * 0.32]], -w / 2 - 0.3, w / 2 + 0.3, tile, 'x');
       k.pop();
     };
@@ -189,8 +208,8 @@ export function build(S) {
   for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, L = i % 2 ? 2.2 : 3.3, w = 0.5; x.fillStyle = i % 2 ? '#2c3e63' : '#a5553f'; x.beginPath(); x.moveTo(Math.cos(a) * L, Math.sin(a) * L); x.lineTo(Math.cos(a + H) * w, Math.sin(a + H) * w); x.lineTo(Math.cos(a - H) * w, Math.sin(a - H) * w); x.fill(); }
   x.fillStyle = '#d9a441'; x.beginPath(); x.arc(0, 0, 0.5, 0, 7); x.fill();
   // every building stands on a pavement and a footing
-  for (const sx of [1, -1]) for (const sz of [1, -1]) BLOCK.forEach((d) => { const w = d.face === 'street' ? d.nx * 3 : d.nz * 3, dp = d.face === 'street' ? d.nz * 3 : d.nx * 3; x.fillStyle = '#b8b2a4'; x.fillRect(sx * d.x - w / 2 - 0.9, sz * d.z - dp / 2 - 0.9, w + 1.8, dp + 1.8); x.strokeStyle = 'rgba(70,64,56,0.45)'; x.lineWidth = 0.06; x.strokeRect(sx * d.x - w / 2 - 0.9, sz * d.z - dp / 2 - 0.9, w + 1.8, dp + 1.8); x.fillStyle = '#5f5a52'; x.fillRect(sx * d.x - w / 2, sz * d.z - dp / 2, w, dp); });
-  x.fillStyle = '#b8b2a4'; x.fillRect(-4, -17.2, 8, 8); x.fillStyle = '#5f5a52'; x.fillRect(-3, -16.2, 6, 6);
+  for (const sx of [1, -1]) for (const sz of [1, -1]) BLOCK.forEach((d) => { const w = d.face === 'street' ? d.nx * 3 : d.nz * 3, dp = d.face === 'street' ? d.nz * 3 : d.nx * 3; x.fillStyle = '#b8b2a4'; x.fillRect(sx * d.x - w / 2 - 0.9, sz * d.z - dp / 2 - 0.9, w + 1.8, dp + 1.8); x.strokeStyle = 'rgba(70,64,56,0.45)'; x.lineWidth = 0.06; x.strokeRect(sx * d.x - w / 2 - 0.9, sz * d.z - dp / 2 - 0.9, w + 1.8, dp + 1.8); x.fillStyle = '#8d877a'; x.fillRect(sx * d.x - w / 2, sz * d.z - dp / 2, w, dp); });
+  x.fillStyle = '#b8b2a4'; x.fillRect(-4, -17.2, 8, 8); x.fillStyle = '#8d877a'; x.fillRect(-3, -16.2, 6, 6);
   // drains and stains
   for (let i = 0; i < 60; i++) { const a = r() * 6.28, d = r() * 29; x.fillStyle = `rgba(50,46,40,${0.05 + r() * 0.08})`; x.beginPath(); x.ellipse(Math.cos(a) * d, Math.sin(a) * d, 0.6 + r() * 1.6, 0.3 + r() * 0.8, r() * 3, 0, 7); x.fill(); }
   const gm = new THREE.Mesh(new THREE.CircleGeometry(30, 72), toonMat({ vertexColors: false, map: G.texture() }));

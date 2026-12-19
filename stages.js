@@ -17,7 +17,7 @@ export const STAGES = {
 export const ROSTER12 = ['isolde', 'nami', 'brakk', 'fenn', 'brann', 'opal', 'maren', 'vega', 'tor', 'sen', 'kestra', 'fumi'];
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0);
-const HIDE = -9000, PHYS_CAP = 220, FLY_CAP = 500, REST_CAP = 700, NEAR = 26;
+const HIDE = -9000, PHYS_CAP = 220, FLY_CAP = 500, REST_CAP = 420, NEAR = 26;
 const SMALL = new Set(['bullet', 'dart', 'needle', 'arrow', 'card', 'feather', 'petal', 'leaf', 'coin', 'note', 'bee', 'flask', 'bomb', 'shuriken', 'chain', 'bone']);
 const BLADES = new Set(['katana', 'greatsword', 'sword', 'bonesword', 'scythe', 'axe']);
 const DIRS = [[-1, 0, -Math.PI / 2], [1, 0, Math.PI / 2], [0, -1, Math.PI], [0, 1, 0]];      // -x, +x, -z, +z and the turn that faces a wall that way
@@ -48,7 +48,7 @@ const FLAV = {
   petal: { dust: [0.95, 0.8, 0.84], spark: 4 },
 };
 // each hero's own weight on a verb (1 = the kind's usual size)
-const HERO = { brann: { punch: 1.7 }, tor: { punch: 1.45 }, nami: { punch: 1.4 }, brakk: { crater: 1.25, carve: 1.1 }, maren: { beamTop: 6.2 }, fumi: { level: 1.15 }, isolde: { shaft: 1.2 }, opal: { shaft: 1.25 }, fenn: { punch: 1.2 } };
+const HERO = { brann: { punch: 2.5 }, tor: { punch: 1.3 }, nami: { punch: 1.4 }, brakk: { crater: 1.25, carve: 1.1 }, maren: { beamTop: 6.2 }, fumi: { level: 1.15 }, isolde: { shaft: 1.2 }, opal: { shaft: 1.25 }, fenn: { punch: 1.2 } };
 
 class Building {
   constructor(o) {
@@ -80,6 +80,7 @@ export class StageWorld {
   //   feat(ix, iz, lv, dir) -> the feature of that wall face, extra(k, ix, iz, lv, cell) -> more geometry for that cell (in building space) }
   building(o) {
     const b = new Building(o), k = this.kit, r = this.rand, P = b.P; b.id = this.buildings.length; this.buildings.push(b);
+    if (!P.room) P.room = mul(mix(P.wall, PAL.plasterWarm, 0.45), 0.86);
     b.H = b.levels * CELL; b.rad = Math.hypot(b.nx, b.nz) * 1.5 + 1.2;
     const roof = Object.assign({ kind: 'gable', rise: Math.min(2.6, 0.55 * b.nz * 1.5 + 0.7), over: 0.6, gable: 0.4, tile: P.tile, ridge: P.ridge || PAL.timberDk }, o.roof || {});
     const R = { nx: b.nx, nz: b.nz, H: b.H, rise: roof.rise, over: roof.over, gable: roof.gable, tile: roof.tile, ridge: roof.ridge, P };
@@ -124,7 +125,7 @@ export class StageWorld {
     b.H = b.top = o.h; b.rad = Math.hypot(o.hw, o.hd) + 0.8; b.prop = true;
     const col = { b, ix: 0, iz: 0, cx: 0, cz: 0, wx: b.x, wz: b.z, hw: o.hw, hd: o.hd, cells: [], entry: null, collider: null, ruin: null, cut: false, cutT: 0, solid: o.solid !== false };
     b.cols.push(col); this.cols.push(col);
-    const c = this.newCell(b, col, 0, 'prop', [-o.hw, 0, -o.hd, o.hw, o.h, o.hd]); c.hp = c.hp0 = o.hp || 2; c.pieces = o.pieces; c.out = [true, true, true, true];
+    const c = this.newCell(b, col, 0, 'prop', [-o.hw, o.y0 || 0, -o.hd, o.hw, o.h, o.hd]); c.hp = c.hp0 = o.hp || 2; c.pieces = o.pieces; c.out = [true, true, true, true];
     k.begin(c); k.push(new THREE.Matrix4().makeRotationY(b.yaw).setPosition(b.x, 0, b.z)); o.make(k, this.rand); k.pop(); k.end();
     return b;
   }
@@ -207,12 +208,12 @@ export class StageWorld {
   // how tall a column stands from the ground, and its wall for fighters and for flying pieces
   height(col, w = this.ctx.world(), RAPIER = this.ctx.RAPIER) {
     let h = 0; for (const c of col.cells) { if (!c.alive) break; h = c.kind === 'roof' ? c.box[1] + Math.min(1, c.box[4] - c.box[1]) : c.box[4]; }
-    if (h === col.h && col.collider) return;
+    if (h === col.h && (col.collider || !col.solid)) return;
     col.h = h; const e = col.entry;
     if (col.collider) { try { w.removeCollider(col.collider, false); } catch (err) { /* a new world */ } col.collider = null; }
     if (h > 0.3) {
       e.h = h; e.hw = col.hw; e.hd = col.hd; e.alive = true;
-      col.collider = w.createCollider(RAPIER.ColliderDesc.cuboid(col.hw, h / 2, col.hd).setTranslation(col.wx, h / 2, col.wz).setRotation(_q.setFromAxisAngle(UP, col.b.yaw)).setFriction(0.8).setCollisionGroups(0x00010006));
+      if (col.solid) col.collider = w.createCollider(RAPIER.ColliderDesc.cuboid(col.hw, h / 2, col.hd).setTranslation(col.wx, h / 2, col.wz).setRotation(_q.setFromAxisAngle(UP, col.b.yaw)).setFriction(0.8).setCollisionGroups(0x00010006));
     } else if (e.alive) {
       e.alive = false; e.hw = e.hd = -1000; e.h = 0;
       if (col.ruin) this.write(this.main, col.ruin, true);
@@ -254,16 +255,16 @@ export class StageWorld {
     const nPhys = grade === 'A' ? 6 : grade === 'B' ? 2 : 0, nFly = grade === 'A' ? list.length - 6 : grade === 'B' ? 4 : 3;
     for (let i = 0; i < list.length && i < nPhys + nFly; i++) {
       const [sh, col] = list[i], shape = SH[sh], phys = i < nPhys;
-      this.piece(shape, spot(shape <= 1 || shape === 3), turn(shape === 3 || shape === 6), jv(phys ? 0.7 : 1.3), tint(col), 0.8 + R() * 0.45, phys);
+      this.piece(shape, spot(shape <= 1 || shape === 3), turn(shape === 3 || shape === 6), jv(phys ? 0.7 : 1.3), tint(col), 0.52 + R() * 0.38, phys);
     }
-    this.puff(ctr, fl && fl.dust ? fl.dust : P.dust || mix(P.wall || PAL.stone, [0.5, 0.46, 0.4], 0.6), (grade === 'C' ? 3 : 2) + ((fl && fl.more) || 0), 1.5);
+    this.puff(ctr, fl && fl.dust ? fl.dust : P.dust || mix(P.wall || PAL.stone, [0.5, 0.46, 0.4], 0.6), (grade === 'C' ? 2 : 1) + ((fl && fl.more) || 0), 1.3);
     if (fl && this.dustN < 30) { const fx = this.ctx.fx; if (fl.embers) fx.embers(ctr, fl.cols, fl.embers, 7); if (fl.spark) fx.burst(ctr, fl.cols, fl.spark, 8, [0.5, 0.04], 0.3, 1.5); }
   }
   // dust in the colour of what broke
   puff(at, col, n = 4, size = 1.4) {
     if (this.dustN > 36) return; this.dustN += n;
     const sm = this.ctx.fx.smoke; if (!sm) return;
-    for (let i = 0; i < n; i++) sm.emit(V(at.x + (Math.random() - 0.5) * 2, at.y + (Math.random() - 0.5) * 1.6, at.z + (Math.random() - 0.5) * 2), V((Math.random() - 0.5) * 3, 0.6 + Math.random() * 1.8, (Math.random() - 0.5) * 3), 0.9 + Math.random() * 0.9, [size * 0.7, size * 2.4], [col[0] * 0.85 + 0.05, col[1] * 0.85 + 0.05, col[2] * 0.85 + 0.05, 0.3], [col[0], col[1], col[2], 0], 1.3, (Math.random() - 0.5));
+    for (let i = 0; i < n; i++) sm.emit(V(at.x + (Math.random() - 0.5) * 2, at.y + (Math.random() - 0.5) * 1.6, at.z + (Math.random() - 0.5) * 2), V((Math.random() - 0.5) * 3, 0.6 + Math.random() * 1.8, (Math.random() - 0.5) * 3), 0.9 + Math.random() * 0.9, [size * 0.7, size * 2.4], [col[0] * 0.85 + 0.05, col[1] * 0.85 + 0.05, col[2] * 0.85 + 0.05, 0.22], [col[0], col[1], col[2], 0], 1.3, (Math.random() - 0.5));
   }
 
   // ───────── breaking cells ─────────
@@ -276,7 +277,7 @@ export class StageWorld {
     this.height(col);
     // the cell above has nothing under it
     const up = col.cells[col.cells.indexOf(c) + 1];
-    if (up && up.alive) this.later(0.14, up, V(vel.x * 0.25, -2, vel.z * 0.25));
+    if (up && up.alive) this.later(0.09, up, V(vel.x * 0.25, -2, vel.z * 0.25));
     if (this.t - this.soundT > 0.09) { this.soundT = this.t; this.ctx.snd.play('crumble', { gap: 0.1, p: 0.75 + Math.random() * 0.5, g: 0.7 }); this.ctx.fx.shake = Math.max(this.ctx.fx.shake, 0.12); }
     // a building that has lost most of its ground floor comes down whole, bottom first
     if (!b.down && !b.prop && c.lv === 0) {
@@ -550,14 +551,14 @@ export class StageWorld {
       if (it.p.y <= floor && it.v.y < 0) {
         it.p.y = floor;
         if (!it.bounced && it.v.y < -4) { it.bounced = true; it.v.y *= -0.32; it.v.x *= 0.55; it.v.z *= 0.55; it.w.multiplyScalar(0.5); }
-        else { this.fly.splice(i, 1); if (Math.random() < 0.6 && this.rest.length < REST_CAP) { it.q.setFromAxisAngle(UP, Math.random() * 6.28); if (it.shape <= 1) it.q.multiply(_q.setFromAxisAngle(V(1, 0, 0), Math.PI / 2 + (Math.random() - 0.5) * 0.3)), it.p.y = 0.14 * it.s; it.age = 0; this.put(it); this.rest.push(it); } else { this.release(it); } continue; }
+        else { this.fly.splice(i, 1); if (Math.random() < 0.4 && this.rest.length < REST_CAP && it.p.x * it.p.x + it.p.z * it.p.z > (this.clearR || 10) ** 2) { it.q.setFromAxisAngle(UP, Math.random() * 6.28); if (it.shape <= 1) it.q.multiply(_q.setFromAxisAngle(V(1, 0, 0), Math.PI / 2 + (Math.random() - 0.5) * 0.3)), it.p.y = 0.14 * it.s; it.age = 0; this.put(it); this.rest.push(it); } else { this.release(it); } continue; }
       }
       if (it.age > 5) { this.fly.splice(i, 1); this.release(it); continue; }
       this.put(it);
     }
     // rubble does not stay for ever
     for (const it of this.rest) it.age += dt;
-    while (this.rest.length > REST_CAP || (this.rest.length && this.rest[0].age > 30)) { const it = this.rest.shift(); it.age = 0; this.sink.push(it); }
+    while (this.rest.length > REST_CAP || (this.rest.length && this.rest[0].age > 20)) { const it = this.rest.shift(); it.age = 0; this.sink.push(it); }
     for (let i = this.sink.length - 1; i >= 0; i--) { const it = this.sink[i]; it.age += dt; it.p.y -= dt * 0.7; if (it.age > 0.8) { this.sink.splice(i, 1); this.release(it); } else this.put(it); }
     // tops that were cut off
     for (let i = this.slabs.length - 1; i >= 0; i--) {
@@ -574,7 +575,7 @@ export class StageWorld {
         for (const c of s.cells) this.shatter(c, v, c.cw.clone().applyMatrix4(M).setY(Math.max(0.6, c.cw.clone().applyMatrix4(M).y)));
         if (!s.cells.length) this.puff(s.ctr.clone().add(off), [0.7, 0.66, 0.6], 6, 1.6);
         this.group.remove(s.mesh, s.ink); s.g.dispose(); this.slabs.splice(i, 1);
-        this.ctx.fx.shake = Math.max(this.ctx.fx.shake, 0.45); this.ctx.snd.play('crumble', { p: 0.6, g: 1 }); this.ctx.fx.dust(s.ctr.clone().add(off).setY(0.2), 14, 3);
+        this.ctx.fx.shake = Math.max(this.ctx.fx.shake, 0.45); this.ctx.snd.play('crumble', { p: 0.6, g: 1 }); this.ctx.fx.dust(s.ctr.clone().add(off).setY(0.2), 7, 2.4);
       }
     }
     for (const B of this.batches) if (B.dirty) { B.m.instanceMatrix.needsUpdate = true; B.dirty = false; }
@@ -598,10 +599,17 @@ export class StageWorld {
       if (cut) { want.add(col); col.cutT = this.t; }
       else if (col.cut && this.t - col.cutT < 0.25) want.add(col);
     }
+    // a building is cut away whole: with only some columns gone, the dark inside faces of the rest filled the picture
+    for (const col of [...want]) if (!col.b.prop) for (const k of col.b.cols) { want.add(k); k.cutT = Math.max(k.cutT, col.cutT); }
     for (const col of this.cols) { const on = want.has(col); if (on !== col.cut) { col.cut = on; for (const c of col.cells) this.refresh(c); } }
     // rubble on the lens
     this.hid = [];
-    for (const list of [this.rest, this.phys, this.fly]) for (const it of list) { const dx = it.p.x - cp.x, dy = it.p.y - cp.y, dz = it.p.z - cp.z; if (dx * dx + dy * dy + dz * dz < 4.5) { const B = this.batches[it.shape]; B.m.setMatrixAt(it.slot, ZERO); B.m.instanceMatrix.needsUpdate = true; this.hid.push(it); } }
+    const segs = phase === 'select' ? [] : fighters.map((f) => ({ ax: f.pos.x - cp.x, ay: f.pos.y + 1 - cp.y, az: f.pos.z - cp.z })).filter((g) => (g.L2 = g.ax * g.ax + g.ay * g.ay + g.az * g.az) > 1);
+    for (const list of [this.rest, this.phys, this.fly]) for (const it of list) {
+      const dx = it.p.x - cp.x, dy = it.p.y - cp.y, dz = it.p.z - cp.z; let cut = dx * dx + dy * dy + dz * dz < 6.5;
+      for (const g of segs) { if (cut) break; const t = (dx * g.ax + dy * g.ay + dz * g.az) / g.L2; if (t < 0.04 || t > 0.93) continue; const ox = dx - g.ax * t, oy = dy - g.ay * t, oz = dz - g.az * t; if (ox * ox + oy * oy + oz * oz < 0.8) cut = true; }
+      if (cut) { const B = this.batches[it.shape]; B.m.setMatrixAt(it.slot, ZERO); B.m.instanceMatrix.needsUpdate = true; this.hid.push(it); }
+    }
   }
   postDraw() { this.main.full = false; this.main.nr = 0; for (const s of this.stumps) { s.full = false; s.nr = 0; } for (const it of this.hid || []) { this.put(it); } for (const B of this.batches) if (B.dirty) { B.m.instanceMatrix.needsUpdate = true; B.dirty = false; } }
 

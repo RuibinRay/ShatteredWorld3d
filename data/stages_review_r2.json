@@ -1,0 +1,76 @@
+{
+  "village": {
+    "look": 21,
+    "destruction": 19,
+    "fight": 11,
+    "performance": 6,
+    "fit": 12,
+    "total": 69,
+    "r1": {"look": 20, "destruction": 16, "fight": 12, "performance": 7, "fit": 11, "total": 66},
+    "why": {
+      "look": "Up 1. Triangle mountains gone, clouds added, calmer ground speckle. The rest of the intact fight-camera picture is unchanged: flat horizon behind the gate, hills too pale to see, posts against the lens.",
+      "destruction": "Up 3. No trays, posts, bare poles or hanging bunting; Brann's wide tear now differs from Tor's doorway; opened rooms are lit plaster. Still 13 same-shaped rectangular heaps, spotless gates, slot looks like doorway, pillars identical.",
+      "fight": "Down 1. Stills are 1 clear, 3 passable, 2 poor (round 1: 2, 2, 2). The round 1 causes (dark inside faces, ruin posts) are gone, but a fighter is hidden on a heap in still 4 and out of frame in still 5, and a log crosses both fighters in still 1.",
+      "performance": "Down 1. Draw numbers now given (176 calls, 435,000 triangles), but wreck and smoke tests were not re-run after the changes, the bot-match physics peak rose to 15.5 ms from 6.3 ms, one tick hit 16.8 ms, spikes are explained by a guess, and frame rate is still not measured.",
+      "fit": "Up 1. Calmer ground and no cone mountains; thinner cell dust. Soft steam, un-outlined hills and ground blotches remain."
+    },
+    "worst": "A fighter is lost in 2 of 6 match stills: hidden on a rubble heap in still 4 and out of frame over bare ground in still 5.",
+    "faults": [
+      {"fault": "A fighter is lost in 2 of 6 stills (hidden on a heap, out of frame over bare ground) and a log lies across both fighters in another.", "gain": 4},
+      {"fault": "Evidence gap: wreck and smoke tests not re-run after the changes, frame rate not measured in a visible window, physics peak 15.5 ms with unexplained spikes.", "gain": 3},
+      {"fault": "Flattened village is 13 same-shaped low rectangular heaps on pale rectangles, with spotless gates and palisade and dark blotches that read as orphan shadows.", "gain": 3},
+      {"fault": "Backdrop and ground still thin: hills too pale to see, flat horizon behind the gate, flat ground, posts against the lens at both edges.", "gain": 2},
+      {"fault": "Slot looks like doorway, the two pillar skills are the same, and opened rooms are bare plaster boxes.", "gain": 2},
+      {"fault": "Soft blurry steam and dust do not match the cel style.", "gain": 1}
+    ]
+  },
+  "city": {
+    "look": 23,
+    "destruction": 19,
+    "fight": 13,
+    "performance": 5,
+    "fit": 12,
+    "total": 72,
+    "r1": {"look": 21, "destruction": 16, "fight": 10, "performance": 5, "fit": 10, "total": 62},
+    "why": {
+      "look": "Up 2. Higher sun lights the whole square, trees are off the lens, far blocks have shutters, shop bands and chimneys and hold up as a backdrop. Box benches, cone fountain and blank brown ground-floor panels remain at eye level.",
+      "destruction": "Up 3. Stick fields gone, shells lit inside, bunting falls, Brann's tear differs from Tor's doorway, Nami's cut is strong. Upper floors still hang over gutted ground floors, flattened state is tidy rectangular beds, slot looks like doorway, steam hides the result.",
+      "fight": "Up 3. Stills are 2 clear, 3 passable, 1 poor (round 1: 1, 3, 2). No hero-sized boulders or posts and nobody cut off at the chest; the lit square gives better contrast. One still shows only one fighter; rubble still crowds the edges; red hero on red rubble.",
+      "performance": "No change. Triangles down to 698,000 from 810,000, draw calls 169 from 219, worst tick 14.3 ms from 20.1 ms. Cancelled by: tests not re-run after the changes, forced-frame time not re-measured, an unexplained 96 ms spike, frame rate still not measured, still three times the courtyard's triangles.",
+      "fit": "Up 2. Lit square lets the heroes' colours read; far blocks now belong to the same city. Blank brown inside walls of hollow buildings and soft steam hold it back."
+    },
+    "worst": "Performance is unproven: 698,000 triangles a frame, no frame rate measured in a visible window, and the wreck and smoke tests were not re-run after the changes.",
+    "faults": [
+      {"fault": "Performance is unproven: 698,000 triangles a frame, frame rate never measured in a visible window, forced-frame time not re-measured, tests not re-run after the changes, one unexplained 96 ms spike.", "gain": 4},
+      {"fault": "Upper floors hang over gutted ground floors with no support, and opened or hollow buildings show big blank brown walls.", "gain": 3},
+      {"fault": "Rubble still crowds the edges of the play space, fighters overlap inside debris storms, one still lost a fighter, red hero on red rubble.", "gain": 3},
+      {"fault": "Crude props at eye level: box benches and tables, the cone fountain, blank brown ground-floor panels on the left facade.", "gain": 2},
+      {"fault": "Flattened city is tidy same-shaped rectangular beds of rubble, with dark ground blotches that read as orphan shadows.", "gain": 2},
+      {"fault": "Slot looks like doorway, and steam hides the result.", "gain": 2}
+    ]
+  },
+  "addendum": {
+    "reason": "Wreck and smoke tests were re-run on the exact round 2 build after the review: wreck 120 of 120 with 0 errors on both stages; whole-game smoke 648 casts, 0 errors; per-stage smoke 120 casts, 0 errors, 14 zero-damage skills on courtyard, village and city. No code or picture changed.",
+    "changed": "Performance only, plus 1 on each stage. Look, destruction, fight and fit are unchanged because the pictures are unchanged.",
+    "village": {
+      "performance_r2": 6,
+      "performance_adjusted": 7,
+      "total_r2": 69,
+      "total_adjusted": 70,
+      "note": "7 is the cap until frame rate is measured in a visible window. Physics peak 15.5 ms, one 16.8 ms tick and unexplained 60 to 100 ms spikes still stand. Meets the bar at exactly 70 with no margin."
+    },
+    "city": {
+      "performance_r2": 5,
+      "performance_adjusted": 6,
+      "total_r2": 72,
+      "total_adjusted": 73,
+      "note": "The round 2 drawing gains now count because stale tests no longer cancel them. Still below the cap: three times the courtyard's triangles, forced-frame time not re-measured, frame rate unknown."
+    },
+    "still_open": [
+      "Frame rate in a visible window not measured.",
+      "Forced-frame draw time not re-measured.",
+      "60 to 100 ms physics spikes attributed to other load on the PC by inference only.",
+      "Brakk's summon does less damage on the village (27.8 against 33.6) because a summoned thing hits a prop; not scored, worth a look."
+    ]
+  }
+}

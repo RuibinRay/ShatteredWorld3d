@@ -1,0 +1,38 @@
+{
+  "village": {
+    "look": 20,
+    "destruction": 16,
+    "fight": 12,
+    "performance": 7,
+    "fit": 11,
+    "total": 66,
+    "worst": "When the fight leaves the plaza the camera shows dark inside faces of hidden buildings and loses fighters behind ruin posts and dust (fight_village_r1 stills 3 and 5).",
+    "faults": [
+      {"fault": "Camera fails away from the plaza: dark inside faces of hidden buildings fill the frame and fighters vanish behind ruin posts and dust.", "gain": 4},
+      {"fault": "Every ruin is the same tidy rectangular tray; the flattened village is 13 sandboxes with spotless gates and palisade, bunting hanging from nothing and bare lantern poles.", "gain": 4},
+      {"fault": "Attack kinds look alike: punch, doorway and slot give the same hole, the two pillar skills are the same, and the cut is hard to see on a low house.", "gain": 3},
+      {"fault": "Backdrop, sky and ground are unfinished: flat triangle mountains, plain sky, flat ground with confetti flecks.", "gain": 3},
+      {"fault": "Soft blurry dust and dark ground blotches that read as orphan shadows do not match the cel style.", "gain": 2},
+      {"fault": "Building insides are an empty dark void when a wall is opened.", "gain": 2},
+      {"fault": "Frame rate was never measured in a visible window and no draw numbers were given for the village.", "gain": 2}
+    ]
+  },
+  "city": {
+    "look": 21,
+    "destruction": 16,
+    "fight": 10,
+    "performance": 5,
+    "fit": 10,
+    "total": 62,
+    "worst": "Hero-sized rubble and upright posts pile up in the play space and hide the fighters (fight_city_r1 stills 2 and 5).",
+    "faults": [
+      {"fault": "Rubble is too big and too much and stays in the play space; hero-sized boulders and upright posts hide the fighters.", "gain": 5},
+      {"fault": "Flattened state is fields of thin upright sticks, black hollow shells and floating bunting, with a plain un-outlined box backdrop left as the whole view.", "gain": 4},
+      {"fault": "Drawing cost: about 810,000 triangles a frame, 28.7 ms forced frame against the courtyard's 19.2 ms, and frame rate never measured in a visible window.", "gain": 4},
+      {"fault": "Upper floors hang over gutted ground floors with no support, and opened buildings are a dark void inside.", "gain": 3},
+      {"fault": "Lighting: a third of the plaza and many facades are in deep shadow, so damage and heroes are hard to see.", "gain": 3},
+      {"fault": "Punch, doorway and slot look the same; steam and soft dust cover the result.", "gain": 2},
+      {"fault": "Crude props at eye level (box benches, cone fountain) and red rubble under a red hero.", "gain": 2}
+    ]
+  }
+}

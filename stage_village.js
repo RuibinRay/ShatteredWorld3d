@@ -2,9 +2,9 @@
 // The fight circle is 27 m: a plaza about 9.5 m in radius, a main street along x and a cross street along z, the
 // houses in the four quarters between them. S is the StageWorld (stages.js); the shapes come from stagekit.js.
 import * as THREE from 'three';
-import { clouds, PAL, lin, mul, mix, well, stall, tree, bush, lantern, bunting, lampPost, roofPiece, groundCanvas, speckle, cobbles, toonMat } from './stagekit.js';
+import { clouds, hills, PAL, lin, mul, mix, well, stall, tree, bush, lantern, bunting, lampPost, roofPiece, groundCanvas, speckle, cobbles, toonMat } from './stagekit.js';
 
-const H = Math.PI / 2;
+const H = Math.PI / 2, HILL = [lin('#6f9a63'), lin('#8fa9c0')];
 // wall, roof and accent sets; every house takes one of each
 const WALLS = [PAL.plaster, PAL.plasterWarm, PAL.plaster, PAL.plasterRose, lin('#e9e0cf')];
 const ROOFS = [PAL.tileTeal, PAL.tileRust, PAL.tileTeal, PAL.thatch, PAL.tilePlum];
@@ -78,6 +78,11 @@ export function build(S) {
     S.prop({ x, z, yaw: Math.atan2(-x, -z), hw: 0.2, hd: 0.2, h: 3.4, hp: 1, solid: false, lens: 2.5, P: { wall: PAL.iron, timber: PAL.timberDk }, pieces: [['beam', PAL.timberDk], ['bit', PAL.red], ['bit', PAL.gold], ['plank', PAL.timberDk]], make: (k) => { k.cyl(0, 0, 0, 0.13, 0.09, 2.9, 6, PAL.wood); k.box(0, 2.9, 0.3, 0.09, 0.09, 0.8, PAL.wood); k.push(new THREE.Matrix4()); lantern(k, 0, 2.5, 0.62, PAL.red); k.pop(); } });
   }
 
+  // a line of flags between two points: it comes down with whatever is blasted near it
+  const flags = (a, b, sag) => { const dx = b[0] - a[0], dz = b[2] - a[2], L = Math.hypot(dx, dz), top = Math.max(a[1], b[1]); S.prop({ x: (a[0] + b[0]) / 2, z: (a[2] + b[2]) / 2, yaw: Math.atan2(-dz, dx), hw: L / 2, hd: 0.3, h: top + 0.2, y0: top - sag - 0.6, hp: 1, solid: false, lens: 0.6 - L / 2, P: { wall: PAL.cloth[0], timber: PAL.rope }, pieces: [['plank', PAL.cloth[0]], ['plank', PAL.cloth[1]], ['bit', PAL.cloth[2]], ['bit', PAL.cloth[3]], ['plank', PAL.cloth[4]]], make: (k, rr) => bunting(k, [-L / 2, a[1], 0], [L / 2, b[1], 0], rr, sag) }); };
+  flags([7.0, 5.6, -6.9], [-6.2, 5.8, -6.9], 1.0);
+  flags([8.4, 3.0, 8.0], [13.4, 3.2, 12.8], 0.5);
+
   // loose things: fences, barrels, crates, a cart. Ordinary sleeping blocks, as in the courtyard
   const fence = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(L / 1.5)), yaw = -Math.atan2(z1 - z0, x1 - x0); for (let i = 0; i <= n; i++) { const t = i / n; S.block([0.14, 1.0, 0.14], x0 + (x1 - x0) * t, 0.5, z0 + (z1 - z0) * t, yaw, PAL.wood); if (i < n) { const t2 = (i + 0.5) / n; for (const y of [0.45, 0.82]) S.block([L / n - 0.16, 0.09, 0.07], x0 + (x1 - x0) * t2, y, z0 + (z1 - z0) * t2, yaw, PAL.woodLt); } } };
   fence(15.6, -4.9, 23.4, -4.4); fence(-16.6, -5.0, -23.6, -4.2); fence(-17.4, 5.0, -24.0, 4.2); fence(4.4, -22.0, 4.4, -15.4); fence(-4.6, 15.2, -4.6, 21.6);
@@ -91,7 +96,7 @@ export function build(S) {
 
   // ───────── scenery that does not break ─────────
   S.scenery((k, rr) => {
-    clouds(k, rr, 10);
+    clouds(k, rr, 14); hills(k, rr, HILL[0], HILL[1]);
     // the palisade round the village, with a gate where each street leaves
     const gates = [0, H, Math.PI, -H];
     for (let i = 0; i < 228; i++) {
@@ -107,7 +112,7 @@ export function build(S) {
       k.pop();
     }
     // a line of flags over the plaza and the market
-    bunting(k, [7.0, 5.6, -6.9], [-6.2, 5.8, -6.9], rr, 1.0); bunting(k, [8.4, 3.0, 8.0], [13.4, 3.2, 12.8], rr, 0.5);
+     
     // the country beyond: fields, hedges, trees, far farmsteads
     for (let i = 0; i < 90; i++) { const a = rr() * 6.28, d = 33 + rr() * 60; if (Math.abs(Math.sin(a)) < 0.09 && d < 60) continue; const kind = rr(); tree(k, Math.cos(a) * d, Math.sin(a) * d, 4 + rr() * 3, kind < 0.12 ? PAL.blossom : kind < 0.3 ? PAL.leafAutumn : kind < 0.65 ? PAL.leaf : PAL.leafDk, rr); }
     for (let i = 0; i < 40; i++) { const a = rr() * 6.28, d = 30.5 + rr() * 26; bush(k, Math.cos(a) * d, Math.sin(a) * d, 0.7 + rr() * 0.7, rr() < 0.5 ? PAL.leaf : PAL.leafDk); }
@@ -120,14 +125,14 @@ export function build(S) {
   // ───────── the ground: grass, dirt streets, a packed plaza, the houses' footings ─────────
   const G = groundCanvas(72, 2048), x = G.x;
   x.fillStyle = '#6f9a48'; x.fillRect(-36, -36, 72, 72);
-  speckle(G, 5200, ['#7fa955', '#64913f', '#86b05c', '#5a8a3a'], r, 36, 0.12, 0.5);
+  speckle(G, 2600, ['#76a04e', '#6a9544', '#789f50', '#689343'], r, 36, 0.12, 0.45);
   x.strokeStyle = '#b79a6c'; x.lineCap = 'round';
   x.lineWidth = 7.4; x.beginPath(); x.moveTo(-36, 0); x.lineTo(36, 0); x.stroke();
   x.lineWidth = 6.4; x.beginPath(); x.moveTo(0, -36); x.lineTo(0, 36); x.stroke();
   x.fillStyle = '#b79a6c'; x.beginPath(); x.arc(0, 0, 10.2, 0, 7); x.fill();
   x.lineWidth = 2.6; for (const [a, b, c, d] of [[8.6, 8.4, 13.6, 13.2], [12.8, 9.6, 9.6, 12.6], [7.7, -18.6, 3, -18.6], [-8.1, -19.2, -3, -19.2], [-7.6, 18.7, -3, 18.7], [8.6, 19.6, 3, 19.6], [16.6, 17, 14, 14], [-17.2, -17.6, -12, -14]]) { x.beginPath(); x.moveTo(a, b); x.lineTo(c, d); x.stroke(); }
   x.fillStyle = '#b79a6c'; x.beginPath(); x.ellipse(11.2, 10.8, 6.4, 5.4, 0.5, 0, 7); x.fill();
-  speckle(G, 2600, ['#a98c5e', '#c4a878', '#9d8256', '#bda070'], r, 36, 0.1, 0.34);
+  speckle(G, 1500, ['#b0946a', '#bda174', '#ae9266', '#ba9e70'], r, 36, 0.1, 0.3);
   // the grass comes back over the edges of the dirt
   x.fillStyle = '#6f9a48'; for (let i = 0; i < 900; i++) { const a = r() * 6.28, d = 10 + r() * 26, px = Math.cos(a) * d, pz = Math.sin(a) * d; if (Math.abs(px) > 3.4 + r() * 0.8 && Math.abs(pz) > 3.6 + r() * 0.8 && Math.hypot(px, pz) > 10.4) continue; if (Math.abs(px) < 3 && Math.abs(pz) < 3.2) continue; if (Math.hypot(px, pz) < 9.8) continue; if (Math.abs(Math.abs(px) - 3.5) > 0.5 && Math.abs(Math.abs(pz) - 3.6) > 0.5 && Math.abs(Math.hypot(px, pz) - 10.2) > 0.5) continue; x.fillRect(px, pz, 0.3 + r() * 0.5, 0.2 + r() * 0.3); }
   // the plaza: a ring of flagstones
@@ -136,7 +141,7 @@ export function build(S) {
   // wheel ruts on the streets
   x.strokeStyle = 'rgba(120,96,62,0.55)'; x.lineWidth = 0.16; for (const o of [-1.1, 1.1]) { x.beginPath(); x.moveTo(-36, o); x.lineTo(-10.5, o); x.moveTo(10.5, o); x.lineTo(36, o); x.moveTo(o, -36); x.lineTo(o, -10.5); x.moveTo(o, 10.5); x.lineTo(o, 36); x.stroke(); }
   // each house stands on a stone footing a little wider than its walls
-  for (const h of HOUSES) { x.save(); x.translate(h.x, h.z); x.rotate(-h.yaw); x.fillStyle = '#7d766a'; x.fillRect(-h.nx * 1.5 - 0.35, -h.nz * 1.5 - 0.35, h.nx * 3 + 0.7, h.nz * 3 + 0.7); x.fillStyle = '#5f5a52'; x.fillRect(-h.nx * 1.5, -h.nz * 1.5, h.nx * 3, h.nz * 3); x.fillStyle = '#a39c8e'; x.fillRect(-0.8, h.nz * 1.5 + 0.35, 1.6, 1.1); x.restore(); }
+  for (const h of HOUSES) { x.save(); x.translate(h.x, h.z); x.rotate(-h.yaw); x.fillStyle = '#9d8c6c'; x.fillRect(-h.nx * 1.5 - 0.35, -h.nz * 1.5 - 0.35, h.nx * 3 + 0.7, h.nz * 3 + 0.7); x.fillStyle = '#8f7d5d'; x.fillRect(-h.nx * 1.5, -h.nz * 1.5, h.nx * 3, h.nz * 3); x.fillStyle = '#a39c8e'; x.fillRect(-0.8, h.nz * 1.5 + 0.35, 1.6, 1.1); x.restore(); }
   const gm = new THREE.Mesh(new THREE.CircleGeometry(36, 72), toonMat({ vertexColors: false, map: G.texture() }));
   gm.rotation.x = -Math.PI / 2; gm.position.y = 0.012; gm.receiveShadow = true;
   // CircleGeometry's own uv covers the square round it, x right and z down, as the canvas was drawn

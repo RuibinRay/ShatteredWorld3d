@@ -50,8 +50,9 @@ export class Kit {
     // the outline's direction at each corner: the mean of the faces that meet there, so the ink shell has no gaps
     const flat = o.ink === false;
     for (const a of keys) { const L = Math.hypot(a[0], a[1], a[2]) || 1; this.O.push(flat ? 0 : a[0] / L, flat ? 0 : a[1] / L, flat ? 0 : a[2] / L); }
-    if (!flat) for (let i = i0; i < this.I.length; i++) this.IK.push(this.I[i]);
-    { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9; for (const f of faces) for (const p of f) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); z0 = Math.min(z0, p[2]); z1 = Math.max(z1, p[2]); } const d = [x1 - x0, y1 - y0, z1 - z0].sort((a, b) => b - a); if (o.shadow !== false && d[1] >= 0.5 && d[0] * d[1] >= 0.45) for (let i = i0; i < this.I.length; i++) this.IS.push(this.I[i]); }
+    { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9; for (const f of faces) for (const p of f) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); z0 = Math.min(z0, p[2]); z1 = Math.max(z1, p[2]); } const d = [x1 - x0, y1 - y0, z1 - z0].sort((a, b) => b - a); if (o.shadow !== false && d[1] >= 0.5 && d[0] * d[1] >= 0.45) for (let i = i0; i < this.I.length; i++) this.IS.push(this.I[i]);
+      // a part thinner than 10 cm both ways (a glazing bar, a baluster) gets no ink shell: it only thickened into a blot
+      if (!flat && d[1] >= 0.1) for (let i = i0; i < this.I.length; i++) this.IK.push(this.I[i]); }
     if (this.cell) this.cell.parts.push(i0, this.I.length);
     return v0;
   }
@@ -377,31 +378,38 @@ export function stall(k, col, r) {
 // a ruin left where a column stood: broken wall stumps on its outer sides and a low heap. sides[4]: -x, +x, -z, +z are outer
 export function ruin(k, x, z, P, sides, r) {
   const wall = P.wall, stone = P.stone || PAL.stone, wood = P.piers !== undefined ? mul(stone, 0.8) : P.timber || P.trim || PAL.timberDk;
-  // a broken wall along one outer side: a footing course, then ragged pieces of wall with slanted tops
+  // a broken wall along one outer side: bits of footing, and ragged pieces of wall no higher than a knee. Nothing stands
+  // tall enough to hide a fighter (round 1's ruins had posts and read as fences)
   const side = (sx, sz) => {
     k.pushAt(x + sx * 1.36, 0, z + sz * 1.36, sx ? Math.PI / 2 : 0);
-    k.box(0, 0.16, 0, 2.95, 0.32, 0.3, mul(stone, 0.9));
     let u = -1.45;
-    while (u < 1.3) { const w = 0.4 + r() * 0.7, a = 0.06 + r() * r() * 0.7, b = Math.max(0.08, a + (r() - 0.5) * 0.6), u1 = Math.min(1.45, u + w); if (r() < 0.6) k.prism([[u, 0.32], [u1, 0.32], [u1, 0.32 + b], [u, 0.32 + a]], -0.1, 0.1, mul(wall, 0.72 + r() * 0.2), 'z'); u = u1; }
-    if (r() < 0.7) k.box((r() < 0.5 ? -1 : 1) * 1.38, 0.75 + r() * 0.5, 0, 0.17, 1.5 + r(), 0.17, wood, { rz: (r() - 0.5) * 0.35, rx: (r() - 0.5) * 0.3 });
+    while (u < 1.3) {
+      const w = 0.45 + r() * 0.8, a = 0.08 + r() * r() * 0.5, b = Math.max(0.06, a + (r() - 0.5) * 0.4), u1 = Math.min(1.45, u + w), t = r();
+      if (t < 0.7) k.box((u + u1) / 2, 0.13, 0, u1 - u, 0.26, 0.3, mul(stone, 0.8 + r() * 0.2), { rz: (r() - 0.5) * 0.06 });
+      if (t < 0.42) k.prism([[u, 0.26], [u1, 0.26], [u1, 0.26 + b], [u, 0.26 + a]], -0.1, 0.1, mul(wall, 0.7 + r() * 0.22), 'z');
+      u = u1;
+    }
     k.pop();
   };
   if (sides[0]) side(-1, 0); if (sides[1]) side(1, 0); if (sides[2]) side(0, -1); if (sides[3]) side(0, 1);
-  // the heap in the middle: tipped slabs, a beam or two, small stuff
-  const cols = [wall, mul(wall, 0.85), wood, stone, P.tile || PAL.tileRust, mul(wall, 0.7)];
-  for (let i = 0; i < 9; i++) { const a = r() * 6.28, d = r() * 1.05, s = 0.35 + r() * 0.55; k.box(x + Math.cos(a) * d, 0.1 + s * 0.22 + r() * 0.12, z + Math.sin(a) * d, s * 1.5, s * 0.34, s, mul(cols[(r() * cols.length) | 0], 0.8 + r() * 0.25), { ry: r() * 3, rz: (r() - 0.5) * 0.9, rx: (r() - 0.5) * 0.6, ink: i > 4 ? false : undefined }); }
-  for (let i = 0; i < 2; i++) k.box(x + (r() - 0.5) * 1.4, 0.3 + r() * 0.25, z + (r() - 0.5) * 1.4, 0.18, 0.18, 1.6 + r() * 0.9, wood, { ry: r() * 3, rx: (r() - 0.5) * 0.5 });
-  k.box(x, 0.03, z, 2.9, 0.06, 2.9, mul(stone, 0.66), { ink: false });
+  // the heap: tipped slabs and fallen beams, spilling past where the walls stood
+  const cols = [wall, mul(wall, 0.85), wood, stone, P.tile || PAL.tileRust, mul(wall, 0.7), P.tile || PAL.tileRust];
+  for (let i = 0; i < 11; i++) { const a = r() * 6.28, d = r() * 1.9, s = 0.3 + r() * 0.5; k.box(x + Math.cos(a) * d, 0.06 + s * 0.2 + r() * 0.1, z + Math.sin(a) * d, s * 1.5, s * 0.3, s, mul(cols[(r() * cols.length) | 0], 0.8 + r() * 0.25), { ry: r() * 3, rz: (r() - 0.5) * 0.7, rx: (r() - 0.5) * 0.5, ink: i > 5 ? false : undefined }); }
+  for (let i = 0; i < 3; i++) k.box(x + (r() - 0.5) * 2.4, 0.12 + r() * 0.12, z + (r() - 0.5) * 2.4, 0.17, 0.17, 1.4 + r() * 1.1, wood, { ry: r() * 3, rx: (r() - 0.5) * 0.16 });
 }
 
 // clouds: a few flat-bottomed heaps, far off and high
-export function clouds(k, r, n = 9, col = [1.0, 1.0, 1.0]) {
+export function clouds(k, r, n = 14, col = [1.0, 1.0, 1.0]) {
   for (let i = 0; i < n; i++) {
-    const a = i / n * 6.283 + r() * 0.5, d = 190 + r() * 120, y = 55 + r() * 40, s = 7 + r() * 6, x = Math.cos(a) * d, z = Math.sin(a) * d;
+    const a = i / n * 6.283 + r() * 0.4, d = 170 + r() * 110, y = 46 + r() * 44, s = 11 + r() * 9, x = Math.cos(a) * d, z = Math.sin(a) * d;
     k.pushAt(x, y, z, -a);
-    for (let j = 0; j < 6; j++) { const o = (j - 2.5) * s * 0.8, hgt = 1 - Math.abs(j - 2.5) / 3.2; k.blob(o, s * 0.2 * hgt, (r() - 0.5) * s * 0.5, s * (0.55 + 0.4 * hgt), col, { sy: 0.42, ink: false, jit: 0 }); }
+    for (let j = 0; j < 6; j++) { const o = (j - 2.5) * s * 0.8, hgt = 1 - Math.abs(j - 2.5) / 3.2; k.blob(o, s * 0.2 * hgt, (r() - 0.5) * s * 0.5, s * (0.55 + 0.4 * hgt), col, { sy: 0.42, ink: false, jit: 0, shadow: false }); }
     k.pop();
   }
+}
+// far hills in two rows, rounded, the nearer row greener and the farther bluer: in place of the courtyard's cone mountains
+export function hills(k, r, near, far) {
+  for (let row = 0; row < 2; row++) { const n = row ? 16 : 20; for (let i = 0; i < n; i++) { const a = i / n * 6.283 + r() * 0.2 + row, d = (row ? 330 : 240) + r() * 40, s = (row ? 70 : 46) + r() * 30; k.blob(Math.cos(a) * d, -s * 0.12, Math.sin(a) * d, s, row ? far : near, { sy: (row ? 0.62 : 0.42) + r() * 0.2, ink: false, jit: 0.03, shadow: false }); } }
 }
 
 // ───────── ground paint: a canvas the stage draws its streets on. 1 unit = 1 m, the origin in the middle ─────────
