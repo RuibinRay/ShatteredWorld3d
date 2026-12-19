@@ -10,7 +10,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import RAPIER from 'rapier';
 import { FX } from './fx.js';
-import { Figure, POSES, MOVES, STYLES, blend, follow } from './figure.js';
+import { Figure, POSES, MOVES, STYLES, blend, follow, comboFor, comboNames, BLOWS } from './figure.js';
 import { make } from './shapes.js';
 import { loadKit, ModelFigure, kitParts } from './model.js';
 import { castSkill as castSkillRaw } from './skills.js';
@@ -320,7 +320,7 @@ const g = {
     const col = f.hero.meleeCol || f.hero.fx, fwd = V(Math.sin(f.yaw), 0, Math.cos(f.yaw)), tilt = (a.tilt ?? [0.9, -0.9, 0.12, 1.45][a.i % 4]) * (a.kind === 'launcher' ? 1.6 : 1), style = f.hero.melee;
     snd.play(style === 'gun' && a.ex.far ? 'gun' : f.fig.bladed ? 'blade' : 'swing', { p: f.hero.pitch * (0.9 + (a.i || 0) * 0.07) });
     if (a.kind === 'combo' && (style === 'gun' || style === 'throw' || style === 'caster') && a.ex.far) {
-      const from = f.fig.hand(a.s !== POSES.g2s), to = f.foe.center();
+      const from = f.fig.hand(!(a.ex.left || a.s === POSES.g2s)), to = f.foe.center();
       fx.burst(from, col, 10, 5, [0.7, 0.05], 0.18, 0.3, 0.3);
       if (style === 'gun') { fx.line(from, from.clone().add(to.clone().sub(from).setLength(Math.min(a.reach + 1, from.distanceTo(to) + 0.5))), col[0], 0.07, 0.12); fx.flash(from, col[0], 60, 0.12, 12); }
       else { const m = make(f.hero.meleeShape && f.hero.meleeShape !== 'none' ? f.hero.meleeShape : 'orb', col), dir = to.clone().sub(from).normalize(); m.scale.setScalar(0.6); scene.add(m); this.each(0.14, (t, dt, k) => { m.position.copy(from).addScaledVector(dir, k * a.reach); m.lookAt(m.position.clone().add(dir)); if (m.userData.tick) m.userData.tick(t); fx.trail(m.position, col, 0.5, 0.2); }, () => scene.remove(m)); }
@@ -374,7 +374,7 @@ class Fighter {
   constructor(hero, idx) {
     Object.assign(this, { hero, idx, pos: V(idx ? 6 : -6, 0, 0), vel: V(), yaw: idx ? -Math.PI / 2 : Math.PI / 2, hpMax: HP, hp: HP, enMax: 300, en: 100, state: 'move', t: 0, onGround: true, jumps: 0,
       atk: null, cds: {}, inp: null, backT: 9, blockT: 0, stunT: 0, invuln: 0, armor: 0, lockT: 0, castId: 0, counter: null, buff: null, slowT: 0, burn: null, frozenT: 0, statusLock: 0, guardT: 0, dashCd: 0, comboTaken: 0, combo: 0, comboT: 0, alive: true, atkSeq: 0, phase: 0, foe: null });
-    this.fig = makeFigure(hero); scene.add(this.fig.root);
+    this.fig = makeFigure(hero); scene.add(this.fig.root); this.blows = comboFor(hero, this.fig.bladed);      // the four blows of J J J J, this hero's own (figure.js COMBO_OF)
     this.ice = new THREE.Mesh(new THREE.BoxGeometry(1, 2, 1), new THREE.MeshStandardMaterial({ color: 0xbfe8ff, transparent: true, opacity: 0.45, roughness: 0.1, emissive: 0x4080a0, emissiveIntensity: 0.4 }));
     this.ice.visible = false; scene.add(this.ice);
   }
@@ -399,7 +399,7 @@ class Fighter {
   startAttack(kind, i = 0, from = null) {
     const air = !this.onGround, list = kind === 'launcher' ? [DATA.launcher] : kind === 'sweep' ? [DATA.sweep] : kind === 'dive' ? [DIVE] : air ? DATA.air : this.hero.combo, d = list[Math.min(i, list.length - 1)], f = this.foe;
     const bl = this.fig.bladed, names = kind === 'launcher' ? ['up'] : kind === 'sweep' ? ['sw'] : kind === 'dive' ? ['dv'] : bl ? ['s1', 's2', 's3', 'a4'] : ['a1', 'a2', 'a3', 'a4'], nm = names[Math.min(i, names.length - 1)];
-    const st = kind === 'combo' && !air ? (STYLES[this.hero.melee] || STYLES[bl ? 'sword' : 'fist'])[Math.min(i, 3)] : null, ex = (st && st[3]) || {};      // each hero's own way of fighting
+    const st = kind === 'combo' && !air ? this.blows[Math.min(i, 3)] : null, ex = (st && st[3]) || {};      // each hero's own four blows
     const reach = (d.box[0] + d.box[2]) / PX + 0.6 + (ex.far || 0);
     this.fig.unspin();
     if (this.dist(f) < 9) this.face(f.pos);
@@ -476,14 +476,14 @@ class Fighter {
       if (a.kind === 'dive') { this.vel.copy(a.dir).multiplyScalar(13).setY(-17); fx.trail(this.center(), this.hero.fx, 0.8, 0.25); if (this.onGround && fr > 3) { fx.dust(this.pos, 8, 1.6); this.atk = null; this.state = 'move'; } }
       if (!this.atk) { /* the dive landed */ } else {
       { // three parts to a blow: in from the last one's follow-through, the strike, and on into its own follow-through
-        const p = fr / d.hitAt, lead = a.from ? 0.4 : 0; let pose;
-        if (fr < d.hitAt) pose = p < lead ? blend(a.from, a.w, p / lead) : blend(a.w, a.s, Math.max(0, (p - lead) / (1 - lead)) ** 2);
+        const p = fr / d.hitAt, lead = a.from ? 0.4 : 0.3; let pose;        // round 28: the strike pose is reached 60% of the way to the hit and the body is driven hard onto it, so the blow lands in its pose (a light blow has 4 frames, and the body used to be half-way)
+        if (fr < d.hitAt) pose = p < lead ? (a.from ? blend(a.from, a.w, p / lead) : a.w) : blend(a.w, a.s, Math.min(1, (p - lead) / (1 - lead) / 0.6) ** 2);
         else {
           pose = blend(a.s, a.ft, Math.sin(Math.min(1, (fr - d.hitAt) / Math.max(4, d.hitEnd - d.hitAt + 3)) * Math.PI / 2));
           const rest = (fr - d.hitEnd - 3) / Math.max(1, d.dur - d.hitEnd - 3);
           if (rest > 0 && !a.queued && !a.spin) pose = blend(pose, this.fig.stance, Math.min(1, rest) ** 2 * 0.7);
         }
-        this.fig.setPose(pose, a.ex.fast ? 54 : 34);
+        this.fig.setPose(pose, fr > d.hitAt - 2.6 && fr < d.hitAt + 1.5 ? 90 : a.ex.fast ? 54 : 34);
       }
       if (fr < d.hitAt && a.lunge && this.onGround) {                      // turn with the target and close on it, wherever it has gone since the blow began
         if (this.dist(f) < 9) { let turn = Math.atan2(f.pos.x - this.pos.x, f.pos.z - this.pos.z) - this.yaw; turn = Math.atan2(Math.sin(turn), Math.cos(turn)); this.yaw += Math.max(-10 * dt, Math.min(10 * dt, turn)); }
@@ -496,7 +496,7 @@ class Fighter {
         if (flat(to).length() < a.reach && ahead > -0.3 && dy < 1.9) {
           const last = (a.kind === 'combo' && a.i === a.n - 1) || a.kind === 'sweep' || a.kind === 'dive', lau = a.kind === 'launcher', air = a.kind === 'combo' && !this.onGround, tl = a.tilt ?? 0;
           const r = g.hit(this, f, d.dmg * (this.hero.tune > 1 ? 1 + (this.hero.tune - 1) * 0.5 : 1), { kx: (d.kx || 1) * KX * (last ? 0.8 : 0.45), ky: lau ? 13 : air ? (a.i === a.n - 1 ? -9 : 5.5) : d.ky ? -d.ky * KY : 0, stun: d.stun + 6, heavy: !!d.heavy || lau || a.kind === 'dive', down: !!d.down || a.kind === 'sweep' || a.kind === 'dive', launch: lau,
-            stop: a.kind === 'combo' && this.onGround ? (last ? 0.11 : a.i === a.n - 2 ? 0.06 : 0.04) : undefined, react: lau ? 'hurtUp' : a.kind !== 'combo' ? null : Math.abs(tl) > 1.3 ? (HEAVYHIT.has(this.hero.melee) || this.fig.bladed ? 'hurtDown' : 'hurtUp') : tl > 0.45 ? 'hurtL' : tl < -0.45 ? 'hurtR' : a.i % 2 ? 'hurt2' : 'hurt' });
+            stop: a.kind === 'combo' && this.onGround ? (last ? 0.11 : a.i === a.n - 2 ? 0.06 : 0.04) : undefined, react: lau ? 'hurtUp' : a.kind !== 'combo' ? null : a.ex.react ? a.ex.react : Math.abs(tl) > 1.3 ? (HEAVYHIT.has(this.hero.melee) || this.fig.bladed ? 'hurtDown' : 'hurtUp') : tl > 0.45 ? 'hurtL' : tl < -0.45 ? 'hurtR' : a.i % 2 ? 'hurt2' : 'hurt' });
           if (r !== 'miss') { a.hitDone = true; if (r === 'hit' && a.kind === 'combo' && a.i === a.n - 1 && this.onGround) g.finisher(this, f); if (air && a.i < a.n - 1) this.vel.y = Math.max(this.vel.y, 5.5); if (!this.fig.bladed) fx.burst(f.center(), this.hero.fx, 6, 4, [0.5, 0.05], 0.2, 0.2); }
         }
       }
@@ -1134,12 +1134,14 @@ window.__sw = {
       if (!a) { if (blow > 0 || i > 30) break; continue; }
       const fr = a.t * 60; if (a.i > blow) { blow = a.i; stage = 0; }
       if (a.i === blow && !a.queued && fr > 1 && blow < 3) pressed.add('KeyJ');
-      if (stage === 0 && fr >= a.d.hitAt * 0.55) { await shot(`ms_${id}_${blow}_w`); stage = 1; n++; }
-      else if (stage === 1 && a.hitDone) { await shot(`ms_${id}_${blow}_c`); stage = 2; n++; }
+      if (stage === 0 && fr >= a.d.hitAt * 0.4) { await shot(`ms_${id}_${blow}_w`); stage = 1; n++; }
+      else if (stage === 1 && a.hitDone) { B.fig.tint(0, 0); B.lit = false; await shot(`ms_${id}_${blow}_c`); stage = 2; n++; }
       else if (stage === 2 && fr >= (blow === 3 ? a.d.hitEnd + 3 : a.d.hitEnd)) { await shot(`ms_${id}_${blow}_f`); stage = 3; n++; if (blow === 3) break; }      // a chained blow hands over one frame after its last active one
     }
     return n;
   },
+  // heroes whose four blows are the same as another's (round 28: there should be none), and blows nobody uses
+  comboCheck() { const by = {}; for (const h of DATA.heroes) { const n = comboNames(h.id); (by[n ? n.join(' ') : 'style:' + h.melee] ||= []).push(h.id); } const used = new Set(DATA.heroes.flatMap((h) => comboNames(h.id) || [])); return { shared: Object.entries(by).filter(([, v]) => v.length > 1), without: DATA.heroes.filter((h) => !comboNames(h.id)).map((h) => h.id), unused: Object.keys(BLOWS).filter((b) => !used.has(b)), blows: Object.keys(BLOWS).length, missingPose: Object.entries(BLOWS).filter(([, b]) => !POSES[b[0]] || !POSES[b[1]]).map(([k]) => k) }; },
   // J pressed `presses` times, `gap` seconds apart, against a target `dist` metres off that stands, walks away ('back',
   // which is also a guard) or circles ('side'): per hero [blows that touched (hit or blocked), damage, seconds, hits that hurt].
   // Steps the fight as tick() does, hit-stop included, without drawing (round 26: combo fluency)
