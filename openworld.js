@@ -14,6 +14,11 @@ const VIOLET = ['#b26bff', '#f0d9ff', '#5a2ca0'], MAX_ALIVE = 7, LOCK = 19, UNLO
 const blank = () => ({ move: V(), jump: false, atk: false, launcher: false, sweep: false, dive: false, dash: false, guard: false, charge: false, skill: null });
 const IDLE = blank();
 const pick = (list) => list[(Math.random() * list.length) | 0];
+// marks on the ground and in the air, so an enemy is never taken for the hero (round 1's review): a ring under each, a
+// crown over a champion, an arrow over the one you are aiming at
+const RING = new THREE.RingGeometry(0.56, 0.74, 28), RING2 = new THREE.RingGeometry(0.92, 1.06, 32), GEM = new THREE.OctahedronGeometry(0.2, 0);
+const flatMat = (color, opacity = 0.9) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide });
+const M_SHADE = flatMat(0xb26bff, 0.85), M_CHAMP = flatMat(0xffc23a, 0.95), M_AIM = flatMat(0xfff06a, 0.95), M_GOLD = new THREE.MeshBasicMaterial({ color: 0xffc23a }), M_YEL = new THREE.MeshBasicMaterial({ color: 0xfff06a });
 
 export class OpenWorld {
   // c: { g, scene, fx, snd, camera, Fighter, HEROES, DATA, ROSTER, bot, stage(), houses, camDir, held, pressed, $, toast, sun, canvas }
@@ -21,9 +26,10 @@ export class OpenWorld {
     this.c = c; this.on = false; this.foes = []; this.rifts = []; this.orbs = []; this.queue = []; this.pool = new Map(); this.shades = new Map();
     this.yaw = Math.PI / 2; this.free = { pos: V(), state: 'move' }; this.look = this.free; this.tgt = null; this.dummy = null; this.me = null;
     this.dragX = 0; this.dragging = false; this.stat = this.fresh();
+    this.aim = new THREE.Mesh(GEM, M_YEL); this.aim.scale.set(1, 1.9, 1); this.aimRing = new THREE.Mesh(RING2, M_AIM); this.aimRing.rotation.x = -Math.PI / 2; this.aim.visible = this.aimRing.visible = false;
     this.patch(); this.dom(); this.pointer();
   }
-  fresh() { return { kills: 0, champions: 0, closed: 0, falls: 0, packs: 0, spawned: 0, cycle: 0, wrecked: 0, t: 0, splash: 0, swept: 0 }; }
+  fresh() { return { kills: 0, champions: 0, closed: 0, falls: 0, relics: 0, packs: 0, spawned: 0, cycle: 0, wrecked: 0, t: 0, splash: 0, swept: 0 }; }
 
   // ───────── the five calls of the game that the open world listens to ─────────
   patch() {
@@ -73,7 +79,10 @@ export class OpenWorld {
     def.alive = false; def.hp = 0; def.state = 'dead'; def.atk = null; def.castId++;
     def.vel.copy(att && att.dirTo ? att.dirTo(def.pos) : V(0, 0, 1)).multiplyScalar(7).setY(8); def.onGround = false;
     if (def === this.me) {
-      this.stat.falls++; this.deadT = 2.6; snd.play('ko'); g.banner('DOWN', 'You rise again where you fell', '#ff8080', '', 2200); g.impact('#ffffff', 80);
+      this.stat.falls++; this.deadT = 2.6; snd.play('ko'); g.impact('#ffffff', 80);
+      const fed = this.rifts.filter((r) => r.state === 'open' && r.pack > 0).sort((a, b) => Math.hypot(a.x - def.pos.x, a.z - def.pos.z) - Math.hypot(b.x - def.pos.x, b.z - def.pos.z))[0];
+      if (fed) fed.pack--;                                             // falling costs: the nearest open rift sends one of its packs again
+      g.banner('DOWN', fed ? 'The rift feeds on your fall: a pack returns' : 'You rise again where you fell', '#ff8080', '', 2400);
       return;
     }
     def.deadT = 0; this.stat.kills++;
@@ -92,15 +101,18 @@ export class OpenWorld {
     this.on = true; this.S = S; this.O = S.open; this.stat = this.fresh();
     const [me, d] = g.P; this.me = me; this.dummy = d;
     me.team = 0; me.pos.set(this.O.spawn[0], 0, this.O.spawn[1]); this.yaw = Math.PI / 2; me.yaw = this.yaw;
+    { const t0 = me.fig.tint.bind(me.fig); me.fig.tint = (col, a) => t0(col, a * 0.45); }      // struck: a paler flash than the duel's; in round 1's stills the hero went white among white-flashing enemies
+    for (const ch of this.O.chests) { ch.got = false; ch.seen = false; }
+    this.c.scene.add(this.aim, this.aimRing); $('banner').style.zoom = 0.62; $('banner').style.top = '19%';
     d.team = 9; d.alive = false; d.fig.root.visible = false; d.pos.set(me.pos.x + 9.5, 0, me.pos.z);
     this.tgt = null; this.look = this.free; this.free.pos.copy(d.pos); this.c.camDir.set(-1, 0, 0);
-    this.deadT = 0; this.restT = 0; this.swingT = 0; this.callCd = 0; this.calls = 0; this.mapT = 0; this.place = null; this.scoutT = 3.2; this.doneT = 0;
+    this.deadT = 0; this.restT = 0; this.swingT = 0; this.smokeT = 0; this.callCd = 0; this.calls = 0; this.mapT = 0; this.place = null; this.scoutT = 3.2; this.doneT = 0;
     const ids = this.c.DATA.heroes.map((h) => h.id).filter((id) => id !== me.hero.id);
     this.cast = []; while (this.cast.length < 8 && ids.length) this.cast.push(ids.splice((Math.random() * ids.length) | 0, 1)[0]);     // this run's shades: eight heroes' copies
     this.rifts = this.O.rifts.map((o, i) => this.rift(o, i));
     this.box.style.display = 'block'; $('w0').style.visibility = $('w1').style.visibility = 'hidden'; this.frame(null);
     $('hint').innerHTML = '<b>G</b> call a pack &nbsp; <b>F</b> next target &nbsp; <b>&larr; &rarr;</b> or drag: look<br><b>Tab</b> keys &nbsp; <b>Esc</b> pause &nbsp; <b>M</b> sound';
-    g.banner('THE SHATTERED VALE', 'Close the six rifts. Break anything in your way.', '#d9b8ff', '', 2600); snd.play('gong');
+    g.banner('THE SHATTERED VALE', 'Close the rifts. Break anything in your way.', '#d9b8ff', '', 2600); snd.play('gong');
     this.mapStatic();
   }
   // every enemy, rift and orb is taken away (a new round, or back to the hero select)
@@ -110,13 +122,14 @@ export class OpenWorld {
     if (this.dummy) { scene.remove(this.dummy.fig.root); scene.remove(this.dummy.ice); }
     for (const r of this.rifts) if (r.mesh) scene.remove(r.mesh);
     for (const o of this.orbs) scene.remove(o.mesh);
+    scene.remove(this.aim, this.aimRing); $('banner').style.zoom = ''; $('banner').style.top = '';
     this.foes = []; this.rifts = []; this.orbs = []; this.queue = []; this.tgt = null; this.dummy = null; this.me = null; this.on = false;
     this.box.style.display = 'none'; for (const el of this.bars) el.style.display = 'none';
     if ($('w0')) { $('w0').style.visibility = $('w1').style.visibility = ''; $('sideB').style.visibility = ''; }
   }
   // a figure waiting in the pool for this hero, so a shade that comes back does not build its body again
   figure(hero) { const L = this.pool.get(hero); if (!L || !L.length) return null; const f = L.pop(); f.root.visible = true; f.root.scale.setScalar(1); f.tint(0, 0); if (f.unspin) f.unspin(); f.snap(f.stance); return f; }
-  drop(f) { const { scene } = this.c; scene.remove(f.fig.root); scene.remove(f.ice); f.ice.geometry.dispose(); f.ice.material.dispose(); if (!this.pool.has(f.hero)) this.pool.set(f.hero, []); this.pool.get(f.hero).push(f.fig); }
+  drop(f) { const { scene } = this.c; scene.remove(f.fig.root); scene.remove(f.ice); if (f.mark) scene.remove(f.mark); if (f.crown) scene.remove(f.crown); f.ice.geometry.dispose(); f.ice.material.dispose(); if (!this.pool.has(f.hero)) this.pool.set(f.hero, []); this.pool.get(f.hero).push(f.fig); }
 
   // ───────── enemies ─────────
   // a hero's shade: its body and skills, drained of colour, a streak of the hero's own colour left in the trim
@@ -135,16 +148,20 @@ export class OpenWorld {
   pack(x, z, n, champion, rift, level = 0) {
     this.stat.packs++;
     for (let i = 0; i < n; i++) this.queue.push({ t: this.stat.t + 0.25 + i * 0.34, x, z, id: pick(this.cast), kind: 'shade', rift, level });
-    if (champion) { const ids = this.c.ROSTER.filter((id) => id !== this.me.hero.id); this.queue.push({ t: this.stat.t + 0.5 + n * 0.34, x, z, id: pick(ids), kind: 'champion', rift, level }); }
+    const ids = this.c.ROSTER.filter((id) => id !== this.me.hero.id); for (let c = 0; c < Number(champion); c++) this.queue.push({ t: this.stat.t + 0.5 + (n + c * 2) * 0.34, x, z, id: ids.splice((Math.random() * ids.length) | 0, 1)[0], kind: 'champion', rift, level });
   }
   spawn(q) {
     const { g, fx, snd, Fighter, HEROES } = this.c, boss = q.kind === 'champion', [x, z] = this.spot(q.x, q.z, 2.5, 6.5);
     const f = new Fighter(boss ? HEROES[q.id] : this.shade(q.id), 1);
     f.team = 1; f.kind = q.kind; f.rift = q.rift; f.foe = this.me; f.pos.set(x, 0, z); f.face(this.me.pos); f.spawnT = 0.55; f.invuln = 0.6; f.deadT = 0;
     const cyc = this.stat.cycle;
-    if (boss) { f.hpMax = f.hp = 300 + 60 * cyc; f.dmgK = 0.85; f.diff = cyc ? 'hard' : 'normal'; f.fig.root.scale.setScalar(1.12); }
+    if (boss) { f.hpMax = f.hp = 300 + 60 * cyc; f.dmgK = 0.85; f.diff = cyc ? 'hard' : 'normal'; f.fig.root.scale.setScalar(1.2); }
     else { f.hpMax = f.hp = 62 + 14 * cyc + 5 * q.level; f.enMax = 75; f.en = 30; f.dmgK = 0.7; f.diff = cyc > 1 ? 'normal' : 'easy'; }
     f.fig.root.position.copy(f.pos); f.fig.root.rotation.y = f.yaw;
+    if (!f.fig.owTint) { const t0 = f.fig.tint.bind(f.fig); f.fig.tint = boss ? (col, a) => t0(col, a * 0.6) : (col, a) => t0(a > 0 ? 0xb26bff : 0, a * 0.75); f.fig.owTint = true; }      // a shade struck flashes violet, not white
+    if (!boss && !f.fig.owNoShadow) { f.fig.root.traverse((o) => { o.castShadow = false; }); f.fig.owNoShadow = true; }      // a shade casts no shadow (its ring marks its feet): a third fewer draws with seven of them
+    f.mark = new THREE.Mesh(RING, boss ? M_CHAMP : M_SHADE); f.mark.rotation.x = -Math.PI / 2; f.mark.scale.setScalar(boss ? 1.5 : 1); f.mark.visible = false; this.c.scene.add(f.mark);
+    if (boss) { f.crown = new THREE.Mesh(GEM, M_GOLD); f.crown.scale.set(1.3, 1.3, 1.3); this.c.scene.add(f.crown); }
     this.foes.push(f); this.stat.spawned++;
     const at = V(x, 0.1, z), col = boss ? f.hero.fx : VIOLET;
     fx.bolt(V(x + (Math.random() - 0.5) * 2, 9, z + (Math.random() - 0.5) * 2), at, col[0], 0.35, boss ? 0.5 : 0.3, 2); fx.burst(V(x, 1, z), col, boss ? 40 : 18, 6, [0.9, 0.06], 0.5, 1.5); fx.ring(at, 0.3, boss ? 4.5 : 2.4, 0.4, col[0], UP, 0.07);
@@ -170,11 +187,14 @@ export class OpenWorld {
     for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283 + i, m = new THREE.Mesh(new THREE.OctahedronGeometry(0.5, 0), dark), s = 0.28 + ((k * 7 + i * 3) % 5) * 0.07; m.scale.set(s, s * (1.8 + (k % 3) * 0.4), s); m.position.set(Math.cos(a) * 2.0, s * 0.7, Math.sin(a) * 2.0); m.rotation.set(Math.sin(a) * 0.5, a, -Math.cos(a) * 0.5); m.castShadow = true; grp.add(m); }
     grp.position.set(o.x, 0, o.z); this.c.scene.add(grp);
     const place = this.O.places.find((p) => p.id === o.place);
-    return { x: o.x, z: o.z, place, mesh: grp, tear, glow, state: 'asleep', pack: 0, nextT: 0, i };
+    grp.visible = !o.final; if (o.final) grp.scale.setScalar(1.5);
+    return { x: o.x, z: o.z, place, mesh: grp, tear, glow, state: o.final ? 'sealed' : 'asleep', final: !!o.final, pack: 0, nextT: 0, i };
   }
   riftStep(r, dt) {
     const { g, fx, snd } = this.c, me = this.me, t = this.stat.t, d = Math.hypot(me.pos.x - r.x, me.pos.z - r.z);
     if (r.state === 'closed') return;
+    // the Great Rift at the Crossroads stays sealed until every other rift is closed
+    if (r.state === 'sealed') { if (this.rifts.every((q) => q === r || q.state === 'closed')) { r.state = 'asleep'; r.mesh.visible = true; g.banner('THE GREAT RIFT', 'It tears open at the Crossroads', '#ffd0ff', '', 3000); snd.play('gong', { p: 0.5 }); } return; }
     const mine = this.foes.filter((f) => f.rift === r && f.alive).length + this.queue.filter((q) => q.rift === r).length;
     if (r.state === 'asleep') {
       r.tear.scale.set(0.3, 0.3 + 0.03 * Math.sin(t * 2 + r.i), 0.3); r.glow.opacity = 0.35;
@@ -184,14 +204,14 @@ export class OpenWorld {
     // open: it grows, crackles, and sends its packs one after another
     const k = 1 + 0.08 * Math.sin(t * 7 + r.i); r.tear.scale.set(k, 1 + 0.04 * Math.sin(t * 5), k); r.tear.rotation.y += dt * 0.6; r.glow.opacity = 0.75 + 0.2 * Math.sin(t * 9);
     if (d < 60 && Math.random() < dt * 14) fx.trail(V(r.x + (Math.random() - 0.5) * 1.6, Math.random() * 5.5, r.z + (Math.random() - 0.5) * 1.6), VIOLET, 0.6, 0.6);
-    const cyc = this.stat.cycle, PACKS = [[3 + cyc, false], [4 + cyc, false], [3 + cyc, true]];
+    const cyc = this.stat.cycle, PACKS = r.final ? [[4 + cyc, 0], [4 + cyc, 1], [3 + cyc, 2]] : [[3 + cyc, 0], [4 + cyc, 0], [3 + cyc, 1]];
     if (r.pack < PACKS.length) {
       if (mine <= 1 && t > r.nextT && this.foes.filter((f) => f.alive).length + this.queue.length <= MAX_ALIVE - 2) { const [n, boss] = PACKS[r.pack]; this.pack(r.x, r.z, n, boss, r, r.pack); r.pack++; r.nextT = t + 2.2; }
     } else if (mine === 0 && t > r.nextT) {
       r.state = 'closed'; this.stat.closed++; this.c.scene.remove(r.mesh);
       const at = V(r.x, 2.5, r.z); fx.burst(at, VIOLET, 90, 16, [1.5, 0.1], 1.0, 3); fx.ring(V(r.x, 0.2, r.z), 0.5, 16, 0.9, VIOLET[0], UP, 0.12); fx.flash(at, 0xc58cff, 700, 0.5, 60); fx.shake = Math.max(fx.shake, 0.5); snd.play('perfect', { p: 0.6 });
       const left = this.rifts.filter((q) => q.state !== 'closed').length;
-      g.banner('RIFT CLOSED', left ? `${this.stat.closed} of ${this.rifts.length}  ·  ${r.place.name} is safe` : 'The last one', '#bfffd0', '', 2200);
+      g.banner(r.final ? 'THE GREAT RIFT IS CLOSED' : 'RIFT CLOSED', left ? `${this.rifts.length - left} of ${this.rifts.length}  ·  ${r.place.name} is safe` : 'The last one', '#bfffd0', '', 2200);
       if (me.alive) g.heal(me, me.hpMax * 0.4);
       if (!left) this.doneT = 3.2;
     }
@@ -227,6 +247,8 @@ export class OpenWorld {
     // with no enemy to aim at, skills and blows go where the hero faces: a point nine and a half metres ahead
     const d = this.dummy; d.pos.set(me.pos.x + Math.sin(me.yaw) * 9.5, 0, me.pos.z + Math.cos(me.yaw) * 9.5);
     me.foe = t || d; g.P[1] = me.foe;
+    this.aim.visible = this.aimRing.visible = !!t;
+    if (t) { this.aim.position.set(t.pos.x, t.pos.y + (t.kind === 'champion' ? 3.25 : 2.6) + 0.1 * Math.sin(this.stat.t * 6), t.pos.z); this.aim.rotation.y += dt * 4; this.aimRing.position.set(t.pos.x, Math.min(t.pos.y, 0.4) + 0.08, t.pos.z); this.aimRing.scale.setScalar(t.kind === 'champion' ? 1.4 : 1); }
   }
   nearest(range, not) {
     const me = this.me, fwd = V(Math.sin(this.yaw), 0, Math.cos(this.yaw)); let best = null, bs = 1e9;
@@ -258,7 +280,7 @@ export class OpenWorld {
     const alive = this.foes.filter((f) => f.alive).sort((a, b) => a.dist(me) - b.dist(me)); alive.forEach((f, i) => { f.rank = i; });
     for (let i = this.foes.length - 1; i >= 0; i--) {
       const f = this.foes[i]; let inp = IDLE;
-      if (f.spawnT > 0) { f.spawnT -= dt; const k = 1 - Math.max(0, f.spawnT) / 0.55, s = (f.kind === 'champion' ? 1.12 : 1) * (0.25 + 0.75 * k); f.fig.root.scale.set(s, s * (0.4 + 0.6 * k), s); }
+      if (f.spawnT > 0) { f.spawnT -= dt; const k = 1 - Math.max(0, f.spawnT) / 0.55, s = (f.kind === 'champion' ? 1.2 : 1) * (0.25 + 0.75 * k); f.fig.root.scale.set(s, s * (0.4 + 0.6 * k), s); }
       else if (live && f.alive && me.alive) {
         const keep = g.diff; g.diff = f.diff; inp = bot(f); g.diff = keep;
         const d = f.dist(me), to = f.dirTo(me.pos);
@@ -270,8 +292,10 @@ export class OpenWorld {
         S.steer(f, inp);
       }
       f.update(dt, inp);
+      f.mark.visible = f.alive && f.spawnT <= 0; f.mark.position.set(f.pos.x, Math.min(f.pos.y, 0.4) + 0.07, f.pos.z);
+      if (f.crown) { f.crown.visible = f.alive; f.crown.position.set(f.pos.x, f.pos.y + 2.75 + 0.08 * Math.sin(this.stat.t * 4), f.pos.z); f.crown.rotation.y += dt * 2; }
       if (f.alive) f.en = Math.min(f.enMax, f.en + 3 * dt);
-      else { f.deadT += dt; if (f.deadT > 1.3) { const k = Math.max(0, 1 - (f.deadT - 1.3) / 0.45); f.fig.root.scale.setScalar(k * (f.kind === 'champion' ? 1.12 : 1)); f.fig.root.position.y = f.pos.y - (1 - k) * 0.4; if (k <= 0) { fx.burst(f.center(), VIOLET, 10, 4, [0.6, 0.05], 0.4, 1); this.drop(f); this.foes.splice(i, 1); if (this.tgt === f) this.tgt = null; } } }
+      else { f.deadT += dt; if (f.deadT > 1.3) { const k = Math.max(0, 1 - (f.deadT - 1.3) / 0.45); f.fig.root.scale.setScalar(k * (f.kind === 'champion' ? 1.2 : 1)); f.fig.root.position.y = f.pos.y - (1 - k) * 0.4; if (k <= 0) { fx.burst(f.center(), VIOLET, 10, 4, [0.6, 0.05], 0.4, 1); this.drop(f); this.foes.splice(i, 1); if (this.tgt === f) this.tgt = null; } } }
     }
     // no two bodies share a spot
     const all = [me, ...alive];
@@ -294,6 +318,16 @@ export class OpenWorld {
       const got = me.alive && Math.hypot(me.pos.x - o.x, me.pos.z - o.z) < 1.7 && me.pos.y < 2.5;
       if (got) g.heal(me, o.heal);
       if (got || o.t > 22) { this.c.scene.remove(o.mesh); o.mesh.geometry.dispose(); o.mesh.material.dispose(); this.orbs.splice(i, 1); }
+    }
+    // relics: a chest broken open, by you or by anything else
+    for (const ch of this.O.chests) {
+      if (!ch.seen && Math.hypot(me.pos.x - ch.x, me.pos.z - ch.z) < 30) ch.seen = true;
+      if (!ch.got && !ch.cell.alive) { ch.got = true; this.stat.relics++; me.hpMax += 20; me.en = Math.min(me.enMax, me.en + 100); if (me.alive) g.heal(me, 70); fx.burst(V(ch.x, 1, ch.z), ['#ffd24a', '#fff2b0', '#ff9a20'], 40, 8, [0.9, 0.06], 0.8, 3); this.c.toast(`Relic ${this.stat.relics} of ${this.O.chests.length}: +20 health for good`); }
+    }
+    // smoke stands over a building for a while after it comes down
+    if ((this.smokeT -= dt) <= 0) {
+      this.smokeT = 0.3; let n = 0;
+      for (const b of S.buildings) { if (b.prop) continue; if (!b.down) { b.owSmoke = 0; continue; } if (!b.owSmoke) b.owSmoke = this.stat.t + 18; if (this.stat.t < b.owSmoke && Math.hypot(me.pos.x - b.x, me.pos.z - b.z) < 75) for (let j = 0; j < 1 && n < 5; j++, n++) fx.smoke.emit(V(b.x + (Math.random() - 0.5) * b.nx * 2.4, 0.6 + Math.random() * 1.5, b.z + (Math.random() - 0.5) * b.nz * 2.4), V((Math.random() - 0.5) * 0.8 + 0.5, 1.5 + Math.random() * 1.3, (Math.random() - 0.5) * 0.8), 2.4 + Math.random() * 1.4, [1.1, 3.0], [0.15, 0.14, 0.14, 0.42], [0.34, 0.33, 0.32, 0], 0.5, Math.random() - 0.5); }
     }
     // where you are
     const here = this.O.places.find((p) => Math.hypot(me.pos.x - p.x, me.pos.z - p.z) < p.r) || null;
@@ -329,15 +363,15 @@ export class OpenWorld {
     for (const b of S.buildings) {
       if (b.prop) continue; let any = false;
       for (const col of b.cols) { const up = col.entry && col.entry.alive; any = any || up; x.save(); x.translate(P(col.wx), P(col.wz)); x.rotate(-b.yaw); x.fillStyle = up ? (b.style === 'city' ? '#d8d2c4' : '#e6c98f') : 'rgba(30,24,22,.85)'; x.fillRect(-1.5 * k, -1.5 * k, 3 * k + 0.6, 3 * k + 0.6); x.restore(); }
-      if (!any) down++;
+      if (!any || b.down) down++;
     }
     x.restore(); this.stat.wrecked = down;
   }
   hud() {
     const { g, $, camera } = this.c, me = this.me, s = this.stat; if (!me) return;
-    $('clk').textContent = s.kills; $('rnd').textContent = `RIFTS ${s.closed} / ${this.rifts.length}` + (s.cycle ? `  ·  ROUND ${s.cycle + 1}` : ''); $('clock').classList.remove('late');
+    $('clk').textContent = s.kills; $('rnd').textContent = `KILLS   ·   RIFTS ${this.rifts.filter((r) => r.state === 'closed').length} / ${this.rifts.length}` + (s.cycle ? `   ·   ROUND ${s.cycle + 1}` : ''); $('clock').classList.remove('late');
     const near = this.foes.filter((f) => f.alive).length;
-    this.line.textContent = `${this.place ? this.place.name.toUpperCase() : 'THE VALE'}   ·   ${near} ${near === 1 ? 'ENEMY' : 'ENEMIES'}   ·   ${s.wrecked} BUILDINGS DOWN`;
+    this.line.textContent = `${this.place ? this.place.name.toUpperCase() : 'THE VALE'}   ·   ${near} ${near === 1 ? 'ENEMY' : 'ENEMIES'}   ·   ${s.wrecked} BUILDINGS DOWN   ·   RELICS ${s.relics} / ${this.O.chests.length}`;
     // a bar over every enemy that is near and in view
     let n = 0; const v = V();
     for (const f of this.foes) {
@@ -352,8 +386,9 @@ export class OpenWorld {
     if ((this.mapT -= 1 / 60) <= 0) { this.mapT = 0.5; this.mapStatic(); }
     const x = this.map.getContext('2d'), O = this.O, k = 352 / (O.R * 2 + 10), P = (q) => 176 + q * k, t = s.t;
     x.clearRect(0, 0, 352, 352); x.drawImage(this.base, 0, 0);
-    for (const r of this.rifts) { const px = P(r.x), pz = P(r.z), sz = r.state === 'open' ? 9 + 2 * Math.sin(t * 6) : 7; x.fillStyle = r.state === 'closed' ? 'rgba(160,160,160,.7)' : r.state === 'open' ? '#e9c8ff' : '#9a5ce0'; x.strokeStyle = '#1a1024'; x.lineWidth = 2; x.beginPath(); x.moveTo(px, pz - sz); x.lineTo(px + sz * 0.7, pz); x.lineTo(px, pz + sz); x.lineTo(px - sz * 0.7, pz); x.closePath(); x.fill(); x.stroke(); }
+    for (const r of this.rifts) { if (r.state === 'sealed') continue; const px = P(r.x), pz = P(r.z), sz = r.state === 'open' ? 9 + 2 * Math.sin(t * 6) : 7; x.fillStyle = r.state === 'closed' ? 'rgba(160,160,160,.7)' : r.state === 'open' ? '#e9c8ff' : '#9a5ce0'; x.strokeStyle = '#1a1024'; x.lineWidth = 2; x.beginPath(); x.moveTo(px, pz - sz); x.lineTo(px + sz * 0.7, pz); x.lineTo(px, pz + sz); x.lineTo(px - sz * 0.7, pz); x.closePath(); x.fill(); x.stroke(); }
     for (const o of this.orbs) { x.fillStyle = '#7dffa0'; x.fillRect(P(o.x) - 2, P(o.z) - 2, 4, 4); }
+    for (const ch of O.chests) if (ch.seen && !ch.got) { x.fillStyle = '#ffd24a'; x.strokeStyle = '#3a2a08'; x.lineWidth = 1.5; x.fillRect(P(ch.x) - 4, P(ch.z) - 3, 8, 6); x.strokeRect(P(ch.x) - 4, P(ch.z) - 3, 8, 6); }
     for (const f of this.foes) { if (!f.alive) continue; x.fillStyle = f.kind === 'champion' ? '#ffb020' : '#ff4a4a'; x.beginPath(); x.arc(P(f.pos.x), P(f.pos.z), f.kind === 'champion' ? 6 : 4, 0, 7); x.fill(); }
     x.save(); x.translate(P(me.pos.x), P(me.pos.z)); x.rotate(-this.yaw + Math.PI); x.fillStyle = '#fff'; x.strokeStyle = '#000'; x.lineWidth = 2; x.beginPath(); x.moveTo(0, -11); x.lineTo(7, 8); x.lineTo(0, 4); x.lineTo(-7, 8); x.closePath(); x.fill(); x.stroke(); x.restore();
   }
@@ -366,5 +401,5 @@ export class OpenWorld {
     cv.addEventListener('contextmenu', (e) => { if (this.on) e.preventDefault(); });
   }
   // for tests and pictures
-  state() { const s = this.stat; return { on: this.on, t: +s.t.toFixed(1), kills: s.kills, champions: s.champions, closed: s.closed, falls: s.falls, packs: s.packs, spawned: s.spawned, splash: s.splash, swept: s.swept, cycle: s.cycle, wrecked: s.wrecked, alive: this.foes.filter((f) => f.alive).length, foes: this.foes.length, queue: this.queue.length, pooled: [...this.pool.values()].reduce((n, l) => n + l.length, 0), rifts: this.rifts.map((r) => r.state + ':' + r.pack), target: this.tgt ? this.tgt.hero.id : null, place: this.place ? this.place.id : null }; }
+  state() { const s = this.stat; return { on: this.on, t: +s.t.toFixed(1), kills: s.kills, champions: s.champions, closed: s.closed, relics: s.relics, falls: s.falls, packs: s.packs, spawned: s.spawned, splash: s.splash, swept: s.swept, cycle: s.cycle, wrecked: s.wrecked, alive: this.foes.filter((f) => f.alive).length, foes: this.foes.length, queue: this.queue.length, pooled: [...this.pool.values()].reduce((n, l) => n + l.length, 0), rifts: this.rifts.map((r) => r.state + ':' + r.pack), target: this.tgt ? this.tgt.hero.id : null, place: this.place ? this.place.id : null }; }
 }

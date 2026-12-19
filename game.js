@@ -45,6 +45,8 @@ const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffe
 renderer.setSize(innerWidth, innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
+// the graphics context can be taken away (another program filling the video memory did it once): the page starts again
+renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (window.__manual) return; let again = true; try { again = Date.now() - +(sessionStorage.getItem('sw3d_lost') || 0) > 120000; sessionStorage.setItem('sw3d_lost', Date.now()); } catch (err) { /* private mode */ } const t = document.getElementById('toast'); if (t) { t.textContent = again ? 'The graphics were lost: starting again' : 'The graphics were lost again. Close other programs that use the graphics card, then press F5'; t.classList.add('on'); } if (again) setTimeout(() => location.reload(), 1500); });      // once in two minutes at most: a card that keeps dropping the page must not reload it for ever
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x7d9cc8); scene.fog = new THREE.Fog(0x8fa8cc, 70, 330);
 const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 900);

@@ -50,10 +50,19 @@ def sheet(items, cols, out, w=640, h=360):
 sheet([('wp_map', 'The whole vale from above (fog off): 212 m across'), ('wp_cross', 'The Crossroads'), ('wp_willow', 'Willowbrook'),
        ('wp_quarter', 'The Lantern Quarter'), ('wp_fort', 'The Old Fort'), ('wp_farm', 'Harrow Farm'),
        ('wp_shrine', 'The Blossom Shrine'), ('wp_fisher', "Fisher's Rest"), ('wp_mill', "Miller's Rise"),
-       ('wp_tower', 'In the Quarter, eye level'), ('wp_edge', 'The east gate at the edge'), ('wp_country', 'Open country, eye level')], 3, 'world_places')
-fights = sorted(glob.glob(os.path.join(SHOTS, 'wf_b*.jpg')), key=lambda p: int(os.path.basename(p)[4:-4]))[:12]
+       ('wp_tower', 'In the Quarter, eye level'), ('wp_edge', 'The east gate at the edge'), ('wp_country', 'West road, eye level'),
+       ('wp_country2', 'North road: the ruin and the fort'), ('wp_country3', 'South road, eye level'), ('wp_country4', 'Toward the standing stones and the lake')], 3, 'world_places')
+FIGHT = 'wf_c' if SUF != '_r1' else 'wf_b'      # round 1's stills were wf_b; later rounds' are wf_c
+fights = sorted(glob.glob(os.path.join(SHOTS, FIGHT + '*.jpg')), key=lambda p: int(os.path.basename(p)[4:-4]))[:12]
 sheet([(os.path.basename(p)[:-4], 'Bot run, still %d (game camera)' % (i + 1)) for i, p in enumerate(fights)], 3, 'world_fight')
 sheet([('wp_quarter', 'Quarter: standing'), ('wd_quarter_mid', 'Quarter: one ultimate and two skills in'), ('wd_quarter_flat', 'Quarter: after eight ultimates'),
        ('wp_willow', 'Willowbrook: standing'), ('wd_willow_mid', 'Willowbrook: one ultimate and two skills in'), ('wd_willow_flat', 'Willowbrook: after eight ultimates')], 3, 'world_wreck')
 for stem, label, out in (('wh_fight', 'Screenshot with the HUD: a pack at the Quarter rift', 'world_hud_fight'), ('wh_roam', 'Screenshot with the HUD: running into Willowbrook', 'world_hud_roam'), ('wh_shades', 'Heroes and their shades, in pairs', 'world_shades')):
-    sheet([(stem, label)], 1, out, 1280, 720)
+    # a screenshot keeps its whole picture: the label goes on a strip under it, not over the HUD
+    src = os.path.join(SHOTS, stem + '.jpg')
+    if not os.path.exists(src):
+        continue
+    im = Image.open(src).convert('RGB').resize((1280, 720), Image.LANCZOS)
+    W = Image.new('RGB', (1280, 760), (0, 0, 0)); W.paste(im, (0, 0))
+    ImageDraw.Draw(W).text((10, 726), label, fill=(255, 224, 138), font=font(22))
+    W.save(os.path.join(OUT, out + SUF + '.jpg'), quality=88); print(out + SUF + '.jpg', W.size)

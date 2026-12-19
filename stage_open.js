@@ -26,14 +26,15 @@ export const PLACES = [
   { id: 'quarter', name: 'The Lantern Quarter', x: 66, z: 0, r: 31 },
   { id: 'fort', name: 'The Old Fort', x: 0, z: -68, r: 22 },
   { id: 'farm', name: 'Harrow Farm', x: 38, z: 58, r: 24 },
-  { id: 'mill', name: 'Miller\'s Rise', x: -64, z: -48, r: 18 },
-  { id: 'shrine', name: 'The Blossom Shrine', x: 58, z: -58, r: 20 },
-  { id: 'fisher', name: 'Fisher\'s Rest', x: -50, z: 76, r: 18 },
+  { id: 'mill', name: 'Miller\'s Rise', x: -64, z: -49, r: 20 },
+  { id: 'shrine', name: 'The Blossom Shrine', x: 58, z: -58, r: 24 },
+  { id: 'fisher', name: 'Fisher\'s Rest', x: -50, z: 76, r: 21 },
 ];
 // where the rifts stand: open ground in the middle of a place
 export const RIFTS = [
   { place: 'willow', x: -62, z: 1.5 }, { place: 'quarter', x: 66, z: -1.5 }, { place: 'farm', x: 37, z: 59 },
-  { place: 'fort', x: 0, z: -66 }, { place: 'fisher', x: -50, z: 76 }, { place: 'shrine', x: 58, z: -52 },
+  { place: 'fort', x: 0, z: -66 }, { place: 'fisher', x: -50, z: 77 }, { place: 'shrine', x: 58, z: -52 }, { place: 'mill', x: -63, z: -46.5 },
+  { place: 'cross', x: 0, z: -2.5, final: true },      // the Great Rift: sealed until the other seven are closed
 ];
 const LAKE = { x: -88, z: 126, r: 48 };
 // roads: [x0, z0, x1, z1, width]
@@ -47,7 +48,7 @@ export function build(S) {
   S.sky = { bg: 0x8fb6d9, fog: 0xa9c4dc, sun: 0xffe2b8, sunPos: [-28, 46, 26], far: 0x6a9446 };
   S.testSpot = { a: [17, 0, -4.2], b: [17, 0, -7.4] };
   S.ultR = 15; S.clearR = 0.01;
-  S.open = { R, spawn: [0, 2.5], places: PLACES, rifts: RIFTS, lake: LAKE, roads: ROADS };
+  S.open = { R, spawn: [0, 4], places: PLACES, rifts: RIFTS, lake: LAKE, roads: ROADS, chests: [] };
   const keep = (b, pave) => { FOOT.push({ x: b.x, z: b.z, yaw: b.yaw, nx: b.nx, nz: b.nz, pave }); OCC.push({ x: b.x, z: b.z, r: Math.hypot(b.nx, b.nz) * 1.5 + 1.6 }); return b; };
   const nearRoad = (x, z, pad) => ROADS.some(([a, b, c, d, w]) => { const dx = c - a, dz = d - b, t = Math.max(0, Math.min(1, ((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a - dx * t, z - b - dz * t) < w / 2 + pad; });
   const free = (x, z, pad) => !nearRoad(x, z, pad) && !OCC.some((o) => Math.hypot(x - o.x, z - o.z) < o.r + pad) && !RIFTS.some((o) => Math.hypot(x - o.x, z - o.z) < 9 + pad) && Math.hypot(x, z - 2) > 9 && Math.hypot(x - LAKE.x, z - LAKE.z) > LAKE.r + 4;
@@ -74,6 +75,7 @@ export function build(S) {
         return rr() < 0.6 ? 'window' : 'brace';
       },
       extra: (k, ix, iz, lv, c) => {
+        if (h.more) h.more(k, ix, iz, lv);
         if (lv === h.levels && ix === h.nx - 1 && iz === 0 && i % 3 !== 2 && !h.granary && !h.barn && !h.hut) { const cx = (ix - (h.nx - 1) / 2) * 3 + 0.4, y = h.levels * 3; k.box(cx, y + 1.5, -h.nz * 1.5 + 1.7, 0.7, 2.6, 0.7, PAL.stone); k.box(cx, y + 2.85, -h.nz * 1.5 + 1.7, 0.86, 0.14, 0.86, PAL.stoneLt); }
         if (h.inn && lv === 1 && ix === h.nx - 1 && iz === h.nz - 1) { const x = (h.nx / 2) * 3 + 0.75, z = h.nz * 1.5 - 0.6; k.box(x - 0.35, 5.5, z, 0.9, 0.07, 0.07, PAL.iron); k.box(x, 4.95, z, 0.06, 0.9, 0.9, PAL.navy); k.box(x, 4.95, z, 0.03, 1.02, 1.02, PAL.gold); k.cyl(x + 0.05, 4.8, z, 0.2, 0.14, 0.3, 8, PAL.cream, { ink: false }); }
         if (lv === 0 && ix === 0 && iz === 0 && i % 2 === 0) { for (let a = 0; a < 3; a++) k.box(-h.nx * 1.5 - 0.42, 0.16 + a * 0.3, -h.nz * 1.5 + 1.1 + a * 0.16, 0.6, 0.28, 1.3 - a * 0.32, a % 2 ? PAL.woodLt : PAL.wood); }
@@ -113,7 +115,7 @@ export function build(S) {
   const crenel = (k, RR, ix, iz) => { const xc = (ix - (RR.nx - 1) / 2) * 3, zc = (iz - (RR.nz - 1) / 2) * 3, y = RR.H; k.box(xc, y + 0.12, zc, 3, 0.24, 3, PAL.stoneDk); for (const sz of [-1, 1]) for (const dx of [-1, 0, 1]) k.box(xc + dx, y + 0.62, zc + sz * 1.3, 0.64, 0.76, 0.38, dx ? PAL.stoneLt : PAL.stone); };
   const spire = (tile) => (k, RR, ix, iz) => { const xc = (ix - (RR.nx - 1) / 2) * 3, zc = (iz - (RR.nz - 1) / 2) * 3, y = RR.H; k.box(xc, y + 0.15, zc, 3.5, 0.3, 3.5, PAL.stone); k.cyl(xc, y + 0.3, zc, 2.35, 0.1, 3.3, 8, tile, { turn: 0.39 }); k.cyl(xc, y + 3.5, zc, 0.07, 0.03, 1.1, 6, PAL.gold); };
   const wallRun = (x, z, yaw, nx, skip) => keep(S.building({ x, z, yaw, nx, nz: 1, levels: 1, style: 'city', P: SP, skip, roof: { kind: crenel, rise: 0.9 }, feat: (ix, iz, lv, d) => (d >= 2 && ix % 3 === 1 ? 'blank' : 'plain') }));
-  const tower = (x, z, levels, tile = PAL.tileSlate, P = SP) => keep(S.building({ x, z, yaw: 0, nx: 1, nz: 1, levels, style: 'city', P, roof: { kind: spire(tile), rise: 4.4 }, feat: (ix, iz, lv, d) => (lv === 0 ? (d === 3 ? 'arch' : 'plain') : (lv + d) % 2 ? 'window' : 'plain') }));
+  const tower = (x, z, levels, tile = PAL.tileSlate, P = SP, extra) => keep(S.building({ x, z, yaw: 0, nx: 1, nz: 1, levels, style: 'city', P, extra, roof: { kind: spire(tile), rise: 4.4 }, feat: (ix, iz, lv, d) => (lv === 0 ? (d === 3 ? 'arch' : 'plain') : (lv + d) % 2 ? 'window' : 'plain') }));
 
   // ───────── the Crossroads: an inn, a smithy, a stable and a cottage where the two roads meet ─────────
   timber({ x: 17, z: -12, yaw: 0, nx: 3, nz: 2, levels: 2, balcony: true, inn: true });
@@ -163,7 +165,7 @@ export function build(S) {
   const FZ = -68;
   wallRun(0, FZ + 12, 0, 7, (ix) => ix >= 2 && ix <= 4); wallRun(0, FZ - 12, Math.PI, 7);
   wallRun(-12, FZ, -H, 7); wallRun(12, FZ, H, 7);
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) tower(sx * 12, FZ + sz * 12, 3);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) tower(sx * 12, FZ + sz * 12, 3, PAL.tileSlate, SP, (k, ix, iz, lv) => { if (lv === 2) { k.box(-sx * 1.56, 7.2, 0, 0.05, 2.6, 1.1, PAL.red, { jit: 0 }); k.box(-sx * 1.58, 7.6, 0, 0.03, 0.7, 0.7, PAL.gold, { ink: false, jit: 0 }); k.box(-sx * 1.6, 8.55, 0, 0.1, 0.1, 1.4, PAL.timberDk); } });
   keep(S.building({ x: 0, z: FZ - 6.5, yaw: 0, nx: 2, nz: 2, levels: 3, style: 'city', P: Object.assign({}, SP, { litChance: 0.4 }), roof: { kind: crenel, rise: 0.9 }, feat: (ix, iz, lv, d) => (lv === 0 ? (d === 3 ? 'arch' : 'blank') : d === 3 ? 'windows2' : (lv + d + ix) % 2 ? 'window' : 'blank') }));
 
   // ───────── Harrow Farm: two barns, the farmhouse, a granary, a windmill ─────────
@@ -195,6 +197,19 @@ export function build(S) {
 
   // ───────── Fisher's Rest: thatched huts by the lake ─────────
   for (const [x, z, nx, nz] of [[-42, 69, 2, 1], [-58.5, 70, 2, 2], [-41, 82, 2, 1], [-59, 83, 2, 1]]) timber({ x, z, yaw: Math.atan2(-50 - x, 76 - z), nx, nz, levels: 1, hut: true, wall: lin('#d9c9a3') });
+
+  timber({ x: -66.5, z: 73, yaw: Math.atan2(-50 + 66.5, 76 - 73), nx: 2, nz: 2, levels: 1, barn: true, wall: lin('#b58a55'), timber: PAL.timberDk, tile: PAL.thatch });      // the boathouse
+  timber({ x: -35.5, z: 77, yaw: Math.atan2(-50 + 35.5, 76 - 77), nx: 1, nz: 1, levels: 2, granary: true });      // the smokehouse
+  timber({ x: -50, z: 63, yaw: 0, nx: 2, nz: 1, levels: 1, hut: true, wall: lin('#d9c9a3') });
+  // Miller's Rise: a bakery, a sack shed, a wheelhouse on the mill pond
+  timber({ x: -57, z: -59, yaw: -2.6, nx: 2, nz: 2, levels: 1, shop: true });
+  timber({ x: -73, z: -59.5, yaw: 2.4, nx: 2, nz: 1, levels: 1, hut: true });
+  timber({ x: -76.5, z: -50.5, yaw: 0, nx: 1, nz: 1, levels: 1, tile: PAL.tileSlate, more: (k, ix, iz, lv) => { if (lv !== 0) return; const ring = (rad) => Array.from({ length: 12 }, (_, j) => [Math.cos(j / 12 * 6.2832) * rad, 1.75 + Math.sin(j / 12 * 6.2832) * rad]); k.prism(ring(1.85), -2.0, -1.72, PAL.wood, 'x'); k.prism(ring(1.5), -2.02, -1.7, PAL.woodLt, 'x', { ink: false }); k.box(-1.86, 1.75, 0, 0.5, 0.3, 0.3, PAL.iron); for (let j = 0; j < 8; j++) { const a = j / 8 * 6.2832; k.box(-1.86, 1.75 + Math.sin(a) * 1.9, Math.cos(a) * 1.9, 0.5, 0.12, 0.5, PAL.timberDk, { rx: -a }); } } });
+  // the Blossom Shrine: a bell tower, a treasury, a three-tiered pagoda
+  const ShP = Object.assign({}, SP, { wall: PAL.cream, trim: PAL.red, trimDk: lin('#7d1c16'), stone: PAL.stone, accent: PAL.gold, litChance: 0.3, dust: lin('#e9dcc0'), room: lin('#8a5a48') });
+  const eaves = (tile) => (k, ix, iz, lv) => { if (lv > 0) { k.box(0, lv * 3 + 0.05, 0, 4.5, 0.16, 4.5, tile); k.box(0, lv * 3 + 0.2, 0, 3.6, 0.16, 3.6, mul(tile, 0.85)); for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.box(sx * 2.25, lv * 3 + 0.2, sz * 2.25, 0.3, 0.3, 0.3, PAL.gold, { ink: false }); } };
+  tower(72, -51, 3, PAL.tileTeal, ShP, eaves(PAL.tileTeal)); tower(45, -73, 2, PAL.tileTeal, ShP, eaves(PAL.tileTeal));
+  timber({ x: 71, z: -72.5, yaw: -0.6, nx: 2, nz: 1, levels: 1, timber: PAL.red, wall: PAL.cream, tile: PAL.tileTeal, rise: 2.4 });
 
   // ───────── things that break and are not houses ─────────
   const stonePieces = [['block', PAL.stone], ['block', PAL.stoneDk], ['block', PAL.stone], ['beam', PAL.timber], ['beam', PAL.timber], ['tile', PAL.tileTeal], ['bit', PAL.stone], ['bit', PAL.stoneLt], ['plank', PAL.wood]];
@@ -230,6 +245,44 @@ export function build(S) {
   // the farm's hay, the mill's sacks of it, rocks by the fort and the lake
   for (const [x, z, s] of [[33, 63.5, 1], [35.6, 65, 0.8], [21, 62, 1], [50, 56, 0.9], [58, 52, 1], [-60, -40, 0.9], [-70, -46, 1]]) hay(x, z, s);
   for (const [x, z, s] of [[-18, -52, 1.2], [19, -54, 1], [-22, -74, 1.4], [24, -80, 1.1], [-34, 84, 1.2], [-66, 88, 1], [-30, 64, 0.9], [84, 40, 1.2], [-88, 30, 1.1], [30, -30, 1], [-30, 30, 0.9], [-92, -24, 1.3]]) if (free(x, z, 1)) rock(x, z, s);
+  // ───────── round 2: the country between the places (the review found it bare) ─────────
+  // an orchard of small trees in rows
+  const orchard = (cx, cz, yaw, nx, nz, kind) => { const c = Math.cos(yaw), sn = Math.sin(yaw); for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const lx = (i - (nx - 1) / 2) * 4.2, lz = (j - (nz - 1) / 2) * 4.2; aTree(cx + lx * c + lz * sn, cz - lx * sn + lz * c, 3.0 + r() * 0.5, kind); } };
+  orchard(-27, -18, 0.1, 3, 2, 'blossom'); orchard(24, -42, -0.4, 3, 3, 'blossom'); orchard(16, 43, 0.2, 3, 2, 'autumn'); orchard(72, 32, 0.5, 3, 2, 'leaf'); orchard(-80, 22, -0.2, 2, 3, 'autumn');
+  // a tent: a ridge pole, two sloped cloths, a dark mouth
+  const tent = (x, z, yaw, col) => prop({ x, z, yaw, hw: 1.5, hd: 1.3, h: 2.2, hp: 1, P: { wall: col, timber: PAL.wood, dust: mul(col, 0.9) }, pieces: [['plank', col], ['plank', col], ['beam', PAL.wood], ['plank', mul(col, 0.85)], ['bit', col], ['beam', PAL.wood], ['bit', PAL.rope]], make: (k) => { k.prism([[-1.3, 0], [1.3, 0], [0, 2.0]], -1.5, 1.5, col, 'x', { cap: mul(col, 0.8) }); k.box(1.52, 0.75, 0, 0.04, 1.4, 0.9, PAL.room, { ink: false }); k.box(0, 2.02, 0, 3.3, 0.09, 0.09, PAL.wood); for (const s of [-1, 1]) k.box(s * 1.6, 1.05, 0, 0.09, 2.1, 0.09, PAL.wood); } });
+  const fire = (x, z) => prop({ x, z, yaw: 0, hw: 0.6, hd: 0.6, h: 0.9, hp: 1, solid: false, P: { wall: PAL.stoneDk, timber: PAL.timberDk, dust: lin('#3a3632') }, pieces: [['bit', PAL.stoneDk], ['bit', PAL.timberDk], ['bit', lin('#e07b28')], ['bit', PAL.stone]], make: (k, rr) => { for (let j = 0; j < 7; j++) { const a = j / 7 * 6.28; k.box(Math.cos(a) * 0.55, 0.12, Math.sin(a) * 0.55, 0.3, 0.24, 0.26, mul(PAL.stone, 0.8 + rr() * 0.3), { ry: a }); } for (let j = 0; j < 3; j++) k.box(0, 0.2, 0, 0.12, 0.12, 0.9, PAL.timberDk, { ry: j * 1.05, rx: 0.3 }); k.blob(0, 0.5, 0, 0.26, lin('#f08a2c'), { ink: false, sy: 1.5, jit: 0 }); k.blob(0, 0.72, 0, 0.14, lin('#ffd24a'), { ink: false, sy: 1.5, jit: 0 }); } });
+  // a travellers' camp north of the Crossroads, a woodcutters' camp to the south-west
+  tent(-11, -34, 0.6, PAL.cloth[1]); tent(-16, -40, -0.9, PAL.cloth[2]); tent(-8, -42, 2.4, PAL.cloth[5]); fire(-12, -38.5);
+  tent(-30, 36, 1.2, PAL.cloth[0]); tent(-36, 41, -0.4, PAL.cloth[3]); fire(-32, 40.5);
+  timber({ x: -38, z: 33, yaw: 0.9, nx: 2, nz: 1, levels: 1, hut: true });
+  for (let j = 0; j < 4; j++) { S.block([0.42, 0.42, 2.4], -27 + (j % 2) * 0.46, 0.22 + (j >> 1) * 0.42, 42, 0.3, PAL.trunk); }
+  // wayside houses on the four roads
+  timber({ x: -29, z: 10.5, yaw: Math.PI + 0.1, nx: 2, nz: 2, levels: 1 }); timber({ x: 28, z: -11, yaw: -0.08, nx: 2, nz: 2, levels: 2, balcony: true });
+  timber({ x: 10.5, z: 33, yaw: -H + 0.1, nx: 2, nz: 2, levels: 1 }); timber({ x: -11, z: -24, yaw: H, nx: 2, nz: 1, levels: 1, hut: true });
+  // a ruin: old columns and an arch, south of the fort and east of the south road
+  const column = (x, z, hgt, broken) => prop({ x, z, yaw: r() * 6, hw: 0.5, hd: 0.5, h: hgt, hp: 2, lens: 1.2, P: { wall: PAL.stoneLt, timber: PAL.stone, stone: PAL.stone, dust: lin('#b9b3a6') }, pieces: [['block', PAL.stoneLt], ['block', PAL.stone], ['block', PAL.stoneLt], ['bit', PAL.stone], ['bit', PAL.stoneLt], ['block', PAL.stone]], make: (k) => { k.box(0, 0.15, 0, 1.1, 0.3, 1.1, PAL.stone); k.cyl(0, 0.3, 0, 0.4, 0.34, hgt - 0.6, 8, PAL.stoneLt); if (broken) k.cyl(0, hgt - 0.3, 0, 0.34, 0.2, 0.3, 6, PAL.stone, { turn: 0.5 }); else k.box(0, hgt - 0.15, 0, 1.0, 0.3, 1.0, PAL.stone); } });
+  const arch = (x, z, yaw) => prop({ x, z, yaw, hw: 2.4, hd: 0.5, h: 4.6, hp: 3, solid: false, lens: -1.4, P: { wall: PAL.stoneLt, timber: PAL.stone, stone: PAL.stone, dust: lin('#b9b3a6') }, pieces: [['block', PAL.stoneLt], ['block', PAL.stone], ['slabA', PAL.stoneLt], ['block', PAL.stoneLt], ['block', PAL.stone], ['bit', PAL.stone], ['bit', PAL.stoneLt], ['slabB', PAL.stone]], make: (k) => { for (const s of [-1, 1]) { k.box(s * 2.0, 1.8, 0, 0.8, 3.6, 0.8, PAL.stoneLt); k.box(s * 2.0, 0.2, 0, 1.1, 0.4, 1.1, PAL.stone); } k.box(0, 3.95, 0, 4.9, 0.7, 0.85, PAL.stone); k.box(0, 4.42, 0, 5.3, 0.24, 1.0, PAL.stoneLt); k.box(0, 3.5, 0, 0.6, 0.5, 0.9, PAL.stoneLt); } });
+  arch(14, -47, 0.4); for (const [x, z, hh, b] of [[10, -43, 3.8, false], [18.5, -43.5, 2.4, true], [20, -50, 3.8, false], [12, -52, 1.6, true], [16, -55, 3.2, true]]) column(x, z, hh, b);
+  arch(18, 22, -0.5); for (const [x, z, hh, b] of [[22, 18, 3.4, false], [13.5, 26.5, 2.0, true], [24, 25, 3.0, true]]) column(x, z, hh, b);
+  // standing stones in a ring, west of the lake track
+  for (let j = 0; j < 7; j++) { const a = j / 7 * 6.28 + 0.2, x = -22 + Math.cos(a) * 4.6, z = 86 + Math.sin(a) * 4.6, hh = 2.2 + (j % 3) * 0.7; prop({ x, z, yaw: -a, hw: 0.55, hd: 0.4, h: hh, hp: 3, lens: 1.0, P: { wall: PAL.stoneDk, timber: PAL.stone, stone: PAL.stoneDk, dust: lin('#8a857c') }, pieces: [['block', PAL.stoneDk], ['block', PAL.stone], ['slabB', PAL.stoneDk], ['bit', PAL.stone], ['bit', PAL.stoneDk]], make: (k, rr) => { k.box(0, hh / 2, 0, 0.95, hh, 0.6, mul(PAL.stoneDk, 0.9 + rr() * 0.25), { rz: (rr() - 0.5) * 0.12, rx: (rr() - 0.5) * 0.1 }); k.box(0, 0.12, 0, 1.2, 0.24, 0.9, PAL.stone); } }); }
+  // the fort's yard: a well, tents, a training post or two
+  aWell(-6, FZ + 4, 0.2); tent(6.5, FZ + 5.5, 2.2, PAL.cloth[0]); tent(7, FZ - 1, 1.4, PAL.cloth[3]);
+  for (const [x, z] of [[-6.5, FZ - 3], [-3.5, FZ - 4.5]]) prop({ x, z, yaw: r() * 3, hw: 0.4, hd: 0.4, h: 2.0, hp: 1, solid: false, P: { wall: PAL.thatch, timber: PAL.wood }, pieces: [['beam', PAL.wood], ['bit', PAL.thatch], ['bit', PAL.thatch], ['plank', PAL.wood]], make: (k) => { k.cyl(0, 0, 0, 0.1, 0.09, 1.9, 6, PAL.wood); k.box(0, 1.45, 0, 1.3, 0.1, 0.1, PAL.wood); k.cyl(0, 0.9, 0, 0.3, 0.3, 0.75, 8, PAL.thatch); k.blob(0, 1.85, 0, 0.24, PAL.thatch); } });
+  // Fisher's Rest: racks of drying fish, a jetty
+  const rack = (x, z, yaw) => prop({ x, z, yaw, hw: 1.6, hd: 0.35, h: 2.1, hp: 1, solid: false, P: { wall: PAL.wood, timber: PAL.wood }, pieces: [['beam', PAL.wood], ['beam', PAL.wood], ['bit', lin('#b9c4cc')], ['bit', lin('#b9c4cc')], ['plank', PAL.rope]], make: (k) => { for (const s of [-1, 1]) { k.box(s * 1.5, 1.0, 0, 0.1, 2.0, 0.1, PAL.wood); } k.box(0, 1.95, 0, 3.2, 0.08, 0.08, PAL.wood); k.box(0, 1.2, 0, 3.0, 0.05, 0.05, PAL.rope, { ink: false }); for (let j = 0; j < 6; j++) { k.box(-1.25 + j * 0.5, 1.62, 0, 0.14, 0.5, 0.05, lin('#b9c4cc'), { ink: false }); k.box(-1.25 + j * 0.5, 0.92, 0, 0.14, 0.46, 0.05, lin('#9fb0ba'), { ink: false }); } } });
+  rack(-46, 70, 0.3); rack(-53, 81, 1.3); rack(-44, 86.5, -0.4); rack(-62, 77.5, 0.9);
+  prop({ x: -52.3, z: 90.3, yaw: Math.atan2(-1, -1), hw: 2.6, hd: 0.9, h: 0.8, hp: 2, solid: false, P: { wall: PAL.woodLt, timber: PAL.wood }, pieces: [['plank', PAL.woodLt], ['plank', PAL.woodLt], ['beam', PAL.wood], ['plank', PAL.wood], ['beam', PAL.wood]], make: (k) => { k.box(0, 0.55, 0, 5.2, 0.1, 1.7, PAL.woodLt); for (const sx of [-2.2, 0, 2.2]) for (const sz of [-0.75, 0.75]) k.cyl(sx, 0, sz, 0.1, 0.1, 0.9, 6, PAL.wood); } });
+  // the shrine: more lanterns on the path, a third gate at the road
+  gate(53.6, -34.5, -0.37); for (const s of [-1, 1]) { stoneLantern(58 + s * 3.2, -50.5); stoneLantern(58 + s * 5.5, -61.5); }
+  // the mill: sacks and a cart; more hay
+  hay(-52, -50, 0.8); hay(-70, -64, 1);
+  // relics: ten chests tucked away. Break one open for what is in it (openworld.js)
+  for (const [x, z, yaw] of [[21.5, -16.5, 0.4], [-7.5, FZ - 9, 0.4], [58, -73.5, 0], [-68, 79.5, 0.8], [-79.5, -53, 0.3], [22, 61, 1.2], [CX + 22.5, 13.5, 0.2], [16, -51.5, 2.1], [-22, 86, 0.5], [-39.5, 30, 0.9]]) {
+    const b = S.prop({ x, z, yaw, hw: 0.55, hd: 0.4, h: 0.8, hp: 1, solid: false, P: { wall: PAL.wood, timber: PAL.gold, dust: lin('#e9c66a') }, pieces: [['plank', PAL.wood], ['plank', PAL.woodLt], ['bit', PAL.gold], ['bit', PAL.gold], ['bit', PAL.gold], ['plank', PAL.wood]], make: (k) => { k.box(0, 0.26, 0, 1.0, 0.52, 0.66, PAL.wood); k.box(0, 0.62, 0, 1.04, 0.22, 0.7, PAL.woodLt); for (const s of [-0.34, 0.34]) k.box(s, 0.38, 0, 0.1, 0.78, 0.72, PAL.gold); k.box(0, 0.44, 0.35, 0.16, 0.2, 0.05, PAL.gold); } });
+    S.open.chests.push({ x, z, cell: b.cells[0] }); OCC.push({ x, z, r: 1.2 });
+  }
   // copses and single trees over the open country
   const KINDS = ['leaf', 'leaf', 'dark', 'autumn', 'leaf', 'dark', 'blossom'];
   for (const [cx, cz, n, rad] of [[-30, -28, 7, 9], [30, 28, 6, 8], [-28, 40, 7, 9], [28, -22, 5, 7], [-88, -36, 6, 8], [86, 46, 7, 9], [84, -44, 6, 8], [-86, 44, 6, 8], [-34, -84, 6, 8], [36, -88, 5, 8], [10, 90, 6, 9], [72, 78, 5, 8]]) {
@@ -291,27 +344,37 @@ export function build(S) {
     for (let i = 0; i < 90; i++) { const a = rr() * 6.28, d = 14 + Math.sqrt(rr()) * (R - 6), cx = Math.cos(a) * d, cz = Math.sin(a) * d, col = BLOOM[(rr() * BLOOM.length) | 0]; if (!free(cx, cz, 1.6) || inLake(cx, cz, 2)) continue; for (let j = 0; j < 7; j++) { const x = cx + (rr() - 0.5) * 2.6, z = cz + (rr() - 0.5) * 2.6; k.box(x, 0.16, z, 0.03, 0.32, 0.03, PAL.leafDk, { ink: false, shadow: false, jit: 0 }); k.blob(x, 0.36, z, 0.1, col, { ink: false, shadow: false, jit: 0 }); } }
     // milestones beside the roads
     for (const [x, z] of [[-30, 4.4], [30, -4.4], [3.9, 32], [-3.9, -30], [-3.9, 86], [92, 4.4], [-94, -4.4]]) { k.box(x, 0.45, z, 0.42, 0.9, 0.3, PAL.stoneLt); k.box(x, 0.94, z, 0.5, 0.1, 0.36, PAL.stone); }
+    // the shrine hall's steps, low enough to walk over
+    k.box(58, 0.07, -62.4, 8.4, 0.14, 2.0, PAL.stoneLt); k.box(58, 0.2, -63.0, 7.2, 0.14, 1.0, PAL.stone);
+    // ripples on the lake and the mill pond, lily pads
+    for (let i = 0; i < 60; i++) { const a = rr() * 6.28, d = LAKE.r - 1.5 - rr() * 16, x = LAKE.x + Math.cos(a) * d, z = LAKE.z + Math.sin(a) * d; if (Math.hypot(x, z) > 150) continue; k.box(x, 0.05, z, 1.2 + rr() * 2.4, 0.02, 0.09, lin('#a9d4e8'), { ry: rr() * 0.4, ink: false, shadow: false, jit: 0 }); if (i % 4 === 0) k.cyl(x + 1, 0.04, z + 0.8, 0.32, 0.32, 0.02, 7, lin('#5aa05a'), { ink: false, shadow: false }); }
+    for (let i = 0; i < 6; i++) { const a = i * 1.05, d = 1 + rr() * 2.6; k.box(-81.5 + Math.cos(a) * d, 0.05, -50.5 + Math.sin(a) * d, 0.9 + rr(), 0.02, 0.08, lin('#a9d4e8'), { ink: false, shadow: false, jit: 0 }); }
+    for (let i = 0; i < 16; i++) { const a = i / 16 * 6.28 + rr() * 0.2; k.box(-81.5 + Math.cos(a) * 4.7, 0.16, -50.5 + Math.sin(a) * 4.7, 0.6 + rr() * 0.4, 0.32, 0.5, mul(PAL.stone, 0.8 + rr() * 0.3), { ry: -a }); }
     // crops standing in rows on the farm's fields, a scarecrow
     for (const [fx, fz, yaw, n, col] of [[64, 64, 0.1, 8, '#c9b458'], [22, 84, 0.3, 7, '#9cb04c'], [52, 84, -0.2, 7, '#c9b458']]) { k.pushAt(fx, 0, fz, yaw); for (let j = 0; j < n; j++) k.box(0, 0.16, -n + j * 2 + 1, 15, 0.32, 0.8, mul(lin(col), 0.9 + (j % 2) * 0.12), { ink: false }); k.pop(); }
     k.pushAt(64, 0, 64, 0.4); k.box(0, 1.1, 0, 0.1, 2.2, 0.1, PAL.wood); k.box(0, 1.6, 0, 1.5, 0.09, 0.09, PAL.wood); k.blob(0, 2.2, 0, 0.26, PAL.thatch); k.box(0, 1.5, 0, 0.5, 0.7, 0.24, PAL.red); k.pop();
-    // the country beyond: trees, farmsteads, far fields
+    // the country beyond: trees, farmsteads, far fields. Past the hedge nothing is inked or casts a shadow
+    k.far = true;
     for (let i = 0; i < 110; i++) { const a = rr() * 6.28, d = R + 16 + rr() * 90, x = Math.cos(a) * d, z = Math.sin(a) * d; if (inLake(x, z, 3)) continue; tree(k, x, z, 4 + rr() * 3, rr() < 0.12 ? PAL.blossom : rr() < 0.3 ? PAL.leafAutumn : rr() < 0.65 ? PAL.leaf : PAL.leafDk, rr); }
     const farm = (x, z, yaw, w, tile) => { k.pushAt(x, 0, z, yaw); k.box(0, 1.5, 0, w, 3, 5, PAL.plaster); k.box(0, 0.25, 0, w + 0.1, 0.5, 5.1, PAL.stone); for (const s of [-1, 1]) k.box(s * (w / 2 - 0.1), 1.5, 2.52, 0.2, 3, 0.1, PAL.timber); k.box(0, 2.9, 2.52, w, 0.2, 0.1, PAL.timber); k.box(0, 1.1, 2.53, 1, 2.1, 0.06, PAL.wood); k.prism([[-3.2, 2.9], [3.2, 2.9], [0, 5.3]], -w / 2 - 0.4, w / 2 + 0.4, tile, 'x'); k.pop(); };
     for (const [x, z, yaw, w, t] of [[138, -40, 0.4, 7, PAL.tileRust], [146, 34, -0.6, 8, PAL.thatch], [-140, 38, 2.2, 7, PAL.tileTeal], [-144, -36, 1.1, 8, PAL.thatch], [40, 142, 3.0, 7, PAL.tileRust], [-34, -144, 0.2, 7, PAL.tileTeal], [96, -112, 1.4, 8, PAL.thatch], [110, 96, -1.2, 7, PAL.tileRust]]) farm(x, z, yaw, w, t);
     for (const [x, z, yaw, c] of [[150, -8, 0.1, '#c9b458'], [-152, -4, -0.1, '#9cb04c'], [80, 140, 0.8, '#c9b458'], [-70, -140, 0.7, '#b8a04a'], [130, 70, 0.5, '#9cb04c']]) { k.pushAt(x, 0, z, yaw); for (let j = 0; j < 9; j++) k.box(0, 0.06, -8 + j * 2, 22, 0.12 + (j % 2) * 0.1, 1.6, mul(lin(c), 0.9 + (j % 2) * 0.12), { ink: false }); k.pop(); }
+    k.far = false;
   });
-  // the lake
+  // the lake, with ripples near its shore
   const water = new THREE.Mesh(new THREE.CircleGeometry(LAKE.r, 64), toonMat({ vertexColors: false, color: 0x3f7fa3 })); water.rotation.x = -Math.PI / 2; water.position.set(LAKE.x, 0.02, LAKE.z); water.receiveShadow = true; S.add(water);
+  const pond = new THREE.Mesh(new THREE.CircleGeometry(4.3, 28), toonMat({ vertexColors: false, color: 0x3f7fa3 })); pond.rotation.x = -Math.PI / 2; pond.position.set(-81.5, 0.03, -50.5); pond.receiveShadow = true; S.add(pond);
 
   // ───────── the ground: grass, fields, roads, the paved Quarter, yards and footings ─────────
   const G = groundCanvas(GR * 2, 4096), x = G.x;
   x.fillStyle = '#6f9a48'; x.fillRect(-GR, -GR, GR * 2, GR * 2);
   for (let i = 0; i < 70; i++) { const a = r() * 6.28, d = Math.sqrt(r()) * GR; x.fillStyle = ['rgba(118,164,80,0.35)', 'rgba(96,140,62,0.35)', 'rgba(132,170,84,0.3)'][i % 3]; x.beginPath(); x.ellipse(Math.cos(a) * d, Math.sin(a) * d, 6 + r() * 12, 4 + r() * 8, r() * 3, 0, 7); x.fill(); }
-  speckle(G, 30000, ['#76a04e', '#6a9544', '#789f50', '#689343', '#7fa856'], r, GR, 0.14, 0.6);
+  speckle(G, 60000, ['#76a04e', '#6a9544', '#789f50', '#689343', '#7fa856'], r, GR, 0.08, 0.3);
   // the farm's fields and the lake's sand
   for (const [fx, fz, yaw, n, col] of [[64, 64, 0.1, 8, '#a48a52'], [22, 84, 0.3, 7, '#8f7a4a'], [52, 84, -0.2, 7, '#a48a52']]) { x.save(); x.translate(fx, fz); x.rotate(-yaw); x.fillStyle = col; x.fillRect(-8.4, -n - 0.4, 16.8, n * 2 + 0.8); x.restore(); }
   x.fillStyle = '#d9c692'; x.beginPath(); x.arc(LAKE.x, LAKE.z, LAKE.r + 5, 0, 7); x.fill(); x.fillStyle = '#c9b582'; x.beginPath(); x.arc(LAKE.x, LAKE.z, LAKE.r + 1.6, 0, 7); x.fill();
-  x.fillStyle = '#3f7fa3'; x.beginPath(); x.arc(LAKE.x, LAKE.z, LAKE.r + 0.3, 0, 7); x.fill();
+  x.fillStyle = '#e9e2c8'; x.beginPath(); x.arc(LAKE.x, LAKE.z, LAKE.r + 0.7, 0, 7); x.fill(); x.fillStyle = '#3f7fa3'; x.beginPath(); x.arc(LAKE.x, LAKE.z, LAKE.r + 0.3, 0, 7); x.fill();
+  x.fillStyle = '#b09668'; x.beginPath(); x.arc(-81.5, -50.5, 5.6, 0, 7); x.fill();
   for (const [tx, tz] of TREES) { x.fillStyle = 'rgba(60,104,46,0.32)'; x.beginPath(); x.ellipse(tx + 0.5, tz + 0.4, 2.6, 2.1, 0.6, 0, 7); x.fill(); }
   // roads: packed earth with a paler crown and wheel ruts
   x.lineCap = 'round'; x.lineJoin = 'round';
@@ -319,7 +382,13 @@ export function build(S) {
   // yards: the Crossroads, Willowbrook's green, the fort's court, the farmyard, the shrine's court, the mill, the hamlet
   const yard = (cx, cz, rx, rz, col, rot = 0) => { x.fillStyle = col; x.beginPath(); x.ellipse(cx, cz, rx, rz, rot, 0, 7); x.fill(); };
   yard(0, 0, 11, 11, '#b79a6c'); yard(VX, 0, 10.4, 10.4, '#b79a6c'); yard(VX + 11.2, 10.8, 6.4, 5.4, '#b79a6c', 0.5); yard(37, 59, 13, 9, '#a98f62', 0.2); yard(-64, -47, 9, 7, '#b09668', 0.4); yard(-50, 76, 10, 9, '#cdb98a');
-  x.fillStyle = '#a7a08f'; x.fillRect(-10.5, FZ - 10.5, 21, 21); x.fillStyle = '#b3ad9e'; x.fillRect(48, -75, 20, 30);
+  x.fillStyle = '#a7a08f'; x.fillRect(-10.5, FZ - 10.5, 21, 21);
+  // the shrine's court: gravel in a soft shape, a flagged path up the middle
+  yard(58, -60, 15, 17, '#c3bba6'); yard(58, -40, 4.5, 9, '#c3bba6');
+  x.fillStyle = '#a9a290'; for (let j = 0; j < 22; j++) x.fillRect(56.6 + (j % 2) * 0.2, -33 - j * 1.4, 2.6, 1.15);
+  // a patch of worn earth with a ragged edge: where feet and wheels have been
+  const worn = (cx, cz, w, d, col, n) => { x.fillStyle = col; for (let j = 0; j < n; j++) { const a = r() * 6.28, e = 0.85 + r() * 0.3; x.beginPath(); x.ellipse(cx + Math.cos(a) * w * e, cz + Math.sin(a) * d * e, 1.2 + r() * 2.6, 0.8 + r() * 1.8, r() * 3, 0, 7); x.fill(); } };
+  worn(CX, -2.5, 28, 27, '#9a9486', 150); worn(0, FZ, 13, 13, '#a7a08f', 60); worn(58, -60, 15, 17, '#c3bba6', 60);
   speckle(G, 2200, ['#b0946a', '#bda174', '#ae9266', '#ba9e70'], r, 11, 0.1, 0.3);
   // flagstone rings on the two greens
   for (const cx of [0, VX]) { x.strokeStyle = 'rgba(90,72,48,0.45)'; x.lineWidth = 0.09; for (const rad of [2.2, 4.4, 6.6, 8.8]) { x.beginPath(); x.arc(cx, 0, rad, 0, 7); x.stroke(); const n = Math.round(rad * 3.2); for (let i = 0; i < n; i++) { const a = i / n * 6.283 + rad; x.beginPath(); x.moveTo(cx + Math.cos(a) * rad, Math.sin(a) * rad); x.lineTo(cx + Math.cos(a) * (rad + 2.2), Math.sin(a) * (rad + 2.2)); x.stroke(); } } x.fillStyle = 'rgba(214,196,150,0.55)'; x.beginPath(); x.arc(cx, 0, 2.2, 0, 7); x.fill(); }

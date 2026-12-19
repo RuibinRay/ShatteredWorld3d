@@ -118,7 +118,7 @@ export class StageWorld {
       if (o.extra) o.extra(k, ix, iz, b.levels, c, out);
       k.pop(); k.end();
       col.ruin = { v0: 0, v1: 0, i0: 0, i1: 0, parts: [] };
-      k.begin(col.ruin); k.push(frame); ruin(k, cx, cz, P, out, r); k.pop(); k.end();
+      k.begin(col.ruin); k.push(frame); ruin(k, cx, cz, P, out, r, this.def.open ? 0.45 : 0); k.pop(); k.end();
     }
     return b;
   }
@@ -152,8 +152,8 @@ export class StageWorld {
     for (const c of this.cells) c.geo = this.main;
     // drawn three ways from one set of points: the toon surface, the ink shell (inked parts only) and the shadow (big parts only)
     const caster = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
-    const three = (geo) => { const a = new THREE.Mesh(geo, tm); a.receiveShadow = true; a.frustumCulled = false; const b = new THREE.Mesh(geo.userData.ink, im); b.frustumCulled = false; const c = new THREE.Mesh(geo.userData.shadow, caster); c.castShadow = true; c.frustumCulled = false; this.group.add(a, b, c); return a; };
-    this.mesh = three(g);
+    const three = (geo, cull = false) => { const a = new THREE.Mesh(geo, tm); a.receiveShadow = true; a.frustumCulled = cull; const b = new THREE.Mesh(geo.userData.ink, im); b.frustumCulled = cull; const c = new THREE.Mesh(geo.userData.shadow, caster); c.castShadow = true; c.frustumCulled = cull; this.group.add(a, b, c); return a; };
+    this.mesh = this.def.open ? this.buckets(g, three) : three(g);
     if (this.kitS.verts) {
       const gs = this.kitS.geometry();
       three(gs);
@@ -169,7 +169,26 @@ export class StageWorld {
       return { m, mi, hi: 0, free: Array.from({ length: s.cap }, (_, i) => s.cap - 1 - i), dirty: false, he: s.he };
     });
     this.facts = { cells: this.cells.length, columns: this.cols.length, buildings: this.buildings.filter((b) => !b.prop).length, props: this.buildings.filter((b) => b.prop).length, verts: this.kit.verts, tris: this.kit.I.length / 3, inkTris: this.kit.IK.length / 3, shadowTris: this.kit.IS.length / 3, staticVerts: this.kitS.verts, staticTris: this.kitS.I.length / 3, loose: this.loose.length };
+    if (this.squares) this.facts.squares = this.squares;
     for (const k of [this.kit, this.kitS]) k.P = k.N = k.C = k.O = k.I = k.IK = k.IS = null;
+  }
+
+  // the open world is too big to draw whole every frame: its triangles are sorted into squares of 54 m, each drawn only
+  // when the camera (or the sun's shadow camera) can see it. The points are still one shared set, so breaking is unchanged.
+  // On integrated graphics this took a fight from 22 frames a second to the figure in docs/sw3d_world.md.
+  buckets(g, three) {
+    const B = 54, P = g.attributes.position.array, parts = new Map();
+    const part = (k) => { let p = parts.get(k); if (!p) parts.set(k, p = { main: [], ink: [], shadow: [] }); return p; };
+    for (const [name, idx] of [['main', g.index.array], ['ink', g.userData.ink.index.array], ['shadow', g.userData.shadow.index.array]]) for (let t = 0; t < idx.length; t += 3) { const v = idx[t] * 3; part(Math.floor(P[v] / B) + ',' + Math.floor(P[v + 2] / B))[name].push(idx[t], idx[t + 1], idx[t + 2]); }
+    let first = null;
+    for (const [k, p] of parts) {
+      const [ix, iz] = k.split(',').map(Number), sphere = new THREE.Sphere(new THREE.Vector3((ix + 0.5) * B, 9, (iz + 0.5) * B), B * 0.71 + 16);
+      const sub = (idx, names) => { const q = new THREE.BufferGeometry(); for (const nm of names) q.setAttribute(nm, g.attributes[nm]); q.setIndex(new THREE.Uint32BufferAttribute(idx, 1)); q.boundingSphere = sphere; return q; };
+      const q = sub(p.main, ['position', 'normal', 'color', 'aOut']); q.userData.ink = sub(p.ink, ['position', 'aOut']); q.userData.shadow = sub(p.shadow, ['position']);
+      const m = three(q, true); first = first || m;
+    }
+    this.squares = parts.size;
+    return first;
   }
 
   // ───────── a new round: everything stands again ─────────
@@ -285,7 +304,9 @@ export class StageWorld {
     // a building that has lost most of its ground floor comes down whole, bottom first
     if (!b.down && !b.prop && c.lv === 0) {
       const g0 = b.cols.length, left = b.cols.filter((k) => k.cells[0].alive).length;
-      if (left <= g0 * 0.4) { b.down = true; this.stat.collapsed++; for (const k of b.cells) if (k.alive) this.later(0.12 + k.lv * 0.1 + Math.random() * 0.12, k, V((Math.random() - 0.5) * 2, -1, (Math.random() - 0.5) * 2)); this.ctx.fx.shake = Math.max(this.ctx.fx.shake, 0.4); this.ctx.snd.play('crumble', { p: 0.55, g: 1 }); }
+      // on the open world one corner is left standing, a storey or two high: round 1's wrecked places were flat mats, every one alike
+      const spare = this.def.open && b.cols.length > 2 ? b.cols.filter((k) => (k.ix === 0 || k.ix === b.nx - 1) && (k.iz === 0 || k.iz === b.nz - 1) && k.cells[0].alive)[(Math.random() * 4) | 0] : null, spareLv = Math.random() < 0.4 ? 1 : 0;
+      if (left <= g0 * 0.4) { b.down = true; this.stat.collapsed++; for (const k of b.cells) if (k.alive && !(spare && k.col === spare && k.lv <= spareLv && k.kind !== 'roof')) this.later(0.12 + k.lv * 0.1 + Math.random() * 0.12, k, V((Math.random() - 0.5) * 2, -1, (Math.random() - 0.5) * 2)); this.ctx.fx.shake = Math.max(this.ctx.fx.shake, 0.4); this.ctx.snd.play('crumble', { p: 0.55, g: 1 }); }
     }
     return true;
   }

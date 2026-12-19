@@ -1,0 +1,10 @@
+{
+  "look": 15,
+  "destruction": 14,
+  "enemies": 12,
+  "design": 9,
+  "performance": 6,
+  "fit": 8,
+  "total": 64,
+  "first_fault": "Thin places and empty country: Miller's Rise, the Blossom Shrine and Fisher's Rest have 2 to 4 structures each and the land between the road spokes is bare grass (places panels 1, 7, 8, 9; fight stills 4, 5, 6, 8). Fixed: six or more structures and one unique landmark per place, nothing breakable more than about 25 m apart along a road, three depth layers in every eye-level view."
+}

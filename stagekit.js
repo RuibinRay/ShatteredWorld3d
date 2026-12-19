@@ -31,6 +31,7 @@ export class Kit {
   end() { const c = this.cell; c.v1 = this.verts; c.i1 = this.I.length; this.cell = null; }
   // one convex solid: faces are lists of [x, y, z] corners, counter-clockwise seen from outside
   solid(faces, col, o = {}) {
+    if (this.far) o = Object.assign({}, o, { ink: false, shadow: false });      // far scenery: set kit.far and nothing added is inked or casts a shadow
     const j = 1 + (this.rand() * 2 - 1) * (o.jit ?? this.jit), v0 = this.verts, i0 = this.I.length;
     const M = o.m ? _m.copy(this.M).multiply(o.m) : this.M, acc = new Map(), keys = [];
     for (let f = 0; f < faces.length; f++) {
@@ -376,7 +377,7 @@ export function stall(k, col, r) {
   k.box(-0.9, 0.2, -0.5, 0.5, 0.4, 0.5, PAL.wood); k.box(0.9, 0.3, -0.45, 0.45, 0.6, 0.45, PAL.woodLt);
 }
 // a ruin left where a column stood: broken wall stumps on its outer sides and a low heap. sides[4]: -x, +x, -z, +z are outer
-export function ruin(k, x, z, P, sides, r) {
+export function ruin(k, x, z, P, sides, r, tall = 0) {
   const wall = P.wall, stone = P.stone || PAL.stone, wood = P.piers !== undefined ? mul(stone, 0.8) : P.timber || P.trim || PAL.timberDk;
   // a broken wall along one outer side: bits of footing, and ragged pieces of wall no higher than a knee. Nothing stands
   // tall enough to hide a fighter (round 1's ruins had posts and read as fences)
@@ -396,6 +397,17 @@ export function ruin(k, x, z, P, sides, r) {
   const cols = [wall, mul(wall, 0.85), wood, stone, P.tile || PAL.tileRust, mul(wall, 0.7), P.tile || PAL.tileRust];
   for (let i = 0; i < 11; i++) { const a = r() * 6.28, d = r() * 1.9, s = 0.3 + r() * 0.5; k.box(x + Math.cos(a) * d, 0.06 + s * 0.2 + r() * 0.1, z + Math.sin(a) * d, s * 1.5, s * 0.3, s, mul(cols[(r() * cols.length) | 0], 0.8 + r() * 0.25), { ry: r() * 3, rz: (r() - 0.5) * 0.7, rx: (r() - 0.5) * 0.5, ink: i > 5 ? false : undefined }); }
   for (let i = 0; i < 3; i++) k.box(x + (r() - 0.5) * 2.4, 0.12 + r() * 0.12, z + (r() - 0.5) * 2.4, 0.17, 0.17, 1.4 + r() * 1.1, wood, { ry: r() * 3, rx: (r() - 0.5) * 0.16 });
+  // the open world only (tall = the chance): a jagged piece of wall and a post left standing on one outer side, so wrecked
+  // places are not all flat mats. The arenas keep their ruins knee-high: there a standing piece hid the fighters
+  if (tall && r() < tall) {
+    const outer = [0, 1, 2, 3].filter((i) => sides[i]); if (!outer.length) return;
+    const d = outer[(r() * outer.length) | 0], sx = d === 0 ? -1 : d === 1 ? 1 : 0, sz = d === 2 ? -1 : d === 3 ? 1 : 0;
+    k.pushAt(x + sx * 1.36, 0, z + sz * 1.36, sx ? Math.PI / 2 : 0);
+    const u = -1.45 + r() * 1.1, w = 1.0 + r() * 0.8, h = 1.6 + r() * 1.5;
+    k.prism([[u, 0.2], [u + w, 0.2], [u + w, h * (0.35 + r() * 0.3)], [u + w * (0.35 + r() * 0.3), h], [u, h * (0.45 + r() * 0.35)]], -0.11, 0.11, mul(wall, 0.8), 'z');
+    k.box(u + w * 0.5, h * 0.42, 0.15, 0.17, h * 0.84, 0.17, wood, { rz: (r() - 0.5) * 0.3 });
+    k.pop();
+  }
 }
 
 // clouds: a few flat-bottomed heaps, far off and high
