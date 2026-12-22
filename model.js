@@ -6,7 +6,9 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { POSES, weapon, stanceFor, runFor, winFor } from './figure.js';
+import { POSES, weapon as boxWeapon, stanceFor, runFor, winFor } from './figure.js';
+import { forge, forgeLeft, shieldFor, bowFor, scabbardFor } from './weapons.js';
+const OLDW = location.search.includes('oldweapons');      // ?oldweapons: the box weapons of rounds 4 to 31, to compare
 
 const D = Math.PI / 180, SKIN = 0xe0b088;
 // the pose channels: [name in the figure's state, key in a pose, index in that key or -1]
@@ -166,15 +168,18 @@ export class ModelFigure {
     // the weapon, in the hand as the code figure holds it
     const hi = new THREE.Color(L.weaponColor || L.trim || hero.colorHi), wp = hero.weapon, off = hero.offhand || 'none', two = ['twin', 'claw', 'claws', 'gauntlet', 'twinguns', 'tonfa', 'needles'].includes(wp);
     const FIST = [1.12, 0.62, 1.3], openStyle = ['palm', 'caster', 'throw', 'claw'].includes(hero.melee);
+    const weapon = (kind, a, b, left) => (OLDW ? null : kind === 'scabbard' ? scabbardFor(hero, a, b) : kind === wp ? (left ? forgeLeft(hero, a, b) : forge(hero, a, b)) : null) || boxWeapon(kind, a, b);
     this.weapons = [];                                                  // everything held, either hand (game.js measures how far a blow's striking part reaches)
     const inHand = (bone, w) => { if (!bone) return; this.weapons.push(w); const k = new THREE.Group(); k.scale.set(1 / FIST[0], 1 / FIST[1], 1 / FIST[2]); k.position.y = -0.075; k.add(w); bone.add(k); };
     this.kind = wp; this.held = { _r: !['none', 'bow', 'shield', 'kite'].includes(wp), _l: two || wp === 'bow' || (['dagger', 'gun', 'flask', 'lantern', 'book'].includes(off) && !two) };
     if (!['none', 'bow', 'shield', 'kite'].includes(wp)) { const w = weapon(wp, hi, fxc); if (wp === 'gun') { w.scale.setScalar(1.3); w.rotation.x = -Math.PI / 2; } inHand(this.b.hand_r, w); this.weapon = w; }      // a revolver big enough to read
-    if (two) inHand(this.b.hand_l, weapon(wp, hi, fxc));
+    if (two) { const w = weapon(wp, hi, fxc, true); inHand(this.b.hand_l, w); this.weaponL = w; }
     if (['dagger', 'gun', 'flask', 'lantern', 'book'].includes(off) && !two) inHand(this.b.hand_l, weapon(off, hi, fxc));
     if ((off === 'scabbard' || hero.melee === 'iai') && this.b.pelvis) { const sc = weapon('scabbard', hi, fxc); sc.position.set(0.17, 0.02, -0.1); sc.rotation.set(0.5, Math.PI, 0); this.b.pelvis.add(sc); }
-    if ((wp === 'shield' || off === 'shield') && this.b.forearm_l) { const sd = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.04, 14), slot.metal); sd.rotation.z = Math.PI / 2; sd.position.set(0.09, -0.13, 0); sd.castShadow = true; this.b.forearm_l.add(sd); const boss = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 6), slot.trim); boss.position.y = -0.02; sd.add(boss); }
-    if (wp === 'bow' && this.b.hand_l) { const bw = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.02, 4, 14, Math.PI), toon(0x6a4a2c)); bw.rotation.set(0, Math.PI / 2, Math.PI / 2); inHand(this.b.hand_l, bw); }
+    if ((wp === 'shield' || off === 'shield') && this.b.forearm_l && !OLDW) { const sd = shieldFor(hero, slot.metal.color, slot.trim.color); sd.position.set(0.1, -0.13, 0); this.b.forearm_l.add(sd); }
+    else if ((wp === 'shield' || off === 'shield') && this.b.forearm_l) { const sd = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.04, 14), slot.metal); sd.rotation.z = Math.PI / 2; sd.position.set(0.09, -0.13, 0); sd.castShadow = true; this.b.forearm_l.add(sd); const boss = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 6), slot.trim); boss.position.y = -0.02; sd.add(boss); }
+    if (wp === 'bow' && this.b.hand_l && !OLDW) inHand(this.b.hand_l, bowFor(hero, fxc));
+    else if (wp === 'bow' && this.b.hand_l) { const bw = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.02, 4, 14, Math.PI), toon(0x6a4a2c)); bw.rotation.set(0, Math.PI / 2, Math.PI / 2); inHand(this.b.hand_l, bw); }
     // a heavy build is more than a wider figure: mass on the bones, from the rest pose, in the outfit's own material.
     // A belly and a broad chest, thick upper arms and forearms, thighs and calves; a sumo's belly is bigger and bare.
     // Each piece is placed in rest-pose space (Y up, facing +Z) and carried by its bone, with its own ink shell
