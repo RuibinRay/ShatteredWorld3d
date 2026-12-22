@@ -28,9 +28,11 @@ export const POSES = {
   fall:   { bend: -6, aL: [60, 60, 30], aR: [60, 60, 30], lL: [20, 30, 12], lR: [-10, 40, 12] },
   guard:  { hy: -0.12, bend: 14, aL: [85, -28, 125], aR: [85, -28, 125], lL: [22, 32, 10], lR: [-24, 30, 10] },
   dash:   { hy: -0.16, bend: 48, aL: [-80, 18, 10], aR: [-80, 18, 10], lL: [60, 50, 0], lR: [-50, 40, 0] },
-  hurt:   { bend: -24, head: 18, twist: -16, aL: [20, 50, 60], aR: [-10, 55, 50], lL: [10, 20, 8], lR: [-14, 26, 8] },
+  hurt:   { bend: -36, head: 24, twist: -20, hy: -0.03, aL: [10, 62, 50], aR: [-24, 66, 40], lL: [14, 24, 8], lR: [-24, 30, 8] },
   air:    { bend: -30, head: 10, aL: [-30, 70, 30], aR: [-20, 75, 30], lL: [40, 50, 16], lR: [10, 60, 16] },
-  down:   { pitch: -84, hy: -0.72, aL: [0, 70, 10], aR: [0, 70, 10], lL: [6, 8, 12], lR: [-4, 10, 12] },
+  // (round 30: the body turns about its feet, so lying down needs the feet a hand above the floor. At hy -0.72 a fighter who
+  // was knocked down or knocked out lay under the floor and could not be seen, since the first round)
+  down:   { pitch: -84, hy: 0.12, aL: [0, 70, 10], aR: [0, 70, 10], lL: [6, 8, 12], lR: [-4, 10, 12] },
   cast:   { hy: -0.05, twist: -24, bend: 6, aR: [92, 4, 6], aL: [40, 18, 95], lL: [-18, 20, 8], lR: [26, 30, 8] },
   cast2:  { hy: -0.08, bend: 10, aL: [86, -14, 14], aR: [86, -14, 14], lL: [22, 30, 14], lR: [-22, 28, 14] },
   castUp: { hy: 0.02, bend: -8, head: 14, aR: [172, 6, 6], aL: [30, 24, 70], lL: [6, 10, 10], lR: [-6, 10, 10] },
@@ -113,7 +115,19 @@ export const POSES = {
   ias: { hy: -0.14, twist: -70, bend: 8, aR: [84, 64, 4], aL: [-20, 30, 60], lL: [-24, 28, 10], lR: [50, 48, 10] },
   getup: { hy: -0.4, bend: 44, aL: [40, 20, 60], aR: [-20, 30, 60], lL: [80, 120, 10], lR: [-10, 100, 10] },
   // round 8: authored motion for the modelled body. Ways of rushing, rising and bursting that differ by fighting style.
-  hurt2: { hy: -0.1, bend: 32, head: -12, twist: 22, aL: [34, 26, 84], aR: [44, 30, 96], lL: [16, 32, 8], lR: [-12, 34, 10] },      // folded at the gut
+  hurt2: { hy: -0.16, bend: 48, head: -16, twist: 22, aL: [40, 14, 110], aR: [50, 16, 116], lL: [20, 40, 8], lR: [-14, 42, 10] },      // folded at the gut, arms over it
+  // round 30: thrown by a finisher. tuck = turning over backwards, airB = folded and shot back, twirl = spun upright with the
+  // arms flung wide, crush = pinned folded under an overhead blow, airBack = flat on the back off the floor (a bounce)
+  tuck: { bend: 40, head: -20, aL: [40, 30, 100], aR: [50, 30, 100], lL: [80, 120, 8], lR: [70, 110, 8] },
+  airB: { pitch: -38, bend: 46, head: -12, aL: [74, 30, 20], aR: [84, 30, 20], lL: [72, 30, 10], lR: [60, 44, 10] },
+  twirl: { hy: 0.1, pitch: -12, lean: 22, bend: -10, head: 20, aL: [20, 100, 8], aR: [10, 96, 12], lL: [24, 30, 26], lR: [-34, 56, 20] },
+  crush: { hy: -0.5, bend: 58, head: -30, aL: [60, 40, 90], aR: [70, 40, 96], lL: [40, 110, 14], lR: [-10, 100, 14] },
+  airBack: { pitch: -84, hy: 0.12, bend: -14, head: 10, aL: [70, 50, 20], aR: [60, 56, 24], lL: [50, 30, 14], lR: [30, 50, 14] },
+  // round 26: a reaction for the blow that landed. With hurt (thrown back) and hurt2 (folded) that makes six
+  hurtL: { hy: -0.06, bend: -10, lean: 26, twist: -52, head: 56, aL: [-10, 74, 30], aR: [40, 30, 70], lL: [8, 20, 16], lR: [-20, 28, 6] },
+  hurtR: { hy: -0.06, bend: -10, lean: -26, twist: 52, head: -56, aL: [40, 30, 70], aR: [-10, 74, 30], lL: [-20, 28, 6], lR: [8, 20, 16] },
+  hurtDown: { hy: -0.36, bend: 54, head: -26, aL: [60, 44, 60], aR: [60, 44, 60], lL: [36, 80, 16], lR: [-6, 76, 16] },
+  hurtUp: { hy: 0.1, bend: -40, head: 36, aL: [-30, 80, 14], aR: [-40, 76, 18], lL: [10, 4, 8], lR: [-10, 6, 8] },
   win2: { hy: 0, twist: 16, bend: -4, head: -12, aL: [36, -34, 112], aR: [38, -30, 108], lL: [8, 6, 12], lR: [-8, 6, 12] },          // arms crossed
   win3: { hy: -0.06, bend: -10, head: 6, aL: [34, 86, 118], aR: [34, 86, 118], lL: [6, 14, 22], lR: [-6, 14, 22] },                   // both arms flexed
   fkick: { hy: 0.34, pitch: -16, bend: -8, twist: -34, aL: [-34, 54, 40], aR: [34, 44, 64], lR: [90, 4, 0], lL: [34, 124, 0] },        // a flying kick
@@ -342,15 +356,288 @@ export const STANCES = {
 // the stance a hero stands in: the one their data names, made particular by how they fight
 const STANCE_BY = { fighter: { brawl: 'brawl', palm: 'palm', kick: 'kick' }, casual: { gun: 'gun', throw: 'thrower', spear: 'staff', brawl: 'brawl', palm: 'palm' }, caster: { spear: 'staff' }, sword: { spear: 'spear' }, dancer: { twin: 'twin', kick: 'kick' } };
 export const stanceFor = (hero) => hero.weapon === 'bow' ? STANCES.bow : STANCES[(STANCE_BY[hero.stance] || {})[hero.melee] || (hero.stance === 'casual' && hero.weapon && hero.weapon !== 'none' ? 'casualArmed' : hero.stance)] || POSES.idle;
-// two poses a run swings between
-export const RUNS = {
-  ninja: [POSES.run1, POSES.run2],
-  jog: [{ hy: -0.06, bend: 16, twist: 14, aL: [-38, 10, 84], aR: [44, 10, 92], lL: [52, 34, 0], lR: [-34, 78, 0] }, { hy: -0.06, bend: 16, twist: -14, aL: [44, 10, 92], aR: [-38, 10, 84], lL: [-34, 78, 0], lR: [52, 34, 0] }],
-  heavy: [{ hy: -0.08, bend: 20, twist: 10, aR: [140, 18, 100], aL: [-30, 14, 70], lL: [48, 36, 4], lR: [-30, 70, 4] }, { hy: -0.08, bend: 20, twist: -6, aR: [146, 18, 96], aL: [40, 12, 80], lL: [-30, 70, 4], lR: [48, 36, 4] }],
-  beast: [{ hy: -0.34, bend: 52, head: 0, aL: [84, 20, 30], aR: [-40, 24, 40], lL: [70, 70, 4], lR: [-40, 80, 4] }, { hy: -0.34, bend: 52, head: 0, aL: [-40, 24, 40], aR: [84, 20, 30], lL: [-40, 80, 4], lR: [70, 70, 4] }],
+// ───────── runs (round 25, Ray: "unique running for each, don't have to look like ninja") ─────────
+// A run is two poses the body swings between (left foot forward, right foot forward), made by one of the gaits below
+// from a few numbers, plus how fast the legs turn over (rate), how much the hips bounce (bob) and how far the body
+// rocks from side to side (sway). RUN_OF gives every hero a gait and their own numbers, so no two run alike.
+// k = 1: left foot forward. legs(k, forward, back, front knee, back knee, out); pump: arms swinging against the legs.
+const legs = (k, f, b, kf, kb, out = 0) => ({ lL: k > 0 ? [f, kf, out] : [-b, kb, out], lR: k > 0 ? [-b, kb, out] : [f, kf, out] });
+const pump = (k, amp, el, out = 10, back = 0.8) => ({ aR: k > 0 ? [amp, out, el] : [-amp * back, out, el * 0.9], aL: k > 0 ? [-amp * back, out, el * 0.9] : [amp, out, el] });
+const oneArm = (k, amp, el, out = 10) => (k > 0 ? [-amp * 0.8, out, el * 0.9] : [amp, out, el]);          // the left arm alone, when the right one carries something
+const GAITS = {
+  // a sprinter: leaning in, elbows square, arms driving
+  sprint: (k, o) => ({ hy: -0.07, bend: o.lean ?? 24, twist: k * (o.tw ?? 16), head: -k * 8, ...legs(k, o.st ?? 58, 38, o.kf ?? 28, 82), ...pump(k, o.amp ?? 56, o.el ?? 96) }),
+  // the ninja run, both arms trailing: kept for the real ninja only
+  ninja: (k, o) => ({ hy: -0.08, bend: o.lean ?? 28, aL: [-65 - k * 3, 14, 15], aR: o.blade ? [34 + k * 3, 6, 118] : [-68 + k * 3, 14, 15], ...legs(k, 55, 35, 30, 75) }),
+  // an easy jog, upright
+  jog: (k, o) => ({ hy: -0.05, bend: o.lean ?? 12, twist: k * 12, head: -k * 6, ...legs(k, o.st ?? 46, 30, 30, 70), ...pump(k, o.amp ?? 38, o.el ?? 88) }),
+  // a swordsman: the blade held low and back in the right hand, the left hand forward for balance
+  samurai: (k, o) => ({ hy: -0.15, bend: o.lean ?? 30, twist: 18 + k * 8, head: -16, aR: [-42 + k * 6, 26, 22], aL: k > 0 ? [8, -6, 84] : [34, -10, 66], ...legs(k, 56, 36, 34, 80) }),
+  // quick-draw: very low, the right hand at the hilt, the left on the sheath
+  iai: (k, o) => ({ hy: -0.2, bend: 38, twist: 40 + k * 6, head: -34, aR: [20 + k * 4, -40, 80], aL: [-48 - k * 4, 20, 32], ...legs(k, 56, 36, 40, 70) }),
+  // a great weapon carried on the shoulder, the free arm working
+  shoulder: (k, o) => ({ hy: -0.08, bend: Math.min(o.lean ?? 18, 20), twist: k * 8 + 4, aR: [146 + k * 3, 30, 98], aL: oneArm(k, o.amp ?? 38, 78, 12), ...legs(k, o.st ?? 46, 30, 34, 70, 4) }),
+  // a great blade dragged behind, the body turned and thrown forward
+  drag: (k, o) => ({ hy: -0.1, bend: o.lean ?? 20, twist: 14 + k * 6, head: -12, aR: [30 + k * 3, -14, 60], aL: [42 - k * 3, -30, 70], ...legs(k, 54, 34, 32, 78) }),
+  // a spear held level in both hands at the hip
+  spear: (k, o) => ({ hy: -0.1, bend: o.lean ?? 16, twist: 42 + k * 4, head: -34, aR: [-6, 16, 30], aL: [58, -22, 40], ...legs(k, 52, 34, 30, 78) }),
+  // a staff carried upright in the right hand
+  staff: (k, o) => ({ hy: -0.03, bend: o.lean ?? 12, twist: k * 8 + 6, head: -k * 4, aR: [34 + k * 5, 20, 64], aL: oneArm(k, 30, 62, 10), ...legs(k, 44, 28, 28, 66) }),
+  // not running at all: carried over the ground, legs trailing, hands open at the sides
+  float: (k, o) => ({ hy: o.hy ?? 0.1, bend: o.lean ?? 18, twist: k * 4, aL: [-22 - k * 4, 30, 22], aR: [-22 + k * 4, 30, 22], lL: [-6 + k * 7, 34 + k * 6, 5], lR: [-18 - k * 7, 44 - k * 6, 5] }),
+  // small quick steps under a still body, arms folded
+  glide: (k, o) => ({ hy: -0.02, bend: o.lean ?? 8, twist: k * 4, aL: [34, -8, 112], tL: 62, aR: [30, -6, 104], tR: 66, ...legs(k, o.st ?? 26, 18, 22, 40) }),
+  // a boxer: fists by the chin, shoulders rolling
+  boxer: (k, o) => ({ hy: -0.08, bend: o.lean ?? 16, twist: k * 14, head: -k * 10, aL: [80 + k * 6, -22, 120], aR: [78 - k * 6, -22, 124], ...legs(k, o.st ?? 44, 28, 32, 66) }),
+  // a heavy man: short stomping steps, elbows out
+  stomp: (k, o) => ({ hy: -0.1, bend: o.lean ?? 14, twist: k * 12, ...legs(k, o.st ?? 42, 26, 40, 56, 10), ...pump(k, o.amp ?? 30, 72, 34) }),
+  // on all fours, nearly: hands reaching for the ground in turn
+  beast: (k, o) => ({ hy: o.hy ?? -0.34, bend: o.lean ?? 52, head: o.head ?? 0, aL: k > 0 ? [84, 20, 30] : [-40, 24, 40], aR: k > 0 ? [-40, 24, 40] : [84, 20, 30], ...legs(k, 70, 40, 70, 80, 4) }),
+  // a bear's charge: bent double, arms wide to grab
+  bear: (k, o) => ({ hy: -0.16, bend: o.lean ?? 28, twist: k * 10, aL: [60 - k * 16, 44, 50], aR: [60 + k * 16, 44, 50], ...legs(k, 50, 30, 44, 70, 10) }),
+  // a dancer: long leaps, arms carried out to the sides
+  dancer: (k, o) => ({ hy: 0, bend: o.lean ?? -2, twist: k * 14, head: -k * 8, aL: [-18 - k * 34, 62, 18], aR: [o.fan ? 60 : -18 + k * 34, o.fan ? 20 : 62, o.fan ? 40 : 18], ...legs(k, o.st ?? 60, 44, 20, 90) }),
+  // a child skipping: knees up, straight arms swinging wide
+  skip: (k, o) => ({ hy: 0, bend: 4, twist: k * 10, ...legs(k, 52, 16, 62, 58), ...pump(k, 68, 18, 20, 1) }),
+  // pattering: tiny fast steps, elbows tucked, hands in front
+  patter: (k, o) => ({ hy: -0.03, bend: o.lean ?? 10, twist: k * 5, aL: [22 + k * 6, 6, 100], aR: [22 - k * 6, 6, 100], ...legs(k, o.st ?? 30, 20, 26, 48) }),
+  // a gunslinger's lope: one hand on the hat brim, the gun hand loose at the side
+  stroll: (k, o) => ({ hy: -0.03, bend: 6, twist: k * 8 + 6, aL: [122, 26, 128], aR: [-12 + k * 12, 12, 26], ...legs(k, 42, 28, 24, 60) }),
+  // hunched and creeping, hands hanging ahead
+  creep: (k, o) => ({ hy: -0.18, bend: o.lean ?? 46, head: -4, twist: k * 6, aL: [36 - k * 18, 10, 30], aR: [36 + k * 18, 10, 30], ...legs(k, 46, 30, 50, 70) }),
+  // wrapped in a cloak: one hand holding it shut at the chest, the other hidden behind
+  shroud: (k, o) => ({ hy: -0.14, bend: o.lean ?? 34, twist: 10 + k * 5, aL: [22, -22, 96], aR: [-30 + k * 6, 6, 60], ...legs(k, 50, 32, 40, 74) }),
+  // arms swept back and wide, like wings
+  wings: (k, o) => ({ hy: -0.1, bend: o.lean ?? 38, aL: [-50 + k * 4, o.out ?? 50, 10], aR: [-50 - k * 4, o.out ?? 50, 10], ...legs(k, 56, 36, 30, 84) }),
+  // arms straight out to the sides, banking into each step
+  soar: (k, o) => ({ hy: -0.04, bend: 30, aL: [-10, 78 + k * 8, 4], aR: [-10, 78 - k * 8, 4], ...legs(k, 60, 40, 24, 88) }),
+  // a steam engine: elbows locked to the ribs, forearms driving like pistons
+  piston: (k, o) => ({ hy: -0.08, bend: 8, twist: k * 6, aR: k > 0 ? [50, 4, 110] : [-10, 4, 110], aL: k > 0 ? [-10, 4, 110] : [50, 4, 110], ...legs(k, 40, 26, 36, 56, 8) }),
+  // a wrestler's sliding advance: knees wide, hips low, palms thrusting in turn
+  sumo: (k, o) => ({ hy: -0.3, bend: 10, twist: k * 12, lL: k > 0 ? [34, 74, 34] : [-8, 66, 34], lR: k > 0 ? [-8, 66, 34] : [34, 74, 34], aR: k > 0 ? [82, 10, 18] : [48, 16, 104], aL: k > 0 ? [48, 16, 104] : [82, 10, 18] }),
+  // behind a shield: the shield arm leading, the body turned in behind it
+  shield: (k, o) => ({ hy: -0.12, bend: 22, twist: -30 + k * 4, head: 24, aL: [70, -16, 100], aR: [-28 + k * 10, 20, 72], ...legs(k, 46, 30, 36, 68, 6) }),
+  // a fencer's advance: side on, the point leading, the back hand up
+  fencer: (k, o) => ({ hy: -0.1, bend: o.lean ?? 6, twist: 44 + k * 4, head: -38, aR: [-8 + k * 4, 10, 18], aL: [-34, 34, 96], ...legs(k, o.st ?? 46, 30, 30, 60) }),
+  // a puppet: knees jerked high, elbows and wrists hanging from strings
+  marionette: (k, o) => ({ hy: 0.02, bend: -4, twist: k * 6, lean: k * 4, aL: [40 + k * 30, 50, 100], aR: [40 - k * 30, 50, 100], ...legs(k, 74, 6, 82, 24) }),
+  // sliding rather than stepping: low, loose arms out for balance
+  slide: (k, o) => ({ hy: -0.34, bend: 30, twist: k * 16, aL: [10 - k * 30, 60, 20], aR: [10 + k * 30, 60, 20], lL: k > 0 ? [70, 96, 12] : [-30, 20, 12], lR: k > 0 ? [-30, 20, 12] : [70, 96, 12] }),
+  // very long loose strides, long arms swinging straight
+  lope: (k, o) => ({ hy: -0.04, bend: 14, twist: k * 14, head: -k * 8, ...legs(k, 68, 46, 20, 90), ...pump(k, 60, 20, 14, 1) }),
+  // one hand held up and steady with what it carries, the other arm doing the running
+  carry: (k, o) => ({ hy: -0.04, bend: o.lean ?? 10, twist: k * 8, head: -k * 4, aR: [o.up ?? 70, 24, o.el ?? 110], aL: oneArm(k, 34, 72, 10), ...legs(k, o.st ?? 44, 28, 30, 66) }),
+  // an archer: the bow held forward and low in the left hand, the right arm driving
+  bow: (k, o) => ({ hy: -0.06, bend: 20, twist: 16 + k * 8, head: -14, aL: [52, -6, 14], aR: k > 0 ? [48, 12, 92] : [-40, 12, 84], ...legs(k, 56, 36, 28, 80) }),
+  // not a run but a long fast stride: upright, arms still, nothing hurried
+  stride: (k, o) => ({ hy: 0, bend: o.lean ?? 4, twist: k * 6, aL: [-12 - k * 8, 10, 12], aR: [-12 + k * 8, 12, 14], ...legs(k, 40, 28, 8, 36) }),
+  // low and even: one palm ahead, one at the waist, changing with each step
+  taiji: (k, o) => ({ hy: -0.14, bend: 6, twist: k * 16, head: -k * 12, aL: k > 0 ? [70, -6, 36] : [16, 4, 92], aR: k > 0 ? [16, 4, 92] : [70, -6, 36], ...legs(k, 40, 26, 40, 56, 6) }),
+  // open palms: one reaching ahead, one drawn back behind the hip
+  palms: (k, o) => ({ hy: -0.12, bend: 24, twist: k * 20, head: -k * 14, aL: k > 0 ? [-44, 22, 28] : [66, 0, 30], aR: k > 0 ? [66, 0, 30] : [-44, 22, 28], ...legs(k, 56, 36, 32, 80) }),
+  // two blades crossed low in front
+  cross: (k, o) => ({ hy: -0.2, bend: 36, twist: k * 8, aL: [50 + k * 6, -20, 60], aR: [50 - k * 6, -20, 64], ...legs(k, 56, 36, 36, 84) }),
+  // two blades held out and back, the body low between them
+  blades: (k, o) => ({ hy: -0.16, bend: 30, twist: k * 12, aL: [-30 - k * 6, 48, 20], aR: [-30 + k * 6, 48, 20], ...legs(k, 60, 40, 28, 88) }),
+  // prowling low, the chain hand swinging wide
+  prowl: (k, o) => ({ hy: -0.36, bend: 48, twist: 10 + k * 8, head: -8, aR: [20 + k * 24, 46, 60], aL: [58, 24, 40], ...legs(k, 62, 30, 84, 92, 12) }),
+  // one arm much heavier than the other: it hangs forward and the body leans after it
+  lopsided: (k, o) => ({ hy: -0.1, bend: 18, lean: -7, twist: -10 + k * 6, aR: [22 + k * 8, 16, 22], aL: oneArm(k, 40, 80, 14), ...legs(k, 44, 28, 38, 60, 8) }),
+  // a big fist leading, cocked by the ribs
+  gauntlet: (k, o) => ({ hy: -0.08, bend: 22, twist: -14 + k * 10, aR: [34 + k * 10, 10, 104], aL: oneArm(k, 50, 90, 10), ...legs(k, 56, 36, 30, 80) }),
+  // hands clasped behind the back, as an old master runs
+  master: (k, o) => ({ hy: -0.04, bend: 12, twist: k * 5, aL: [-30, -14, 72], aR: [-30, -14, 72], ...legs(k, 36, 24, 30, 50, 4) }),
+  // a cartoon dash: leaning back, elbows wide, knees coming up
+  scamper: (k, o) => ({ hy: 0, bend: -8, twist: k * 12, head: -k * 6, ...legs(k, 64, 20, 70, 50), ...pump(k, 44, 104, 44) }),
+  // a sprinter's drill: bolt upright, the knee driven to hip height
+  highknee: (k, o) => ({ hy: 0.02, bend: 2, twist: k * 10, ...legs(k, 88, 10, 100, 30), ...pump(k, 74, 92, 8, 1) }),
+  // chest out and chin up, straight arms swinging low
+  proud: (k, o) => ({ hy: 0, bend: -6, twist: k * 16, head: -k * 10, ...legs(k, 56, 36, 20, 76), ...pump(k, 46, 16, 16, 1) }),
+  // hands low and open at the sides
+  lowhands: (k, o) => ({ hy: -0.03, bend: o.lean ?? 8, twist: k * 8, head: -k * 4, aL: [-6 - k * 18, 18, 30], aR: [-6 + k * 18, 18, 30], ...legs(k, o.st ?? 40, 26, 26, 56) }),
+  // a sword point carried low ahead of the leading foot
+  lowblade: (k, o) => ({ hy: -0.12, bend: 26, twist: 12 + k * 8, head: -10, aR: [14 + k * 6, 20, 28], aL: oneArm(k, 44, 80, 10), ...legs(k, 56, 36, 32, 80) }),
 };
-export const runFor = (hero) => RUNS[hero.stance === 'heavy' ? 'heavy' : hero.melee === 'claw' ? 'beast' : ['casual', 'caster', 'guard'].includes(hero.stance) || ['brawl', 'gun', 'hammer'].includes(hero.melee) ? 'jog' : 'ninja'];
+// every hero's run: [gait, its numbers]. rate: how fast the legs turn over (1 = the old run), bob: hip bounce in
+// metres (0.05), sway: side rock in degrees (3), quiet: no footfalls or dust (those who float)
+const RUN_OF = {
+  kael: ['sprint', { lean: 28, amp: 62, rate: 1.1 }], nyra: ['samurai', { lean: 32 }], fenn: ['beast', {}], isolde: ['staff', { lean: 8, rate: 1.05 }],
+  brakk: ['stomp', { lean: 16, rate: 0.85, bob: 0.07, sway: 6 }], pyra: ['carry', { up: 58, el: 70, lean: 16, rate: 1.05 }], gale: ['soar', { rate: 1.1, bob: 0.08, sway: 9 }],
+  ashka: ['boxer', { lean: 26, st: 50, rate: 1.05 }], dyna: ['scamper', { bob: 0.09, rate: 1.15 }], vesper: ['ninja', { rate: 1.15, blade: true }],
+  orin: ['float', { hy: 0.14, lean: 12, quiet: true, bob: 0.02, sway: 2, rate: 0.5 }], mira: ['samurai', { lean: 18, rate: 0.95, bob: 0.03 }], noct: ['shroud', { rate: 1.1, bob: 0.03 }],
+  bando: ['lope', { rate: 0.8, bob: 0.09, sway: 5 }], aldric: ['shoulder', { lean: 14, rate: 0.85, bob: 0.06, sway: 5 }], sen: ['iai', { rate: 1.15, bob: 0.02 }],
+  vega: ['float', { hy: 0.2, lean: 6, quiet: true, bob: 0.03, sway: 1, rate: 0.4 }], tessa: ['fencer', { rate: 1.1, bob: 0.04 }], jax: ['stroll', { rate: 0.85, bob: 0.04, sway: 4 }],
+  ferra: ['shoulder', { lean: 20, st: 54, amp: 52, rate: 1.1 }], kiri: ['patter', { rate: 1.7, bob: 0.02, sway: 1 }], tarn: ['highknee', { rate: 1.25, bob: 0.09 }],
+  maren: ['spear', { lean: 14, bob: 0.04 }], yara: ['bow', { rate: 1.1 }], brann: ['bear', { rate: 0.9, bob: 0.07, sway: 7 }],
+  rook: ['cross', { rate: 1.2, bob: 0.03 }], sable: ['wings', { lean: 50, out: 30, rate: 1.3, bob: 0.02, sway: 2 }], dune: ['glide', { lean: 4, st: 30, rate: 1.1, bob: 0.01, sway: 1 }],
+  moro: ['creep', { rate: 0.95, bob: 0.03, sway: 5 }], pell: ['marionette', { rate: 1.15, bob: 0.09, sway: 0 }], hollis: ['master', { rate: 1.2, bob: 0.03, sway: 4 }],
+  kestra: ['dancer', { fan: true, st: 54, rate: 1.05, bob: 0.07 }], ivo: ['boxer', { lean: 8, st: 38, rate: 1.35, bob: 0.09, sway: 2 }], nami: ['drag', { rate: 0.9, bob: 0.05 }],
+  lin: ['palms', { rate: 1.1, bob: 0.03 }], corvin: ['wings', { rate: 1.05, bob: 0.06, sway: 6 }], thorne: ['lowblade', { rate: 1, bob: 0.04 }],
+  ume: ['lowhands', { rate: 1.2, bob: 0.06, sway: 4 }], tarek: ['prowl', { rate: 0.95, bob: 0.02, sway: 5 }], isa: ['carry', { up: 84, el: 96, st: 32, lean: 6, rate: 1.45, bob: 0.02 }],
+  garo: ['stomp', { lean: 26, st: 48, amp: 22, rate: 0.9, bob: 0.06 }], mika: ['blades', { rate: 1.2, bob: 0.04 }], oda: ['carry', { up: 96, el: 80, lean: 6, st: 36, rate: 0.9, bob: 0.06, sway: 8 }],
+  convergence: ['stride', { rate: 0.8, bob: 0.015, sway: 1 }], vex: ['gauntlet', { rate: 1.05 }], zara: ['carry', { up: 112, el: 126, lean: 4, rate: 1, bob: 0.07, sway: 5 }],
+  coda: ['dancer', { st: 52, lean: -6, rate: 0.95, bob: 0.07 }], vesna: ['shoulder', { lean: 20, st: 56, amp: 30, rate: 1.15, bob: 0.03 }], apis: ['fencer', { st: 34, lean: 12, rate: 1.6, bob: 0.02 }],
+  hex: ['shroud', { lean: 44, rate: 0.9, bob: 0.02, sway: 4 }], lux: ['spear', { lean: 6, rate: 1.05, bob: 0.06 }], fumi: ['piston', { rate: 1.3, bob: 0.07, sway: 2 }],
+  slick: ['slide', { rate: 0.75, bob: 0.01, sway: 13 }], kova: ['beast', { hy: -0.4, lean: 60, head: -20, rate: 1.15 }], hart: ['spear', { lean: 22, rate: 1.15 }],
+  elixa: ['carry', { up: 62, el: 100, st: 32, lean: 8, rate: 1.35, bob: 0.01, sway: 1 }], tor: ['shield', { rate: 0.9, bob: 0.06 }], opal: ['lowhands', { lean: 2, st: 34, rate: 1.1, bob: 0.03, sway: 2 }],
+  taro: ['sumo', { rate: 1.1, bob: 0.01, sway: 7 }], rue: ['jog', { amp: 28, lean: 6, st: 40, rate: 1, bob: 0.04 }], mako: ['lopsided', { rate: 0.85, bob: 0.07, sway: 4 }],
+  sora: ['skip', { rate: 1.05, bob: 0.12, sway: 4 }], ryo: ['taiji', { rate: 0.85, bob: 0.01, sway: 2 }], itsuki: ['proud', { rate: 1.1, bob: 0.05 }],
+  itsuki2: ['float', { hy: 0.08, lean: 26, quiet: true, bob: 0.02, sway: 2, rate: 0.45 }],
+};
+export function runFor(hero) {
+  const [gait, o] = RUN_OF[hero.id] || [hero.stance === 'heavy' ? 'shoulder' : hero.melee === 'claw' ? 'beast' : 'jog', {}];
+  const run = [GAITS[gait](-1, o), GAITS[gait](1, o)];
+  // under a long skirt the legs take shorter steps and the rear knee stays low: nobody strides in a kimono, and the back
+  // of the skirt follows the thigh only (model.js hangSkirts), so a heel kicked high would come out through the cloth
+  const long = LONG.includes(hero.look && hero.look.outfit);
+  if (long) for (const p of run) for (const L of ['lL', 'lR']) { const v = p[L]; if (!v) continue; if (v[0] < 0) { v[0] = Math.max(v[0], -30); v[1] = Math.min(v[1], 34); } else { v[0] = Math.min(v[0], 50); v[1] = Math.min(v[1], 60); } }
+  run.gait = gait; run.rate = (o.rate ?? 1) * (long ? 1.08 : 1); run.bob = o.bob ?? 0.05; run.sway = o.sway ?? 3; run.quiet = !!o.quiet;
+  return run;
+}
+const LONG = ['robe', 'coat', 'dress', 'kimono'];
+export const RUN_GAITS = Object.keys(GAITS);
 export const winFor = (hero) => (['heavy', 'guard'].includes(hero.stance) || hero.melee === 'brawl' ? 'win3' : ['casual', 'caster'].includes(hero.stance) ? 'win2' : 'win');
+// ───────── blows (round 28, Ray: "Different blows") ─────────
+// Until now 65 heroes shared 15 combos, and the light ones threw the same straight thrust three times. A combo is now
+// four blows picked for the hero from the library below (COMBO_OF), so no two heroes throw the same four.
+// A blow is [wind-up pose, strike pose, tilt of the arc, extra]. Extra: spin (a full turn), far (reach, for thrown and
+// cast blows), fast (a quicker snap), left (it leaves the left hand), react (how the struck fighter takes it).
+Object.assign(POSES, {
+  // a hook: the arm stays bent and the body turns it through
+  hkw: { twist: 64, bend: 4, aR: [70, 80, 92], aL: [58, 14, 104], lL: [26, 30, 8], lR: [-22, 24, 8] },
+  hks: { twist: -78, bend: 6, hy: -0.08, aR: [106, -26, 96], aL: [24, 24, 112], lL: [-18, 24, 8], lR: [38, 36, 8] },
+  // a blow to the body, low and dug in
+  bdw: { hy: -0.18, twist: 54, bend: 18, aR: [-24, 16, 104], aL: [56, 10, 110], lL: [30, 40, 8], lR: [-24, 36, 8] },
+  bds: { hy: -0.24, twist: -56, bend: 26, aR: [52, -6, 74], aL: [22, 24, 112], lL: [-18, 30, 8], lR: [40, 48, 8] },
+  // a backfist: the arm across the chest, then whipped out
+  bfw: { twist: -58, bend: 6, aR: [72, -52, 112], aL: [30, 20, 100], lL: [-18, 24, 8], lR: [28, 30, 8] },
+  bfs: { twist: 44, bend: -4, hy: -0.04, aR: [86, 44, 8], aL: [14, 30, 100], lL: [30, 30, 8], lR: [-18, 22, 8] },
+  // a low kick at the shin
+  lkw: { twist: 40, bend: -4, aL: [50, 16, 104], aR: [30, 30, 104], lL: [6, 22, 8], lR: [-34, 70, 8] },
+  lks: { twist: -56, bend: -8, lean: 10, hy: -0.06, aL: [30, 40, 80], aR: [-10, 50, 70], lL: [-4, 26, 8], lR: [52, 14, 26] },
+  // a side kick: the knee chambered, then the heel driven out with the body leaning away
+  skw: { twist: 60, bend: -4, hy: 0.02, aL: [50, 20, 100], aR: [40, 30, 100], lL: [0, 12, 8], lR: [70, 112, 20] },
+  sks: { twist: -84, lean: -22, bend: -6, aL: [20, 50, 70], aR: [60, 30, 30], lL: [-4, 14, 8], lR: [84, 2, 40] },
+  // a knee: both hands take the head and pull it down onto it
+  knw: { hy: -0.04, bend: 8, aL: [104, 12, 44], aR: [104, 12, 44], lL: [10, 16, 8], lR: [-30, 40, 8] },
+  kns: { hy: 0.08, bend: 22, aL: [56, 14, 104], aR: [56, 14, 104], lL: [-8, 10, 8], lR: [98, 118, 0] },
+  // the heel of the palm, rising under the chin
+  phw: { hy: -0.18, twist: 52, bend: 12, aR: [-14, 12, 116], aL: [52, 8, 100], lL: [30, 40, 8], lR: [-26, 36, 8] },
+  phs: { hy: 0.04, twist: -42, bend: -10, aR: [116, -4, 18], aL: [10, 26, 100], lL: [-14, 16, 8], lR: [30, 24, 8] },
+  // a knife-hand chop, down and across
+  chw: { twist: 44, bend: -6, aR: [152, 24, 96], aL: [54, 10, 96], lL: [24, 28, 8], lR: [-22, 24, 8] },
+  chs: { twist: -46, bend: 14, hy: -0.1, aR: [44, -34, 16], aL: [10, 28, 96], lL: [-16, 24, 8], lR: [38, 36, 8] },
+  // a finger thrust at a low point, the other hand drawn back to the hip
+  fnw: { hy: -0.14, twist: 62, bend: 6, aR: [8, 8, 132], aL: [70, -6, 30], lL: [30, 36, 8], lR: [-26, 32, 8] },
+  fns: { hy: -0.18, twist: -62, bend: 10, aR: [74, -8, 0], aL: [-34, 22, 96], lL: [-22, 28, 8], lR: [46, 44, 8] },
+  // (round 31: a thrust's strike is nearly square-on (twist -14) with the arm turned so the blade lies along the line to the
+  // target (tR). Measured before: the point ended 1.06 m to the left of the target and 0.47 m forward. From the side-on fight
+  // camera that cannot be seen, which is why it stood since round 28)
+  // a stab from the hip. The blade lies across the hand, so it points forward only while the hand is low: forward
+  // angle plus 0.86 of the elbow is near 0 in both poses
+  tsw: { hy: -0.1, twist: 54, bend: 4, aR: [-42, 12, 44], aL: [62, -4, 36], lL: [30, 34, 8], lR: [-26, 30, 8] },
+  tss: { hy: -0.22, twist: -14, tR: 24, bend: 14, aR: [22, -8, 0], aL: [-40, 30, 64], lL: [-28, 24, 8], lR: [58, 56, 8] },
+  // the same stab with the whole body thrown after it
+  lgs: { hy: -0.32, twist: -14, tR: 24, bend: 22, aR: [30, -8, 0], aL: [-56, 34, 30], lL: [-40, 14, 8], lR: [70, 74, 8] },
+  // a rising cut from the right hip to the left shoulder
+  rcw: { twist: 52, bend: 10, hy: -0.12, aR: [-4, 52, 22], aL: [40, 10, 90], lL: [26, 34, 8], lR: [-24, 30, 8] },
+  rcs: { twist: -44, bend: -8, hy: 0.04, aR: [146, -36, 24], aL: [0, 40, 60], lL: [-18, 22, 8], lR: [34, 30, 8] },
+  // the hilt punched forward, the blade back over the shoulder
+  pbw: { twist: 34, hy: -0.04, aR: [36, 22, 124], aL: [50, 10, 100], lL: [22, 28, 8], lR: [-20, 24, 8] },
+  pbs: { twist: -40, hy: -0.1, bend: 10, aR: [78, -4, 112], aL: [10, 26, 100], lL: [-16, 24, 8], lR: [36, 36, 8] },
+  // a shield driven forward off the left arm
+  bsw: { hy: -0.12, twist: -44, bend: 10, aL: [44, -12, 124], aR: [20, 24, 80], lL: [-20, 28, 10], lR: [26, 32, 10] },
+  bss: { hy: -0.16, twist: 36, bend: 14, aL: [86, -12, 36], aR: [-10, 30, 80], lL: [38, 40, 10], lR: [-24, 28, 10] },
+  // a spear thrust from a deep crouch, at the legs
+  // (round 28b: the hand stays at the hip in both, or the shaft stands up instead of pointing at the target)
+  plw: { twist: 62, hy: -0.28, bend: 16, aR: [-40, 16, 50], aL: [50, -22, 62], lL: [40, 56, 8], lR: [-34, 50, 8] },
+  pls2: { twist: -14, tR: 21, hy: -0.4, bend: 24, aR: [14, -10, 0], aL: [72, -22, 18], lL: [-30, 34, 8], lR: [60, 74, 8] },
+  // a spear thrust at the chest with the shaft level: the hand at the hip, the lead hand guiding
+  ptw: { twist: 60, hy: -0.1, bend: 4, aR: [-46, 14, 48], aL: [58, -16, 40], lL: [34, 34, 8], lR: [-30, 34, 8] },
+  pts: { twist: -14, tR: 21, hy: -0.2, bend: 12, aR: [24, -8, 0], aL: [70, -20, 30], lL: [-28, 26, 8], lR: [56, 52, 8] },
+  // a cut at the shins from a deep crouch, the blade level and low
+  lcw: { hy: -0.26, twist: 56, bend: 18, aR: [-20, 50, 16], aL: [40, 10, 90], lL: [34, 50, 8], lR: [-28, 44, 8] },
+  lcs: { hy: -0.42, twist: -66, bend: 26, aR: [8, -44, 0], aL: [-10, 40, 60], lL: [-26, 40, 8], lR: [56, 78, 8] },
+  // round 29: a leaping cut. Off the floor with the weapon overhead, then down with the whole body. A floor-length cloak
+  // cannot crouch (it sinks into a heap), but it can leave the ground
+  lpw: { hy: 0.34, bend: -16, twist: 24, aR: [172, 10, 24], aL: [60, 30, 60], lL: [34, 76, 6], lR: [-6, 64, 6] },
+  lps: { hy: 0.24, pitch: 26, bend: 18, twist: -34, aR: [44, -20, 6], aL: [-30, 40, 50], lL: [-16, 50, 8], lR: [-40, 70, 8] },      // still in the air at the hit: landed, it read as any other down-cut
+  ats: { hy: 0.3, pitch: 14, bend: 12, twist: -40, aR: [64, -12, 4], aL: [-30, 30, 70], lL: [10, 70, 6], lR: [-30, 80, 6] },          // a throw from the top of a jump
+  // an overhead throw: the arm cocked behind the head, then whipped forward and down. The body stays up (the sky-chop `sls`
+  // folds to the knees, which read as a stumble on a robe)
+  tdw: { hy: 0.04, bend: -14, twist: 40, aR: [164, 16, 74], aL: [70, 6, 20], lL: [20, 16, 8], lR: [-22, 26, 8] },
+  tds: { hy: -0.08, bend: 18, twist: -44, aR: [58, -12, 4], aL: [-30, 30, 70], lL: [-18, 22, 8], lR: [34, 34, 8] },
+  // round 31, guns and the bow. Fanning the hammer: the gun held at the hip, the left hand slapping across it
+  hfw: { twist: 22, hy: -0.1, bend: 8, aR: [8, 12, 96], aL: [34, -24, 112], lL: [28, 30, 10], lR: [-26, 28, 10] },
+  hfs: { twist: -8, hy: -0.16, bend: 14, aR: [12, 8, 90], aL: [62, -44, 96], lL: [32, 36, 10], lR: [-30, 32, 10] },
+  // the arrow let go: the string hand flicks back past the ear
+  bwl: { hy: -0.04, twist: 66, bend: 0, head: -52, aL: [90, -4, 4], aR: [70, 64, 70], lL: [22, 16, 12], lR: [-18, 20, 12] },
+  // a level cut at the waist (the quick-draw's first)
+  lvs: { hy: -0.16, twist: -64, bend: 10, aR: [18, -46, 0], aL: [-20, 30, 60], lL: [-22, 28, 10], lR: [46, 44, 10] },
+});
+// the same pose thrown from the other side: left and right limbs change places and the body turns the other way
+const mirror = (p) => { const o = Object.assign({}, p); [o.aL, o.aR] = [p.aR, p.aL]; [o.lL, o.lR] = [p.lR, p.lL]; for (const k of ['twist', 'lean', 'head']) if (p[k] !== undefined) o[k] = -p[k]; for (const k of ['aL', 'aR', 'lL', 'lR']) if (o[k] === undefined) delete o[k]; return o; };
+for (const [name, from] of [['hkL', 'hk'], ['thL', 'th'], ['s1L', 's1'], ['bdL', 'bd'], ['upL', 'up']]) { POSES[name + 'w'] = mirror(POSES[from + 'w']); POSES[name + 's'] = mirror(POSES[from + 's']); }
+const DOWN = { react: 'hurtDown' }, UPR = { react: 'hurtUp' };
+export const BLOWS = {
+  // bare hands
+  jab: ['a1w', 'a1s', 0.2], cross: ['a2w', 'a2s', -0.2], hook: ['hkw', 'hks', 0.7], hookL: ['hkLw', 'hkLs', -0.7], body: ['bdw', 'bds', 0.1, { react: 'hurt2' }], bodyL: ['bdLw', 'bdLs', -0.1, { react: 'hurt2' }],
+  upper: ['upw', 'ups', 1.5, UPR], backfist: ['bfw', 'bfs', 0.6], elbow: ['elw', 'els', -0.3], haymaker: ['hmw', 'hms', 0.6], haymakerL: ['hlw', 'hls', -0.6],
+  headbutt: ['hbw', 'hbs', 1.4, { react: 'hurt' }], smash: ['a4w', 'a4s', 1.45, DOWN], palms: ['pmw', 'pms', 0, { react: 'hurt' }], palmheel: ['phw', 'phs', 1.4, UPR], chop: ['chw', 'chs', 0.95],
+  finger: ['fnw', 'fns', 0, { react: 'hurt2', fast: 1 }], claws: ['xw', 'xs', 0], shoulder: ['brace', 'shc', 0.1, { react: 'hurt' }], bash: ['bsw', 'bss', 0.1, { react: 'hurt' }],
+  bashup: ['upLw', 'upLs', -1.5, UPR], spinback: ['bfw', 'spn', 0.1, { spin: 1 }], liftpalms: ['pmw', 'rpm', 1.4, UPR], pounce: ['flipw', 'pnc', 0.3, DOWN],
+  // legs
+  frontkick: ['a3w', 'a3s', 1.2, { react: 'hurt2' }], frontkickL: ['k2w', 'k2s', -1.2, { react: 'hurt2' }], lowkick: ['lkw', 'lks', 0.3, { react: 'hurt2' }], sidekick: ['skw', 'sks', 0.1, { react: 'hurt' }],
+  knee: ['knw', 'kns', 1.4, { react: 'hurt2' }], spinkick: ['rkw', 'rks', 0.1, { spin: 1 }], axe: ['akw', 'aks', 1.5, DOWN], stamp: ['stw', 'sts', 1.4, DOWN], flykick: ['flipw', 'fkick', 0.2, { react: 'hurt' }], sweep: ['sww', 'sws', 0.2, { react: 'hurt2' }],
+  // a blade or a shaft
+  cutdown: ['s1w', 's1s', 0.9], cutup: ['s2w', 's2s', -0.9], flat: ['s3w', 's3s', 0.12], riser: ['rcw', 'rcs', -1.1, UPR], stab: ['tsw', 'tss', 0, { react: 'hurt2', fast: 1 }], lunge: ['tsw', 'lgs', 0, { react: 'hurt', far: 0.6 }],
+  cleave: ['a4w', 'a4s', 1.45, DOWN], wide: ['hsw', 'hss', 0.1], whirl: ['hsw', 'spn', 0.05, { spin: 1 }], pommel: ['pbw', 'pbs', 0.2, { react: 'hurt' }], leftcut: ['s1Lw', 's1Ls', -0.9],
+  draw: ['iaw', 'lvs', 0.1, { fast: 1 }], draw2: ['iaw', 'lcs', -0.2, { fast: 1, react: 'hurt2' }], drawfar: ['iaw', 'ias', 0.05, { fast: 1, far: 1.5 }], risecut: ['s2w', 'rsl', -1.2, { spin: 1, react: 'hurtUp' }],
+  slam: ['slw', 'sls', 1.4, DOWN], ground: ['gdw', 'gds', 1.5, DOWN], thrust: ['ptw', 'pts', 0, { react: 'hurt' }], lowthrust: ['plw', 'pls2', 0.05, { react: 'hurt2' }], lowcut: ['lcw', 'lcs', 0.1, { react: 'hurt2' }], leapcut: ['lpw', 'lps', 1.45, DOWN],
+  // thrown, shot and cast: these reach
+  shoot: ['gnw', 'gns', 0, { far: 4 }], shootL: ['gnw', 'g2s', 0, { far: 4, left: 1 }], fanfire: ['hfw', 'hfs', 0, { far: 5, fan: 1 }], bowshot: ['bowdraw', 'bwl', 0, { far: 3.5, left: 1, proj: 'arrow', react: 'hurt' }], throw: ['thw', 'ths', 0, { far: 3.5 }], throwL: ['thLw', 'thLs', 0, { far: 3.5, left: 1 }], throwfar: ['hsw', 'hss', 0.1, { far: 4 }],
+  throwdown: ['tdw', 'tds', 1.3, { far: 3.5, react: 'hurtDown' }], spinthrow: ['thw', 'spn', 0.05, { far: 3.5, spin: 1 }], throwlob: ['bdw', 'phs', 1.3, { far: 3.5, react: 'hurtUp' }], airthrow: ['lpw', 'ats', 1.2, { far: 3.5, react: 'hurtDown' }],
+  cast1: ['a1w', 'a1s', 0, { far: 1.5 }], cast2: ['a2w', 'a2s', 0, { far: 1.5, left: 1 }], castpalm: ['pmw', 'pms', 0, { far: 2 }], castburst: ['exw', 'exs', 0, { far: 2 }], castup: ['slw', 'sls', 1.4, { far: 2, react: 'hurtDown' }],
+  castsweep: ['smw', 'sms', 0.3, { far: 2 }], castpoint: ['grs', 'ult3', 0, { far: 2 }], castpull: ['grw', 'grs', 0, { far: 2, react: 'hurt2' }],
+  caststamp: ['stw', 'sts', 1.4, { far: 2, react: 'hurtDown' }], castraise: ['charge', 'cuw', 1.4, { far: 2, react: 'hurtUp' }],
+};
+// every hero's four blows. Check: `__sw.comboCheck()` lists any two heroes with the same four
+const COMBO_OF = {
+  // bare fists
+  kael: ['jab', 'body', 'hook', 'upper'], dyna: ['jab', 'backfist', 'frontkick', 'smash'], bando: ['jab', 'upper', 'haymaker', 'smash'], rook: ['elbow', 'backfist', 'lowkick', 'spinkick'],
+  ivo: ['jab', 'body', 'hookL', 'axe'], vex: ['body', 'upper', 'sidekick', 'smash'], slick: ['backfist', 'lowkick', 'headbutt', 'stamp'], rue: ['cross', 'hookL', 'knee', 'upper'],
+  // open hands
+  gale: ['palmheel', 'chop', 'sidekick', 'palms'], hollis: ['chop', 'liftpalms', 'spinback', 'stamp'], lin: ['finger', 'chop', 'sweep', 'palmheel'], oda: ['palmheel', 'backfist', 'headbutt', 'palms'],
+  taro: ['palms', 'palmheel', 'shoulder', 'stamp'], ryo: ['chop', 'palms', 'lowkick', 'palmheel'], itsuki: ['jab', 'palmheel', 'frontkick', 'palms'], itsuki2: ['palmheel', 'elbow', 'spinkick', 'palms'],
+  // brawlers
+  brakk: ['haymaker', 'body', 'upper', 'smash'], ashka: ['hook', 'bodyL', 'knee', 'haymaker'], brann: ['claws', 'haymakerL', 'stamp', 'smash'], dune: ['backfist', 'upper', 'knee', 'smash'],
+  fumi: ['body', 'knee', 'upper', 'palms'], tor: ['bash', 'frontkick', 'bashup', 'shoulder'],
+  // casters
+  pyra: ['castraise', 'cast1', 'spinkick', 'castburst'], vega: ['thrust', 'castraise', 'whirl', 'castpalm'], moro: ['castsweep', 'castraise', 'castpull', 'caststamp'], pell: ['castpull', 'caststamp', 'cast2', 'castraise'],
+  ume: ['castpalm', 'castraise', 'castsweep', 'castburst'], opal: ['caststamp', 'castpalm', 'castpoint', 'castraise'],
+  // swords and what is held like one
+  nyra: ['cutdown', 'lowcut', 'riser', 'cleave'], vesper: ['stab', 'lowkick', 'cutup', 'risecut'], mira: ['cutup', 'lowcut', 'stab', 'whirl'], noct: ['stab', 'whirl', 'riser', 'cleave'],
+  tessa: ['riser', 'lowcut', 'frontkick', 'lunge'], ferra: ['wide', 'frontkick', 'riser', 'ground'], corvin: ['flat', 'frontkick', 'whirl', 'leapcut'], thorne: ['wide', 'cutdown', 'frontkick', 'cleave'],
+  isa: ['cutup', 'stab', 'slam', 'riser'], convergence: ['lowcut', 'stab', 'whirl', 'cleave'], apis: ['stab', 'lunge', 'lowkick', 'riser'],
+  // spears and staffs
+  isolde: ['lowthrust', 'riser', 'whirl', 'slam'], orin: ['cutup', 'thrust', 'frontkick', 'slam'], maren: ['thrust', 'lowthrust', 'wide', 'slam'], lux: ['lowthrust', 'thrust', 'cutup', 'whirl'], hart: ['lowthrust', 'wide', 'thrust', 'cleave'],
+  // sweeping weapons: fan, chain, ribbon, kite, paper
+  kiri: ['chop', 'wide', 'sidekick', 'whirl'], kestra: ['flat', 'lowcut', 'spinkick', 'whirl'], tarek: ['slam', 'wide', 'lowkick', 'whirl'], coda: ['cutup', 'lowcut', 'risecut', 'whirl'], sora: ['wide', 'frontkick', 'slam', 'whirl'],
+  // great weapons
+  aldric: ['cleave', 'wide', 'whirl', 'ground'], nami: ['wide', 'riser', 'cleave', 'whirl'], garo: ['wide', 'whirl', 'shoulder', 'ground'], vesna: ['riser', 'lowcut', 'wide', 'whirl'], mako: ['cleave', 'wide', 'upper', 'ground'],
+  // thrown things
+  zara: ['throw', 'throwL', 'frontkick', 'throwfar'], hex: ['throw', 'sidekick', 'airthrow', 'throwfar'], elixa: ['throwlob', 'sidekick', 'throwdown', 'castburst'],
+  // claws, kicks, twin blades, the quick-draw and the gun
+  fenn: ['haymaker', 'lowkick', 'pounce', 'claws'], kova: ['claws', 'lowkick', 'haymaker', 'flykick'], tarn: ['frontkick', 'lowkick', 'spinkick', 'axe'], yara: ['bowshot', 'sidekick', 'knee', 'flykick'],
+  sable: ['leftcut', 'lowcut', 'claws', 'whirl'], mika: ['leftcut', 'stab', 'spinkick', 'claws'], sen: ['draw', 'cutup', 'draw2', 'drawfar'], jax: ['shoot', 'pommel', 'frontkick', 'fanfire'],
+};
+// a hero's combo as blows; a hero without an entry keeps their style's four
+export function comboFor(hero, bladed) {
+  const names = COMBO_OF[hero.id];
+  if (!names) return STYLES[hero.melee] || STYLES[bladed ? 'sword' : 'fist'];
+  const list = names.map((n) => BLOWS[n]); list.names = names; return list;
+}
+export const comboNames = (id) => COMBO_OF[id] || null;
 // by fighting style: [the pose a rush travels in, the pose it arrives in]; [crouch, rise]; [gather, burst] for a blast around the body
 export const RUSHM = { sword: ['lowrun', 'ias'], iai: ['lowrun', 'ias'], great: ['drg', 'hss'], hammer: ['drg', 'a4s'], twin: ['xw', 'xs'], spear: ['spc', 'sps'], kick: ['fkick', 'a3s'], palm: ['coil', 'pms'], caster: ['gld', 'pms'], brawl: ['shc', 'hbs'], fist: ['dash', 'a1s'], claw: ['pnc', 'xs'], gun: ['sld', 'a3s'], throw: ['dash', 'a1s'], sweep: ['drg', 'spn'] };
 export const RISEM = { sword: ['s2w', 'rsl'], iai: ['iaw', 'rsl'], great: ['upw', 'up2'], hammer: ['upw', 'up2'], twin: ['xw', 'rsl'], spear: ['spw', 'up2'], kick: ['flipw', 'flip'], palm: ['pmw', 'rpm'], caster: ['exw', 'castUp'], brawl: ['upw', 'ups'], fist: ['upw', 'ups'], claw: ['flipw', 'up2'], gun: ['flipw', 'flip'], throw: ['upw', 'ups'], sweep: ['s2w', 'rsl'] };
@@ -393,5 +680,14 @@ export const MOVES = {
   m_pull: [[0, 'thw', 32], [0.13, 'ths', 46], [0.33, 'pls', 44]],
   m_buff: [[0, 'exw', 20], [0.2, 'flex', 44]],
   m_ult: [[0, 'exw', 12], [0.5, 'flex', 12], [0.95, 'ult3', 30], [1.25, 'slw', 12], [3.5, 'sls', 40]],
+};
+// the pose a blow carries on to after it lands: the strike pushed a quarter further along the way it came from the
+// wind-up (body turn, lean and the arms; elbows never bend backwards; a spin or a flip is left as it is)
+export const follow = (w, s, k = 0.25) => {
+  const o = Object.assign({}, s);
+  for (const key of ['twist', 'bend', 'lean', 'head']) if (s[key] !== undefined || w[key] !== undefined) o[key] = (s[key] || 0) + ((s[key] || 0) - (w[key] || 0)) * k;
+  o.hy = (s.hy || 0) - 0.03;
+  for (const key of ['aL', 'aR']) { const a = s[key], b = w[key]; if (!a) continue; const d = b ? [a[0] - b[0], a[1] - b[1], a[2] - b[2]] : [0, 0, 0]; o[key] = [a[0] + d[0] * k, a[1] + d[1] * k * 0.5, Math.max(0, a[2] + d[2] * k * 0.5)]; }
+  return o;
 };
 export const blend = (a, b, k) => { const o = {}; for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) { const x = a[key] ?? (Array.isArray(b[key]) ? [0, 0, 0] : 0), y = b[key] ?? (Array.isArray(a[key]) ? [0, 0, 0] : 0); o[key] = Array.isArray(x) ? x.map((v, i) => v + ((y[i] || 0) - v) * k) : x + (y - x) * k; } return o; };

@@ -1,0 +1,974 @@
+{
+ "aldric": {
+  "appearance": 53,
+  "melee": 38,
+  "skills": 45,
+  "ult": 50,
+  "pose": 46,
+  "overall": 47.1,
+  "was": 47.1,
+  "fault": "The armour now reads as a tapered cuirass with metal arm plates; the cape hides him in melee and skills. Strip: on blow 1 the greatsword passes through the target. Strip: the slam finisher freezes the target as a stiff plank in mid-air with this hero pressed into its body through the follow-through and the thrown panel; it only reads once it lies face down.",
+  "fix": "Shorten the cape; tint the light gold. Drive the slam down through the thrown frame and keep the attacker out of the target body.",
+  "missing": [
+   "dark steel colour",
+   "gold light"
+  ]
+ },
+ "apis": {
+  "appearance": 48,
+  "melee": 46,
+  "skills": 42,
+  "ult": 50,
+  "pose": 40,
+  "overall": 45.5,
+  "was": 45.4,
+  "fault": "Striped jumper, amber stinger and winged bees now read; the last blast is still the generic sign over a column. Melee finisher: the bees now crosses beside the hero onto the target. Strip: four distinct blows now, with a low kick on blow 3. Strip: the finisher now throws the target (flip) and it lies on the floor.",
+  "fix": "A hive or a queen-bee finale for the last blast.",
+  "missing": [
+   "messy dark hair",
+   "hive finale"
+  ]
+ },
+ "ashka": {
+  "appearance": 41,
+  "melee": 40,
+  "skills": 47,
+  "ult": 54,
+  "pose": 42,
+  "overall": 45.4,
+  "was": 45.2,
+  "fault": "Armour is dark now but smooth: no spikes or lava cracks; melee is a small punch. Strip: four distinct blows now, with a knee on blow 3. Strip: the finisher now throws the target (blow back) and it lies on the floor.",
+  "fix": "Spiked pauldrons and glowing orange cracks; lava trails on each punch.",
+  "missing": [
+   "spiked obsidian armour",
+   "glowing lava cracks",
+   "several lava columns for Caldera"
+  ]
+ },
+ "bando": {
+  "appearance": 48,
+  "melee": 40,
+  "skills": 43,
+  "ult": 48,
+  "pose": 44,
+  "overall": 44.9,
+  "was": 44.9,
+  "fault": "The rope arm reads and the ultimate fists are now smaller and off the lens. Melee finisher: the giant fist now crosses beside the hero onto the target. Strip: four distinct blows now, with an uppercut from a crouch and a haymaker. Strip: the slam finisher freezes the target as a stiff plank in mid-air with this hero pressed into its body through the follow-through and the thrown panel; it only reads once it lies face down.",
+  "fix": "Keep the ultimate fist off the lens. Drive the slam down through the thrown frame and keep the attacker out of the target body.",
+  "missing": [
+   "oversized bandaged fists",
+   "headband tails"
+  ]
+ },
+ "brakk": {
+  "appearance": 50,
+  "melee": 44,
+  "skills": 54,
+  "ult": 56,
+  "pose": 48,
+  "overall": 51.3,
+  "was": 51.3,
+  "fault": "Heavy now: belly, broad chest and thick limbs under the pauldrons; no stone dragon in the ultimate. Melee finisher: the boulder now crosses beside the hero onto the target. Strip: four distinct blows now, with a crouched body blow, an uppercut and a two-fist overhead smash. Strip: the slam finisher freezes the target as a stiff plank in mid-air with this hero pressed into its body through the follow-through and the thrown panel; it only reads once it lies face down.",
+  "fix": "The dragon in the ultimate; stone plates. Drive the slam down through the thrown frame and keep the attacker out of the target body.",
+  "missing": [
+   "stone plate armour",
+   "stone dragon in the ultimate"
+  ]
+ },
+ "brann": {
+  "appearance": 56,
+  "melee": 36,
+  "skills": 47,
+  "ult": 60,
+  "pose": 47,
+  "overall": 50.2,
+  "was": 50.2,
+  "fault": "Heavier with a long beard, coat clean; no bear in Roar's area burst. Melee finisher: the bear now crosses beside the hero onto the target. Strip: four distinct blows now, with a knee-up stamp between the swings. Strip: the slam finisher freezes the target as a stiff plank in mid-air with this hero pressed into its body through the follow-through and the thrown panel; it only reads once it lies face down.",
+  "fix": "A bear shape in Roar. Drive the slam down through the thrown frame and keep the attacker out of the target body.",
+  "missing": [
+   "fur texture on the collar",
+   "red fury colour"
+  ]
+ },
+ "coda": {
+  "appearance": 53,
+  "melee": 49,
+  "skills": 49,
+  "ult": 43,
+  "pose": 48,
+  "overall": 48.7,
+  "was": 48.5,
+  "fault": "Gale Note's beam is thinner and pink; Grand Jete's pink slabs still crowd the top of the frame. Melee finisher: the ribbon now crosses beside the hero onto the target. Strip: four distinct blows now, with a crouched low cut and a rising cut. Strip: the finisher now throws the target (blow back) and it lies on the floor.",
+  "fix": "Smaller slabs near the camera.",
+  "missing": [
+   "long ribbons in spirals",
+   "falling curtains in the ultimate"
+  ]
+ },
+ "convergence": {
+  "appearance": 50,
+  "melee": 48,
+  "skills": 49,
+  "ult": 53,
+  "pose": 46,
+  "overall": 49.6,
+  "was": 49.6,
+  "fault": "Engine Light now shows the wheel with him visible; the 2.4 s ultimate wheel still sits on the top of the frame. Melee finisher: the wheel now crosses beside the hero onto the target. Strip: four distinct blows now, with a crouched low cut and a stab. Strip: the slam finisher freezes the target as a stiff plank in mid-air with this hero pressed into its body through the follow-through and the thrown panel; it only reads once it lies face down.",
+  "fix": "Frame the ultimate wheel whole. Drive the slam down through the thrown frame and keep the attacker out of the target body.",
+  "missing": [
+   "hood rim light",
+   "whole wheel in the 2.4 s ultimate"
+  ]
+ },
+ "corvin": {
+  "appearance": 49,
+  "melee": 46,
+  "skills": 41,
+  "ult": 51,
+  "pose": 40,
+  "overall": 45.6,
+  "was": 45.6,
+  "fault": "Crows, Black Flame and Moon Gaze all read at the closer camera; the beak is still a flat mark. Melee finisher: the crow now crosses beside the hero onto the target. Strip: four distinct blows now, with a front kick and a leaping dive still in the air at contact. Strip: the slam finisher freezes the target as a stiff plank in mid-air with this hero pressed into its body through the follow-through and the thrown panel; it only reads once it lies face down.",
+  "fix": "A real beak on the hood. Drive the slam down through the thrown frame and keep the attacker out of the target body.",
+  "missing": [
+   "beak shape on the hood",
+   "feathered cloak with purple edge",
+   "black eclipse"
+  ]
+ },
+ "dune": {
+  "appearance": 48,
+  "melee": 34,
+  "skills": 37,
+  "ult": 58,
+  "pose": 38,
+  "overall": 43.6,
+  "was": 43.6,
+  "fault": "The sand hand now rises beside the spikes at 2.4 s and the tan sign is gone; melee is weak. Melee finisher: the sand arcs now crosses beside the hero onto the target. Strip: four distinct blows now, with an uppercut and a knee. Strip: the slam finisher freezes the target as a stiff plank in mid-air with this hero pressed into its body through the follow-through and the thrown panel; it only reads once it lies face down.",
+  "fix": "A stronger melee. Drive the slam down through the thrown frame and keep the attacker out of the target body.",
+  "missing": [
+   "layered desert wraps"
+  ]
+ },
+ "dyna": {
+  "appearance": 47,
+  "melee": 38,
+  "skills": 49,
+  "ult": 54,
+  "pose": 43,
+  "overall": 47.2,
+  "was": 47.2,
+  "fault": "Rocket is a glowing ball, not a rocket; the ultimate bombs are now smaller and clear. Melee finisher: the bomb now crosses beside the hero onto the target. Strip: four distinct blows now, with a front kick on blow 3. Strip: the slam finisher freezes the target as a stiff plank in mid-air with this hero pressed into its body through the follow-through and the thrown panel; it only reads once it lies face down.",
+  "fix": "A rocket body with a flame trail. Drive the slam down through the thrown frame and keep the attacker out of the target body.",
+  "missing": [
+   "bomb belt",
+   "coloured festival rockets"
+  ]
+ },
+ "elixa": {
+  "appearance": 50,
+  "melee": 38,
+  "skills": 44,
+  "ult": 51,
+  "pose": 41,
+  "overall": 45.7,
+  "was": 45.6,
+  "fault": "Flask shapes now show in the ultimate, but in her skills potions are still glowing blobs; melee is a plain punch. Melee finisher: the flask now crosses beside the hero onto the target. Strip: four distinct blows now, with a side kick and an overhead throw. Strip: the finisher now throws the target (blow back) and it lies on the floor.",
+  "fix": "Flask shapes in flight for the skills; swing a flask in melee.",
+  "missing": [
+   "flask shapes in skill shots",
+   "long side braid",
+   "open lab coat",
+   "great alembic overhead"
+  ]
+ },
+ "fenn": {
+  "appearance": 49,
+  "melee": 48,
+  "skills": 50,
+  "ult": 62,
+  "pose": 46,
+  "overall": 51.5,
+  "was": 51.3,
+  "fault": "The bolt and the wolf now read big at the closer camera; the hood is still blue, not white. Melee finisher: the wolf now crosses beside the hero onto the target. Strip: four distinct blows now, with a hands-first pounce off the floor and a low kick. Strip: the finisher now throws the target (blow back) and it lies on the floor.",
+  "fix": "Colour the wolf hood white.",
+  "missing": [
+   "white hood colour"
+  ]
+ },
+ "ferra": {
+  "appearance": 48,
+  "melee": 44,
+  "skills": 44,
+  "ult": 45,
+  "pose": 45,
+  "overall": 45.3,
+  "was": 45.3,
+  "fault": "Polarity now shows a giant magnet ring, but the ultimate gear is still half out of frame at 2.4 s. Strip: four distinct blows now, with a front kick and a crouched ground slam. Strip: the slam finisher freezes the target as a stiff plank in mid-air with this hero pressed into its body through the follow-through and the thrown panel; it only reads once it lies face down.",
+  "fix": "The whole gear in frame by 2.4 s; scrap flying in and out. Drive the slam down through the thrown frame and keep the attacker out of the target body.",
+  "missing": [
+   "floating metal scraps",
+   "taller mohawk"
+  ]
+ },
+ "fumi": {
+  "appearance": 52,
+  "melee": 38,
+  "skills": 47,
+  "ult": 54,
+  "pose": 46,
+  "overall": 48.2,
+  "was": 48.1,
+  "fault": "Geyser Field is grey steam now and he shows; the ultimate is still a steam wash; the head wrap is black. Strip: four distinct blows now, with a knee and an uppercut. Strip: the finisher now throws the target (blow back) and it lies on the floor.",
+  "fix": "Thinner steam in the ultimate; a lighter wrap.",
+  "missing": [
+   "steam from the back pipes",
+   "brass colour on the pipes"
+  ]
+ },
+ "gale": {
+  "appearance": 50,
+  "melee": 39,
+  "skills": 43,
+  "ult": 47,
+  "pose": 45,
+  "overall": 45.1,
+  "was": 45.0,
+  "fault": "Updraft is half as wide, Cyclone's tornado smaller, and Downdraft Kick lost its column, so the frames clear; the leap still looks thin. Melee finisher: a green funnel fills the top of the frame. Strip: four distinct blows now, with a side kick on blow 3. Strip: the finisher now throws the target (blow back) and it lies on the floor.",
+  "fix": "Shrink the green shapes near the camera.",
+  "missing": [
+   "flowing white sash and headband tails",
+   "muscular bare arms"
+  ]
+ },
+ "garo": {
+  "appearance": 51,
+  "melee": 43,
+  "skills": 43,
+  "ult": 47,
+  "pose": 43,
+  "overall": 45.8,
+  "was": 45.8,
+  "fault": "The armour now reads as a tapered cuirass with metal arm plates, though still angular and plain; Meteor Wheel is mostly an orange glow. Strip: on blow 1 the shuriken passes through the target. Strip: the slam finisher freezes the target as a stiff plank in mid-air with this hero pressed into its body through the follow-through and the thrown panel; it only reads once it lies face down.",
+  "fix": "Pauldrons and trim on the cuirass; a large shuriken in Meteor Wheel. Drive the slam down through the thrown frame and keep the attacker out of the target body.",
+  "missing": [
+   "giant shuriken as big as his torso"
+  ]
+ },
+ "hart": {
+  "appearance": 54,
+  "melee": 44,
+  "skills": 40,
+  "ult": 51,
+  "pose": 47,
+  "overall": 47.0,
+  "was": 47.0,
+  "fault": "All four spear rushes still show the same lunge: no vault, no flurry. Strip: four distinct blows now, with a crouched low thrust. Strip: the slam finisher freezes the target as a stiff plank in mid-air with this hero pressed into its body through the follow-through and the thrown panel; it only reads once it lies face down.",
+  "fix": "A vault pose over the enemy; many lance lines for Hundred Thrusts. Drive the slam down through the thrown frame and keep the attacker out of the target body.",
+  "missing": [
+   "vault over the enemy",
+   "flurry of thrusts",
+   "goggles readable on the cap"
+  ]
+ },
+ "hex": {
+  "appearance": 50,
+  "melee": 37,
+  "skills": 35,
+  "ult": 58,
+  "pose": 38,
+  "overall": 44.0,
+  "was": 43.8,
+  "fault": "Voodoo Pins is still a floor glow; the bolt has no skull shape. Strip: four distinct blows now, with a side kick out of the cloak and a throw from the top of a jump. Strip: the finisher now throws the target (blow back) and it lies on the floor.",
+  "fix": "Visible pins stuck round the target; a skull-shaped bolt.",
+  "missing": [
+   "skull bolt",
+   "six pins",
+   "flowing dark cloak"
+  ]
+ },
+ "hollis": {
+  "appearance": 56,
+  "melee": 38,
+  "skills": 42,
+  "ult": 53,
+  "pose": 44,
+  "overall": 47.3,
+  "was": 47.3,
+  "fault": "The ultimate tortoise now sits in the 2.4 s frame with its shell and head; a heavy build and beard now too. Melee finisher: the tortoise now crosses beside the hero onto the target. Strip: the turning backfist reads, but the overhead palms and the finishing stamp do not show at strip size; robe clean. Strip: the slam finisher freezes the target as a stiff plank in mid-air with this hero pressed into its body through the follow-through and the thrown panel; it only reads once it lies face down.",
+  "fix": "Keep the ultimate tortoise in frame. Drive the slam down through the thrown frame and keep the attacker out of the target body.",
+  "missing": [
+   "floating stones"
+  ]
+ },
+ "isa": {
+  "appearance": 56,
+  "melee": 45,
+  "skills": 46,
+  "ult": 46,
+  "pose": 43,
+  "overall": 48.0,
+  "was": 47.9,
+  "fault": "The ultimate drops a plain ink blob, not a written character. Melee finisher: the ink blot now crosses beside the hero onto the target. Strip: the finisher now throws the target (flip) and it lies on the floor.",
+  "fix": "Paint one huge black character across the sky, stamp it red, then drop it. Also: a small red notch of boot shows at the front edge of the skirt in the look panel (only on zoom).",
+  "missing": [
+   "giant sky character",
+   "red calligraphy around her",
+   "wide red sash bow"
+  ]
+ },
+ "isolde": {
+  "appearance": 56,
+  "melee": 48,
+  "skills": 49,
+  "ult": 59,
+  "pose": 46,
+  "overall": 52.3,
+  "was": 52.3,
+  "fault": "Frost Nova is dimmer and she shows, though its shards still glare; Ice Bird is still small. Melee finisher: the ice bird now crosses beside the hero onto the target. Strip: four distinct blows now, with a crouched low thrust, a rising cut and a slam. Strip: the slam finisher freezes the target as a stiff plank in mid-air with this hero pressed into its body through the follow-through and the thrown panel; it only reads once it lies face down.",
+  "fix": "A larger Ice Bird. Drive the slam down through the thrown frame and keep the attacker out of the target body.",
+  "missing": [
+   "high collar (part added, not visible at sheet size)",
+   "long coat tails"
+  ]
+ },
+ "itsuki": {
+  "appearance": 50,
+  "melee": 37,
+  "skills": 42,
+  "ult": 46,
+  "pose": 42,
+  "overall": 44.1,
+  "was": 44.1,
+  "fault": "Heaven's Thunder now drops jagged bolts; no red coat lining. Strip: four distinct blows now, with a front kick on blow 3.",
+  "fix": "A red coat lining.",
+  "missing": [
+   "red coat lining"
+  ]
+ },
+ "itsuki2": {
+  "appearance": 48,
+  "melee": 38,
+  "skills": 43,
+  "ult": 55,
+  "pose": 40,
+  "overall": 45.6,
+  "was": 45.5,
+  "fault": "The black hole now reads (dark sphere, bright rim, disc). Fire Tornado is cut off at the top of the frame. No 2D art on the sheet. Melee finisher: the violet hand now crosses beside the hero onto the target. Strip: four distinct blows now, with a spinning kick on blow 3. Strip: the finisher now throws the target (blow back) and it lies on the floor.",
+  "fix": "Keep the Fire Tornado in frame.",
+  "missing": [
+   "thorn trees",
+   "Fire Tornado in frame"
+  ]
+ },
+ "ivo": {
+  "appearance": 46,
+  "melee": 38,
+  "skills": 42,
+  "ult": 46,
+  "pose": 45,
+  "overall": 43.5,
+  "was": 43.5,
+  "fault": "Meteor Heel now shows his heel raised high and skills are gold, though the fist trails are faint; a giant fist still sits at the top of the 2.4 s ultimate. Melee finisher: a large white burst beside him, not his own shape. Strip: four distinct blows now, with an axe kick on blow 4. Strip: the slam finisher freezes the target as a stiff plank in mid-air with this hero pressed into its body through the follow-through and the thrown panel; it only reads once it lies face down.",
+  "fix": "Stronger gold fist trails; keep the ultimate fist off the top of the frame. Drive the slam down through the thrown frame and keep the attacker out of the target body.",
+  "missing": [
+   "tall black spiky hair",
+   "muscular bare arms",
+   "gold bandaged forearms",
+   "sunrise"
+  ]
+ },
+ "jax": {
+  "appearance": 51,
+  "melee": 36,
+  "skills": 44,
+  "ult": 40,
+  "pose": 39,
+  "overall": 43.2,
+  "was": 43.1,
+  "fault": "The look stance now raises the revolver beside his head, side-on; shots still read as streaks at sheet size. Melee finisher: the brass slug now crosses beside the hero onto the target. Strip: the finisher now throws the target (blow back) and it lies on the floor.",
+  "fix": "A visible bullet at sheet size.",
+  "missing": [
+   "bullet shape readable at sheet size"
+  ]
+ },
+ "kael": {
+  "appearance": 51,
+  "melee": 40,
+  "skills": 45,
+  "ult": 48,
+  "pose": 44,
+  "overall": 46.2,
+  "was": 46.1,
+  "fault": "Rising Storm is now bolts from the sky with him visible; the 2.4 s ultimate is clear of the pillar now. Melee finisher: the thunder block now crosses beside the hero onto the target. Strip: four distinct blows now, with a crouched body blow and an uppercut from below. Strip: the finisher now throws the target (flip) and it lies on the floor.",
+  "fix": "Colour the bolts in his yellow.",
+  "missing": [
+   "thunderheads",
+   "scarf streaming in motion"
+  ]
+ },
+ "kestra": {
+  "appearance": 53,
+  "melee": 48,
+  "skills": 44,
+  "ult": 52,
+  "pose": 46,
+  "overall": 48.6,
+  "was": 48.5,
+  "fault": "Phoenix Dive now has a bird shape under her; a sun still crowds the top of the 2.4 s ultimate. Melee finisher: the fire fan now crosses beside the hero onto the target. Strip: four distinct blows now, with a crouched low cut and a spinning kick. Strip: the finisher now throws the target (blow back) and it lies on the floor.",
+  "fix": "Keep the ultimate sun off the lens.",
+  "missing": [
+   "burning feathers"
+  ]
+ },
+ "kiri": {
+  "appearance": 55,
+  "melee": 46,
+  "skills": 44,
+  "ult": 39,
+  "pose": 48,
+  "overall": 46.4,
+  "was": 46.3,
+  "fault": "Crane Flock is now a crane with wings; the 2.4 s ultimate shape sits on the lens. Melee finisher: the paper charm now crosses beside the hero onto the target. Strip: four distinct blows now, with a side kick on blow 3. Strip: the finisher now throws the target (blow back) and it lies on the floor.",
+  "fix": "A long paper dragon winding through the ring. Also: a small red notch of boot shows at the front edge of the skirt in the look panel (only on zoom).",
+  "missing": [
+   "paper dragon",
+   "folded star",
+   "paper double",
+   "swirl of loose sheets"
+  ]
+ },
+ "kova": {
+  "appearance": 45,
+  "melee": 41,
+  "skills": 42,
+  "ult": 61,
+  "pose": 46,
+  "overall": 46.8,
+  "was": 46.7,
+  "fault": "Tiger, tortoise and eagle all read now; the ultimate is a pack of tigers with no eagle or tortoise. Melee finisher: the tiger now crosses beside the hero onto the target. Strip: four distinct blows now, with a low kick on blow 2. Strip: the finisher now throws the target (blow back) and it lies on the floor.",
+  "fix": "Add the eagle and tortoise to the ultimate.",
+  "missing": [
+   "tiger stripes on arms",
+   "open white vest",
+   "eagle and tortoise in the ultimate"
+  ]
+ },
+ "lin": {
+  "appearance": 53,
+  "melee": 40,
+  "skills": 45,
+  "ult": 49,
+  "pose": 44,
+  "overall": 46.9,
+  "was": 46.8,
+  "fault": "Turning Wall is now a tinted, thinner funnel with her visible; the ultimate palms are bright white. Melee finisher: the palm now crosses beside the hero onto the target. Strip: four distinct blows now, with a low sweep kick on blow 3. Strip: the finisher now throws the target (flip) and it lies on the floor.",
+  "fix": "Tint the ultimate palms.",
+  "missing": [
+   "air ripples at the hand"
+  ]
+ },
+ "lux": {
+  "appearance": 50,
+  "melee": 47,
+  "skills": 42,
+  "ult": 50,
+  "pose": 42,
+  "overall": 46.4,
+  "was": 46.2,
+  "fault": "All six coloured beams now meet on the spinning crystal in the last blast; a strong prism finale. Melee finisher: the crystal now crosses beside the hero onto the target. Strip: four distinct blows now, with a crouched low thrust and a level thrust. Strip: the finisher now throws the target (blow back) and it lies on the floor.",
+  "fix": "Time or hold the beams so more of the six show at once.",
+  "missing": [
+   "crossing beams from every side"
+  ]
+ },
+ "mako": {
+  "appearance": 47,
+  "melee": 40,
+  "skills": 44,
+  "ult": 41,
+  "pose": 46,
+  "overall": 43.8,
+  "was": 43.8,
+  "fault": "Stocky now with a belly, but still a tunic and round helm, not a mech suit. Melee finisher: the hammer plates now crosses beside the hero onto the target. Strip: the slam finisher freezes the target as a stiff plank in mid-air with this hero pressed into its body through the follow-through and the thrown panel; it only reads once it lies face down.",
+  "fix": "Chest plates, thrusters and a cannon barrel on the arm. Drive the slam down through the thrown frame and keep the attacker out of the target body.",
+  "missing": [
+   "chest plates",
+   "back thrusters",
+   "arm cannon barrel"
+  ]
+ },
+ "maren": {
+  "appearance": 54,
+  "melee": 44,
+  "skills": 47,
+  "ult": 57,
+  "pose": 43,
+  "overall": 49.9,
+  "was": 49.9,
+  "fault": "The last blast is a bigger wave arc through the target, now larger than the old column, though not yet face-on or filling the ring. Strip: four distinct blows now, with a level thrust and a crouched low thrust. Strip: the slam finisher freezes the target as a stiff plank in mid-air with this hero pressed into its body through the follow-through and the thrown panel; it only reads once it lies face down.",
+  "fix": "A taller, face-on wave filling the ring. Drive the slam down through the thrown frame and keep the attacker out of the target body.",
+  "missing": [
+   "water ribbon around her"
+  ]
+ },
+ "mika": {
+  "appearance": 49,
+  "melee": 44,
+  "skills": 44,
+  "ult": 44,
+  "pose": 43,
+  "overall": 45.1,
+  "was": 45.0,
+  "fault": "The 2.4 s ultimate crescents are now in frame; her stance is still arms out with the blades low. Strip: the finisher now throws the target (blow back) and it lies on the floor.",
+  "fix": "A stance with one blade raised; two moons and six silver crescents.",
+  "missing": [
+   "two moons in the sky",
+   "silver crescent cuts"
+  ]
+ },
+ "mira": {
+  "appearance": 53,
+  "melee": 46,
+  "skills": 46,
+  "ult": 52,
+  "pose": 42,
+  "overall": 48.5,
+  "was": 48.4,
+  "fault": "Glass Lance is now a solid pale-blue beam; Hall of Mirrors is still one pane. Melee finisher: the mirror pane now crosses beside the hero onto the target. Strip: four distinct blows now, with a crouched low cut and a stab. Strip: the finisher now throws the target (blow back) and it lies on the floor.",
+  "fix": "Four panes round the target.",
+  "missing": [
+   "four mirrors round the target",
+   "visor with teal glint",
+   "cracked-glass world"
+  ]
+ },
+ "moro": {
+  "appearance": 52,
+  "melee": 43,
+  "skills": 50,
+  "ult": 44,
+  "pose": 45,
+  "overall": 47.8,
+  "was": 47.8,
+  "fault": "Shadow Snare's hands are now near-black hands with fingers, Shade Dart a dark bolt, and the last blast a dark hand; Night Spikes is a dark dome. Melee finisher: the shadow hand now crosses beside the hero onto the target. Strip: four distinct blows now, with a raise and a knee-up stamp. Strip: the slam finisher freezes the target as a stiff plank in mid-air with this hero pressed into its body through the follow-through and the thrown panel; it only reads once it lies face down.",
+  "fix": "Spikes, not a dome, for Night Spikes. Drive the slam down through the thrown frame and keep the attacker out of the target body.",
+  "missing": [
+   "lamps going out",
+   "loose hair strands"
+  ]
+ },
+ "nami": {
+  "appearance": 54,
+  "melee": 45,
+  "skills": 50,
+  "ult": 59,
+  "pose": 45,
+  "overall": 51.5,
+  "was": 51.4,
+  "fault": "Sharks now read clearly in Riptide Eel; Mist Veil still shows no mist. Melee finisher: the shark now crosses beside the hero onto the target. Strip: on blow 3 the greatsword passes through the target's legs. Strip: the finisher now throws the target (blow back) and it lies on the floor.",
+  "fix": "A real mist cloud, and her blade arc drawn behind the enemy.",
+  "missing": [
+   "dripping water",
+   "flooded arena floor",
+   "mist cloud"
+  ]
+ },
+ "noct": {
+  "appearance": 50,
+  "melee": 46,
+  "skills": 40,
+  "ult": 39,
+  "pose": 44,
+  "overall": 43.6,
+  "was": 43.6,
+  "fault": "A screen-wide cut line now crosses the 2.4 s ultimate; still no blackout. Strip: four distinct blows now, with a turning spin and a rising cut. Strip: the slam finisher freezes the target as a stiff plank in mid-air with this hero pressed into its body through the follow-through and the thrown panel; it only reads once it lies face down.",
+  "fix": "Black the screen out before the line. Drive the slam down through the thrown frame and keep the attacker out of the target body.",
+  "missing": [
+   "hood with teal rim light",
+   "blackout"
+  ]
+ },
+ "nyra": {
+  "appearance": 49,
+  "melee": 43,
+  "skills": 46,
+  "ult": 39,
+  "pose": 45,
+  "overall": 44.8,
+  "was": 44.8,
+  "fault": "Stilled Verse is now a solid pale-blue beam; no ice staff in the ultimate. Strip: four distinct blows now, with a crouched low cut and a rising cut. Strip: the slam finisher freezes the target as a stiff plank in mid-air with this hero pressed into its body through the follow-through and the thrown panel; it only reads once it lies face down.",
+  "fix": "Five ice lines in the ultimate. Drive the slam down through the thrown frame and keep the attacker out of the target body.",
+  "missing": [
+   "long braid",
+   "gold shoulder trim",
+   "frozen music staff"
+  ]
+ },
+ "oda": {
+  "appearance": 51,
+  "melee": 39,
+  "skills": 43,
+  "ult": 48,
+  "pose": 46,
+  "overall": 45.7,
+  "was": 45.6,
+  "fault": "Heavy now with a belly, robe clean; Thunder Toll has its bell but Resonance is still a plain glow. Melee finisher: the bell now crosses beside the hero onto the target. Strip: the finisher now throws the target (blow back) and it lies on the floor.",
+  "fix": "Rings from the bell on Resonance.",
+  "missing": [
+   "striking log"
+  ]
+ },
+ "opal": {
+  "appearance": 54,
+  "melee": 39,
+  "skills": 52,
+  "ult": 57,
+  "pose": 41,
+  "overall": 50.5,
+  "was": 50.3,
+  "fault": "Geode Wall and Crystal Bloom are smaller and the target shows; a giant crystal sits at the top corner of the 2.4 s ultimate again; melee is a plain punch. Melee finisher: the crystal now crosses beside the hero onto the target. Strip: four distinct blows now, with a knee-up stamp and a two-hand raise. Strip: the finisher now throws the target (flip) and it lies on the floor.",
+  "fix": "Keep the ultimate crystal off the lens; crystal shards on each punch.",
+  "missing": [
+   "crystal in hand",
+   "great diamond"
+  ]
+ },
+ "orin": {
+  "appearance": 49,
+  "melee": 45,
+  "skills": 39,
+  "ult": 44,
+  "pose": 42,
+  "overall": 43.7,
+  "was": 43.7,
+  "fault": "Fold now opens a magenta door frame with a black opening and six doors ring the 2.4 s ultimate; Back Door is still a flat bar overhead. Melee finisher: the rift door now crosses beside the hero onto the target. Strip: four distinct blows now, with a front kick on blow 3. Strip: the slam finisher freezes the target as a stiff plank in mid-air with this hero pressed into its body through the follow-through and the thrown panel; it only reads once it lies face down.",
+  "fix": "Make Back Door an upright door behind the target. Drive the slam down through the thrown frame and keep the attacker out of the target body.",
+  "missing": [
+   "lances from each door",
+   "striped arm wraps on both arms"
+  ]
+ },
+ "pell": {
+  "appearance": 49,
+  "melee": 39,
+  "skills": 43,
+  "ult": 56,
+  "pose": 40,
+  "overall": 46.2,
+  "was": 46.1,
+  "fault": "Puppets are now solid wood on visible strings; the mask still glows white at a distance. Melee finisher: the puppet now crosses beside the hero onto the target. Strip: four distinct blows now, with a crouched stamp and a two-hand raise. Strip: the finisher now throws the target (flip) and it lies on the floor.",
+  "fix": "A matte mask.",
+  "missing": [
+   "twelve needles"
+  ]
+ },
+ "pyra": {
+  "appearance": 53,
+  "melee": 39,
+  "skills": 49,
+  "ult": 48,
+  "pose": 43,
+  "overall": 47.7,
+  "was": 47.5,
+  "fault": "Forge Breath is now a solid orange beam; no firebirds dive. Melee finisher: the fireball now crosses beside the hero onto the target. Strip: four distinct blows now, with a crouch-and-raise and a spinning kick. Strip: the finisher now throws the target (blow back) and it lies on the floor.",
+  "fix": "Give the phoenix wings and a flame trail; add firebirds diving like meteors.",
+  "missing": [
+   "gold chest emblem",
+   "diving firebirds"
+  ]
+ },
+ "rook": {
+  "appearance": 52,
+  "melee": 45,
+  "skills": 46,
+  "ult": 57,
+  "pose": 42,
+  "overall": 49.1,
+  "was": 49.0,
+  "fault": "The last blast now shows a giant copy of him beside the column, small at the wide camera. Melee finisher: the teal copy now crosses beside the hero onto the target. Strip: four distinct blows now, with a low kick and a spinning kick. Strip: the finisher now throws the target (blow back) and it lies on the floor.",
+  "fix": "Show the giant copy in the last blast.",
+  "missing": [
+   "grey headband plate",
+   "open teal jacket"
+  ]
+ },
+ "rue": {
+  "appearance": 48,
+  "melee": 38,
+  "skills": 42,
+  "ult": 54,
+  "pose": 41,
+  "overall": 45.2,
+  "was": 45.1,
+  "fault": "The last blast now shows a giant copy of her beside the column, small at the wide camera. Strip: four distinct blows now, with a knee on blow 3. Strip: the finisher now throws the target (flip) and it lies on the floor.",
+  "fix": "Show the giant copy in the last blast.",
+  "missing": [
+   "spare masks in hand"
+  ]
+ },
+ "ryo": {
+  "appearance": 50,
+  "melee": 38,
+  "skills": 42,
+  "ult": 43,
+  "pose": 43,
+  "overall": 43.7,
+  "was": 43.5,
+  "fault": "The taiji disc is now small enough to clear the fighters but reads only as a half disc at 2.4 s. Strip: the finisher now throws the target (flip) and it lies on the floor.",
+  "fix": "Lay the disc flatter so its black and white halves both show.",
+  "missing": [
+   "black gloves"
+  ]
+ },
+ "sable": {
+  "appearance": 48,
+  "melee": 41,
+  "skills": 39,
+  "ult": 49,
+  "pose": 43,
+  "overall": 43.9,
+  "was": 43.8,
+  "fault": "Still no face scarf. Melee finisher: the storm block now crosses beside the hero onto the target. Strip: four distinct blows now, with a crouched low cut. Strip: the finisher now throws the target (blow back) and it lies on the floor.",
+  "fix": "A purple face scarf.",
+  "missing": [
+   "purple face scarf",
+   "kunai shape"
+  ]
+ },
+ "sen": {
+  "appearance": 59,
+  "melee": 49,
+  "skills": 46,
+  "ult": 39,
+  "pose": 49,
+  "overall": 48.6,
+  "was": 48.4,
+  "fault": "Falling Leaf's leaves are now small and close to her, and the frame is clear. Strip: four distinct blows now, with a level, a rising and a crouched low draw. Strip: the finisher now throws the target (blow back) and it lies on the floor.",
+  "fix": "Smaller leaves near the camera.",
+  "missing": [
+   "sheathed katana at the hip",
+   "falling petals in the ultimate"
+  ]
+ },
+ "slick": {
+  "appearance": 49,
+  "melee": 38,
+  "skills": 41,
+  "ult": 55,
+  "pose": 45,
+  "overall": 45.8,
+  "was": 45.8,
+  "fault": "A slime blob now leads Slide and Engulf, but there is no flat puddle; the body is an ordinary slim man. Melee finisher: the slime blob now crosses beside the hero onto the target. Strip: four distinct blows now, with a low kick and a headbutt. Strip: the slam finisher freezes the target as a stiff plank in mid-air with this hero pressed into its body through the follow-through and the thrown panel; it only reads once it lies face down.",
+  "fix": "A dripping slime body; a flat puddle for Slide. Drive the slam down through the thrown frame and keep the attacker out of the target body.",
+  "missing": [
+   "dripping slime body",
+   "puddle form"
+  ]
+ },
+ "sora": {
+  "appearance": 48,
+  "melee": 43,
+  "skills": 40,
+  "ult": 46,
+  "pose": 44,
+  "overall": 44.0,
+  "was": 43.9,
+  "fault": "The kite now flies over her on a string in every skill; the 2.4 s ultimate kites crowd the camera a little. Melee finisher: the kite now crosses beside the hero onto the target. Strip: the finisher now throws the target (blow back) and it lies on the floor.",
+  "fix": "Pull the ultimate kites back a little.",
+  "missing": [
+   "hood",
+   "bombs from the kite"
+  ]
+ },
+ "tarek": {
+  "appearance": 46,
+  "melee": 47,
+  "skills": 40,
+  "ult": 45,
+  "pose": 43,
+  "overall": 43.8,
+  "was": 43.7,
+  "fault": "The 2.4 s ultimate now shows the chains with the white orb gone; the last blast reads well. Melee finisher: the chain and sickle now crosses beside the hero onto the target. Strip: the finisher now throws the target (blow back) and it lies on the floor.",
+  "fix": "Thicker chains at 2.4 s.",
+  "missing": [
+   "grey bandana",
+   "brown studded vest",
+   "chain in the ultimate readable"
+  ]
+ },
+ "tarn": {
+  "appearance": 49,
+  "melee": 41,
+  "skills": 43,
+  "ult": 49,
+  "pose": 47,
+  "overall": 45.8,
+  "was": 45.8,
+  "fault": "The 2.4 s ultimate shape is smaller and both fighters show; Thousand Miles still hides him behind the enemy. Strip: the slam finisher freezes the target as a stiff plank in mid-air with this hero pressed into its body through the follow-through and the thrown panel; it only reads once it lies face down.",
+  "fix": "Show him on each side in Thousand Miles. Drive the slam down through the thrown frame and keep the attacker out of the target body.",
+  "missing": [
+   "road to the horizon",
+   "bandaged fists"
+  ]
+ },
+ "taro": {
+  "appearance": 51,
+  "melee": 40,
+  "skills": 41,
+  "ult": 48,
+  "pose": 46,
+  "overall": 45.2,
+  "was": 45.2,
+  "fault": "A true sumo now: big belly, bare legs and feet, mawashi; Belly Slam is the shared column. Melee finisher: the palm now crosses beside the hero onto the target. Strip: four distinct blows now, with a shoulder charge and a stamp. Strip: the slam finisher freezes the target as a stiff plank in mid-air with this hero pressed into its body through the follow-through and the thrown panel; it only reads once it lies face down.",
+  "fix": "A belly-first drop for Belly Slam. Drive the slam down through the thrown frame and keep the attacker out of the target body.",
+  "missing": []
+ },
+ "tessa": {
+  "appearance": 47,
+  "melee": 45,
+  "skills": 43,
+  "ult": 43,
+  "pose": 40,
+  "overall": 44.0,
+  "was": 43.9,
+  "fault": "The white undershirt and the bigger goggles now read in her look panel; her arms are bare, and Slow Hour is a small ring. Melee finisher: the clock face now crosses beside the hero onto the target. Strip: four distinct blows now, with a crouched low cut, a front kick and a lunge. Strip: the finisher now throws the target (blow back) and it lies on the floor.",
+  "fix": "A larger clock face for Slow Hour; sleeves.",
+  "missing": [
+   "pocket watch",
+   "many clock faces"
+  ]
+ },
+ "thorne": {
+  "appearance": 51,
+  "melee": 45,
+  "skills": 44,
+  "ult": 55,
+  "pose": 43,
+  "overall": 48.0,
+  "was": 48.0,
+  "fault": "The vertebrae whip now reads from hand to target; no bone claws. Strip: four distinct blows now, with a front kick between the sword cuts. Strip: the slam finisher freezes the target as a stiff plank in mid-air with this hero pressed into its body through the follow-through and the thrown panel; it only reads once it lies face down.",
+  "fix": "Bone claws on one hand. Drive the slam down through the thrown frame and keep the attacker out of the target body.",
+  "missing": [
+   "bone claws",
+   "rib cage closing"
+  ]
+ },
+ "tor": {
+  "appearance": 54,
+  "melee": 43,
+  "skills": 46,
+  "ult": 51,
+  "pose": 48,
+  "overall": 48.8,
+  "was": 48.6,
+  "fault": "The new cuirass is mostly behind his shield, so little changes at sheet size; Shield Toss and Bulwark Slam are pale glows. Melee finisher: the shield now crosses beside the hero onto the target. Strip: four distinct blows now, with a front kick and a rising shield. Strip: the finisher now throws the target (blow back) and it lies on the floor.",
+  "fix": "Keep the shield's blue in its skills.",
+  "missing": [
+   "shield with a blue shine",
+   "repeating walls of shields"
+  ]
+ },
+ "ume": {
+  "appearance": 47,
+  "melee": 40,
+  "skills": 44,
+  "ult": 48,
+  "pose": 41,
+  "overall": 44.6,
+  "was": 44.5,
+  "fault": "The vine is a spike; flowers are glowing balls. Strip: four distinct blows now, with a two-hand raise and a sweep. Strip: the finisher now throws the target (blow back) and it lies on the floor.",
+  "fix": "A curling vine and real opening petals.",
+  "missing": [
+   "purple flowers",
+   "curling vines",
+   "giant snapping flower",
+   "side locks"
+  ]
+ },
+ "vega": {
+  "appearance": 54,
+  "melee": 40,
+  "skills": 47,
+  "ult": 56,
+  "pose": 45,
+  "overall": 49.3,
+  "was": 49.2,
+  "fault": "Black holes read, and the last-blast hole is smaller so the arena shows. Melee finisher: the orb now crosses beside the hero onto the target. Strip: four distinct blows now, with a level staff thrust, a raise and a staff spin overhead. Strip: the finisher now throws the target (blow back) and it lies on the floor.",
+  "fix": "Shrink the ultimate black hole a little so the arena shows.",
+  "missing": []
+ },
+ "vesna": {
+  "appearance": 53,
+  "melee": 48,
+  "skills": 43,
+  "ult": 48,
+  "pose": 45,
+  "overall": 47.5,
+  "was": 47.3,
+  "fault": "A winged bat now leads Crimson Step; Blood Moon Scythe still lacks wide sweeps; no bats or red moon at 2.4 s. Melee finisher: the bat now crosses beside the hero onto the target. Strip: four distinct blows now, with a crouched low cut. Strip: the finisher now throws the target (blow back) and it lies on the floor.",
+  "fix": "Two wide red crescent sweeps; bats crossing a red moon.",
+  "missing": [
+   "wide scythe sweeps",
+   "bats",
+   "blood streams to her"
+  ]
+ },
+ "vesper": {
+  "appearance": 55,
+  "melee": 45,
+  "skills": 41,
+  "ult": 39,
+  "pose": 45,
+  "overall": 45.1,
+  "was": 45.0,
+  "fault": "The six copies in the ultimate are tiny at sheet size; cut lines read. Strip: the finisher now throws the target (flip) and it lies on the floor.",
+  "fix": "Make the copies larger at the cuts.",
+  "missing": [
+   "clear copies of her in the ultimate",
+   "lamps lit at each cut"
+  ]
+ },
+ "vex": {
+  "appearance": 49,
+  "melee": 39,
+  "skills": 41,
+  "ult": 52,
+  "pose": 43,
+  "overall": 45.1,
+  "was": 45.1,
+  "fault": "Iron Storm now shows a magnet ring with scrap; Attract still shows no blue pulse. Melee finisher: the magnet orb now crosses beside the hero onto the target. Strip: four distinct blows now, with a side kick on blow 3. Strip: the slam finisher freezes the target as a stiff plank in mid-air with this hero pressed into its body through the follow-through and the thrown panel; it only reads once it lies face down.",
+  "fix": "Red push and blue pull colours; rings of flying scrap round him. Drive the slam down through the thrown frame and keep the attacker out of the target body.",
+  "missing": [
+   "glowing red fist (the gauntlets still read as grey boxes)",
+   "blue pull pulse"
+  ]
+ },
+ "yara": {
+  "appearance": 52,
+  "melee": 35,
+  "skills": 39,
+  "ult": 47,
+  "pose": 40,
+  "overall": 43.4,
+  "was": 43.2,
+  "fault": "Arrow Rain is now drawn side-on with the bow raised upward; melee is a plain kick. Strip: four distinct blows now, with a front kick, side kick and knee. Strip: the finisher now throws the target (blow back) and it lies on the floor.",
+  "fix": "A bow-based melee.",
+  "missing": []
+ },
+ "zara": {
+  "appearance": 56,
+  "melee": 39,
+  "skills": 41,
+  "ult": 44,
+  "pose": 41,
+  "overall": 45.1,
+  "was": 44.9,
+  "fault": "Giant cards now slam down in the ultimate; no card tower. Melee finisher: the card now crosses beside the hero onto the target. Strip: four distinct blows now, with a front kick between the throws. Strip: the finisher now throws the target (blow back) and it lies on the floor.",
+  "fix": "A card tower.",
+  "missing": [
+   "card tower",
+   "gold edges on the cards"
+  ]
+ }
+}

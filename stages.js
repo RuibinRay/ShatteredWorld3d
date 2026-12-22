@@ -224,7 +224,19 @@ export class StageWorld {
   write(G, c, show) {
     const a = G.pos.array;
     if (show) a.set(G.pos0.subarray(c.v0 * 3, c.v1 * 3), c.v0 * 3); else for (let i = c.v0 * 3; i < c.v1 * 3; i += 3) { a[i] = 0; a[i + 1] = HIDE; a[i + 2] = 0; }
-    if (c.v1 > c.v0) { if (!G.full && (G.nr = (G.nr || 0) + 1) > 24) { G.full = true; G.pos.clearUpdateRanges(); G.col.clearUpdateRanges(); } if (!G.full) G.pos.addUpdateRange(c.v0 * 3, (c.v1 - c.v0) * 3); G.pos.needsUpdate = true; }
+    // Only the runs that changed go to the graphics card. Runs that touch are joined, so a whole building cut away is one
+    // run. Before (to round 26 of the game) more than 24 runs in a frame sent the WHOLE town again, about 25 MB for the
+    // city: every time the cutaway took a building out or put it back the frame stalled (166 ms measured).
+    if (c.v1 > c.v0) {
+      if (!G.full) {
+        const ur = G.pos.updateRanges, s = c.v0 * 3, n = (c.v1 - c.v0) * 3, last = ur[ur.length - 1];
+        if (last && last.start + last.count === s) last.count += n;
+        else if (last && s + n === last.start) { last.start = s; last.count += n; }
+        else if (ur.length < 48) G.pos.addUpdateRange(s, n);
+        else { let lo = s, hi = s + n; for (const r of ur) { lo = Math.min(lo, r.start); hi = Math.max(hi, r.start + r.count); } G.pos.clearUpdateRanges(); G.pos.addUpdateRange(lo, hi - lo); }
+      }
+      G.pos.needsUpdate = true;
+    }
   }
   refresh(c) { const want = c.alive && !c.col.cut; if (want !== c.shown) { c.shown = want; this.write(c.geo, c, want); } }
   // how tall a column stands from the ground, and its wall for fighters and for flying pieces
