@@ -13,7 +13,7 @@ const BODY = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: RAMP,
 const PI = Math.PI, C = (c) => (c && c.isColor ? c.clone() : new THREE.Color(c)), mix = (a, b, k) => C(a).lerp(C(b), k);
 const STEEL = '#c3ccd8', BRIGHT = '#eef3f8', DARKST = '#5a6270', BLACK = '#1d1c24', WOOD = '#6a452a', WOODLT = '#93663c', GOLD = '#d9a438', LEATHER = '#4a2e22', BONE = '#ebe2cc', BRASS = '#b98a3a';
 
-class Forge {
+export class Forge {
   constructor() { this.body = []; this.glow = []; this.ink = []; this.base = 0.12; this.tip = 0.8; this.tipY = 0; }
   // one part: its colour is painted on the vertices; ink = how far the outline stands off it, 0 for none
   add(geo, col, o = {}) {

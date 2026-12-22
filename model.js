@@ -8,6 +8,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { POSES, weapon as boxWeapon, stanceFor, runFor, winFor } from './figure.js';
 import { forge, forgeLeft, shieldFor, bowFor, scabbardFor } from './weapons.js';
+import { dress } from './gear.js';
 const OLDW = location.search.includes('oldweapons');      // ?oldweapons: the box weapons of rounds 4 to 31, to compare
 
 const D = Math.PI / 180, SKIN = 0xe0b088;
@@ -209,6 +210,7 @@ export class ModelFigure {
       for (const [bone, y, rx, rz] of [[this.b.chest, 1.34, 0.168, 0.13], [this.b.chest, 1.22, 0.16, 0.125], [this.b.spine, 1.1, 0.145, 0.115], [this.b.spine, 0.98, 0.15, 0.115]]) { if (!bone) continue;
         const o = new THREE.Mesh(BG, sm), Q = new THREE.Vector3(0, y, 0); this.root.localToWorld(Q); bone.worldToLocal(Q); o.position.copy(Q); const bs = new THREE.Vector3(); bone.getWorldScale(bs); o.scale.set(rx * rs.x / bs.x, 0.05 * rs.y / bs.y, rz * rs.z / bs.z); bone.add(o); }
     }
+    dress(this, hero, L, fxc);      // this hero's own pieces over the outfit (gear.js)
     for (const sfx of ['_l', '_r']) if (this.b['hand' + sfx] && (this.held[sfx] || !openStyle)) this.b['hand' + sfx].scale.set(...FIST);
     this.cur = {}; this.vel = {}; for (const [id] of CH) { this.cur[id] = 0; this.vel[id] = 0; }
     this.target = POSES.idle; this.rate = 14; this.t = Math.random() * 20;
