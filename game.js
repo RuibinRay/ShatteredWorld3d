@@ -17,6 +17,8 @@ import { castSkill as castSkillRaw } from './skills.js';
 import { Sound } from './sound.js';
 import { STAGES, ROSTER12, StageWorld, tagFor } from './stages.js';
 import { OpenWorld } from './openworld.js';
+import { SwingTrail, strikeLine } from './trail.js';
+import { ultMoves, ultCam } from './ult.js';
 
 await RAPIER.init();
 const GOLD = ['#ffb428', '#ffe08a', '#ff7a1a'];
@@ -63,10 +65,10 @@ const STRIKE_BONES = ['hand_l', 'hand_r', 'foot_l', 'foot_r', 'shin_l', 'shin_r'
 function strikeReach(fig) {
   if (!fig.b || !fig.b.hand_r) return null;
   fig.root.updateMatrixWorld(true);
-  const o = fig.root.getWorldPosition(V()), fw = V(0, 0, 1).applyQuaternion(fig.root.getWorldQuaternion(new THREE.Quaternion())); let far = -9, weapon = false;
-  for (const n of STRIKE_BONES) if (fig.b[n]) { const d = fig.b[n].getWorldPosition(_sc).sub(o).dot(fw); if (d > far) far = d; }
-  for (const w of fig.weapons || []) w.traverse((m) => { if (!m.isMesh || !m.geometry) return; const ge = m.geometry; if (!ge.boundingBox) ge.computeBoundingBox(); const b = ge.boundingBox; for (let k = 0; k < 8; k++) { const d = _sc.set(k & 1 ? b.max.x : b.min.x, k & 2 ? b.max.y : b.min.y, k & 4 ? b.max.z : b.min.z).applyMatrix4(m.matrixWorld).sub(o).dot(fw); if (d > far + 0.02) { far = d; weapon = true; } } });
-  return { far, weapon };
+  const o = fig.root.getWorldPosition(V()), fw = V(0, 0, 1).applyQuaternion(fig.root.getWorldQuaternion(new THREE.Quaternion())); let far = -9, weapon = false, bone = null, wi = 0;
+  for (const n of STRIKE_BONES) if (fig.b[n]) { const d = fig.b[n].getWorldPosition(_sc).sub(o).dot(fw); if (d > far) { far = d; bone = n; } }
+  (fig.weapons || []).forEach((w, i) => w.traverse((m) => { if (!m.isMesh || !m.geometry) return; const ge = m.geometry; if (!ge.boundingBox) ge.computeBoundingBox(); const b = ge.boundingBox; for (let k = 0; k < 8; k++) { const d = _sc.set(k & 1 ? b.max.x : b.min.x, k & 2 ? b.max.y : b.min.y, k & 4 ? b.max.z : b.min.z).applyMatrix4(m.matrixWorld).sub(o).dot(fw); if (d > far + 0.02) { far = d; weapon = true; wi = i; } } }));
+  return { far, weapon, bone, wi };
 }
 const cdOf = (slot, s) => slot === 'ult' ? 1 : slot === 'mode' ? CD_MODE : Math.max(CD_MIN, (s.cd || 60) / 60 + (s.cost || 25) * CD_PER_ENERGY);
 const $ = (id) => document.getElementById(id);
@@ -372,13 +374,15 @@ const g = {
       return;
     }
     const at = f.center().add(V(fwd.x * 0.5, 0.1, fwd.z * 0.5));
-    if (f.fig.bladed || a.kind !== 'combo') fx.slash(at, f.yaw, a.reach * 0.95, tilt, col[0]);
+    const real = a.kind === 'combo' && f.fig.b && f.onGround;            // a blow of the combo leaves the stroke of its own weapon or limb (trail.js); the ready-made arc is for the launcher, the sweep and blows in the air
+    if (real) { /* drawn by the trail */ }
+    else if (f.fig.bladed || a.kind !== 'combo') fx.slash(at, f.yaw, a.reach * 0.95, tilt, col[0]);
     else fx.slash(at.addScaledVector(fwd, 0.3), f.yaw, Math.min(1.5, a.reach * 0.7), tilt, col[0], 0.14, 1.7);
     if (a.ex.spin) fx.ring(f.pos.clone().setY(f.pos.y + 1), 0.4, a.reach + 0.6, 0.25, col[0], UP, 0.07);
     const hitAt = f.center().add(V(fwd.x * (0.8 + a.reach * 0.4), 0.1, fwd.z * (0.8 + a.reach * 0.4)));
     if (a.kind === 'combo' && !f.fig.bladed) fx.ring(hitAt, 0.1, 1.2 + (a.i === 3 ? 1.2 : 0), 0.18, col[0], fwd, 0.09);      // an unarmed blow pushes a ring of air ahead of the fist
     if (a.kind === 'combo' && a.i === 3) {                                // the fourth hit: a white inner arc, a ring along the floor, dust
-      fx.slash(f.center().add(V(fwd.x * 0.5, 0.1, fwd.z * 0.5)), f.yaw, a.reach * 0.7, tilt, col[1], 0.12, 1.5);
+      if (!real) fx.slash(f.center().add(V(fwd.x * 0.5, 0.1, fwd.z * 0.5)), f.yaw, a.reach * 0.7, tilt, col[1], 0.12, 1.5);
       fx.ring(f.pos.clone().setY(f.pos.y + 0.12), 0.3, a.reach + 1.8, 0.3, col[0], UP, 0.1); fx.dust(f.pos, 6, 1.4);
     }
     for (let k = 0; k < 4; k++) fx.trail(at.clone().add(V((Math.random() - 0.5) * a.reach, (Math.random() - 0.5) * 0.8, (Math.random() - 0.5) * a.reach)), col, 0.5, 0.25);
@@ -427,7 +431,7 @@ class Fighter {
   dist(o) { return this.pos.distanceTo(o.pos); }
   dirTo(p) { const d = V(p.x - this.pos.x, 0, p.z - this.pos.z); return d.lengthSq() < 1e-4 ? V(Math.sin(this.yaw), 0, Math.cos(this.yaw)) : d.normalize(); }
   face(p) { const d = this.dirTo(p); this.yaw = Math.atan2(d.x, d.z); }
-  lock(sec, pose) { this.state = 'cast'; this.lockT = sec; this.lockMax = sec; this.ultLock = pose === 'm_ult'; this.atk = null; if (MOVES[pose]) this.anim = { keys: MOVES[pose], t: 0, i: -1 }; else { this.anim = null; this.fig.setPose(pose, 24); } }      // castId is raised by whoever starts the cast (castSkill), so timers made before or after the lock agree
+  lock(sec, pose) { this.state = 'cast'; this.lockT = sec; this.lockMax = sec; this.ultLock = pose === 'm_ult'; this.atk = null; if (MOVES[pose]) this.anim = { keys: this.ultLock ? ultMoves(this.hero) : MOVES[pose], t: 0, i: -1 }; else { this.anim = null; this.fig.setPose(pose, 24); } }      // castId is raised by whoever starts the cast (castSkill), so timers made before or after the lock agree
   pose(p, rate = 30) { this.anim = { keys: [], t: 0, i: -1 }; this.fig.setPose(p, rate); }               // a skill takes the body over mid-move
   casting(id) { return this.state === 'cast' && (id === undefined || id === this.castId); }
   guarding() { return this.state === 'guard'; }
@@ -627,9 +631,13 @@ class Fighter {
     else if (this.state === 'getup') fig.setPose('getup', 20);
     else if (this.state === 'win') fig.setPose(fig.win || 'win', 8);
     if (fig.blink) { this.blinkT = (this.blinkT ?? 1 + Math.random() * 3) - dt; fig.blink(this.blinkT > 0 && this.blinkT < 0.11); if (this.blinkT <= 0) this.blinkT = 2.2 + Math.random() * 3.2; }      // blinks every two to five seconds
-    if (fig.setExpr) { const st = this.state, ult = this.anim && this.anim.keys === MOVES.m_ult; fig.setExpr(['hurt', 'air', 'down', 'dead', 'getup'].includes(st) ? 'hurt' : ult || st === 'charge' ? 'shout' : ['attack', 'cast', 'dash', 'guard'].includes(st) ? (this.atk && this.atk.i === 3 ? 'shout' : 'angry') : 'calm'); }
+    if (fig.setExpr) { const st = this.state, ult = this.anim && this.ultLock; fig.setExpr(['hurt', 'air', 'down', 'dead', 'getup'].includes(st) ? 'hurt' : ult || st === 'charge' ? 'shout' : ['attack', 'cast', 'dash', 'guard'].includes(st) ? (this.atk && this.atk.i === 3 ? 'shout' : 'angry') : 'calm'); }
     this.hpSeen = this.hp;
     fig.update(dt); fig.root.position.copy(this.pos); fig.root.rotation.y = this.yaw;
+    // the stroke of a blow, drawn from what really swings (trail.js): from a little before the hit to a little after it
+    { const a = this.state === 'attack' && this.atk, fr = a ? a.t * 60 : 0, r = a ? (a.kind === 'combo' && this.onGround && this.strike ? this.strike[a.i] : { weapon: !!(fig.weapons && fig.weapons.length && fig.bladed), wi: 0, bone: 'hand_r' }) : this.state === 'cast' && this.ultLock && this.anim && this.lockMax - this.lockT > 1.2 ? (this.strike && this.strike[0]) : null;
+      if (r && fig.b && (!a || (fr > a.d.hitAt - 5 && fr < a.d.hitAt + 7 && !a.ex.far))) { const L = strikeLine(fig, r); if (L) (this.trail ||= new SwingTrail(scene, this.hero.meleeCol || this.hero.fx)).push(L[0], L[1], this.center().add(V(0, 0.15, 0))); }
+      if (this.trail) this.trail.update(dt, camera.position); }
     if (this.state === 'charge') { fig.root.position.x += (Math.random() - 0.5) * 0.02; fig.root.position.z += (Math.random() - 0.5) * 0.02; }
     this.ice.visible = this.frozenT > 0; if (this.ice.visible) this.ice.position.copy(this.pos).setY(this.pos.y + 1);
   }
@@ -699,7 +707,7 @@ function bot(me) {
 
 // ───────── a match ─────────
 const INTRO = 2.0, GUARD = Object.assign({}, NONE, { guard: true });
-function clearFighters() { for (const f of g.P) { scene.remove(f.fig.root); scene.remove(f.ice); } if (ow) ow.clear(); g.P = []; }
+function clearFighters() { for (const f of g.P) { scene.remove(f.fig.root); scene.remove(f.ice); if (f.trail) f.trail.dispose(); } if (ow) ow.clear(); g.P = []; }
 function newRound() {
   const [a, b] = g.heroes; clearFighters(); buildStage();
   for (const t of g.timers) { try { t.done && t.done(); } catch (e) { /* its fighter is gone */ } } fx.clear();
@@ -835,7 +843,7 @@ function cameraStep(dt) {
   }
   const A = g.P[0], B = ow && ow.on ? ow.look : g.P[1], p = A.pos, q = B.pos;      // the open world looks at the one you are fighting, or ahead of you
   const d = flat(p).sub(flat(q)), sep = d.length(); if (sep > 0.8) camDir.lerp(d.normalize(), Math.min(1, dt * (ow && ow.on && ow.swingT > 0 ? 8 : 2.5))).normalize();      // a new target in the open world: the camera comes round fast
-  let want, look, fov = 50;
+  let want, look, fov = 50, ultShot = null; if (g.lit) { g.lit = false; hemi.intensity = 1.0 - 0.7 * g.dim; sun.intensity = 2.4 - 1.8 * g.dim; }
   if (g.phase === 'over' && !window.__manual) {                        // the winner, from the front, in the right half; the results are on the left
     const w = g.P.find((f) => f.state === 'win') || A, t = (performance.now() - (g.overAt || 0)) / 1000, dist = 4.6; fov = 40;
     const sh = 2 * Math.tan(20 * Math.PI / 180) * dist * camera.aspect * 0.24;
@@ -844,6 +852,8 @@ function cameraStep(dt) {
       want = w.pos.clone().addScaledVector(f, dist).addScaledVector(r, -sh).setY(w.pos.y + 1.3); look = w.pos.clone().addScaledVector(r, -sh).setY(w.pos.y + 1.05);
       if (clearOfStage(want, 1.2)) break;
     }
+  } else if (g.cine && g.cine.t0 !== undefined && g.now < g.cine.until && (ultShot = ultCam(g.cine, g.now))) {      // an ultimate's close shots (ult.js); a change of shot is a cut, not a glide
+    want = ultShot.want; look = ultShot.look; fov = ultShot.fov; hemi.intensity = 1.15; sun.intensity = 2.2; g.lit = true;      // the sky goes dark for an ultimate; the hero in the close shots does not
   } else if (g.cine && g.now < g.cine.until) {
     const w = g.cine.who, a = g.now * 0.9;
     if (g.cine.wide) { const R = g.cine.high ? 17 : 11; want = w.pos.clone().add(V(Math.cos(a * 0.5) * R, g.cine.high ? 9.5 : 6, Math.sin(a * 0.5) * R)); for (let k = 0; k < 16 && !clearOfStage(want, 4.2); k++) { const b = a * 0.5 + (k % 2 ? -1 : 1) * Math.ceil((k + 1) / 2) * 0.22; want.set(w.pos.x + Math.cos(b) * R, want.y, w.pos.z + Math.sin(b) * R); } look = w.center().setY(g.cine.high ? 3.4 : w.pos.y + 1); fov = g.cine.high ? 56 : 46; }      // the ultimate's wide shot: back far enough that its giants stay off the lens
@@ -878,6 +888,7 @@ function cameraStep(dt) {
     want.set(mid.x + (v.x * cs - v.z * sn) * (1 + 0.15 * e), want.y + 1.0 * e, mid.z + (v.x * sn + v.z * cs) * (1 + 0.15 * e));
     if (g.snapCam) { g.snapCam = false; camPos.copy(want); camLook.copy(look); }
   }
+  { const id = ultShot ? ultShot.id : g.cine && g.cine.wide && g.cine.t0 !== undefined && g.now < g.cine.until ? 'wide' : null; if (id && id !== g.shotId) { camPos.copy(want); camLook.copy(look); camera.fov = fov; } g.shotId = id; }
   camPos.lerp(want, Math.min(1, dt * 6)); camLook.lerp(look, Math.min(1, dt * 9));
   camera.fov += (fov - camera.fov) * Math.min(1, dt * 6); camera.updateProjectionMatrix();
   camera.position.copy(camPos); camera.lookAt(camLook);
