@@ -92,7 +92,7 @@ export function ultMoves(hero) {
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const lift = (c) => Math.max(0, (c.fig.cur && c.fig.cur.hy) || 0);
 export function ultCam(cine, now) {
-  const c = cine.cast || cine.who, t = now - (cine.t0 ?? now), f = V(Math.sin(c.yaw), 0, Math.cos(c.yaw)), r = V(f.z, 0, -f.x), at = (a, b, y) => c.pos.clone().addScaledVector(f, a).addScaledVector(r, b).add(V(0, y, 0)), up = lift(c), big = c.hero.look && c.hero.look.build === 'heavy' ? 1.15 : 1;
+  const c = cine.cast || cine.who, t = now - (cine.t0 ?? now), f = V(Math.sin(c.yaw), 0, Math.cos(c.yaw)), side = [...c.hero.id].reduce((n, q) => n + q.charCodeAt(0), 0) % 2 ? 1 : -1, r = V(f.z * side, 0, -f.x * side), at = (a, b, y) => c.pos.clone().addScaledVector(f, a).addScaledVector(r, b).add(V(0, y, 0)), up = lift(c), big = c.hero.look && c.hero.look.build === 'heavy' ? 1.15 : 1;
   // the shots follow the head and the middle of the body as posed: a hero on all fours was out of the picture
   const hb = c.fig.b && c.fig.b.head, hd = hb ? hb.getWorldPosition(V(0, 0, 0)) : c.pos.clone().setY(c.pos.y + 1.6), mid = V((hd.x + c.pos.x) / 2, 0, (hd.z + c.pos.z) / 2), hy = hd.y - c.pos.y;
   if (!cine.wide) {
@@ -101,6 +101,6 @@ export function ultCam(cine, now) {
     return { id: 'face', want: hd.clone().addScaledVector(f, 1.7 * big).addScaledVector(r, 0.5).add(V(0, 0.1, 0)), look: hd.clone().add(V(0, 0.02, 0)), fov: 27 };
   }
   if (t > 1.45 && t < 1.95) return { id: 'back', want: at(-2.7 * big, 1.25, 1.0 + up), look: c.dist(cine.foe || cine.who) > 4.5 ? (cine.foe || cine.who).pos.clone().add(V(0, 3.1, 0)) : at(7, 0, 2.4), fov: 62 };      // over the shoulder, at what they have made
-  if (t > T2 - 0.52 && t < T2 - 0.02) { const k = (t - T2 + 0.52) / 0.5; return { id: 'blow', want: at(2.9 * big, 1.6 - 0.5 * k, 0.45 + up * 0.35), look: mid.clone().setY(c.pos.y + Math.max(0.75, hy * 0.62)), fov: 46 }; }      // the closing blow, from the floor
+  if (t > T2 - 0.52 && t < T2 - 0.02) { const k = (t - T2 + 0.52) / 0.5; return { id: 'blow', want: at(2.9 * big, 1.6 - 0.5 * k, 0.45 + up * 0.35), look: mid.clone().setY(c.pos.y + Math.max(0.75, hy - 0.72)), fov: 37 }; }      // the closing blow, from the floor
   return null;
 }
