@@ -152,6 +152,8 @@ function taijiEclipse(g, c, t, total, col, opts) {
   g.each(1.05, (time, dt, f) => { const a = time * 9, r = 2.6 * (1 - ease(f)), m = t.center(); W.position.copy(m).add(V(Math.cos(a) * r, 0.6 + Math.sin(time * 6) * 0.3, Math.sin(a) * r)); B.position.copy(m).add(V(-Math.cos(a) * r, 0.6 - Math.sin(time * 6) * 0.3, -Math.sin(a) * r)); if (B.userData.tick) B.userData.tick(time); g.fx.trail(W.position, ['#ffffff', '#ffffff', '#ffffff'], 0.6, 0.3); ink(g, c, B.position, 2, 0.8); },
     () => { g.scene.remove(W); g.scene.remove(B); const m = t.center(); g.fx.burst(m, ['#ffffff', '#ffffff', '#e8ecff'], 30, 12, [1.2, 0.1], 0.4); for (let i = 0; i < 24; i++) g.fx.smoke.emit(m.clone(), V(rnd(6), rnd(4) + 1, rnd(6)), 0.8, [0.6, 1.6], [0.04, 0.03, 0.06, 0.9], [0.05, 0.04, 0.08, 0], 1.8, rnd(0.6)); g.fx.ring(m, 0.3, 6, 0.4, 0xffffff, g.camDir(m), 0.12); g.wreck(m, 4, 50); g.fx.shake = Math.max(g.fx.shake, 0.4); if (t.alive && c.dist(t) < 40) g.hit(c, t, total, opts({ kx: 6, ky: 6, stun: 40, heavy: true }), m); });
 }
+// where a skill set down 'ahead' lands: on the target up to 20 m off, else 20 m that way (it used to be always 7 m ahead, whoever stood where)
+const aheadOf = (c, t) => c.pos.clone().addScaledVector(c.dirTo(t.pos), Math.min(20, c.dist(t)));
 export const KINDS = {
   shot({ g, c, t, s, n, per, col, opts }) {
     const fan = n <= 5, shape = shapeOf(s, c.hero), big = !SMALL.has(shape), sc = (s.scale || 1) * (big && shape !== 'bolt' ? 2.8 : 2.0);
@@ -161,7 +163,7 @@ export const KINDS = {
       const from = c.fig.hand(), dir = t.center().sub(from).normalize();
       if (fan && n > 1) dir.applyAxisAngle(UP, (i - (n - 1) / 2) * 0.17);
       g.fx.burst(from, col, 8, 4, [0.6, 0.05], 0.25, 0.3);
-      const pm = projectile(g, c, t, { mesh: thing(g, shape, col, sc), scale: sc, big, c, from, dir, speed: 24, r: 0.34 * sc, life: 2.4, homing: n > 1 ? 2 : 1, col, dmg: per, ground: GROUND.has(shape), opts: opts({ kx: 5, ky: 1.5, stun: 24, heavy: n === 1 }) });
+      const pm = projectile(g, c, t, { mesh: thing(g, shape, col, sc), scale: sc, big, c, from, dir, speed: 34, r: 0.34 * sc, life: 2.4, homing: n > 1 ? 2 : 1, col, dmg: per, ground: GROUND.has(shape), opts: opts({ kx: 5, ky: 1.5, stun: 24, heavy: n === 1 }) });
       if (shape === 'bullet') { const fl = thing(g, 'sun', ['#ffb040', '#ffe0a0', '#ff7a10'], 0.4); fl.position.copy(from).addScaledVector(dir, 0.4); fl.lookAt(g.camPos()); g.fx.flash(from, 0xffa040, 14, 0.1, 6); g.each(0.16, (time, dt, f) => { fl.scale.setScalar(0.4 * (1 - f * 0.7)); }, () => g.scene.remove(fl)); }
       if (shape === 'bolt') g.each(0.7, () => { if (!pm.parent) return false; if (Math.random() < 0.5) g.fx.bolt(c.fig.hand(), pm.position.clone(), col[0], 0.06, 0.16, 0); g.fx.bolt(pm.position.clone(), pm.position.clone().add(V(rnd(1.8), rnd(1.4), rnd(1.8))), col[0], 0.06, 0.13, 0); });      // forks off the bolt every frame: a bolt flying away from the camera is foreshortened, its forks are not
       if (shape === 'fist') limb(g, c, 2.4, () => (pm.parent ? [c.fig.hand(), pm.position.clone().addScaledVector(dir, -0.3 * sc)] : [null]), 0.2);
@@ -174,12 +176,12 @@ export const KINDS = {
     for (let i = 0; i < n; i++) g.after(0.08 + i * 0.09, () => {
       if (!c.casting()) return; c.vel.y = Math.max(c.vel.y, 1.5);
       const from = c.fig.hand(), dir = t.center().add(V(rnd(0.8), 0, rnd(0.8))).sub(from).normalize(), sc = (s.scale || 1) * 1.1;
-      projectile(g, c, t, { mesh: thing(g, shapeOf(s, c.hero), col, sc), scale: sc, from, dir, speed: 36, r: 0.42, life: 1.2, homing: 1.5, col, dmg: per, opts: opts({ kx: 3, ky: 1, stun: 22 }) });
+      projectile(g, c, t, { mesh: thing(g, shapeOf(s, c.hero), col, sc), scale: sc, from, dir, speed: 44, r: 0.46, life: 1.8, homing: 1.5, col, dmg: per, opts: opts({ kx: 3, ky: 1, stun: 22 }) });
     });
   },
   rush({ g, c, t, s, n, per, col, opts }) {
-    const dir = c.dirTo(t.pos), dist = Math.min(30, c.dist(t)), multi = n >= 4, shape = s.shape ? shapeOf(s, c.hero) : null;
-    const dur = 0.14 + dist / 60, go = Math.max(0, dist - 1.5), start = c.pos.clone(), id = c.castId;
+    const dir = c.dirTo(t.pos), dist = Math.min(48, c.dist(t)), multi = n >= 4, shape = s.shape ? shapeOf(s, c.hero) : null;
+    const dur = 0.14 + dist / 80, go = Math.max(0, dist - 1.5), start = c.pos.clone(), id = c.castId;
     c.lock(dur + (multi ? n * 0.075 + 0.2 : 0.22), 'm_rush'); c.armor = Math.max(c.armor, dur + 0.1);
     const line = g.fx.tether(col[0], 0.06, dur + 0.3), y0 = c.pos.y + 1.05;
     const [travel, arrive] = RUSHM[c.hero.melee] || ['dash', RUSH[c.hero.melee] || 'a1s'], hits = (STYLES[c.hero.melee] || STYLES.fist).map((h) => h[1]);
@@ -203,7 +205,7 @@ export const KINDS = {
         const last = k === n - 1;
         if (multi) { c.fig.unspin(); c.pose(last ? arrive : hits[k % 3], 40); }
         if (multi) g.fx.slash(t.center(), c.yaw + (k % 2 ? 0.5 : -0.5), 1.2, (k % 2 ? 1 : -1) * 0.9, col[0], 0.12, 1.6);
-        if (c.dist(t) < 3.6) g.hit(c, t, per, opts({ kx: last ? 10 : 0.6, ky: last ? 4.5 : 0.6, stun: last ? 34 : 22, heavy: last, down: last, small: true, noflash: true }));
+        if (c.dist(t) < 4.4) g.hit(c, t, per, opts({ kx: last ? 10 : 0.6, ky: last ? 4.5 : 0.6, stun: last ? 34 : 22, heavy: last, down: last, small: true, noflash: true }));
       });
     };
     const t0 = g.now;
@@ -218,31 +220,32 @@ export const KINDS = {
     });
     g.fx.dust(c.pos, 8, 1.4);
   },
-  palm({ g, c, t, total, col, opts }) {                              // J + I: a point-blank burst
+  palm({ g, c, t, total, col, opts }) {                              // J + I: a palm of force that leaves the hand and flies nine metres (it used to reach 3.6)
     const id = c.castId, dir = c.dirTo(t.pos); c.lock(0.42, 'm_palm');
     g.after(0.1, () => {
       if (!c.casting(id)) return;
       const at = c.center().addScaledVector(dir, 1.3), m = thing(g, 'palm', col, 3.0); m.position.copy(at); m.lookAt(at.clone().add(dir));
-      g.wreck(at.clone().addScaledVector(dir, 2), 3.5, 50);
-      g.each(0.25, (time, dt, f) => { m.position.copy(at).addScaledVector(dir, f * 3.5); m.scale.setScalar(3.0 + f * 2.2); m.children.forEach((k) => { k.material.opacity = 0.75 * (1 - f); }); }, () => g.scene.remove(m));
+      let done = false; const FAR = 9; for (const k of [1, 4, 7]) g.after(k * 0.03, () => g.wreck(at.clone().addScaledVector(dir, k + 1), 3.2, 46));
+      const meet = () => { done = true; if (Math.abs(t.pos.y - c.pos.y) < 3) g.hit(c, t, total, opts({ kx: 15, ky: 4, stun: 40, heavy: true, down: true }), t.center()); };
+      g.each(0.3, (time, dt, f) => { m.position.copy(at).addScaledVector(dir, f * (FAR - 1.3)); m.scale.setScalar(3.0 + f * 1.6); g.fx.trail(m.position, col, 1.2, 0.25);
+        if (!done) { const rel = flat(t.pos).sub(flat(at)), al = rel.dot(dir), sd = Math.abs(rel.x * dir.z - rel.z * dir.x); if (al < f * (FAR - 1.3) + 1.2 && al > -2 && sd < 2.4) meet(); } m.children.forEach((k) => { k.material.opacity = 0.75 * (1 - f); }); }, () => g.scene.remove(m));
       g.fx.ring(at, 0.3, 6.5, 0.3, col[0], dir, 0.14); ink(g, c, at); g.fx.burst(at, col, 40, 12, [1.1, 0.1], 0.4, 0.5); g.fx.shake = Math.max(g.fx.shake, 0.3);
-      if (c.dist(t) < 3.6) g.hit(c, t, total, opts({ kx: 15, ky: 4, stun: 40, heavy: true, down: true }), t.center());
     });
   },
   rise({ g, c, t, s, n, per, col, opts }) {
     const shape = s.shape ? shapeOf(s, c.hero) : null, show = shape && !['orb', 'beam', 'blade', 'wave'].includes(shape);
-    const id = c.castId, d = c.dist(t), dir = c.dirTo(t.pos), start = c.pos.clone(), step = d < 10 ? Math.max(0, d - 1.2) : 0;
+    const id = c.castId, d = c.dist(t), dir = c.dirTo(t.pos), start = c.pos.clone(), step = Math.min(18, Math.max(0, d - 1.2)), run = 0.12 + Math.max(0, step - 8) * 0.009;      // it used to stand still if they were more than 10 m off
     const [crouch, up] = c.hero.style === 'impact' && shape === 'sun' ? ['upw', 'heel'] : RISEM[c.hero.melee] || ['upw', 'ups'];
-    c.lock(0.6, crouch); c.armor = Math.max(c.armor, 0.3);
-    g.each(0.12, (time, dt, f) => { if (!c.casting(id)) return false; const y = c.pos.y; c.pos.copy(start).addScaledVector(dir, step * f); c.pos.y = y; g.fx.trail(c.center(), col, 1.1); });
-    g.after(0.13, () => {
+    c.lock(0.48 + run, crouch); c.armor = Math.max(c.armor, 0.3);
+    g.each(run, (time, dt, f) => { if (!c.casting(id)) return false; const y = c.pos.y; c.pos.copy(start).addScaledVector(dir, step * f); c.pos.y = y; g.fx.trail(c.center(), col, 1.1); });
+    g.after(run + 0.01, () => {
       if (!c.casting(id)) return;
       c.pose(up, up === 'flip' || up === 'rsl' ? 16 : 30); c.vel.set(0, 13.5, 0); c.onGround = false;
       const flock = show && ['leaf', 'petal', 'ribbon', 'feather', 'card', 'paper', 'note'].includes(shape); if (shape !== 'bolt' && !flock) g.fx.column(c.pos.clone().addScaledVector(dir, 0.8), 7, show ? 0.4 : 0.6, col[0], show ? 0.35 : 0.45, 'cyl'); g.fx.dust(c.pos, 12, 1.8); g.fx.ring(c.pos.clone().setY(0.2), 0.4, 6.5, 0.35, col[0]); g.wreck(c.pos.clone().setY(1), 2.8, 40);
       if (show && shape === 'bolt') for (let k = 0; k < 4; k++) g.after(k * 0.06, () => g.fx.bolt(c.center().add(V(rnd(3), 28, rnd(3))), c.center().add(V(rnd(0.5), 0.5, rnd(0.5))), col[0], 0.2, 0.26, 2));
       else if (show && ['leaf', 'petal', 'ribbon', 'feather', 'card', 'paper', 'note'].includes(shape)) for (let k = 0; k < 6; k++) avatar(g, shape, col, 0.5, 0.6, (m, time) => { const a = k * 1.047 + time * 9; m.position.copy(c.pos).add(V(Math.cos(a) * 1.1, 0.4 + k * 0.3 + time * 2, Math.sin(a) * 1.1)); });
       else if (show) { const fly = ['bird', 'bat', 'butterfly', 'kite'].includes(shape); avatar(g, shape, col, CREATURES.has(shape) ? 2.4 : 2.0, 0.6, (m, time) => { m.position.copy(c.pos).addScaledVector(dir, fly ? 0 : 0.9).setY(c.pos.y + (fly ? -0.2 : 0.6)); m.lookAt(m.position.clone().add(fly ? dir : dir.clone().add(V(0, 1.1, 0)))); }); }
-      for (let k = 0; k < n; k++) g.after(k * 0.08, () => { if (c.casting(id) && c.dist(t) < 3.4) { g.fx.slash(t.center(), c.yaw, 1.9, 1.4, col[0]); g.hit(c, t, per, opts({ kx: 0.4, ky: 13, stun: 46, launch: true, heavy: k === n - 1 })); } });
+      for (let k = 0; k < n; k++) g.after(k * 0.08, () => { if (c.casting(id) && c.dist(t) < 4.4) { g.fx.slash(t.center(), c.yaw, 1.9, 1.4, col[0]); g.hit(c, t, per, opts({ kx: 0.4, ky: 13, stun: 46, launch: true, heavy: k === n - 1 })); } });
     });
   },
   dive({ g, c, t, total, col, opts }) {                              // I in the air: fall on them; the landing bursts
@@ -252,8 +255,8 @@ export const KINDS = {
     g.after(0.23, () => {
       if (!c.casting(id)) return; c.pos.y = 0; c.onGround = true; c.pose('gds', 50);
       const at = c.pos.clone(); g.fx.ring(at.clone().setY(0.2), 0.5, 10, 0.45, col[0], UP, 0.12); g.fx.burst(c.center(), col, 40, 14, [1.4, 0.1], 0.45, 2, 0.14); g.fx.dust(at, 20, 2.8); g.fx.embers(at, col, 34, 14); g.fx.crack(at, 6); ink(g, c, at, 24, 2.2);
-      g.fx.flash(at.clone().setY(4), col[0], 90, 0.3, 40); g.fx.shake = Math.max(g.fx.shake, 0.5); g.blast(at, 8.5, 55, true);
-      if (c.dist(t) < 6 && t.pos.y < 3) g.hit(c, t, total, opts({ kx: 9, ky: 6, stun: 40, heavy: true, down: true }), t.center());
+      g.fx.flash(at.clone().setY(4), col[0], 90, 0.3, 40); g.fx.shake = Math.max(g.fx.shake, 0.5); g.blast(at, 10, 55, true);
+      if (c.dist(t) < 8.5 && t.pos.y < 3) g.hit(c, t, total, opts({ kx: 9, ky: 6, stun: 40, heavy: true, down: true }), t.center());
     });
   },
   strike({ g, c, t, s, n, per, col, opts }) {
@@ -261,43 +264,43 @@ export const KINDS = {
     if (c.hero.weapon === 'bow') g.each(0.95, () => { const v = c.pos.clone().sub(g.camPos()).setY(0).normalize(); let sd = V(-v.z, 0, v.x); if (sd.dot(c.dirTo(t.pos)) < 0) sd.negate(); c.face(c.pos.clone().add(sd)); });      // side-on to the camera, not her back
     if (c.hero.weapon === 'bow') g.after(0.12, () => avatar(g, 'arrow', col, 3.4, 0.45, (m, time, f) => { m.position.copy(c.center()).add(V(0, 1 + f * 22, 0)); g.fx.trail(m.position, col, 0.5, 0.3); m.lookAt(m.position.clone().add(UP)); }));      // the arrow loosed straight up first
     if (c.hero.style === 'taiji' && shapeOf(s, c.hero) === 'orb') { taijiEclipse(g, c, t, per * n, col, opts); return; }      // Ryo: a white orb and a black orb close on them
-    const at0 = (s.where === 'ahead' ? c.pos.clone().addScaledVector(c.dirTo(t.pos), 7) : t.pos.clone()).setY(0), shape = shapeOf(s, c.hero), late = !['bolt', 'beam', 'orb'].includes(shape) ? 0.15 : 0;
-    g.fx.mark(at0.clone().setY(0.06), 4.2, col[0], 0.5 + n * 0.16);
+    const at0 = (s.where === 'ahead' ? aheadOf(c, t) : t.pos.clone()).setY(0), shape = shapeOf(s, c.hero), late = !['bolt', 'beam', 'orb'].includes(shape) ? 0.15 : 0;
+    g.fx.mark(at0.clone().setY(0.06), 5.2, col[0], 0.5 + n * 0.16);
     for (let i = 0; i < n; i++) g.after(0.42 + i * 0.16, () => {
       const at = i === 0 ? at0 : flat(t.pos).add(V(rnd(1.2), 0, rnd(1.2)));
       const last = i === n - 1; strikeAt(g, c, at, col, c.hero.style, last, shape);
-      g.after(late ? (last ? 0.31 : 0.23) : 0, () => { if (flat(t.pos).distanceTo(at) < 3.6 && t.pos.y < 6) g.hit(c, t, per, opts({ kx: last ? 5 : 0.5, ky: last ? 5 : 1, stun: last ? 40 : 24, heavy: last }), at); });
+      g.after(late ? (last ? 0.31 : 0.23) : 0, () => { if (flat(t.pos).distanceTo(at) < 5 && t.pos.y < 6) g.hit(c, t, per, opts({ kx: last ? 5 : 0.5, ky: last ? 5 : 1, stun: last ? 40 : 24, heavy: last }), at); });
     });
   },
   pillar({ g, c, t, s, n, total, col, opts }) {
     c.lock(0.55, 'm_pillar');
-    const m = Math.max(5, Math.min(8, n + 3)), from = c.pos.clone().addScaledVector(c.dirTo(t.pos), 2.2).setY(0), to = flat(t.pos), shape = shapeOf(s, c.hero);
+    const m = Math.max(5, Math.min(8, n + 3)) + Math.min(5, Math.floor(c.dist(t) / 7)), from = c.pos.clone().addScaledVector(c.dirTo(t.pos), 2.2).setY(0), to = flat(t.pos), shape = shapeOf(s, c.hero);
     let hits = 0;
     g.fx.dust(c.pos, 8); g.fx.shake = Math.max(g.fx.shake, 0.25); g.fx.ring(c.pos.clone().setY(0.2), 0.4, 4, 0.3, col[0]);
     for (let i = 0; i < m; i++) g.after(0.14 + i * 0.07, () => {
       const last = i === m - 1;
       const at = s.where === 'target' ? to.clone().add(V(Math.cos(i * 2.4) * (last ? 0 : 1.8), 0, Math.sin(i * 2.4) * (last ? 0 : 1.8))) : from.clone().lerp(to, i / (m - 1));
       columnAt(g, at, col, c.hero.style, last ? 8.8 : 3.8 + i * 0.45, last ? 2.0 : 1.1, shape); if (last) ink(g, c, at.clone().setY(2), 26, 2.4);
-      if (hits < 2 && flat(t.pos).distanceTo(at) < (last ? 3.4 : 2.4) && t.pos.y < 5) { hits++; g.hit(c, t, total / 2, opts({ kx: 1, ky: last ? 12 : 5, stun: 40, launch: last, heavy: true }), at); }
+      if (hits < 2 && flat(t.pos).distanceTo(at) < (last ? 4.6 : 3.2) && t.pos.y < 5) { hits++; g.hit(c, t, total / 2, opts({ kx: 1, ky: last ? 12 : 5, stun: 40, launch: last, heavy: true }), at); }
     });
   },
   wave({ g, c, t, s, n, total, col, opts }) {
     c.lock(c.fig.bladed ? 0.42 : 0.5, c.fig.bladed ? 'm_slashwave' : 'm_wave');
     const m = Math.min(n, 4), per = total / m, id = c.castId, shape = shapeOf(s, c.hero), rider = !['wave', 'blade', 'orb'].includes(shape) || (col.dark && shape === 'blade') || c.hero.style === 'sand';
-    lunge(g, c, c.dirTo(t.pos), Math.min(3.5, c.dist(t) - 3), 0.13, id);
+    lunge(g, c, c.dirTo(t.pos), Math.min(6, c.dist(t) - 3), 0.15, id);
     for (let k = 0; k < m; k++) g.after(0.14 + k * 0.22, () => {
       if (!c.casting(id) && k > 0) return;
       const dir = c.dirTo(t.pos), p = c.pos.clone().setY(0.1).addScaledVector(dir, 1.4), sc = (s.scale || 1) * (shape === 'tornado' ? 1.5 : 3.0);
       const mesh = rider ? thing(g, c.hero.style === 'sand' ? 'dune' : shape, col, c.hero.style === 'sand' ? 3.4 : sc) : g.fx.crescent(col[0], 9 + k * 1.2, 4.2);
       mesh.rotation.y = Math.atan2(dir.x, dir.z); let hitDone = false;
       if (c.fig.bladed) g.fx.slash(c.center(), c.yaw, 2.4, 0.2, col[0]);
-      g.each(1.5, (time, dt, f) => {
-        p.addScaledVector(dir, 26 * dt); mesh.position.copy(p).setY(rider ? (GROUND.has(shape) || shape === 'tornado' ? 0.5 * sc : 1.2) : 1.3);
+      g.each(1.9, (time, dt, f) => {
+        p.addScaledVector(dir, 35 * dt); mesh.position.copy(p).setY(rider ? (GROUND.has(shape) || shape === 'tornado' ? 0.5 * sc : 1.2) : 1.3);
         if (rider) { if (mesh.userData.tick) mesh.userData.tick(time); } else { mesh.scale.setScalar(1 + f * 0.5); mesh.userData.age(f); }
         g.fx.dust(p, 1, 1.4); if (c.hero.style === 'sand' && Math.random() < 0.5) sandSwirl(g, p.clone(), 1.6, 2.5, 6, 0.6); g.fx.trail(p.clone().setY(0.9), col, 1.7); g.fx.trail(p.clone().setY(0.4).add(V(rnd(1.5), 0, rnd(1.5))), col, 1.0);
         g.wreck(p.clone().setY(1.2), 3.4, 42);
         const rel = flat(t.pos).sub(flat(p)), along = rel.dot(dir), side = Math.abs(rel.x * dir.z - rel.z * dir.x);
-        if (!hitDone && Math.abs(along) < 1.8 && side < 4.6 && t.pos.y < 4.2) { const r = g.hit(c, t, per, opts({ kx: 7, ky: 3.5, stun: 30, heavy: k === m - 1, down: k === m - 1 }), t.center()); if (r !== 'miss') hitDone = true; }
+        if (!hitDone && Math.abs(along) < 1.8 && side < 5.6 && t.pos.y < 4.2) { const r = g.hit(c, t, per, opts({ kx: 7, ky: 3.5, stun: 30, heavy: k === m - 1, down: k === m - 1 }), t.center()); if (r !== 'miss') hitDone = true; }
       }, () => g.scene.remove(mesh));
     });
   },
@@ -306,25 +309,25 @@ export const KINDS = {
     c.lock(dur + 0.3, 'm_beam');
     g.after(0.2, () => {
       if (!c.casting(id)) return;
-      const a = c.center().addScaledVector(c.dirTo(t.pos), 0.8), dir = t.center().sub(a).normalize(), b = a.clone().addScaledVector(dir, 60);
+      const a = c.center().addScaledVector(c.dirTo(t.pos), 0.8), dir = t.center().sub(a).normalize(), b = a.clone().addScaledVector(dir, 95);
       const prism = c.hero.style === 'prism'; if (!prism) g.fx.beamLine(a, b, col[0], 1.6, dur, col[0]); g.fx.flash(a.clone().setY(a.y + 2.5), col[0], 40, dur, 30); g.fx.shake = Math.max(g.fx.shake, 0.4);
       lunge(g, c, dir.clone().setY(0).normalize().negate(), 1.3, dur, id);                       // the beam pushes the body back
       if (prism) { const side = V(-dir.z, 0, dir.x); RAINBOW.forEach((h, i) => { const o = side.clone().multiplyScalar((i - 2.5) * 0.45).add(V(0, (i - 2.5) * 0.3, 0)); g.fx.beamLine(a.clone().add(o), b.clone().add(o.clone().multiplyScalar(9)), h, 0.7, dur, h); }); }      // bands apart, thin halos: overlapping colours add up to white      // Lux: the light split into its colours
-      for (const w of [0, dur * 0.5]) g.after(w, () => { for (let k = 2; k < 60; k += 3) g.wreck(a.clone().addScaledVector(dir, k), 3.0, 55); });       // it cuts through whatever stands in its line
+      for (const w of [0, dur * 0.5]) g.after(w, () => { for (let k = 2; k < 95; k += 4) g.wreck(a.clone().addScaledVector(dir, k), 3.0, 55); });       // it cuts through whatever stands in its line
       if (!['beam', 'wave', 'orb'].includes(shape)) for (let k = 0; k < 4; k++) g.after(k * dur / 4, () => avatar(g, shape, col, 2.2, 0.7, (o, time, f) => { o.position.copy(a).addScaledVector(dir, 2 + f * 40); o.lookAt(o.position.clone().add(dir)); }));
       for (let k = 0; k < 16; k++) g.fx.trail(a.clone().lerp(b, Math.random() * 0.6), col, 1.0, 0.5);
       for (let k = 1; k < 5; k++) g.fx.ring(a.clone().addScaledVector(dir, k * 3), 0.3, 2 + k * 0.3, dur * 0.8, col[0], dir, 0.08);
-      g.blast(a.clone().addScaledVector(dir, Math.min(60, c.dist(t))), 3.5, 22, true);
+      g.blast(a.clone().addScaledVector(dir, Math.min(95, c.dist(t))), 3.5, 22, true);
       for (let k = 0; k < m; k++) g.after(k * dur / m, () => {
         if (!c.casting(id)) return;
         const rel = t.center().sub(a), along = rel.dot(dir), off = rel.clone().addScaledVector(dir, -along).length();
-        if (along > 0 && along < 60 && off < 2.4) g.hit(c, t, total / m, opts({ kx: 3, ky: 0.6, stun: 22, heavy: k === m - 1 }), t.center());
+        if (along > 0 && along < 95 && off < 3) g.hit(c, t, total / m, opts({ kx: 3, ky: 0.6, stun: 22, heavy: k === m - 1 }), t.center());
       });
     });
   },
   area({ g, c, t, s, n, total, col, opts }) {
-    const m = Math.min(n, 4), R = 11.5, id = c.castId, shape = s.shape ? shapeOf(s, c.hero) : null;
-    if (c.dist(t) > 4.5) lunge(g, c, c.dirTo(t.pos), Math.min(6, c.dist(t) - 3), 0.18, id);              // in among them first
+    const m = Math.min(n, 4), R = 16, id = c.castId, shape = s.shape ? shapeOf(s, c.hero) : null;
+    if (c.dist(t) > 4.5) lunge(g, c, c.dirTo(t.pos), Math.min(11, c.dist(t) - 3), 0.2, id);              // in among them first
     const [gather, burst] = AREAM[c.hero.melee] || ['exw', 'exs'];
     c.lock(0.5 + m * 0.2, 'm_area'); c.pose(gather, 26); c.armor = Math.max(c.armor, 0.3);
     for (let k = 0; k < m; k++) g.after(0.2 + k * 0.22, () => {
@@ -338,8 +341,8 @@ export const KINDS = {
   },
   field({ g, c, t, s, total, col, opts }) {
     c.lock(0.45, 'm_field');
-    const dur = Math.min(8, s.secs || 4), R = 5, follow = s.where === 'self' || !s.where, shape = shapeOf(s, c.hero);
-    const at = follow ? c.pos.clone() : s.where === 'ahead' ? c.pos.clone().addScaledVector(c.dirTo(t.pos), 7) : t.pos.clone();
+    const dur = Math.min(8, s.secs || 4), follow = s.where === 'self' || !s.where, R = follow ? 9 : 8, shape = shapeOf(s, c.hero);
+    const at = follow ? c.pos.clone() : s.where === 'ahead' ? aheadOf(c, t) : t.pos.clone();
     at.y = 0;
     const rune = g.fx.mark(at.clone().setY(0.07), R, col[0], dur), ticks = Math.round(dur / 0.5);
     const things = follow ? [0, 1, 2, 3].map(() => thing(g, shape, col, (s.scale || 1) * 1.1)) : [thing(g, shape, col, (s.scale || 1) * (SMALL.has(shape) ? 2 : 3))];
@@ -348,11 +351,11 @@ export const KINDS = {
     g.each(dur, (time) => {
       if (follow) { at.copy(c.pos).setY(0); rune.mesh.position.copy(at).setY(0.07); }
       things.forEach((o, i) => {
-        if (follow) { const a = time * 4.5 + i * 1.571; o.position.set(at.x + Math.cos(a) * 2.6, c.pos.y + 1.1 + Math.sin(time * 3 + i) * 0.3, at.z + Math.sin(a) * 2.6); o.rotation.y = -a; }
+        if (follow) { const a = time * 4.5 + i * 1.571; const q = 4.6 + 1.6 * Math.sin(time * 1.7 + i); o.position.set(at.x + Math.cos(a) * q, c.pos.y + 1.1 + Math.sin(time * 3 + i) * 0.3, at.z + Math.sin(a) * q); o.rotation.y = -a; }
         else { o.position.set(at.x, 1.6 + Math.sin(time * 2.5) * 0.25, at.z); o.rotation.y = time * 1.5; }
         if (o.userData.tick) o.userData.tick(time);
       });
-      for (let k = 0; k < 3; k++) { const a = Math.random() * 6.28, r = R * Math.sqrt(Math.random()); g.fx.trail(V(at.x + Math.cos(a) * r, 0.2 + Math.random() * 2, at.z + Math.sin(a) * r), col, 0.8, 0.6); }
+      for (let k = 0; k < 6; k++) { const a = Math.random() * 6.28, r = R * Math.sqrt(Math.random()); g.fx.trail(V(at.x + Math.cos(a) * r, 0.2 + Math.random() * 2, at.z + Math.sin(a) * r), col, 0.8, 0.6); }
       if (time >= next) { next += 0.5; g.wreck(at.clone().setY(1), R, 18); if (!follow) g.fx.ring(at.clone().setY(0.2), 0.3, R, 0.4, col[0], UP, 0.05); if (flat(t.pos).distanceTo(at) < R && t.pos.y < 3.6) g.hit(c, t, total * 1.2 / ticks, opts({ kx: 0.4, ky: 0.4, stun: 14, soft: true }), t.center()); }
     }, () => things.forEach((o) => g.scene.remove(o)));
   },
@@ -363,7 +366,7 @@ export const KINDS = {
       const side = V(Math.cos(c.yaw), 0, -Math.sin(c.yaw)).multiplyScalar((i % 2 ? 1 : -1) * (1 + i * 0.4));
       const from = c.pos.clone().add(side).setY(clone ? c.pos.y : c.pos.y + 1.4 + (i % 3) * 0.4);
       g.fx.burst(from, col, 12, 4, [0.8, 0.05], 0.35);
-      projectile(g, c, t, { mesh: thing(g, shape, col, sc), scale: sc, big: !SMALL.has(shape), c, from, dir: c.dirTo(t.pos).add(side.multiplyScalar(0.3)).setY(clone ? 0 : 0.25).normalize(), speed: clone ? 11 : 17, r: clone ? 0.9 : 0.5 * sc, life: 3.4, homing: 4.5, ground: GROUND.has(shape) || clone, col, dmg: total / m, opts: opts({ kx: 2.5, ky: 1, stun: 22 }) });
+      projectile(g, c, t, { mesh: thing(g, shape, col, sc), scale: sc, big: !SMALL.has(shape), c, from, dir: c.dirTo(t.pos).add(side.multiplyScalar(0.3)).setY(clone ? 0 : 0.25).normalize(), speed: clone ? 16 : 24, r: clone ? 0.9 : 0.5 * sc, life: 3.8, homing: 4.5, ground: GROUND.has(shape) || clone, col, dmg: total / m, opts: opts({ kx: 2.5, ky: 1, stun: 22 }) });
     });
   },
   hold({ g, c, t, s, n, total, col, opts }) {
@@ -374,7 +377,7 @@ export const KINDS = {
     g.each(1.5, (time) => { mark.position.copy(t.pos).setY(t.pos.y + 3.2 + Math.sin(time * 4) * 0.1); mark.lookAt(g.camPos()); if (mark.userData.tick) mark.userData.tick(time); }, () => g.scene.remove(mark));
     g.after(0.36, () => {
       g.wreck(t.center(), 2.5, 24);
-      if (c.dist(t) > 40) return;
+      if (c.dist(t) > 70) return;
       const r = g.hit(c, t, total * 0.4, opts({ kx: 0, ky: 0, stun: 80, fx: [...new Set([...(opts().fx), 'stun'])] }), t.center());
       if (r !== 'hit') return;
       g.fx.column(t.pos.clone(), 4, 1.2, col[0], 1.3, 'cyl'); g.wreck(t.center(), 3.5, 36); const m = Math.max(3, Math.min(n, 6));
@@ -384,7 +387,7 @@ export const KINDS = {
   pull({ g, c, t, s, total, col, opts }) {
     const id = c.castId; c.lock(0.75, 'm_pull');
     g.after(0.15, () => {
-      if (!c.casting(id) || c.dist(t) > 34) return;
+      if (!c.casting(id) || c.dist(t) > 60) return;
       g.wreck(t.center().addScaledVector(c.dirTo(t.pos), 1.5), 3, 34);
       const shape = shapeOf(s, c.hero);
       if (shape === 'fist') limb(g, c, 0.9, () => [c.fig.hand(), t.center()], 0.22); else if (shape === 'chain' || shape === 'bone') links(g, 0.9, () => [c.fig.hand(), t.center()], shape, col); else { const rope = g.fx.tether(col[0], 0.36, 0.95); g.each(0.9, () => { rope.set(c.fig.hand(), t.center()); }); }
@@ -436,7 +439,7 @@ export const KINDS = {
     g.after(T1, () => {
       g.cine = { who: t, cast: c, foe: t, t0: g.now, until: g.now + T2 + 0.6, wide: true, high: true };
       g.snd.play('ultsky');
-      const landed = c.dist(t) < 80 && t.alive && t.invuln <= 0, blocked = landed && t.guarding() ? 0.5 : 1, at = flat(t.pos), hits = 12;
+      const landed = c.dist(t) < 130 && t.alive && t.invuln <= 0, blocked = landed && t.guarding() ? 0.5 : 1, at = flat(t.pos), hits = 12;
       if (landed) { t.stunT = Math.max(t.stunT, T2 + 0.2); t.state = 'hurt'; t.vel.set(0, 0, 0); }
       (THEMES[theme] || THEMES.storm)({ g, c, t, at, col, shape: sig(shape, c.hero), T: T2 });
       if (!['giant', 'eclipse', 'meteor', 'swarm', 'timestop'].includes(theme) && !NOAV.has(shape) && !SMALL.has(shape) && c.hero.style !== 'sand') {      // Dune's sign hung over the spikes and the hand      // the hero's sign, giant, over the disaster

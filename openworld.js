@@ -15,7 +15,7 @@ import { fullArt, setFace } from './portraits.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0);
 const VIOLET = ['#b26bff', '#f0d9ff', '#5a2ca0'], GOLDS = ['#ffd24a', '#fff2b0', '#ff9a20'], LOCK = 19, UNLOCK = 27, NEAR = 46, FAR = 54, REACH = 3.2;
-const blank = () => ({ move: V(), jump: false, atk: false, launcher: false, sweep: false, dive: false, dash: false, guard: false, charge: false, skill: null });
+const blank = () => ({ move: V(), jump: false, atk: false, launcher: false, sweep: false, dive: false, dash: false, run: false, guard: false, charge: false, skill: null });
 const IDLE = blank();
 // marks: a ring under anyone you can strike, a marker over the one you are aiming at
 const RING = new THREE.RingGeometry(0.56, 0.74, 28), RING2 = new THREE.RingGeometry(0.92, 1.06, 32), GEM = new THREE.OctahedronGeometry(0.2, 0);
@@ -117,7 +117,7 @@ export class OpenWorld {
     // two sparring shades: your own hero, drained of colour, that never strike back
     for (const p of this.O.spar) this.spar(p);
     this.box.style.display = 'block'; $('w0').style.visibility = $('w1').style.visibility = 'hidden'; this.frame(null);
-    $('hint').innerHTML = '<b>E</b> talk to a hero &nbsp; <b>F</b> aim at a sparring shade &nbsp; <b>&larr; &rarr;</b> or drag: look<br><b>Tab</b> keys &nbsp; <b>Esc</b> pause &nbsp; <b>M</b> sound';
+    $('hint').innerHTML = '<b>L</b> dash, hold to sprint &nbsp; <b>Space</b> at a wall: climb &nbsp; <b>E</b> talk to a hero &nbsp; <b>F</b> aim at a sparring shade &nbsp; <b>&larr; &rarr;</b> or drag: look<br><b>Tab</b> keys &nbsp; <b>Esc</b> pause &nbsp; <b>M</b> sound';
     g.banner('THE SHATTERED VALE', 'Nobody here will attack you. Talk, challenge, break, loot.', '#d9b8ff', '', 3000); snd.play('gong');
     this.mapStatic();
   }
@@ -246,16 +246,27 @@ export class OpenWorld {
       // nobody to fight: the camera stays behind you; arrows or a drag turn it, and it comes round slowly as you run sideways
       const turn = (held.has('ArrowLeft') ? 1 : 0) - (held.has('ArrowRight') ? 1 : 0);
       this.yaw += turn * 2.4 * dt - this.dragX * 0.006;
-      if (!turn && !this.dragging && me.state === 'move') { const rx = -Math.cos(this.yaw), rz = Math.sin(this.yaw), lat = (me.vel.x * rx + me.vel.z * rz) / 6.4; this.yaw -= lat * 0.9 * dt; }
+      if (!turn && !this.dragging && (me.state === 'move' || me.state === 'jump')) { const rx = -Math.cos(this.yaw), rz = Math.sin(this.yaw), lat = Math.max(-1.5, Math.min(1.5, (me.vel.x * rx + me.vel.z * rz) / 6.4)); this.yaw -= lat * 0.9 * dt; }
       const fx = Math.sin(this.yaw), fz = Math.cos(this.yaw);
       camDir.set(-fx, 0, -fz); this.free.pos.set(me.pos.x + fx * 9.5, 0, me.pos.z + fz * 9.5); this.look = this.free;
     }
     this.dragX = 0;
-    // with nobody to aim at, skills and blows go where the hero faces: a point nine and a half metres ahead
-    const d = this.dummy; d.pos.set(me.pos.x + Math.sin(me.yaw) * 9.5, 0, me.pos.z + Math.cos(me.yaw) * 9.5);
+    // with nobody to aim at, skills and blows go where the hero faces: at the first building that way within 26 m, or a point 16 m ahead
+    const d = this.dummy, sx = Math.sin(me.yaw), sz = Math.cos(me.yaw);
+    if (me.state !== 'cast' && ((this.aimT = (this.aimT || 0) - dt) <= 0 || (inp && inp.skill))) { this.aimT = 0.1; this.aimD = this.ahead(sx, sz); }
+    if (me.state !== 'cast') d.pos.set(me.pos.x + sx * this.aimD, 0, me.pos.z + sz * this.aimD);
     me.foe = t || d; g.P[1] = me.foe;
     this.aim.visible = this.aimRing.visible = !!t;
     if (t) { this.aim.position.set(t.pos.x, t.pos.y + 2.6 + 0.1 * Math.sin(this.stat.t * 6), t.pos.z); this.aim.rotation.y += dt * 4; this.aimRing.position.set(t.pos.x, Math.min(t.pos.y, 0.4) + 0.08, t.pos.z); }
+  }
+  // how far ahead the first standing thing over a man's height is, from 4 m to 26 m; 16 m if there is none
+  ahead(sx, sz) {
+    const p = this.me.pos; let best = 26.5;
+    for (const hs of this.c.houses) {
+      if (!hs.alive || hs.h < 1.8) continue; const dx = hs.x - p.x, dz = hs.z - p.z, along = dx * sx + dz * sz; if (along < 2 || along > 29) continue;
+      const r = Math.max(hs.hw, hs.hd), off = Math.abs(dx * sz - dz * sx); if (off < r + 0.3 && along - r * 0.5 < best) best = along - r * 0.5;
+    }
+    return best > 26 ? 16 : Math.max(4, best);
   }
   // F: aim at the nearest sparring shade (or let it go); in a duel the rival stays the target
   next() {

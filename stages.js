@@ -254,6 +254,24 @@ export class StageWorld {
     }
   }
 
+  // the height of the top of whatever stands at (x, z): the highest triangle there of the column's standing cells; 0 for open ground
+  top(x, z) {
+    const M = this.main, P = M.pos0, I = M.g.index.array; let best = 0;
+    for (const col of this.cols) {
+      if (!col.entry || !col.entry.alive || !col.solid) continue; const dx = x - col.wx, dz = z - col.wz; if (dx * dx + dz * dz > 40) continue;
+      const cs = Math.cos(col.b.yaw), sn = Math.sin(col.b.yaw); if (Math.abs(dx * cs - dz * sn) > col.hw + 0.02 || Math.abs(dx * sn + dz * cs) > col.hd + 0.02) continue;
+      for (let k = col.cells.length - 1; k >= 0; k--) {
+        const c = col.cells[k]; if (!c.alive) continue; if (c.geo !== M) { best = Math.max(best, col.h); continue; }
+        for (let i = c.i0; i < c.i1; i += 3) {
+          const a = I[i] * 3, b = I[i + 1] * 3, d = I[i + 2] * 3, ax = P[a] - x, az = P[a + 2] - z, bx = P[b] - x, bz = P[b + 2] - z, ex = P[d] - x, ez = P[d + 2] - z;
+          const w0 = bx * ez - bz * ex, w1 = ex * az - ez * ax, w2 = ax * bz - az * bx; if ((w0 < 0 || w1 < 0 || w2 < 0) && (w0 > 0 || w1 > 0 || w2 > 0)) continue;
+          const A = w0 + w1 + w2; if (Math.abs(A) < 1e-9) continue; const y = (w0 * P[a + 1] + w1 * P[b + 1] + w2 * P[d + 1]) / A; if (y > best) best = y;
+        }
+      }
+    }
+    return best;
+  }
+
   // ───────── debris ─────────
   // only the slots that have ever been used this round are drawn
   alloc(shape) { const B = this.batches[shape]; if (!B.free.length) { const i = this.rest.findIndex((it) => it.shape === shape); if (i < 0) return -1; this.release(this.rest.splice(i, 1)[0]); } const slot = B.free.pop(); if (slot >= B.hi) { B.hi = slot + 1; B.m.count = B.mi.count = B.hi; } return slot; }
