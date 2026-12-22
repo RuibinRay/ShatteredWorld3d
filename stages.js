@@ -21,7 +21,7 @@ export const STAGES = {
 export const ROSTER12 = ['isolde', 'nami', 'brakk', 'fenn', 'brann', 'opal', 'maren', 'vega', 'tor', 'sen', 'kestra', 'fumi'];
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0);
-const HIDE = -9000, PHYS_CAP = 220, FLY_CAP = 500, REST_CAP = 420, NEAR = 26;
+const HIDE = -9000, PHYS_CAP = 220, FLY_CAP = 500, REST_CAP = 420, NEAR = 26, HUNK_CAP = 24;
 const SMALL = new Set(['bullet', 'dart', 'needle', 'arrow', 'card', 'feather', 'petal', 'leaf', 'coin', 'note', 'bee', 'flask', 'bomb', 'shuriken', 'chain', 'bone']);
 const BLADES = new Set(['katana', 'greatsword', 'sword', 'bonesword', 'scythe', 'axe']);
 // what a skill throws that has an edge: it slices a building too, whoever throws it. Beams and wind cut as well
@@ -75,7 +75,7 @@ export class StageWorld {
     this.buildings = []; this.cells = []; this.cols = []; this.loose = []; this.extras = []; this.sky = null; this.groundMesh = null;
     this.group = new THREE.Group(); this.group.name = 'stage_' + id;
     this.t = 0; this.queue = []; this.slabs = []; this.stumps = []; this.pulls = []; this.cutSet = new Set(); this.cutQ = []; this.timed = []; this.hots = []; this.sliced = 0; this.hue = '#bfe6ff';
-    this.phys = []; this.fly = []; this.rest = []; this.sink = []; this.spawned = 0; this.dustN = 0; this.soundT = 0;
+    this.phys = []; this.fly = []; this.rest = []; this.sink = []; this.hunks = []; this.spawned = 0; this.dustN = 0; this.soundT = 0;
     this.stat = { verbs: {}, broken: 0, chipped: 0, cuts: 0, collapsed: 0, last: '' };
     this.def.build(this);
     this.finish();
@@ -201,7 +201,8 @@ export class StageWorld {
     M.pos.array.set(M.pos0); M.col.array.set(M.col0); M.pos.clearUpdateRanges(); M.col.clearUpdateRanges(); M.pos.needsUpdate = true; M.col.needsUpdate = true;
     for (const s of this.stumps) { this.group.remove(s.mesh, s.ink); s.g.dispose(); }
     for (const s of this.slabs) { this.group.remove(s.mesh, s.ink); s.g.dispose(); }
-    this.stumps = []; this.slabs = []; this.queue = []; this.pulls = []; this.cutQ = []; this.timed = []; this.sliced = 0; this.cutSet.clear(); this.t = 0;
+    for (const h of this.hunks) { h.body = null; this.dropHunk(h); }
+    this.stumps = []; this.slabs = []; this.hunks = []; this.queue = []; this.pulls = []; this.cutQ = []; this.timed = []; this.sliced = 0; this.cutSet.clear(); this.t = 0;
     for (const c of this.cells) { c.alive = true; c.hp = c.hp0; c.shown = true; c.geo = M; c.gone = false; c.sooty = false; if (c.orig) { Object.assign(c, c.orig); c.orig = null; } }
     for (const b of this.buildings) { b.down = false; b.cutT = b.due = -9; }
     const w = this.ctx.world();
@@ -246,7 +247,7 @@ export class StageWorld {
   height(col, w = this.ctx.world(), RAPIER = this.ctx.RAPIER) {
     let h = 0; for (const c of col.cells) { if (!c.alive) break; h = c.kind === 'roof' ? c.box[1] + Math.min(1, c.box[4] - c.box[1]) : c.box[4]; }
     if (h === col.h && (col.collider || !col.solid)) return;
-    col.h = h; const e = col.entry;
+    col.h = h; const e = col.entry; for (const k of this.hunks) if (k.up && k.body && Math.hypot(k.p.x - col.wx, k.p.z - col.wz) < 7) k.body.wakeUp();
     if (col.collider) { try { w.removeCollider(col.collider, false); } catch (err) { /* a new world */ } col.collider = null; }
     if (h > 0.3) {
       e.h = h; e.hw = col.hw; e.hd = col.hd; e.alive = true;
@@ -470,6 +471,7 @@ export class StageWorld {
       if (lo >= -0.02) above.push(c); else if (hi > 0.15) cross.push(c);
     }
     if (!above.length && !cross.length) return false;
+    const runs = new Map(), lids = new Map();      // which points of the top belong to which cell, so a piece of the house can be taken out of it
     const top = { P: [], N: [], C: [], O: [] }, low = { P: [], N: [], C: [], O: [] }, n = plane.normal;
     const A = V(), B = V(), Cc = V(), fn = V();
     const tri = (o, a, b2, c, ca, cb, cc, nrm) => { if (!nrm) { fn.copy(b2).sub(a).cross(Cc.copy(c).sub(a)).normalize(); nrm = fn; } const x = nrm.x, y = nrm.y, z = nrm.z; o.P.push(a.x, a.y, a.z, b2.x, b2.y, b2.z, c.x, c.y, c.z); o.N.push(x, y, z, x, y, z, x, y, z); o.O.push(x, y, z, x, y, z, x, y, z); o.C.push(ca[0], ca[1], ca[2], cb[0], cb[1], cb[2], cc[0], cc[1], cc[2]); };
@@ -514,16 +516,18 @@ export class StageWorld {
       }
     };
     for (const c of above) {
+      const r0 = top.P.length / 3;
       const open = !o.topple && inner(c) && DIRS.some((_, d) => !c.out[d] && !next(c)(d)); if (open) rooms(c, true);
       const G = c.geo, idx = G.g.index ? G.g.index.array : null, pa = G.pos0, ca = G.col.array, na = G.g.attributes.normal.array, oa = G.g.attributes.aOut.array;
       const each = (v) => { top.P.push(pa[v * 3], pa[v * 3 + 1], pa[v * 3 + 2]); top.N.push(na[v * 3], na[v * 3 + 1], na[v * 3 + 2]); top.C.push(ca[v * 3], ca[v * 3 + 1], ca[v * 3 + 2]); top.O.push(oa[v * 3], oa[v * 3 + 1], oa[v * 3 + 2]); };
       if (idx) for (let i = open ? c.parts[5] : c.i0; i < c.i1; i++) each(idx[i]); else for (let v = c.v0; v < c.v1; v++) each(v);
+      runs.set(c, [r0, top.P.length / 3]);
     }
     // cells the plane passes through are cut part by part; every part is convex, so its cut face is one fan
     const ranges = [], nx = n.x, ny = n.y, nz = n.z, nw = plane.constant;
     for (const c of cross) {
       const G = c.geo, idx = G.g.index ? G.g.index.array : null, pa = G.pos0, ca = G.col.array, start = low.P.length / 3;
-      const parts = c.parts, hollow = inner(c); own = [];
+      const parts = c.parts, hollow = inner(c), r0 = top.P.length / 3; own = [];
       if (hollow) rooms(c, false);
       for (let k = hollow ? 6 : 0; k < parts.length; k += 2) {
         // most parts are not touched by the blade: those are copied as they are, which is most of the work saved
@@ -538,7 +542,7 @@ export class StageWorld {
         }
         solid(T3);
       }
-      ranges.push([c, start, low.P.length / 3, own]);
+      ranges.push([c, start, low.P.length / 3, own]); if (top.P.length / 3 > r0) { if (!lids.has(c.col)) lids.set(c.col, []); lids.get(c.col).push([r0, top.P.length / 3]); }
     }
     const mk = (o) => { const g = new THREE.BufferGeometry(); const pos = new THREE.Float32BufferAttribute(o.P, 3); pos.setUsage(THREE.DynamicDrawUsage); const col = new THREE.Float32BufferAttribute(o.C, 3); col.setUsage(THREE.DynamicDrawUsage); g.setAttribute('position', pos); g.setAttribute('normal', new THREE.Float32BufferAttribute(o.N, 3)); g.setAttribute('color', col); g.setAttribute('aOut', new THREE.Float32BufferAttribute(o.O, 3)); g.boundingSphere = new THREE.Sphere(V(), 500); return g; };
     const meshes = (g) => { const mesh = new THREE.Mesh(g, this.mat); mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; const ink = new THREE.Mesh(g, this.ink); ink.frustumCulled = false; this.group.add(mesh, ink); return { mesh, ink, g }; };
@@ -566,11 +570,132 @@ export class StageWorld {
     if (top.P.length) {
       const g = mk(top), S = meshes(g), w = Math.max(1.5, Math.max(...xs) - Math.min(...xs)) / 2 + 1.4;
       const dh = down.clone().multiplyScalar(Math.cos(th)).setY(-Math.sin(th)), hc = glow(capT); if (hc) this.hots.push({ m: hc, t: 0, life: 0.75, slab: S });
-      this.slabs.push(Object.assign(S, { t: 0, n: n.clone(), dh, ctr, cells: above.slice(), total: above.length, b, axis: V().crossVectors(UP, down).normalize(), th, w, down, topple: !!o.topple, off: V(), v: V(), ang: 0, om: 0, free: false, land: 0, hot: hc, pivot: ctr.clone().addScaledVector(down, w * 0.8).setY(0.3), hold: o.topple ? 0.02 : 0.05, y0: -(n.x * b.x + n.z * b.z + plane.constant) / n.y, M: new THREE.Matrix4() }));
+      const { groups, small } = this.pickHunks(above);
+      this.slabs.push(Object.assign(S, { t: 0, n: n.clone(), dh, ctr, cells: small, groups, runs, lids, total: above.length, b, axis: V().crossVectors(UP, down).normalize(), th, w, down, topple: !!o.topple, off: V(), v: V(), ang: 0, om: 0, free: false, land: 0, hot: hc, pivot: ctr.clone().addScaledVector(down, w * 0.8).setY(0.3), hold: o.topple ? 0.02 : 0.05, y0: -(n.x * b.x + n.z * b.z + plane.constant) / n.y, M: new THREE.Matrix4() }));
       if (o.topple) { this.stat.toppled = (this.stat.toppled || 0) + 1; this.ctx.snd.play('crumble', { p: 0.45, g: 1 }); }
     }
     if (!o.topple) { const yc = -(n.x * ctr.x + n.z * ctr.z + plane.constant) / n.y, tn = Math.tan(th), R = b.rad + 1.5, a = ctr.clone().addScaledVector(down, -R).setY(yc + tn * R), e = ctr.clone().addScaledVector(down, R).setY(Math.max(0.2, yc - tn * R)); if (this.ctx.fx.cutLine) this.ctx.fx.cutLine(a, e, 0.6, this.hue); }
     return true;
+  }
+
+  // ───────── hunks: whole parts of a house that break off a fallen block and stay ─────────
+  // Before, a block that landed turned into hand-sized pieces and nothing told what it had been. Now up to six parts of it
+  // (a room with its wall and window, two rooms, a corner with its roof) fall as solid bodies and lie there: fighters walk
+  // round them, a blow breaks them. They are chosen when the cut is made, so the block comes apart along them.
+  pickHunks(cells) {
+    const left = new Set(cells), groups = []; let quota = Math.min(6, Math.ceil(cells.length * 0.45));
+    const pool = cells.slice().sort(() => Math.random() - 0.5);
+    while (quota > 0 && pool.length) {
+      const c = pool.pop(); if (!left.has(c)) continue; left.delete(c); const gr = [c]; quota--;
+      const by = [...left].filter((k) => k !== c && ((k.col === c.col && Math.abs(k.lv - c.lv) === 1) || (k.lv === c.lv && k.kind === c.kind && Math.abs(k.col.ix - c.col.ix) + Math.abs(k.col.iz - c.col.iz) === 1)));
+      if (by.length && Math.random() < 0.75) { const k = by.find((q) => q.col === c.col && (q.kind === 'roof' || c.kind === 'roof')) || by[(Math.random() * by.length) | 0]; left.delete(k); gr.push(k); gr.sort((a, d) => a.lv - d.lv); }
+      groups.push(gr);
+    }
+    return { groups, small: [...left] };
+  }
+  // take a cell's points out of the block that carried it
+  unrun(s, c, run = s.runs.get(c)) { if (!run) return; const at = s.g.attributes.position, a = at.array; for (let i = run[0] * 3; i < run[1] * 3; i += 3) { a[i] = 0; a[i + 1] = HIDE; a[i + 2] = 0; } at.addUpdateRange(run[0] * 3, (run[1] - run[0]) * 3); at.needsUpdate = true; }
+  // the points of some cells, in their own space: rooms where the plain block was, open to the sides that broke
+  hunkGeometry(s, cells) {
+    const b = s.b, P = [], N = [], C = [], O = [], q = V(), set = new Set(cells), A = V(), B = V();
+    const box8 = Array.from({ length: 8 }, () => V());
+    const lone = (c) => (d) => cells.find((k) => k !== c && k.lv === c.lv && k.col.ix === c.col.ix + DIRS[d][0] && k.col.iz === c.col.iz + DIRS[d][1]) || null;
+    for (const c of cells) {
+      const G = c.geo, idx = G.g.index ? G.g.index.array : null, pa = G.pos0, ca = G.col.array, na = G.g.attributes.normal.array, oa = G.g.attributes.aOut.array, hollow = c.kind === 'wall' && G === this.main && c.parts.length >= 6;
+      const list = hollow ? roomBoxes(c, DIRS, lone(c)).concat(this.tornEdges(c, cells, lone(c))) : [];
+      for (const [x0, y0, z0, x1, y1, z1, col] of list) {
+        for (let i = 0; i < 8; i++) b.world(i & 1 ? x1 : x0, i & 2 ? y1 : y0, i & 4 ? z1 : z0, box8[i]);
+        for (const tr of BOX) { A.copy(box8[tr[1]]).sub(box8[tr[0]]).cross(B.copy(box8[tr[2]]).sub(box8[tr[0]])).normalize(); for (const i of tr) { const v = box8[i]; P.push(v.x, v.y, v.z); N.push(A.x, A.y, A.z); O.push(A.x, A.y, A.z); C.push(col[0], col[1], col[2]); } }
+      }
+      const each = (v) => { v *= 3; if (pa[v + 1] < HIDE / 2) return; P.push(pa[v], pa[v + 1], pa[v + 2]); N.push(na[v], na[v + 1], na[v + 2]); C.push(ca[v], ca[v + 1], ca[v + 2]); O.push(oa[v], oa[v + 1], oa[v + 2]); };
+      if (idx) for (let i = hollow ? c.parts[5] : c.i0; i < c.i1; i++) each(idx[i]); else for (let v = c.v0; v < c.v1; v++) each(v);
+      // the cut-through storey under it goes with it
+      const lid = s.lids.get(c.col), tall = cells.some((k) => k !== c && k.col === c.col); if (lid && tall) { for (const run of lid) this.unrun(s, null, run); s.lids.delete(c.col); } else if (lid && !set.has(c.col)) { set.add(c.col); s.lids.delete(c.col); const g = s.g.attributes, pp = g.position.array, nn = g.normal.array, cc = g.color.array, oo = g.aOut.array; for (const run of lid) { for (let i = run[0] * 3; i < run[1] * 3; i++) { P.push(pp[i]); N.push(nn[i]); C.push(cc[i]); O.push(oo[i]); } this.unrun(s, null, run); } }
+    }
+    // turned square to the house and put round its own middle
+    const cs = b.cos, sn = b.sin, lo = V(1e9, 1e9, 1e9), hi = V(-1e9, -1e9, -1e9), turn = (a) => { for (let i = 0; i < a.length; i += 3) { const x = a[i], z = a[i + 2]; a[i] = x * cs - z * sn; a[i + 2] = x * sn + z * cs; } };
+    turn(P); turn(N); turn(O); for (let i = 0; i < P.length; i += 3) { q.set(P[i], P[i + 1], P[i + 2]); lo.min(q); hi.max(q); }
+    const mid = lo.clone().add(hi).multiplyScalar(0.5); for (let i = 0; i < P.length; i += 3) { P[i] -= mid.x; P[i + 1] -= mid.y; P[i + 2] -= mid.z; }
+    const g = new THREE.BufferGeometry(); for (const [k, a] of [['position', P], ['normal', N], ['color', C], ['aOut', O]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, 3));
+    const he = hi.sub(lo).multiplyScalar(0.5); g.boundingSphere = new THREE.Sphere(V(), he.length());
+    return { g, he, at: V(mid.x * cs + mid.z * sn, mid.y, -mid.x * sn + mid.z * cs) };
+  }
+  // what sticks out where a room was torn from the next one: joists, and stubs of the wall
+  tornEdges(c, cells, next) {
+    const [bx, by, bz] = c.box, P = c.P, R = Math.random, out = [], wood = P.timber || PAL.timberDk, wall = P.wall || PAL.plaster, up = cells.some((k) => k.col === c.col && k.lv === c.lv + 1), under = cells.some((k) => k.col === c.col && k.lv === c.lv - 1);
+    if (!under) for (let i = 0; i < 4; i++) out.push([bx + 0.1, by - 0.16, bz + 0.25 + i * 0.75, bx + 2.9, by, bz + 0.45 + i * 0.75, mul(wood, 0.8 + R() * 0.3)]);
+    DIRS.forEach(([dx, dz], d) => {
+      const at = (u0, u1, y0, y1, o0, o1, col) => out.push(dx ? [dx < 0 ? bx - o1 : bx + 3 + o0, y0, bz + u0, dx < 0 ? bx - o0 : bx + 3 + o1, y1, bz + u1, col] : [bx + u0, y0, dz < 0 ? bz - o1 : bz + 3 + o0, bx + u1, y1, dz < 0 ? bz - o0 : bz + 3 + o1, col]);
+      if (c.out[d]) { if (!up) for (let u = 0.05; u < 2.6;) { const w = 0.3 + R() * 0.6; if (R() < 0.75) at(u, Math.min(2.95, u + w), by + CELL, by + CELL + 0.12 + R() * 0.6, -0.26, -0.02, mul(wall, 0.9 + R() * 0.12)); u += w; } return; }
+      if (next(d)) return;
+      for (let i = 0; i < 4; i++) { const u = 0.3 + i * 0.72 + R() * 0.12; at(u, u + 0.18, by + 0.02, by + 0.18, -0.05, 0.12 + R() * 0.65, mul(wood, 0.85 + R() * 0.3)); if (R() < 0.6) at(u, u + 0.16, by + CELL - 0.17, by + CELL - 0.02, -0.05, 0.1 + R() * 0.5, wood); }
+    });
+    return out;
+  }
+  hunk(s, cells, M, pivot, v, wait) {
+    const w = cells[0].cw.clone().applyMatrix4(M);
+    // not into a wall that still stands, nor onto somebody's head: there it breaks up as before
+    const ws = cells.map((c) => c.cw.clone().applyMatrix4(M)), bad = this.cols.some((k) => k.h > 0.5 && ws.some((q) => q.y < k.h + 0.5 && Math.hypot(k.wx - q.x, k.wz - q.z) < 1.8)) || this.ctx.g.P.some((f) => Math.hypot(f.pos.x - w.x, f.pos.z - w.z) < 2.4);
+    if (bad && wait) return false;      // a moment later it may be clear of the wall
+    this.stat.broken += cells.length;
+    if (bad) { for (const c of cells) { this.unrun(s, c); const q = c.cw.clone().applyMatrix4(M); this.shatter(c, v, q.setY(Math.max(0.8, q.y))); } return; }
+    const { g, he, at } = this.hunkGeometry(s, cells); for (const c of cells) this.unrun(s, c);
+    const p = at.clone().applyMatrix4(M), q = new THREE.Quaternion().setFromAxisAngle(s.axis, s.ang).multiply(new THREE.Quaternion().setFromAxisAngle(UP, s.b.yaw));
+    const vel = V().crossVectors(s.axis, p.clone().sub(V(pivot.x + s.off.x, pivot.y + s.off.y, pivot.z + s.off.z))).multiplyScalar(s.om); if (!s.topple) vel.addScaledVector(s.v, 0.8);
+    vel.x += (Math.random() - 0.5) * 2.4; vel.z += (Math.random() - 0.5) * 2.4; if (vel.length() > 14) vel.setLength(14);
+    const R = this.ctx.RAPIER, wd = this.ctx.world(), box = he.clone().multiplyScalar(0.88), om = s.om * 0.7;
+    const low = this.reach(q, box) - 0.3; if (p.y < low) p.y = low;      // let go with its middle under the ground it was pushed down, not up
+    const body = wd.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(p.x, p.y, p.z).setRotation(q).setLinvel(vel.x, vel.y, vel.z).setAngvel({ x: s.axis.x * om + Math.random() - 0.5, y: Math.random() - 0.5, z: s.axis.z * om + Math.random() - 0.5 }).setLinearDamping(0.1).setAngularDamping(0.9).setCanSleep(true));
+    wd.createCollider(R.ColliderDesc.cuboid(box.x, box.y, box.z).setDensity(1.3).setFriction(0.9).setRestitution(0).setCollisionGroups(0x00040007), body);
+    // a lump off the middle of every face: it comes to rest tilted, as on its own debris (a plain box stood up straight like a small whole house)
+    for (let k = 0; k < 6; k++) { const i = k >> 1, side = k & 1 ? 1 : -1, L = V(), u = V().setComponent((i + 1) % 3, 1), w2 = V().setComponent((i + 2) % 3, 1), sg = () => (Math.random() < 0.5 ? -1 : 1) * (0.35 + Math.random() * 0.4); L.addScaledVector(u, box.getComponent((i + 1) % 3) * sg()).addScaledVector(w2, box.getComponent((i + 2) % 3) * sg()).setComponent(i, side * (box.getComponent(i) + 0.12)); wd.createCollider(R.ColliderDesc.cuboid(0.3, 0.3, 0.3).setTranslation(L.x, L.y, L.z).setDensity(0.2).setFriction(0.9).setRestitution(0).setCollisionGroups(0x00040007), body); }
+    const mesh = new THREE.Mesh(g, this.mat), ink = new THREE.Mesh(g, this.ink); mesh.castShadow = mesh.receiveShadow = true; this.group.add(mesh, ink);
+    const h = { g, mesh, ink, body, p, q, he, box, cells, rad: he.length() * 0.85, age: 0, still: 0, vy: vel.y, hp: 2, entry: null, sink: 0, thud: 0 }; this.hunks.push(h); this.placeHunk(h);
+    this.stat.hunks = (this.stat.hunks || 0) + 1;
+    for (const q of ws) this.shatter(cells[0], v, q.setY(Math.max(0.8, q.y)));      // what tore off round it
+    const over = this.hunks.filter((k) => !k.sink); if (over.length > HUNK_CAP) this.sinkHunk(over[0]);
+  }
+  reach(q, box) { return [V(1, 0, 0), V(0, 1, 0), V(0, 0, 1)].reduce((m, a, i) => m + Math.abs(a.applyQuaternion(q).y) * box.getComponent(i), 0); }
+  placeHunk(h) { for (const m of [h.mesh, h.ink]) { m.position.copy(h.p); m.quaternion.copy(h.q); } }
+  loseEntry(h) { if (h.entry) { h.entry.alive = false; const i = this.ctx.houses.indexOf(h.entry); if (i >= 0) this.ctx.houses.splice(i, 1); h.entry = null; } }
+  dropHunk(h) { this.loseEntry(h); if (h.body) { this.ctx.world().removeRigidBody(h.body); h.body = null; } this.group.remove(h.mesh, h.ink); h.g.dispose(); }
+  sinkHunk(h) { this.loseEntry(h); if (h.body) { this.ctx.world().removeRigidBody(h.body); h.body = null; } h.sink = 1e-6; }
+  breakHunk(h, vel) { const i = this.hunks.indexOf(h); if (i >= 0) this.hunks.splice(i, 1); this.dropHunk(h); for (const c of h.cells) this.shatter(c, vel, h.p.clone().add(V((Math.random() - 0.5) * h.he.x, 0, (Math.random() - 0.5) * h.he.z)).setY(Math.max(0.8, h.p.y))); this.ctx.snd.play('crumble', { gap: 0.1, p: 0.8, g: 0.8 }); }
+  stepHunks(dt) {
+    for (let i = this.hunks.length - 1; i >= 0; i--) {
+      const h = this.hunks[i], b = h.body; h.age += dt;
+      if (h.sink) { h.sink += dt; h.p.y -= dt * 1.4; this.placeHunk(h); if (h.sink > 2.6) { this.hunks.splice(i, 1); this.dropHunk(h); } continue; }
+      if (h.entry) {                                                   // whoever keeps running into it goes through it: near the lens it is not drawn, and it must not be a wall nobody can see
+        const e = h.entry, cs = Math.cos(e.yaw), sn = Math.sin(e.yaw); let on = false;
+        for (const f of this.ctx.g.P) { const dx = f.pos.x - e.x, dz = f.pos.z - e.z; if (f.pos.y < e.h && Math.abs(dx * cs - dz * sn) < e.hw + 0.5 && Math.abs(dx * sn + dz * cs) < e.hd + 0.5 && f.vel && -(f.vel.x * dx + f.vel.z * dz) > 2 * Math.hypot(dx, dz)) on = f; }
+        h.lean = on ? (h.lean || 0) + dt : 0; if (h.lean > 0.28) this.breakHunk(h, V(on.vel.x * 0.8, 3, on.vel.z * 0.8));
+        continue;
+      }
+      if (!b) continue;
+      const t = b.translation(), r = b.rotation(), v = b.linvel(), w = b.angvel(); h.p.set(t.x, t.y, t.z); h.q.set(r.x, r.y, r.z, r.w); this.placeHunk(h);
+      // let go inside something solid, a body is thrown out of it (one flew to 120 m): it may roll and drop, never leap
+      const sp = Math.hypot(v.x, v.z), vy = Math.min(v.y, 1.5), top = h.age < 0.5 ? 8 : 13, k = sp > top ? top / sp : 1; if (vy !== v.y || k < 1) b.setLinvel({ x: v.x * k, y: vy, z: v.z * k }, true);
+      { const m = Math.min(h.box.x, h.box.y, h.box.z) * 0.85; if (h.p.y < m) { h.p.y = m + 0.05; b.setTranslation({ x: t.x, y: h.p.y, z: t.z }, true); if (v.y < 0) b.setLinvel({ x: v.x * k, y: 0, z: v.z * k }, true); this.placeHunk(h); } }
+      if (h.p.y < -4) { this.hunks.splice(i, 1); this.dropHunk(h); continue; }
+      if (h.vy < -3.5 && v.y > h.vy * 0.4 && h.thud < 2) { h.thud++; const at = h.p.clone().setY(0.3); this.puff(at, [0.74, 0.7, 0.62], 4, 2); this.ctx.fx.dust(at, 6, 2.4); this.ctx.fx.shake = Math.max(this.ctx.fx.shake, 0.22); this.ctx.snd.play('crumble', { gap: 0.08, p: 0.5, g: 0.9 }); }
+      h.vy = v.y;
+      h.still = v.x * v.x + v.y * v.y + v.z * v.z < 0.2 && w.x * w.x + w.y * w.y + w.z * w.z < 0.12 ? h.still + dt : 0;
+      if (h.still > 0.25 || (h.age > 4 && Math.abs(v.y) < 0.3 && sp < 1)) this.restHunk(h); else if (h.age > 8 && !h.up) this.breakHunk(h, V(0, 1, 0));
+    }
+  }
+  // it lies still: from here it is a wall like any other, so shots stop at it and a dash or a blow goes through it
+  restHunk(h) {
+    const ax = [V(1, 0, 0), V(0, 1, 0), V(0, 0, 1)].map((a) => a.applyQuaternion(h.q)), e = [h.box.x, h.box.y, h.box.z], up = ax.reduce((m, a, i) => (Math.abs(a.y) > Math.abs(ax[m].y) ? i : m), 0), [i, j] = [0, 1, 2].filter((k) => k !== up);
+    const reach = ax.reduce((q, a, k) => q + Math.abs(a.y) * e[k], 0); h.low = h.p.y - reach; h.up = h.low > 0.5;
+    // balanced high up on another chunk it looked as if it hung there: it is tipped off, and breaks if it will not go. On a cut house it may stay
+    if (h.low > 2.2 && h.age > 1 && !(h.tip === 4 && h.low <= 3.6) && !this.cols.some((k) => k.h > h.low - 1.2 && Math.hypot(k.wx - h.p.x, k.wz - h.p.z) < 2.6)) { h.tip = (h.tip || 0) + 1; h.still = 0; if (h.tip > 4) { if (h.low > 3.6) this.breakHunk(h, V(0, 1, 0)); h.tip = 4; return; } const a = h.tipA ??= Math.random() * 6.283; h.body.setLinvel({ x: Math.cos(a) * 4, y: 1, z: Math.sin(a) * 4 }, true); h.body.setAngvel({ x: Math.sin(a) * 1.6, y: 0, z: -Math.cos(a) * 1.6 }, true); return; }
+    if (h.up) return;      // it lies on something else: it stays a live body, so it drops when that breaks, and nobody runs into the air under it
+    // a slab on its edge falls flat
+    { const thin = e[i] < e[j] ? i : j; if (reach > e[thin] * 1.3 && (h.flat = (h.flat || 0) + 1) < 4) { const d = ax[thin], q = h.flat % 2 ? 1 : -1; h.still = 0; h.body.setAngvel({ x: d.z * 2 * q, y: 0, z: -d.x * 2 * q }, true); return; } }
+    if (h.low > 0) { h.p.y -= Math.min(0.15, h.low); h.body.setTranslation({ x: h.p.x, y: h.p.y, z: h.p.z }, false); this.placeHunk(h); }      // the lumps held it a little off the ground
+    const en = { x: h.p.x, z: h.p.z, yaw: Math.atan2(-ax[i].z, ax[i].x), hw: e[i], hd: e[j], h: h.p.y + ax.reduce((q, a, k) => q + Math.abs(a.y) * e[k], 0) * 0.9, alive: true, cell: true, hunk: h, col: { b: { prop: true } } };
+    const cs = Math.cos(en.yaw), sn = Math.sin(en.yaw); if (this.ctx.g.P.some((f) => { const dx = f.pos.x - en.x, dz = f.pos.z - en.z; return f.pos.y < en.h && Math.abs(dx * cs - dz * sn) < en.hw + 0.45 && Math.abs(dx * sn + dz * cs) < en.hd + 0.45; })) { this.breakHunk(h, V(0, 2, 0)); return; }      // somebody stands in it
+    h.entry = en; this.ctx.houses.push(en); h.body.setBodyType(this.ctx.RAPIER.RigidBodyType.Fixed, false);
   }
 
   // ───────── what a hit from the game means here ─────────
@@ -619,6 +744,7 @@ export class StageWorld {
     if (n) { this.stat.verbs[verb] = (this.stat.verbs[verb] || 0) + 1; this.stat.last = verb; }
     // loose pieces lying about are pushed as well
     this.push(at, r, power);
+    for (let i = this.hunks.length - 1; i >= 0; i--) { const h = this.hunks[i]; if (h.age < 0.9 || h.sink || Math.hypot(h.p.x - at.x, h.p.y - at.y, h.p.z - at.z) > r + h.rad * 0.75) continue; h.hp -= melee && power <= 26 ? 1 : 2; if (h.hp <= 0) { this.breakHunk(h, vel); n++; } }
     return n;
   }
   // past the levelled ball: roofs and top storeys go, the rest is chipped
@@ -667,14 +793,15 @@ export class StageWorld {
       if (it.p.y <= floor && it.v.y < 0) {
         it.p.y = floor;
         if (!it.bounced && it.v.y < -4) { it.bounced = true; it.v.y *= -0.32; it.v.x *= 0.55; it.v.z *= 0.55; it.w.multiplyScalar(0.5); }
-        else { this.fly.splice(i, 1); if (Math.random() < 0.4 && this.rest.length < REST_CAP && it.p.x * it.p.x + it.p.z * it.p.z > (this.clearR || 10) ** 2) { it.q.setFromAxisAngle(UP, Math.random() * 6.28); if (it.shape <= 1) it.q.multiply(_q.setFromAxisAngle(V(1, 0, 0), Math.PI / 2 + (Math.random() - 0.5) * 0.3)), it.p.y = 0.14 * it.s; it.age = 0; this.put(it); this.rest.push(it); } else { this.release(it); } continue; }
+        else { this.fly.splice(i, 1); if (Math.random() < 0.65 && this.rest.length < REST_CAP && it.p.x * it.p.x + it.p.z * it.p.z > (this.clearR || 10) ** 2) { it.q.setFromAxisAngle(UP, Math.random() * 6.28); if (it.shape <= 1) it.q.multiply(_q.setFromAxisAngle(V(1, 0, 0), Math.PI / 2 + (Math.random() - 0.5) * 0.3)), it.p.y = 0.14 * it.s; it.age = 0; this.put(it); this.rest.push(it); } else { this.release(it); } continue; }
       }
       if (it.age > 5) { this.fly.splice(i, 1); this.release(it); continue; }
       this.put(it);
     }
+    this.stepHunks(dt);
     // rubble does not stay for ever
     for (const it of this.rest) it.age += dt;
-    while (this.rest.length > REST_CAP || (this.rest.length && this.rest[0].age > 20)) { const it = this.rest.shift(); it.age = 0; this.sink.push(it); }
+    while (this.rest.length > REST_CAP || (this.rest.length && this.rest[0].age > 60)) { const it = this.rest.shift(); it.age = 0; this.sink.push(it); }
     for (let i = this.sink.length - 1; i >= 0; i--) { const it = this.sink[i]; it.age += dt; it.p.y -= dt * 0.7; if (it.age > 0.8) { this.sink.splice(i, 1); this.release(it); } else this.put(it); }
     // tops that were cut off: a beat with only the glowing line, then the block grinds down the cut, tips over the edge,
     // falls, and breaks from the part that touches the ground first (they used to burst in the air after half a second)
@@ -692,13 +819,16 @@ export class StageWorld {
       { const cp = this.ctx.camera.position, c2 = s.ctr.clone().applyMatrix4(M); s.mesh.visible = s.ink.visible = Math.hypot(cp.x - c2.x, cp.z - c2.z) > s.b.rad * 0.9 || cp.y > s.b.top + 1; if (s.hot) s.hot.visible = s.mesh.visible; }
       for (const m of [s.mesh, s.ink, s.hot]) if (m) { m.matrixAutoUpdate = false; m.matrix.copy(M); m.matrixWorldNeedsUpdate = true; }
       let fresh = 0; const at = V(), v = s.topple ? s.down.clone().multiplyScalar(3 + 5 * s.om) : s.v.clone().multiplyScalar(0.55).setY(-2);
-      if (s.t > s.hold + 0.1) for (let k = s.cells.length - 1; k >= 0 && fresh < 6; k--) { const c = s.cells[k], w = c.cw.clone().applyMatrix4(M); if (w.y > 1.0) continue; fresh++; at.add(w); s.cells.splice(k, 1); this.shatter(c, v, w.setY(0.8)); this.stat.broken++; }
+      if (s.t > s.hold + 0.1) for (let k = s.cells.length - 1; k >= 0 && fresh < 6; k--) { const c = s.cells[k], w = c.cw.clone().applyMatrix4(M); if (w.y > 1.0) continue; fresh++; at.add(w); s.cells.splice(k, 1); this.unrun(s, c); this.shatter(c, v, w.setY(0.8)); this.stat.broken++; }
+      if (s.t > s.hold + 0.1) for (let k = s.groups.length - 1; k >= 0 && fresh < 6; k--) { const gr = s.groups[k], w = gr[0].cw.clone().applyMatrix4(M); if (w.y > (gr.length < 2 && s.lids.has(gr[0].col) ? 2.8 : 1.9)) continue; if (this.hunk(s, gr, M, o, v, w.y > 1.0) === false) continue; fresh++; at.add(w); s.groups.splice(k, 1); }
       if (fresh && !s.land) {
         s.land = s.t; at.multiplyScalar(1 / fresh); fx.shake = Math.max(fx.shake, 0.5); this.ctx.snd.play('crumble', { p: 0.55, g: 1 }); fx.dust(at.clone().setY(0.2), 12, 3.2); if (fx.crack) fx.crack(at.clone().setY(0), 4.5);
         for (let k = 0; k < 12; k++) { const a = k / 12 * 6.283; fx.smoke.emit(at.clone().setY(0.4), V(Math.cos(a) * 9, 0.8, Math.sin(a) * 9), 1.3, [1.2, 4.2], [0.72, 0.68, 0.6, 0.4], [0.75, 0.72, 0.66, 0], 2.2, 0.3); }
         this.crater(at.clone().setY(1), Math.min(3.4, s.w), 1, s.b);      // what it falls on is broken too
       }
-      if (!s.cells.length || (s.land && (s.t - s.land > 0.7 || s.cells.length < s.total * 0.3)) || s.t > 5) {
+      const left = s.cells.length + s.groups.reduce((q, gr) => q + gr.length, 0);
+      if (!left || (s.land && (s.t - s.land > 0.7 || left < s.total * 0.3)) || s.t > 5) {
+        for (const gr of s.groups) this.hunk(s, gr, M, o, v);
         for (const c of s.cells) { const w = c.cw.clone().applyMatrix4(M); this.shatter(c, v, w.setY(Math.max(0.8, w.y))); this.stat.broken++; }
         if (!s.total) this.puff(s.ctr.clone().applyMatrix4(M), [0.7, 0.66, 0.6], 6, 1.6);
         if (s.hot) { this.group.remove(s.hot); s.hot.geometry.dispose(); this.hots = this.hots.filter((h) => h.m !== s.hot); }
@@ -717,7 +847,7 @@ export class StageWorld {
       const top = col.b.cutT > -9 ? Math.max(...col.b.cols.map((k) => k.h)) + 0.2 : col.b.top, rad = Math.max(col.hw, col.hd) + 0.5 + (col.b.lens || 0);
       const dc = Math.hypot(col.wx - cp.x, col.wz - cp.z);
       let cut = dc < rad + 2.7 && cp.y < top + 0.6;
-      const fresh = this.t - col.b.cutT < 1.1;      // for a second a building that was just cut is drawn whoever is behind it; before, the house vanished as the blade went through and only its roof was seen, floating
+      const fresh = this.t - col.b.cutT < 2.6;      // for a moment a building that was just cut is drawn whoever is behind it (at 1.1 s the stump went as the top landed: only small rubble was left to see); before, the house vanished as the blade went through and only its roof was seen, floating
       for (const f of fighters) {
         if (cut || fresh) break;
         const ax = f.pos.x - cp.x, az = f.pos.z - cp.z, L2 = ax * ax + az * az; if (L2 < 1) continue;
@@ -731,6 +861,11 @@ export class StageWorld {
     // a building is cut away whole: with only some columns gone, the dark inside faces of the rest filled the picture
     for (const col of [...want]) if (!col.b.prop) for (const k of col.b.cols) { want.add(k); k.cutT = Math.max(k.cutT, col.cutT); }
     for (const col of this.cols) { const on = want.has(col); if (on !== col.cut) { col.cut = on; for (const c of col.cells) this.refresh(c); } }
+    for (const h of this.hunks) {
+      const dx = h.p.x - cp.x, dy = h.p.y - cp.y, dz = h.p.z - cp.z; let cut = Math.hypot(dx, dy, dz) < h.rad + 1.6;
+      if (phase !== 'select') for (const f of fighters) { if (cut) break; const ax = f.pos.x - cp.x, ay = f.pos.y + 1 - cp.y, az = f.pos.z - cp.z, L2 = ax * ax + ay * ay + az * az; if (L2 < 1) continue; const t = (dx * ax + dy * ay + dz * az) / L2; if (t > 0.04 && t < 0.96 && Math.hypot(dx - ax * t, dy - ay * t, dz - az * t) < h.rad * 0.8 + 0.3) cut = true; }
+      h.mesh.visible = h.ink.visible = !cut;
+    }
     // rubble on the lens
     this.hid = [];
     const segs = phase === 'select' ? [] : fighters.map((f) => ({ ax: f.pos.x - cp.x, ay: f.pos.y + 1 - cp.y, az: f.pos.z - cp.z })).filter((g) => (g.L2 = g.ax * g.ax + g.ay * g.ay + g.az * g.az) > 1);
@@ -745,7 +880,7 @@ export class StageWorld {
   // ───────── the bot walks round a wall, and goes through it if that fails ─────────
   steer(me, inp) {
     const ai = me.ai; if (!ai || !inp.move || inp.move.lengthSq() < 0.02) { if (ai) ai.stuck = 0; return; }
-    const blocked = (dx, dz) => { const px = me.pos.x + dx * 1.3, pz = me.pos.z + dz * 1.3; for (const col of this.cols) { if (!col.entry || !col.entry.alive || col.h < 1.1 || !col.solid) continue; const b = col.b, ex = px - col.wx, ez = pz - col.wz, lx = ex * b.cos - ez * b.sin, lz = ex * b.sin + ez * b.cos; if (Math.abs(lx) < col.hw + 0.5 && Math.abs(lz) < col.hd + 0.5) return true; } return false; };
+    const blocked = (dx, dz) => { const px = me.pos.x + dx * 1.3, pz = me.pos.z + dz * 1.3; for (const col of this.cols) { if (!col.entry || !col.entry.alive || col.h < 1.1 || !col.solid) continue; const b = col.b, ex = px - col.wx, ez = pz - col.wz, lx = ex * b.cos - ez * b.sin, lz = ex * b.sin + ez * b.cos; if (Math.abs(lx) < col.hw + 0.5 && Math.abs(lz) < col.hd + 0.5) return true; } for (const h of this.hunks) if (h.entry && Math.hypot(h.p.x - px, h.p.z - pz) < Math.max(h.entry.hw, h.entry.hd) + 0.5) return true; return false; };
     const m = inp.move;
     if (blocked(m.x, m.z)) {
       const L = [-m.z, m.x], Rr = [m.z, -m.x], side = ai.side || (ai.side = Math.random() < 0.5 ? 1 : -1), a = side > 0 ? L : Rr, b2 = side > 0 ? Rr : L;
@@ -756,8 +891,8 @@ export class StageWorld {
   }
 
   stats() {
-    let awake = 0; for (const it of this.phys) if (!it.body.isSleeping()) awake++;
-    return { cells: this.cells.length, standing: this.cells.filter((c) => c.alive).length, columns: this.cols.filter((c) => c.entry && c.entry.alive).length, buildings: this.buildings.filter((b) => !b.prop && b.cells.some((c) => c.alive && c.lv === 0)).length, phys: this.phys.length, awake, fly: this.fly.length, rest: this.rest.length, slabs: this.slabs.length, stumps: this.stumps.length, queue: this.queue.length, verbs: this.stat.verbs, broken: this.stat.broken, chipped: this.stat.chipped, collapsed: this.stat.collapsed, last: this.stat.last };
+    let awake = 0; for (const it of this.phys.concat(this.hunks)) if (it.body && !it.body.isSleeping()) awake++;
+    return { cells: this.cells.length, standing: this.cells.filter((c) => c.alive).length, columns: this.cols.filter((c) => c.entry && c.entry.alive).length, buildings: this.buildings.filter((b) => !b.prop && b.cells.some((c) => c.alive && c.lv === 0)).length, phys: this.phys.length, awake, fly: this.fly.length, rest: this.rest.length, hunks: this.hunks.length, slabs: this.slabs.length, stumps: this.stumps.length, queue: this.queue.length, verbs: this.stat.verbs, broken: this.stat.broken, chipped: this.stat.chipped, collapsed: this.stat.collapsed, last: this.stat.last };
   }
 }
 
