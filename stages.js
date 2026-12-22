@@ -4,6 +4,7 @@
 // flying on simple arcs, by a budget. What a hit does depends on who made it: chip, punch, carve, cut, crater, shaft,
 // level, implode. game.js calls: load / unload, blast, step, preDraw / postDraw, steer, tagFor.
 import * as THREE from 'three';
+import { roomBoxes, BOX } from './rooms.js';
 import { Kit, toonMat, inkMat, CELL, rng, mix, mul, PAL, wallFace, roomCore, roofPiece, flatRoofPiece, ruin, ramp } from './stagekit.js';
 import { build as buildVillage } from './stage_village.js';
 import { build as buildCity } from './stage_city.js';
@@ -202,7 +203,7 @@ export class StageWorld {
     for (const s of this.slabs) { this.group.remove(s.mesh, s.ink); s.g.dispose(); }
     this.stumps = []; this.slabs = []; this.queue = []; this.pulls = []; this.cutQ = []; this.timed = []; this.sliced = 0; this.cutSet.clear(); this.t = 0;
     for (const c of this.cells) { c.alive = true; c.hp = c.hp0; c.shown = true; c.geo = M; c.gone = false; c.sooty = false; if (c.orig) { Object.assign(c, c.orig); c.orig = null; } }
-    for (const b of this.buildings) { b.down = false; b.cutT = -9; }
+    for (const b of this.buildings) { b.down = false; b.cutT = b.due = -9; }
     const w = this.ctx.world();
     for (const col of this.cols) {
       col.cut = false; col.cutT = 0; col.h = 0;
@@ -333,8 +334,13 @@ export class StageWorld {
     const up = col.cells[col.cells.indexOf(c) + 1];
     if (up && up.alive) this.later(0.09, up, V(vel.x * 0.25, -2, vel.z * 0.25));
     if (this.t - this.soundT > 0.09) { this.soundT = this.t; this.ctx.snd.play('crumble', { gap: 0.1, p: 0.75 + Math.random() * 0.5, g: 0.7 }); this.ctx.fx.shake = Math.max(this.ctx.fx.shake, 0.12); }
-    // a building that has lost most of its ground floor comes down whole, bottom first
-    if (!b.down && !b.prop && c.lv === 0) {
+    if (c.lv === 0) this.settle(b, vel);
+    return true;
+  }
+  // a building that has lost most of its ground floor comes down whole, bottom first
+  settle(b, vel) {
+    if (!b.down && !b.prop) {
+      if (this.t - b.cutT < 1.1) { if (b.due !== b.cutT) { b.due = b.cutT; this.timed.push({ at: b.cutT + 1.12, job: () => this.settle(b, vel) }); } return; }      // just cut: the top slides off first
       const g0 = b.cols.length, left = b.cols.filter((k) => k.cells[0].alive).length;
       // on the open world one corner is left standing, a storey or two high: round 1's wrecked places were flat mats, every one alike
       const spare = this.def.open && b.cols.length > 2 ? b.cols.filter((k) => (k.ix === 0 || k.ix === b.nx - 1) && (k.iz === 0 || k.iz === b.nz - 1) && k.cells[0].alive)[(Math.random() * 4) | 0] : null, spareLv = Math.random() < 0.4 ? 1 : 0;
@@ -342,7 +348,6 @@ export class StageWorld {
       if (left <= g0 * 0.55 && left > 0 && b.top > 4.5 && rest >= 3) { b.down = true; this.stat.collapsed++; this.topple(b, vel, spare && new Set(spare.cells.filter((k) => k.lv <= spareLv && k.kind !== 'roof'))); this.ctx.fx.shake = Math.max(this.ctx.fx.shake, 0.4); }
       else if (left <= g0 * 0.4) { b.down = true; this.stat.collapsed++; for (const k of b.cells) if (k.alive && !(spare && k.col === spare && k.lv <= spareLv && k.kind !== 'roof')) this.later(0.12 + k.lv * 0.1 + Math.random() * 0.12, k, V((Math.random() - 0.5) * 2, -1, (Math.random() - 0.5) * 2)); this.ctx.fx.shake = Math.max(this.ctx.fx.shake, 0.4); this.ctx.snd.play('crumble', { p: 0.55, g: 1 }); }
     }
-    return true;
   }
   later(dt, cell, vel, o) { this.queue.push({ at: this.t + dt, cell, vel, o, flav: this.flav }); }
   // soot on what still stands near a fire
@@ -435,8 +440,10 @@ export class StageWorld {
   cut(p, dir, reach, tag, o = {}) {
     let hit = 0; const hi = o.hi || 0.45, th = o.th || 0.4;
     for (const b of this.near(p, reach)) {
-      if (b.prop || this.t - b.cutT < 0.5 || (tag && b.cutTag === tag.id)) { if (b.prop) hit += this.punch(p, dir, 1.2, 1.5); continue; }
-      const H = Math.max(...b.cells.filter((c) => c.alive).map((c) => c.box[4]), 0); if (H < 2.4) { hit += this.carve(p, dir, 2.5, 4); continue; }
+      const smash = (d) => { const L = b.local(p); for (const c of b.cells) if (c.alive && this.gap(c, L) <= d && this.destroy(c, V(dir.x * 7, 3, dir.z * 7))) hit++; };      // this one only: a punch here also knocked the ground floor out of the house next to a street lamp
+      if (b.prop) { smash(2); continue; }
+      if (this.t - b.cutT < 0.5 || (tag && b.cutTag === tag.id)) { hit++; continue; }      // the same blow again: counted, or its fallback smashed the ground floor and the whole house sank before the gap showed
+      const H = Math.max(...b.cells.filter((c) => c.alive).map((c) => c.box[4]), 0); if (H < 2.4) { smash(3); continue; }
       // it slides across the picture whichever way the blow went: sliding straight away from the camera, a block hardly seemed to move
       const cam = this.ctx.camera.position, sd = V(-(b.z - cam.z), 0, b.x - cam.x); if (sd.lengthSq() < 0.01) sd.set(-dir.z, 0, dir.x); sd.normalize(); { const s = sd.x * dir.x + sd.z * dir.z; if (Math.abs(s) > 0.2 ? s < 0 : this.stat.cuts % 2) sd.negate(); }      // the way the blow pushes it, or by turns
       const job = (y, down, t) => { const fl = this.flav, hue = this.hue; return () => { const kf = this.flav, kh = this.hue; this.flav = fl; this.hue = hue; const n = UP.clone().multiplyScalar(Math.cos(t)).addScaledVector(down, Math.sin(t)).normalize(), ok = this.slice(b, new THREE.Plane().setFromNormalAndCoplanarPoint(n, V(b.x, y, b.z)), down, { th: t }); this.flav = kf; this.hue = kh; if (ok) this.stat.cuts++; return ok; }; };
@@ -465,57 +472,83 @@ export class StageWorld {
     if (!above.length && !cross.length) return false;
     const top = { P: [], N: [], C: [], O: [] }, low = { P: [], N: [], C: [], O: [] }, n = plane.normal;
     const A = V(), B = V(), Cc = V(), fn = V();
-    const tri = (o, a, b2, c, ca, cb, cc, nrm) => { if (!nrm) { fn.copy(b2).sub(a).cross(Cc.copy(c).sub(a)).normalize(); nrm = fn; } for (const [q, col] of [[a, ca], [b2, cb], [c, cc]]) { o.P.push(q.x, q.y, q.z); o.N.push(nrm.x, nrm.y, nrm.z); o.C.push(col[0], col[1], col[2]); o.O.push(nrm.x, nrm.y, nrm.z); } };
+    const tri = (o, a, b2, c, ca, cb, cc, nrm) => { if (!nrm) { fn.copy(b2).sub(a).cross(Cc.copy(c).sub(a)).normalize(); nrm = fn; } const x = nrm.x, y = nrm.y, z = nrm.z; o.P.push(a.x, a.y, a.z, b2.x, b2.y, b2.z, c.x, c.y, c.z); o.N.push(x, y, z, x, y, z, x, y, z); o.O.push(x, y, z, x, y, z, x, y, z); o.C.push(ca[0], ca[1], ca[2], cb[0], cb[1], cb[2], cc[0], cc[1], cc[2]); };
     const lerpC = (a, b2, t) => [a[0] + (b2[0] - a[0]) * t, a[1] + (b2[1] - a[1]) * t, a[2] + (b2[2] - a[2]) * t];
     // whole cells above the plane go with the top as they are
+    // one convex part against the plane: its triangles go to the top, to the stump, or are split, and the hole is closed with one fan
+    let own = null; const mark = (s0) => { const e = low.P.length / 3; if (own && e > s0) own.push(s0, e); };
+    const solid = (T3, cap) => {
+      const ring = [], s0 = low.P.length / 3;
+      for (const [pts, cols] of T3) {
+        const d = pts.map((q) => plane.distanceToPoint(q));
+        const np = d.filter((x) => x > 0).length;
+        if (np === 3) { tri(top, pts[0], pts[1], pts[2], cols[0], cols[1], cols[2]); continue; }
+        if (np === 0) { tri(low, pts[0], pts[1], pts[2], cols[0], cols[1], cols[2]); continue; }
+        // one corner alone on its side: rotate it to the front
+        const lone = np === 1 ? d.findIndex((x) => x > 0) : d.findIndex((x) => x <= 0), i0 = lone, i1 = (lone + 1) % 3, i2 = (lone + 2) % 3;
+        const t1 = d[i0] / (d[i0] - d[i1]), t2 = d[i0] / (d[i0] - d[i2]);
+        const p1 = pts[i0].clone().lerp(pts[i1], t1), p2 = pts[i0].clone().lerp(pts[i2], t2), c1 = lerpC(cols[i0], cols[i1], t1), c2 = lerpC(cols[i0], cols[i2], t2);
+        const sideA = np === 1 ? top : low, sideB = np === 1 ? low : top;
+        tri(sideA, pts[i0], p1, p2, cols[i0], c1, c2); tri(sideB, p1, pts[i1], pts[i2], c1, cols[i1], cols[i2]); tri(sideB, p1, pts[i2], p2, c1, cols[i2], c2);
+        ring.push(p1, p2);
+      }
+      if (ring.length >= 3) {
+        // the cut face: the points in order round their middle, drawn once facing up (the stump) and once down (the top)
+        const mid = V(); ring.forEach((q) => mid.add(q)); mid.multiplyScalar(1 / ring.length);
+        const u = V().crossVectors(Math.abs(n.y) < 0.9 ? UP : V(1, 0, 0), n).normalize(), w = V().crossVectors(n, u);
+        ring.sort((a, b2) => Math.atan2(A.copy(a).sub(mid).dot(w), A.copy(a).sub(mid).dot(u)) - Math.atan2(B.copy(b2).sub(mid).dot(w), B.copy(b2).sub(mid).dot(u)));
+        const raw = cap || mix(T3[0][1][0], [0.86, 0.8, 0.66], 0.6), dn = n.clone().negate();
+        for (let i = 0; i < ring.length; i++) { const a = ring[i], b2 = ring[(i + 1) % ring.length]; if (a.distanceToSquared(b2) < 1e-8) continue; tri(low, mid, a, b2, raw, raw, raw, n); tri(top, mid, b2, a, raw, raw, raw, dn); if (!o.topple) { capL.push(mid.x, mid.y, mid.z, a.x, a.y, a.z, b2.x, b2.y, b2.z); capT.push(mid.x, mid.y, mid.z, b2.x, b2.y, b2.z, a.x, a.y, a.z); } }
+      }
+      mark(s0);
+    };
+    // the plain block inside a cell is its first three parts; where it would show, rooms take its place (rooms.js)
+    const inner = (c) => c.kind === 'wall' && c.geo === this.main && c.parts.length >= 6, at0 = new Map(b.cells.map((c) => [c.col.ix + c.col.iz * 64 + c.lv * 4096, c]));
+    const next = (c) => (d) => { const k = at0.get(c.col.ix + DIRS[d][0] + (c.col.iz + DIRS[d][1]) * 64 + c.lv * 4096); return k && k.alive ? k : null; };
+    const box8 = Array.from({ length: 8 }, () => V()), d8 = new Float32Array(8);
+    const rooms = (c, whole) => {
+      for (const [x0, y0, z0, x1, y1, z1, col, cap] of roomBoxes(c, DIRS, next(c))) {
+        let up = 0; for (let i = 0; i < 8; i++) { b.world(i & 1 ? x1 : x0, i & 2 ? y1 : y0, i & 4 ? z1 : z0, box8[i]); d8[i] = plane.distanceToPoint(box8[i]); if (d8[i] > 0) up++; }
+        if (whole || up === 8 || up === 0) { const q = whole || up ? top : low, s0 = low.P.length / 3; for (const [i, j, k] of BOX) tri(q, box8[i], box8[j], box8[k], col, col, col); mark(s0); continue; }
+        const cs = [col, col, col]; solid(BOX.map(([i, j, k]) => [[box8[i], box8[j], box8[k]], cs]), cap);      // solid only reads its corners
+      }
+    };
     for (const c of above) {
+      const open = !o.topple && inner(c) && DIRS.some((_, d) => !c.out[d] && !next(c)(d)); if (open) rooms(c, true);
       const G = c.geo, idx = G.g.index ? G.g.index.array : null, pa = G.pos0, ca = G.col.array, na = G.g.attributes.normal.array, oa = G.g.attributes.aOut.array;
       const each = (v) => { top.P.push(pa[v * 3], pa[v * 3 + 1], pa[v * 3 + 2]); top.N.push(na[v * 3], na[v * 3 + 1], na[v * 3 + 2]); top.C.push(ca[v * 3], ca[v * 3 + 1], ca[v * 3 + 2]); top.O.push(oa[v * 3], oa[v * 3 + 1], oa[v * 3 + 2]); };
-      if (idx) for (let i = c.i0; i < c.i1; i++) each(idx[i]); else for (let v = c.v0; v < c.v1; v++) each(v);
+      if (idx) for (let i = open ? c.parts[5] : c.i0; i < c.i1; i++) each(idx[i]); else for (let v = c.v0; v < c.v1; v++) each(v);
     }
     // cells the plane passes through are cut part by part; every part is convex, so its cut face is one fan
-    const ranges = [];
+    const ranges = [], nx = n.x, ny = n.y, nz = n.z, nw = plane.constant;
     for (const c of cross) {
       const G = c.geo, idx = G.g.index ? G.g.index.array : null, pa = G.pos0, ca = G.col.array, start = low.P.length / 3;
-      const parts = idx ? c.parts : [c.v0, c.v1];
-      for (let k = 0; k < parts.length; k += 2) {
-        const ring = []; let capCol = null;
+      const parts = c.parts, hollow = inner(c); own = [];
+      if (hollow) rooms(c, false);
+      for (let k = hollow ? 6 : 0; k < parts.length; k += 2) {
+        // most parts are not touched by the blade: those are copied as they are, which is most of the work saved
+        let dn = 1e9, dx = -1e9; for (let i = parts[k]; i < parts[k + 1]; i++) { const v = (idx ? idx[i] : i) * 3; if (pa[v + 1] < HIDE / 2) continue; const d = nx * pa[v] + ny * pa[v + 1] + nz * pa[v + 2] + nw; if (d < dn) dn = d; if (d > dx) dx = d; }
+        if (dx < dn) continue;
+        if (dn > 0 || dx <= 0) { const q = dn > 0 ? top : low, s0 = low.P.length / 3, na = G.g.attributes.normal.array, oa = G.g.attributes.aOut.array; for (let i = parts[k]; i < parts[k + 1]; i++) { const v = (idx ? idx[i] : i) * 3; q.P.push(pa[v], pa[v + 1], pa[v + 2]); q.N.push(na[v], na[v + 1], na[v + 2]); q.C.push(ca[v], ca[v + 1], ca[v + 2]); q.O.push(oa[v], oa[v + 1], oa[v + 2]); } mark(s0); continue; }
+        const T3 = [];
         for (let i = parts[k]; i < parts[k + 1]; i += 3) {
           const vi = idx ? [idx[i], idx[i + 1], idx[i + 2]] : [i, i + 1, i + 2];
-          const pts = vi.map((v) => V(pa[v * 3], pa[v * 3 + 1], pa[v * 3 + 2])), cols = vi.map((v) => [ca[v * 3], ca[v * 3 + 1], ca[v * 3 + 2]]), d = pts.map((q) => plane.distanceToPoint(q));
-          if (pts[0].y < HIDE / 2) continue;
-          capCol = capCol || cols[0];
-          const np = d.filter((x) => x > 0).length;
-          if (np === 3) { tri(top, pts[0], pts[1], pts[2], cols[0], cols[1], cols[2]); continue; }
-          if (np === 0) { tri(low, pts[0], pts[1], pts[2], cols[0], cols[1], cols[2]); continue; }
-          // one corner alone on its side: rotate it to the front
-          const lone = np === 1 ? d.findIndex((x) => x > 0) : d.findIndex((x) => x <= 0), i0 = lone, i1 = (lone + 1) % 3, i2 = (lone + 2) % 3;
-          const t1 = d[i0] / (d[i0] - d[i1]), t2 = d[i0] / (d[i0] - d[i2]);
-          const p1 = pts[i0].clone().lerp(pts[i1], t1), p2 = pts[i0].clone().lerp(pts[i2], t2), c1 = lerpC(cols[i0], cols[i1], t1), c2 = lerpC(cols[i0], cols[i2], t2);
-          const sideA = np === 1 ? top : low, sideB = np === 1 ? low : top;
-          tri(sideA, pts[i0], p1, p2, cols[i0], c1, c2); tri(sideB, p1, pts[i1], pts[i2], c1, cols[i1], cols[i2]); tri(sideB, p1, pts[i2], p2, c1, cols[i2], c2);
-          ring.push(p1, p2);
+          if (pa[vi[0] * 3 + 1] < HIDE / 2) continue;
+          T3.push([vi.map((v) => V(pa[v * 3], pa[v * 3 + 1], pa[v * 3 + 2])), vi.map((v) => [ca[v * 3], ca[v * 3 + 1], ca[v * 3 + 2]])]);
         }
-        if (ring.length >= 3) {
-          // the cut face: the points in order round their middle, drawn once facing up (the stump) and once down (the top)
-          const mid = V(); ring.forEach((q) => mid.add(q)); mid.multiplyScalar(1 / ring.length);
-          const u = V().crossVectors(Math.abs(n.y) < 0.9 ? UP : V(1, 0, 0), n).normalize(), w = V().crossVectors(n, u);
-          ring.sort((a, b2) => Math.atan2(A.copy(a).sub(mid).dot(w), A.copy(a).sub(mid).dot(u)) - Math.atan2(B.copy(b2).sub(mid).dot(w), B.copy(b2).sub(mid).dot(u)));
-          const raw = mix(capCol, [0.86, 0.8, 0.66], 0.6), dn = n.clone().negate();
-          for (let i = 0; i < ring.length; i++) { const a = ring[i], b2 = ring[(i + 1) % ring.length]; if (a.distanceToSquared(b2) < 1e-8) continue; tri(low, mid, a, b2, raw, raw, raw, n); tri(top, mid, b2, a, raw, raw, raw, dn); if (!o.topple) { capL.push(mid.x, mid.y, mid.z, a.x, a.y, a.z, b2.x, b2.y, b2.z); capT.push(mid.x, mid.y, mid.z, b2.x, b2.y, b2.z, a.x, a.y, a.z); } }
-        }
+        solid(T3);
       }
-      ranges.push([c, start, low.P.length / 3]);
+      ranges.push([c, start, low.P.length / 3, own]);
     }
     const mk = (o) => { const g = new THREE.BufferGeometry(); const pos = new THREE.Float32BufferAttribute(o.P, 3); pos.setUsage(THREE.DynamicDrawUsage); const col = new THREE.Float32BufferAttribute(o.C, 3); col.setUsage(THREE.DynamicDrawUsage); g.setAttribute('position', pos); g.setAttribute('normal', new THREE.Float32BufferAttribute(o.N, 3)); g.setAttribute('color', col); g.setAttribute('aOut', new THREE.Float32BufferAttribute(o.O, 3)); g.boundingSphere = new THREE.Sphere(V(), 500); return g; };
     const meshes = (g) => { const mesh = new THREE.Mesh(g, this.mat); mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; const ink = new THREE.Mesh(g, this.ink); ink.frustumCulled = false; this.group.add(mesh, ink); return { mesh, ink, g }; };
     // the stumps stay: their cells now own a run of the stump mesh
     if (low.P.length) {
       const g = mk(low), S = Object.assign(meshes(g), { pos: g.attributes.position, col: g.attributes.color, pos0: g.attributes.position.array.slice() }); this.stumps.push(S);
-      for (const [c, v0, v1] of ranges) {
+      for (const [c, v0, v1, parts] of ranges) {
         this.write(c.geo, c, false);
         if (!c.orig) c.orig = { v0: c.v0, v1: c.v1, i0: c.i0, i1: c.i1, parts: c.parts, box: c.box.slice() };
-        c.geo = S; c.v0 = v0; c.v1 = v1; c.shown = !c.col.cut; if (!c.shown) this.write(S, c, false);
+        c.geo = S; c.v0 = v0; c.v1 = v1; c.parts = parts; c.shown = !c.col.cut; if (!c.shown) this.write(S, c, false);
         const yc = -(plane.normal.x * c.cw.x + plane.normal.z * c.cw.z + plane.constant) / plane.normal.y; c.box[4] = Math.max(c.box[1] + 0.4, Math.min(c.box[4], yc + 0.3)); c.hp = Math.min(c.hp, 2);
         if (v1 === v0) { c.alive = false; }
       }
@@ -681,18 +714,19 @@ export class StageWorld {
     const cp = camera.position, want = new Set();
     if (phase !== 'select') for (const col of this.cols) {
       if (!col.cells.some((c) => c.alive)) continue;
-      const top = col.b.top, rad = Math.max(col.hw, col.hd) + 0.5 + (col.b.lens || 0);
+      const top = col.b.cutT > -9 ? Math.max(...col.b.cols.map((k) => k.h)) + 0.2 : col.b.top, rad = Math.max(col.hw, col.hd) + 0.5 + (col.b.lens || 0);
       const dc = Math.hypot(col.wx - cp.x, col.wz - cp.z);
       let cut = dc < rad + 2.7 && cp.y < top + 0.6;
+      const fresh = this.t - col.b.cutT < 1.1;      // for a second a building that was just cut is drawn whoever is behind it; before, the house vanished as the blade went through and only its roof was seen, floating
       for (const f of fighters) {
-        if (cut) break;
+        if (cut || fresh) break;
         const ax = f.pos.x - cp.x, az = f.pos.z - cp.z, L2 = ax * ax + az * az; if (L2 < 1) continue;
         const t = ((col.wx - cp.x) * ax + (col.wz - cp.z) * az) / L2; if (t < 0.02 || t > 0.96) continue;
         const ox = cp.x + ax * t - col.wx, oz = cp.z + az * t - col.wz, y = cp.y + (f.pos.y + 1 - cp.y) * t;
         if (ox * ox + oz * oz < (rad + 0.2) ** 2 && y < top + 0.4) cut = true;
       }
       if (cut) { want.add(col); col.cutT = this.t; }
-      else if (col.cut && this.t - col.cutT < 0.25) want.add(col);
+      else if (col.cut && !fresh && this.t - col.cutT < 0.25) want.add(col);
     }
     // a building is cut away whole: with only some columns gone, the dark inside faces of the rest filled the picture
     for (const col of [...want]) if (!col.b.prop) for (const k of col.b.cols) { want.add(k); k.cutT = Math.max(k.cutT, col.cutT); }
