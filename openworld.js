@@ -135,7 +135,7 @@ export class OpenWorld {
   // bodies are kept by hero, so one that comes back into view (or into a duel) is not built again
   keep(hero, fig) { if (!this.pool.has(hero)) this.pool.set(hero, []); this.pool.get(hero).push(fig); }
   figure(hero) { const L = this.pool.get(hero); if (!L || !L.length) return null; const f = L.pop(); f.root.visible = true; f.root.scale.setScalar(1); f.tint(0, 0); if (f.unspin) f.unspin(); f.snap(f.stance); return f; }
-  drop(f) { const { scene } = this.c; scene.remove(f.fig.root); scene.remove(f.ice); if (f.mark) scene.remove(f.mark); if (f.trail) f.trail.dispose(); f.ice.geometry.dispose(); f.ice.material.dispose(); this.keep(f.hero, f.fig); }
+  drop(f) { const { scene } = this.c; scene.remove(f.fig.root); scene.remove(f.ice); if (f.mark) scene.remove(f.mark); if (f.trail) f.trail.dispose(); if (f.trail2) f.trail2.dispose(); f.ice.geometry.dispose(); f.ice.material.dispose(); this.keep(f.hero, f.fig); }
 
   // ───────── residents ─────────
   // every hero but your own stands at its own spot (stage_open.js: HOMES for the Vale, home() for the regions), moved

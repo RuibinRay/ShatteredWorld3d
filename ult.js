@@ -84,7 +84,7 @@ export function ultMoves(hero) {
   else if (bow) for (let k = 0; k < 4; k++) keys.push([T1 + 0.1 + k * 0.5, POSES.bowup, 22], [T1 + 0.36 + k * 0.5, POSES.bowdraw, 30]);
   else comboFor(hero, !['none', 'gauntlet', 'tonfa', 'puppet', 'bell', 'mecharm'].includes(hero.weapon)).slice(0, 4).forEach((b, i) => { const at = T1 + 0.08 + i * 0.5; keys.push([at, pose(b[0]), 26], [at + 0.2, pose(b[1]), 46]); });
   const [a, b] = bow ? ['bowup', 'bowdraw'] : CLOSE[m], g = (n) => P[n] || POSES[n];
-  keys.push([T1 + T2 - 0.5, g(a), 22], [T1 + T2 - 0.1, g(b), 52]);
+  keys.push([T1 + T2 - 0.58, g(a), 24], [T1 + T2 - 0.24, g(b), 46]);      // up, then down on them while the camera is on it
   cache.set(hero.id, keys); return keys;
 }
 
@@ -101,6 +101,7 @@ export function ultCam(cine, now) {
     return { id: 'face', want: hd.clone().addScaledVector(f, 1.7 * big).addScaledVector(r, 0.5).add(V(0, 0.1, 0)), look: hd.clone().add(V(0, 0.02, 0)), fov: 27 };
   }
   if (t > 1.45 && t < 1.95) return { id: 'back', want: at(-2.7 * big, 1.25, 1.0 + up), look: c.dist(cine.foe || cine.who) > 4.5 ? (cine.foe || cine.who).pos.clone().add(V(0, 3.1, 0)) : at(7, 0, 2.4), fov: 62 };      // over the shoulder, at what they have made
-  if (t > T2 - 0.52 && t < T2 - 0.02) { const k = (t - T2 + 0.52) / 0.5; return { id: 'blow', want: at(2.9 * big, 1.6 - 0.5 * k, 0.45 + up * 0.35), look: mid.clone().setY(c.pos.y + Math.max(0.75, hy - 0.72)), fov: 37 }; }      // the closing blow, from the floor
+  if (t > T2 - 0.52 && t < T2 - 0.02) { const k = (t - T2 + 0.52) / 0.5; const near = c.dist(cine.foe || cine.who) < 3.6; return { id: 'blow', want: at((near ? 0.5 : 2.9) * big, (near ? 3.2 : 1.6) - 0.5 * k, 0.45 + up * 0.35), look: mid.clone().setY(c.pos.y + Math.max(0.75, hy - 0.72)), fov: 37 }; }      // the closing blow, from the floor
+  if (t > T2 + 0.2) { const k = Math.min(1, (t - T2 - 0.2) / 0.4), foe = (cine.foe || cine.who).pos, far = Math.max(5, c.dist(cine.foe || cine.who)); return { id: 'end', want: at((-2.3 - 0.5 * k) * big, 1.55, 0.65 + up * 0.3), look: far > 5 ? foe.clone().lerp(c.pos, 0.25).add(V(0, 2.0, 0)) : at(6, 0, 2.0), fov: 60 }; }      // what they did, with them in front of it
   return null;
 }

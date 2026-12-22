@@ -350,7 +350,7 @@ export const STANCES = {
   staff: { hy: 0, twist: 14, head: -10, aR: [34, 20, 64], aL: [6, 10, 20], lL: [8, 8, 8], lR: [-8, 8, 10] },                                   // the staff upright beside them
   twin: { hy: -0.12, twist: 26, bend: 8, head: -20, aL: [46, 8, 62], aR: [26, 14, 88], lL: [26, 34, 12], lR: [-22, 30, 12] },                  // both blades up, one ahead of the other
   bow: { hy: -0.03, twist: 40, bend: 2, head: -30, aL: [52, -6, 12], aR: [24, 18, 70], lL: [20, 16, 10], lR: [-18, 18, 10] },                     // an archer at rest: the bow held low and forward
-  gun: { hy: -0.02, twist: 48, bend: -2, head: -42, aR: [30, 34, 130], aL: [6, 14, 30], lL: [16, 12, 8], lR: [-14, 12, 12] },                    // side on, the revolver held out at them (it was at his chest)
+  gun: { hy: -0.02, twist: 48, bend: -2, head: -42, aR: [58, 40, 34], aL: [6, 14, 30], lL: [16, 12, 8], lR: [-14, 12, 12] },                    // side on, the revolver held out at them (it was at his chest)
   thrower: { hy: -0.04, twist: 30, head: -24, aR: [24, 20, 110], aL: [44, 8, 60], lL: [18, 20, 8], lR: [-16, 18, 10] },                        // the throwing hand cocked by the ear
 };
 // the stance a hero stands in: the one their data names, made particular by how they fight

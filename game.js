@@ -374,7 +374,7 @@ const g = {
       return;
     }
     const at = f.center().add(V(fwd.x * 0.5, 0.1, fwd.z * 0.5));
-    const real = a.kind === 'combo' && f.fig.b && f.onGround;            // a blow of the combo leaves the stroke of its own weapon or limb (trail.js); the ready-made arc is for the launcher, the sweep and blows in the air
+    const real = a.kind === 'combo' && f.fig.b && f.onGround && f.fig.bladed;            // a blow of the combo leaves the stroke of its own weapon or limb (trail.js); the ready-made arc is for the launcher, the sweep and blows in the air
     if (real) { /* drawn by the trail */ }
     else if (f.fig.bladed || a.kind !== 'combo') fx.slash(at, f.yaw, a.reach * 0.95, tilt, col[0]);
     else fx.slash(at.addScaledVector(fwd, 0.3), f.yaw, Math.min(1.5, a.reach * 0.7), tilt, col[0], 0.14, 1.7);
@@ -637,6 +637,8 @@ class Fighter {
     // the stroke of a blow, drawn from what really swings (trail.js): from a little before the hit to a little after it
     { const a = this.state === 'attack' && this.atk, fr = a ? a.t * 60 : 0, r = a ? (a.kind === 'combo' && this.onGround && this.strike ? this.strike[a.i] : { weapon: !!(fig.weapons && fig.weapons.length && fig.bladed), wi: 0, bone: 'hand_r' }) : this.state === 'cast' && this.ultLock && this.anim && this.lockMax - this.lockT > 1.2 ? (this.strike && this.strike[0]) : null;
       if (r && fig.b && (!a || (fr > a.d.hitAt - 5 && fr < a.d.hitAt + 7 && !a.ex.far))) { const L = strikeLine(fig, r); if (L) (this.trail ||= new SwingTrail(scene, this.hero.meleeCol || this.hero.fx)).push(L[0], L[1], this.center().add(V(0, 0.15, 0))); }
+      if (a && r && !r.weapon && a.kind === 'combo' && fig.b && fig.bladed && fig.weapons.length && fr > a.d.hitAt - 5 && fr < a.d.hitAt + 7) { const L = strikeLine(fig, { weapon: true, wi: 0 }); if (L && L[0]) (this.trail2 ||= new SwingTrail(scene, this.hero.meleeCol || this.hero.fx)).push(L[0], L[1], this.center().add(V(0, 0.15, 0))); }      // a kick or a shove with a blade in the hand: the blade leaves its own stroke too
+      if (this.trail2) this.trail2.update(dt, camera.position);
       if (this.trail) this.trail.update(dt, camera.position); }
     if (this.state === 'charge') { fig.root.position.x += (Math.random() - 0.5) * 0.02; fig.root.position.z += (Math.random() - 0.5) * 0.02; }
     this.ice.visible = this.frozenT > 0; if (this.ice.visible) this.ice.position.copy(this.pos).setY(this.pos.y + 1);
@@ -707,7 +709,7 @@ function bot(me) {
 
 // ───────── a match ─────────
 const INTRO = 2.0, GUARD = Object.assign({}, NONE, { guard: true });
-function clearFighters() { for (const f of g.P) { scene.remove(f.fig.root); scene.remove(f.ice); if (f.trail) f.trail.dispose(); } if (ow) ow.clear(); g.P = []; }
+function clearFighters() { for (const f of g.P) { scene.remove(f.fig.root); scene.remove(f.ice); if (f.trail) f.trail.dispose(); if (f.trail2) f.trail2.dispose(); } if (ow) ow.clear(); g.P = []; }
 function newRound() {
   const [a, b] = g.heroes; clearFighters(); buildStage();
   for (const t of g.timers) { try { t.done && t.done(); } catch (e) { /* its fighter is gone */ } } fx.clear();

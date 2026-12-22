@@ -3,7 +3,7 @@
 // The body moves in 60 poses a second and a swing takes three or four of them, so the path between two poses is filled
 // in on a curve. Drawn as a cel: a bright band at the outer edge, the hero's colour inside, cut off hard as it ages.
 import * as THREE from 'three';
-const MAX = 120, SUB = 8, LIFE = 0.15;
+const MAX = 120, SUB = 8, LIFE = 0.17;
 const VERT = `attribute float aAge; attribute float aSide; varying float vA; varying float vS; void main() { vA = aAge; vS = aSide; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 const FRAG = `uniform vec3 uCol; uniform vec3 uHi; uniform float uGain; uniform float uStreak; varying float vA; varying float vS;
 void main() { float k = 1.0 - vA; float s = uStreak > 0.5 ? 1.0 - abs(2.0 * vS - 1.0) : vS; if (uStreak > 0.5 && s < 0.08 + 0.8 * vA) discard; float inner = 1.0 - k * (0.55 + 0.45 * uGain); if (uStreak < 0.5 && s < inner) discard;            // the stroke narrows to its outer edge as it ages
@@ -32,16 +32,17 @@ export class SwingTrail {
     this.t += dt; if (!this.m.visible) return;
     while (this.pts.length && this.t - this.pts[0].t > LIFE) this.pts.shift(); while (this.pts.length > MAX) this.pts.shift();
     const n = this.pts.length; if (!n) { this.m.visible = false; return; } if (n < 2) { this.g.setDrawRange(0, 0); return; }      // one point alone waits for the next
-    this.pts.forEach((p, i) => { let A = p.a, B = p.b; if (!A) { const u = this.pts[Math.max(0, i - 1)].b, v = this.pts[Math.min(n - 1, i + 1)].b; _s.copy(v).sub(u).cross(_e.copy(eye).sub(p.b)); if (_s.lengthSq() < 1e-8) _s.set(0, 1, 0); _s.setLength(0.17); A = _p.copy(p.b).sub(_s); B = _r.copy(p.b).add(_s); } this.P.set([A.x, A.y, A.z, B.x, B.y, B.z], i * 6); this.A[i * 2] = this.A[i * 2 + 1] = (this.t - p.t) / LIFE; });
+    this.pts.forEach((p, i) => { let A = p.a, B = p.b; if (!A) { const u = this.pts[Math.max(0, i - 1)].b, v = this.pts[Math.min(n - 1, i + 1)].b; _s.copy(v).sub(u).cross(_e.copy(eye).sub(p.b)); if (_s.lengthSq() < 1e-8) _s.set(0, 1, 0); _s.setLength(0.27); A = _p.copy(p.b).sub(_s); B = _r.copy(p.b).add(_s); } this.P.set([A.x, A.y, A.z, B.x, B.y, B.z], i * 6); this.A[i * 2] = this.A[i * 2 + 1] = (this.t - p.t) / LIFE; });
     this.g.setDrawRange(0, (n - 1) * 6); this.g.attributes.position.needsUpdate = this.g.attributes.aAge.needsUpdate = true;
   }
   dispose() { this.scene.remove(this.m); this.g.dispose(); this.m.material.dispose(); }
 }
-const _a = new THREE.Vector3(), _b = new THREE.Vector3();
+const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _d = new THREE.Vector3();
 // the striking part of a figure this frame: r is what strikeReach found for the blow ({ weapon, wi, bone })
 export function strikeLine(fig, r) {
   const w = r && r.weapon ? fig.weapons[r.wi || 0] : null;
-  if (w && w.userData.tip) { fig.root.updateMatrixWorld(true); _a.copy(w.userData.base).lerp(w.userData.tip, 0.18); w.localToWorld(_a); w.localToWorld(_b.copy(w.userData.tip)); return [_a, _b]; }
+  if (w && w.userData.tip) { fig.root.updateMatrixWorld(true); _a.copy(w.userData.base).lerp(w.userData.tip, 0.18); _b.copy(w.userData.tip); { const L = _b.distanceTo(w.userData.base); if (L < 0.6) { _d.copy(_b).sub(w.userData.base).normalize(); _b.addScaledVector(_d, 0.14); _a.addScaledVector(_d, -0.12); } } w.localToWorld(_a); w.localToWorld(_b);      // claws, knives and fans are short: their stroke is drawn a little longer than they are
+    return [_a, _b]; }
   const b = fig.b && r && fig.b[r.bone]; if (!b) return null;
   fig.root.updateMatrixWorld(true); b.getWorldPosition(_b); return [null, _b];
 }
