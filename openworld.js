@@ -11,6 +11,7 @@
 // of its calls (hit, ko, blast, wreck, stageHit) and fx.crack, wrapped once and passed straight through when it is off.
 // Keys on top of the fighting keys: E talk, C challenge, Q leave, F aim at a sparring shade, arrows or a drag to look.
 import * as THREE from 'three';
+import { fullArt, setFace } from './portraits.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0);
 const VIOLET = ['#b26bff', '#f0d9ff', '#5a2ca0'], GOLDS = ['#ffd24a', '#fff2b0', '#ff9a20'], LOCK = 19, UNLOCK = 27, NEAR = 46, FAR = 54, REACH = 3.2;
@@ -188,7 +189,7 @@ export class OpenWorld {
   speak(n) {
     const h = n.hero; this.talk = n; this.talkT = 0; if (!n.met) { n.met = true; this.stat.met++; } if (!n.said) n.line = 0;
     this.say.style.display = 'block'; this.say.style.borderColor = h.color;
-    this.sayImg.src = `assets/heroes/hero_${h.id}.png`; this.sayName.textContent = h.name; this.sayName.style.color = h.colorHi; this.sayTitle.textContent = `${h.title}  ·  ${n.place.name}` + (n.beaten ? '  ·  beaten' : '');
+    { const big = fullArt(h.id); this.sayImg.style.width = big ? '150px' : '76px'; this.sayImg.style.height = big ? '199px' : '76px'; this.sayImg.style.marginTop = big ? '-78px' : '0'; this.sayImg.style.border = big ? `2px solid ${h.color}` : 'none'; setFace(this.sayImg, h.id, big); } this.sayName.textContent = h.name; this.sayName.style.color = h.colorHi; this.sayTitle.textContent = `${h.title}  ·  ${n.place.name}` + (n.beaten ? '  ·  beaten' : '');
     this.sayText.textContent = this.line(n); this.c.snd.play('tick');
   }
   more() { const n = this.talk; if (!n) return; n.line++; this.sayText.textContent = this.line(n); this.c.snd.play('tick'); }
@@ -266,7 +267,7 @@ export class OpenWorld {
   // the target's name and health, top right
   frame(f) {
     const $ = this.c.$; $('sideB').style.visibility = f ? 'visible' : 'hidden'; if (!f) { $('pf1').style.visibility = 'hidden'; return; }
-    $('sideB').style.setProperty('--c', f.hero.color); const img = $('pf1'); img.style.visibility = 'visible'; img.onerror = () => { img.style.visibility = 'hidden'; }; img.src = `assets/heroes/hero_${f.hero.id}.png`;
+    $('sideB').style.setProperty('--c', f.hero.color); const img = $('pf1'); img.style.visibility = 'visible'; img.onerror = () => { img.style.visibility = 'hidden'; }; setFace(img, f.hero.id);
     $('nm1').textContent = f.hero.name; $('tt1').textContent = f.hero.title;
     $('hp1').style.background = f.kind === 'rival' ? `linear-gradient(90deg, ${f.hero.color}, ${f.hero.colorHi})` : 'linear-gradient(90deg, #6a3fa0, #c58cff)'; $('combo1').style.setProperty('--c', f.hero.colorHi);
   }

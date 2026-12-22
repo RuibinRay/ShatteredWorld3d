@@ -19,6 +19,7 @@ import { STAGES, ROSTER12, StageWorld, tagFor } from './stages.js';
 import { OpenWorld } from './openworld.js';
 import { SwingTrail, strikeLine } from './trail.js';
 import { ultMoves, ultCam } from './ult.js';
+import { HD, faceArt, fullArt, pixelArt, setFace } from './portraits.js';
 
 await RAPIER.init();
 const GOLD = ['#ffb428', '#ffe08a', '#ff7a1a'];
@@ -906,7 +907,7 @@ const SLOTS = [['u', 'U'], ['su', 'S+U'], ['i', 'I'], ['si', 'S+I'], ['wo', 'O']
 function hudNames() {
   g.P.forEach((f, i) => {
     $(i ? 'sideB' : 'sideA').style.setProperty('--c', f.hero.color);
-    const img = $('pf' + i); img.style.visibility = 'visible'; img.onerror = () => { img.style.visibility = 'hidden'; }; img.src = heroImg(f.hero.id);
+    const img = $('pf' + i); img.style.visibility = 'visible'; img.onerror = () => { img.style.visibility = 'hidden'; }; setFace(img, f.hero.id, heroImg(f.hero.id));
     $('nm' + i).textContent = f.hero.name; $('tt' + i).textContent = f.hero.title;
     $('hp' + i).style.background = `linear-gradient(90deg, ${f.hero.color}, ${f.hero.colorHi})`;
     $('combo' + i).style.setProperty('--c', f.hero.colorHi);
@@ -1021,6 +1022,7 @@ function selCard(id) {
   card.style.setProperty('--c', h.color); card.style.setProperty('--h', h.colorHi);
   $('cvs').innerHTML = p1 ? `<b style="color:${p1.colorHi}">${p1.name.toUpperCase()}</b> &nbsp;VS` : sel.mode === 'watch' ? 'FIRST FIGHTER' : 'PLAYER 1';
   $('cname').textContent = h.name; $('ctitle').textContent = h.title;
+  { const big = fullArt(id), im = $('cport'); im.style.display = big ? 'block' : 'none'; if (big) im.src = big; }
   const wp = h.weapon && h.weapon !== 'none' ? h.weapon : h.melee;
   $('cchips').innerHTML = [h.element, wp].filter(Boolean).map((x) => `<span>${String(x).toUpperCase()}</span>`).join('');
   $('cskills').innerHTML = [['u', 'U'], ['su', 'S+U'], ['i', 'I'], ['si', 'S+I'], ['wo', 'O'], ['mode', 'S+O']].filter(([s]) => k[s]).map(([s, key]) => `<div><em>${key}</em>${k[s].name}<span>${k[s].kind}</span></div>`).join('')
@@ -1051,7 +1053,7 @@ function selConfirm(id = DATA.heroes[sel.cur].id) {
 function selRandom() { const ok = rosterIdx(), i = ok[Math.random() * ok.length | 0]; selMove(i, true); selConfirm(DATA.heroes[i].id); }
 function selBack() { if (!sel.pick.length) return; sel.pick = []; sel.tiles.forEach((t) => t.classList.remove('p1')); snd.play('back'); selSay(); selCard(DATA.heroes[sel.cur].id); }
 // a hero the 2D game has no roster picture for gets one taken of their 3D figure (Convergence, Itsuki awakened)
-const PORT = {}, heroImg = (id) => PORT[id] || `assets/heroes/hero_${id}.png`;
+const PORT = {}, heroImg = (id) => PORT[id] || faceArt(id);
 function snapPortrait(id) {
   const f = makeFigure(HEROES[id]), ps = new THREE.Scene(), pc = new THREE.PerspectiveCamera(20, 1, 0.1, 20), cvs = renderer.domElement, pr = renderer.getPixelRatio(), S = Math.min(cvs.width, cvs.height, 320);
   ps.background = new THREE.Color(HEROES[id].color).multiplyScalar(0.2); ps.add(new THREE.HemisphereLight(0xffffff, 0x445066, 1.3));
@@ -1064,9 +1066,9 @@ function snapPortrait(id) {
 }
 function buildSelect() {
   const grid = $('grid');
-  grid.innerHTML = DATA.heroes.map((h, i) => `<button data-i="${i}" style="--c:${h.color};--h:${h.colorHi};background-image:linear-gradient(180deg, transparent 42%, rgba(8,10,18,.94)), url(assets/heroes/hero_${h.id}.png)"><b>${h.name}</b><span>${h.element}</span></button>`).join('');
+  grid.innerHTML = DATA.heroes.map((h, i) => `<button data-i="${i}" style="--c:${h.color};--h:${h.colorHi};background-image:linear-gradient(180deg, transparent 42%, rgba(8,10,18,.94)), url(${fullArt(h.id) || pixelArt(h.id)})${HD.has(h.id) ? ';image-rendering:auto' : ''}"><b>${h.name}</b><span>${h.element}</span></button>`).join('');
   sel.tiles = [...grid.querySelectorAll('button')];
-  DATA.heroes.forEach((h, i) => { const im = new Image(); im.onerror = () => { try { PORT[h.id] = snapPortrait(h.id); sel.tiles[i].style.backgroundImage = `linear-gradient(180deg, transparent 42%, rgba(8,10,18,.94)), url(${PORT[h.id]})`; } catch (e) { /* no picture: the tile stays plain */ } }; im.src = `assets/heroes/hero_${h.id}.png`; });
+  DATA.heroes.forEach((h, i) => { const im = new Image(); im.onerror = () => { try { PORT[h.id] = snapPortrait(h.id); sel.tiles[i].style.backgroundImage = `linear-gradient(180deg, transparent 42%, rgba(8,10,18,.94)), url(${PORT[h.id]})`; } catch (e) { /* no picture: the tile stays plain */ } }; im.src = fullArt(h.id) || pixelArt(h.id); });
   grid.onmouseover = (e) => { const b = e.target.closest('button'); if (b) selMove(+b.dataset.i); };
   grid.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; selMove(+b.dataset.i, true); selConfirm(); };
   $('modes').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; sel.mode = b.dataset.m; snd.play('tick'); selSay(); selCard(DATA.heroes[sel.cur].id); };
