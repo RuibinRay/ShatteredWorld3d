@@ -5,6 +5,7 @@
 //   Plus: lightning bolts (jagged ribbons), rune circles (painted on a canvas), shockwave rings, flashes, decals,
 //   a fireball core, ice shards, a black orb with a rim, a blade arc for cuts, camera shake.
 import * as THREE from 'three';
+import { install, TIME, shades } from './energy.js';
 
 const VERT = `
 attribute vec3 aP0; attribute vec3 aV0; attribute vec4 aTime; attribute vec4 aCol0; attribute vec4 aCol1; attribute vec2 aSize;
@@ -129,7 +130,7 @@ export class FX {
   }
   add(life, update, done) { const o = { t: 0, life, update, done }; this.live.push(o); return o; }
   update(dt) {
-    this.clock = (this.clock || 0) + dt;
+    this.clock = (this.clock || 0) + dt; TIME.value += dt;
     LASTEYE = this.camera.position;
     for (const m of RIBBONS) { let r = m; while (r.parent) r = r.parent; if (r.isScene) { m.userData.seen = true; m.userData.fit(this.camera.position); } else if (m.userData.seen || m.userData.age > 3) RIBBONS.delete(m); else m.userData.age = (m.userData.age || 0) + 1; }      // strips fitted before the frame is drawn; one whose group has left the scene is dropped (a strip inside a removed group still has a parent)
     for (const p of [this.glow, this.sparks, this.smoke]) p.update(dt, this.camera);
@@ -150,6 +151,7 @@ export class FX {
   // a flash of light. Six lights live in the scene for good and are lent out: adding and removing lights changes the
   // light count, and every lit material then compiles its shader again (a stall of up to a second at an ultimate)
   flash(at, color = 0xffaa55, power = 500, life = 0.4, reach = 60) {
+    { const q = new THREE.Color(color), l = 0.3 * q.r + 0.59 * q.g + 0.11 * q.b; power *= Math.max(0.3, 1 - l * 0.8); }      // a pale colour lights the floor far more than a deep one: Nyra, Lux and Kael turned it white
     if (!this.lights) { this.lights = Array.from({ length: 6 }, () => { const L = new THREE.PointLight(0xffffff, 0, 60, 1.6); L.userData.until = 0; this.scene.add(L); return L; }); this.clock = 0; }
     const L = this.lights.reduce((a, b) => (a.userData.until <= b.userData.until ? a : b)), mine = {};
     L.userData.owner = mine; L.userData.until = this.clock + life; L.color.set(color); L.distance = reach; L.position.copy(at); L.intensity = power;
@@ -186,13 +188,13 @@ export class FX {
   // lightning from a to b. Readable at a distance: a core in the bolt's own colour (a white core blooms into a smear),
   // a dark edge under it so it shows against a pale sky or floor, a soft glow, and a flicker that never drops below 60%
   bolt(a, b, color = 0xbfe6ff, life = 0.35, width = 0.35, branches = 3) {
-    const pts = jag(a, b, 7, a.distanceTo(b) * 0.12), group = new THREE.Group(), core = new THREE.Color(color).lerp(new THREE.Color(0xffffff), 0.3);
+    const pts = zig(a, b), group = new THREE.Group(), core = shades(color).core;
     const parts = [];
-    const mk = (P, w, kind) => { const m = ribbon(P, w, color); if (kind === 'dark') { m.material.blending = THREE.NormalBlending; m.material.color.set(0x0a0812); m.renderOrder = 2; } else if (kind === 'core') { m.material.color.copy(core); m.renderOrder = 4; } else { m.material.color.set(color); m.renderOrder = 3; } group.add(m); parts.push([m, kind === 'dark' ? 0.5 : kind === 'core' ? 0.95 : 0.2]); };
-    mk(pts, width * 1.8, 'dark'); mk(pts, width * 2.4, 'glow'); mk(pts, width, 'core');
+    const mk = (P, w, kind) => { const m = ribbon(P, w, color); if (kind === 'dark') { m.material.blending = THREE.NormalBlending; m.material.color.set(0x0a0812); m.renderOrder = 2; } else if (kind === 'core') { m.material.blending = THREE.NormalBlending; m.material.color.copy(core); m.renderOrder = 4; } else { if (kind === 'body') m.material.blending = THREE.NormalBlending; m.material.color.copy(kind === 'body' ? shades(color).light : new THREE.Color(color)); m.renderOrder = 3; } group.add(m); parts.push([m, kind === 'dark' ? 0.7 : kind === 'body' ? 0.95 : kind === 'core' ? 0.95 : 0.2]); };
+    mk(pts, width * 1.8, 'dark'); mk(pts, width * 2.4, 'glow'); mk(pts, width * 1.15, 'body'); mk(pts, width * 0.5, 'core');
     for (let k = 0; k < branches; k++) {
       const i = 2 + Math.floor(Math.random() * (pts.length - 4));
-      const s = pts[i], dir = b.clone().sub(a).normalize().add(sphere(0.8)).normalize(), P = jag(s, s.clone().addScaledVector(dir, a.distanceTo(b) * 0.2), 4, 1.2);
+      const s = pts[i], dir = b.clone().sub(a).normalize().add(sphere(0.8)).normalize(), P = zig(s, s.clone().addScaledVector(dir, a.distanceTo(b) * 0.2));
       mk(P, width * 0.9, 'dark'); mk(P, width * 0.5, 'core');
     }
     this.scene.add(group);
@@ -202,7 +204,8 @@ export class FX {
   explosion(at, size = 1) {
     this.flash(at.clone().setY(at.y + 2.5), 0xffb060, 220 * size, 0.45, 40 * size);            // physical units: hundreds, not thousands
     this.ring(at.clone().setY(at.y + 0.2), 0.5, 14 * size, 0.7, 0xffd8a0);
-    for (let i = 0; i < 140 * size; i++) {                              // the fireball: hot, fast, slowing hard
+    this.puffball(at.clone().setY(at.y + 0.6 * size), 2.6 * size, ['#ff8a28', '#ffe0a0', '#c02808'], 0.65, 3, 7);
+    for (let i = 0; i < 40 * size; i++) {                              // the fireball: hot, fast, slowing hard
       const v = sphere(8 + Math.random() * 14).multiplyScalar(size); v.y = Math.abs(v.y) * 0.8 + 2;
       this.glow.emit(at, v, 0.5 + Math.random() * 0.6, [0.8 * size, 4.5 * size], [1.0, 0.55, 0.18, 0.16], [0.7, 0.12, 0.02, 0.0], 3.5, rnd(2));        // faint each: overlapping adds up
     }
@@ -272,13 +275,13 @@ export class FX {
     m.position.copy(center); m.lookAt(center.clone().add(normal)); this.scene.add(m);
     this.add(life, (f) => { m.rotateZ(0.25); m.material.opacity = (1 - f) * 2.5; m.material.color.setRGB(2.2, 2.4, 2.6); }, () => this.scene.remove(m));
   }
-  cutLine(a, b, life = 0.45) {                                           // the stroke of a cut: a hot thin line across the world, sparks along it
+  cutLine(a, b, life = 0.45, color = 0xbfe6ff) {                                           // the stroke of a cut: a hot thin line across the world, sparks along it
     const P = []; for (let i = 0; i <= 24; i++) P.push(a.clone().lerp(b, i / 24));
-    const core = ribbon(P, 0.12, 0xffffff), halo = ribbon(P, 0.9, 0xbfe6ff);
+    const core = ribbon(P, 0.12, 0xffffff), halo = ribbon(P, 0.9, color), dark = ribbon(P, 0.55, 0x000000), hc = new THREE.Color(color); dark.material.blending = THREE.NormalBlending; dark.renderOrder = 2; core.renderOrder = halo.renderOrder = 4;
     halo.material.opacity = 0.35;
-    this.scene.add(core, halo);
-    for (let i = 0; i < 200; i++) { const p = a.clone().lerp(b, Math.random()); this.sparks.emit(p, sphere(2.5).add(new THREE.Vector3(0, 1.5, 0)), 0.5 + Math.random() * 0.5, [0.1, 0.02], [1, 1, 1, 1], [0.6, 0.8, 1, 0], 1); }
-    this.add(life, (f) => { core.material.opacity = 1 - f; halo.material.opacity = 0.35 * (1 - f); }, () => { this.scene.remove(core, halo); });
+    this.scene.add(dark, core, halo);
+    for (let i = 0; i < 200; i++) { const p = a.clone().lerp(b, Math.random()); this.sparks.emit(p, sphere(2.5).add(new THREE.Vector3(0, 1.5, 0)), 0.5 + Math.random() * 0.5, [0.1, 0.02], [1, 1, 1, 1], [hc.r, hc.g, hc.b, 0], 1); }
+    this.add(life, (f) => { core.material.opacity = 1 - f; halo.material.opacity = 0.35 * (1 - f); dark.material.opacity = 0.6 * (1 - f); }, () => { this.scene.remove(core, halo, dark); });
     this.shake = Math.max(this.shake, 0.15);
   }
   voidOrb(at, life = 4) {                                                // a black orb with a bright rim and a disc of dust falling in
@@ -300,6 +303,12 @@ export class FX {
   }
 }
 
+// a drawn bolt: long straight strokes with hard corners. Midpoint displacement (jag) halves its kinks at every step, so a thick bolt came out as a noodle
+function zig(a, b) {
+  const L = a.distanceTo(b), n = Math.max(5, Math.min(16, Math.round(L / 0.95))), d = b.clone().sub(a).normalize(), u = sphere(1).cross(d).normalize(), w = d.clone().cross(u), out = [a.clone()]; let s = 1;
+  for (let i = 1; i < n; i++) { const k = (i + (Math.random() - 0.5) * 0.7) / n, amp = Math.min(1.9, L / n * 0.6) * (0.55 + 0.75 * Math.random()); s = Math.random() < 0.8 ? -s : s; out.push(a.clone().lerp(b, k).addScaledVector(u, s * amp).addScaledVector(w, (i % 4 < 2 ? 1 : -1) * amp * 0.8)); }
+  out.push(b.clone()); out.taper = out.map((_, i) => i === 0 ? 0.5 : i === n ? 0.12 : (0.45 + 0.75 * Math.random()) * (1.15 - 0.45 * i / n)); return out;
+}
 function jag(a, b, depth, amp) {                                         // midpoint displacement: a crooked line
   let pts = [a.clone(), b.clone()];
   for (let d = 0; d < depth; d++) {
@@ -327,7 +336,7 @@ function ribbon(P, w, color) {
   m.userData.fit = (eye) => {
     for (let i = 0; i < n; i++) {
       t.copy(P[Math.min(i + 1, n - 1)]).sub(P[Math.max(i - 1, 0)]).normalize();
-      sd.copy(t).cross(e.copy(eye).sub(P[i]).normalize()).normalize().multiplyScalar(w / 2);
+      sd.copy(t).cross(e.copy(eye).sub(P[i]).normalize()).normalize().multiplyScalar(w / 2 * (P.taper ? P.taper[i] : 1));
       pos.set([P[i].x + sd.x, P[i].y + sd.y, P[i].z + sd.z, P[i].x - sd.x, P[i].y - sd.y, P[i].z - sd.z], i * 6);
     }
     g.attributes.position.needsUpdate = true;
@@ -350,10 +359,10 @@ const crackTex = [];
 // both ends taper, and uAge (0 to 1) raises a threshold that eats the shape away from its tail
 function erodeMat(color, inner, outer, mid, half) {
   return new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false,
-    uniforms: { uColor: { value: new THREE.Color(color) }, uAge: { value: 0 }, uIn: { value: inner }, uOut: { value: outer }, uMid: { value: mid }, uHalf: { value: half }, uSeed: { value: Math.random() * 40 } },
+    transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    uniforms: { uColor: { value: shades(color).light }, uDeep: { value: shades(color).deep }, uCore: { value: shades(color).core }, uAge: { value: 0 }, uIn: { value: inner }, uOut: { value: outer }, uMid: { value: mid }, uHalf: { value: half }, uSeed: { value: Math.random() * 40 } },
     vertexShader: 'varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: `varying vec2 vP; uniform vec3 uColor; uniform float uAge, uIn, uOut, uMid, uHalf, uSeed;
+    fragmentShader: `varying vec2 vP; uniform vec3 uColor, uDeep, uCore; uniform float uAge, uIn, uOut, uMid, uHalf, uSeed;
       float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
       void main(){
@@ -363,8 +372,8 @@ function erodeMat(color, inner, outer, mid, half) {
         float cut = smoothstep(uAge * 1.25 - 0.15, uAge * 1.25 + 0.12, n * 0.7 + r * 0.45);
         float a = shape * cut * (1.0 - uAge * uAge);
         if (a < 0.01) discard;
-        vec3 c = mix(uColor, vec3(1.0), pow(r, 5.0) * 0.85) * (0.9 + 0.6 * pow(r, 3.0));
-        gl_FragColor = vec4(c, a);
+        float h = r * 0.8 + (n - 0.5) * 0.5; vec3 c = mix(mix(uDeep, uColor, smoothstep(0.36, 0.42, h)), uCore, smoothstep(0.74, 0.80, h));      // drawn in steps, covering what is behind it: added light washed the blow out
+        gl_FragColor = vec4(c, smoothstep(0.06, 0.3, a) * 0.95);
       }`,
   });
 }
@@ -382,9 +391,10 @@ Object.assign(FX.prototype, {
   hitSpark(at, c, heavy) {
     this.burst(at, c, heavy ? 14 : 8, heavy ? 9 : 6, [heavy ? 0.8 : 0.5, 0.05], 0.26, 0.5, 0.28);
     this.embers(at, c, heavy ? 16 : 6, heavy ? 10 : 7);
-    if (heavy) this.ring(at, 0.2, 3.2, 0.28, c[0], this.camera.position.clone().sub(at).normalize(), 0.12);
+    if (heavy) this.ring(at, 0.2, 1.7, 0.18, c[0], this.camera.position.clone().sub(at).normalize(), 0.12);
     this.shake = Math.max(this.shake, heavy ? 0.25 : 0.08);
-    const n = heavy ? 6 : 3, cam = this.camera.position.clone().sub(at).normalize(), a0 = Math.random() * 6.28;
+    this.star(at, heavy ? 3.6 : 2.0, c, heavy ? 0.22 : 0.14, heavy ? 15 : 9);
+    const n = heavy ? 4 : 2, cam = this.camera.position.clone().sub(at).normalize(), a0 = Math.random() * 6.28;
     for (let i = 0; i < n; i++) {                                    // the hit kit's triangles: thin, stretched, gone in a fifth of a second
       const m = new THREE.Mesh(TRI, glowMat(i % 2 ? c[0] : 0xffffff, 1, 1.3)), L = (heavy ? 1.5 : 0.85) * (0.7 + Math.random() * 0.6);
       m.position.copy(at); m.lookAt(at.clone().add(cam)); m.rotateZ(a0 + i / n * 6.283 + rnd(0.3)); this.scene.add(m);
@@ -465,3 +475,4 @@ Object.assign(FX.prototype, {
     const m = ribbon(P, width, color); this.scene.add(m); this.add(life, (f) => { m.material.opacity = 1 - f; }, () => this.scene.remove(m)); return P;
   },
 });
+install(FX);

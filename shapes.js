@@ -2,6 +2,7 @@
 // data/looks.json (written from the 2D game's own files). make(shape, col) returns a Group about 1 m across that faces +Z;
 // group.userData.tick(time) moves its parts (wings beat, wheels roll, a serpent swims). col = [light, core, deep] hex.
 import * as THREE from 'three';
+import { mat as energy, GEO } from './energy.js';
 
 const lit = (c, k = 1.35) => { const m = new THREE.MeshBasicMaterial({ color: c, toneMapped: false }); m.color.multiplyScalar(k); return m; };
 const halo = (c, o = 0.4) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, side: THREE.DoubleSide });
@@ -10,7 +11,12 @@ const M = (geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const m =
 const G = (...kids) => { const g = new THREE.Group(); kids.forEach((k) => g.add(k)); return g; };
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d), sph = (r, a = 10, b = 8) => new THREE.SphereGeometry(r, a, b), cone = (r, h, n = 6) => new THREE.ConeGeometry(r, h, n), cyl = (r, h, n = 8, r2 = r) => new THREE.CylinderGeometry(r2, r, h, n);
 const ZZ = new THREE.Vector3(0, 0, 1), H = Math.PI / 2, STEEL = 0xd8dee8, DARKC = 0x22232b;
-const glowBall = (c, r) => G(M(sph(r * 0.5), lit(0xffffff, 1.2)), M(sph(r, 12, 10), halo(c[0], 0.5)));
+// drawn energy as a solid thing: a shared shape at a size, with a moving fire, water or strand on it (energy.js)
+const E = (geo, kind, c, sx, sy = sx, sz = sx, x = 0, y = 0, z = 0, rx = 0, o = {}) => { const m = new THREE.Mesh(geo, energy(kind, c, o)); m.position.set(x, y, z); m.rotation.x = rx; m.scale.set(sx, sy, sz); m.renderOrder = 3; return m; };
+const glowBall = (c, r) => { const g = G(E(GEO.ball(), 'blob', c, r, r, r, 0, 0, 0, 0, { b: 1.25 }), M(sph(r * 0.42), lit(new THREE.Color(c[0]).lerp(new THREE.Color(0xffffff), 0.7), 1))); g.userData.tick = (t) => { g.children[0].rotation.set(t * 3, t * 4, 0); }; return g; };
+const facet = (c, e = 0.16) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.35, flatShading: true, emissive: c, emissiveIntensity: e });
+const shard = (m, s, x = 0, y = 0, z = 0, ry = 0) => { const o = new THREE.Mesh(GEO.shard(), m); o.scale.set(s, s, s); o.position.set(x, y, z); o.rotation.set(H, 0, ry); o.castShadow = true; return o; };
+const capsule = (r, L, m, x, y, z, rz = 0) => M(new THREE.CapsuleGeometry(r, L, 3, 8), m, x, y, z, 0, 0, rz);
 // ── creatures: built like small anime beasts, with heads, jaws, jointed legs and an ink outline ──
 const ell = (rx, ry, rz, mat, x = 0, y = 0, z = 0, ax = 0) => { const m = M(sph(1, 12, 9), mat, x, y, z, ax); m.scale.set(rx, ry, rz); return m; };
 function inked(g, k = 1.08) {                                 // a black back-face shell on every solid part: the cel outline the fighters have
@@ -109,11 +115,13 @@ function sickle(c, x = 0, y = 0, z = 0) { const g = G(M(cyl(0.025, 0.22, 6), sol
 const spinZ = (g, s) => { g.userData.tick = (t) => { g.rotation.z = t * s; }; return g; };
 const spinY = (g, s) => { g.userData.tick = (t) => { g.children.forEach((k) => { k.rotation.y = t * s; }); }; return g; };
 
+const cres = {}; const CRES = (k) => cres[k] ||= (() => { const s = new THREE.Shape(), R = 0.6 * k; s.absarc(0, 0, R, -1.25, 1.25, false); s.absarc(-R * 0.42, 0, R * 1.18, 0.94, -0.94, true); return new THREE.ExtrudeGeometry(s, { depth: 0.05, bevelEnabled: false, curveSegments: 14 }); })();
+let petalGeo = null; const PETAL = () => { if (petalGeo) return petalGeo; const sh = new THREE.Shape(); sh.moveTo(0, -0.2); sh.quadraticCurveTo(0.2, 0, 0, 0.22); sh.quadraticCurveTo(-0.2, 0, 0, -0.2); petalGeo = new THREE.ShapeGeometry(sh, 6); const p = petalGeo.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, p.getX(i) ** 2 * 1.6); petalGeo.computeVertexNormals(); return petalGeo; };
 const B = {
   orb: (c) => glowBall(c, 0.36),
   dart: (c) => G(M(cone(0.07, 0.7, 4), lit(c[0]), 0, 0, 0.1, H), M(sph(0.2), halo(c[0], 0.3))),
   needle: (c) => G(M(cone(0.03, 0.9, 4), lit(c[0], 1.6), 0, 0, 0, H)),
-  blade: (c) => { const g = G(M(new THREE.RingGeometry(0.42, 0.55, 20, 1, -1.0, 2.0), halo(c[0], 0.9), 0, 0, 0, 0, H, 0)); g.children[0].material.color.multiplyScalar(1.3); return g; },
+  blade: (c) => { const e = facet(c[0], 0.35), f = solid(new THREE.Color(c[0]).lerp(new THREE.Color(0xffffff), 0.6), c[0], 0.3), a = M(CRES(1), e, 0, 0, -0.1, 0, -H, 0), b = M(CRES(0.86), f, 0, 0, -0.02, 0, -H, 0); a.position.x = 0.02; b.position.x = -0.025; b.scale.z = 1.9; return G(a, b); },      // a solid crescent of light with an edge, leading with its belly
   sword: (c) => G(M(box(0.03, 0.12, 1.0), solid(STEEL, c[0], 0.8), 0, 0, 0.3), M(box(0.3, 0.05, 0.05), solid(c[2]), 0, 0, -0.22), M(box(0.05, 0.05, 0.24), solid(DARKC), 0, 0, -0.36), M(box(0.06, 0.2, 1.05), halo(c[0], 0.25), 0, 0, 0.3)),
   spear: (c) => G(M(cyl(0.025, 1.5, 5), solid(0x6a4a2c), 0, 0, -0.1, H), M(cone(0.08, 0.4, 5), solid(STEEL, c[0], 0.9), 0, 0, 0.82, H)),
   arrow: (c) => G(M(cyl(0.015, 0.9, 4), solid(0x6a4a2c), 0, 0, 0, H), M(cone(0.05, 0.18, 4), lit(c[0]), 0, 0, 0.52, H), M(box(0.14, 0.01, 0.16), lit(c[0]), 0, 0, -0.4), M(box(0.01, 0.14, 0.16), lit(c[0]), 0, 0, -0.4)),
@@ -122,13 +130,13 @@ const B = {
   card: (c) => spinZ(G(M(box(0.34, 0.5, 0.01), lit(0xffffff, 1.1)), M(box(0.2, 0.3, 0.014), lit(c[0]))), 9),
   paper: (c) => spinZ(G(M(box(0.3, 0.6, 0.01), lit(0xfff4d8, 1.0)), M(box(0.06, 0.4, 0.014), lit(c[2]))), 3),
   feather: (c) => G(M(cone(0.1, 0.6, 3), new THREE.MeshBasicMaterial({ color: c[2] }), 0, 0, 0, H), M(cyl(0.01, 0.6, 3), lit(c[0]), 0, 0, 0, H)),
-  petal: (c) => spinZ(G(M(sph(0.16, 6, 4), lit(c[0], 1.1))), 8),
-  leaf: (c) => spinZ(G(M(sph(0.2, 6, 4), lit(c[0], 1.0))), 6),
+  petal: (c) => spinZ(G(...[0, 1, 2].map((k) => { const o = M(PETAL(), new THREE.MeshStandardMaterial({ color: c[k === 1 ? 0 : 2], emissive: c[0], emissiveIntensity: 0.45, side: THREE.DoubleSide }), Math.cos(k * 2.1) * 0.12, Math.sin(k * 2.1) * 0.12, k * 0.08 - 0.08, 0.5, k, k * 2.1); return o; })), 8),
+  leaf: (c) => spinZ(G(...[0, 1].map((k) => M(PETAL(), new THREE.MeshStandardMaterial({ color: c[k ? 2 : 0], emissive: c[2], emissiveIntensity: 0.3, side: THREE.DoubleSide }), k * 0.2 - 0.1, k * 0.12, k * 0.12, 0.6, k * 1.4, k * 2))), 6),
   bone: () => spinZ(G(M(cyl(0.05, 0.6, 6), solid(0xe8e0d0)), M(sph(0.09), solid(0xe8e0d0), 0.05, 0.3, 0), M(sph(0.09), solid(0xe8e0d0), -0.05, 0.3, 0), M(sph(0.09), solid(0xe8e0d0), 0.05, -0.3, 0), M(sph(0.09), solid(0xe8e0d0), -0.05, -0.3, 0)), 12),
-  boulder: (c) => spinZ(G(M(new THREE.IcosahedronGeometry(0.45, 0), solid(0x8a7a66, c[0], 0.15))), 5),
-  crystal: (c) => G(M(new THREE.OctahedronGeometry(0.3), solid(c[0], c[0], 0.9), 0, 0, 0, H)),
-  iceshard: (c) => G(M(cone(0.14, 0.9, 4), solid(0xd8f4ff, c[0], 0.7), 0, 0, 0, H), M(sph(0.26), halo(c[0], 0.25))),
-  fireball: (c) => G(M(sph(0.2), lit(0xffffff, 1.2)), M(sph(0.36, 12, 10), halo(c[0], 0.55)), M(cone(0.3, 0.9, 8), halo(c[2], 0.35), 0, 0, -0.5, -H)),
+  boulder: (c) => { const m = new THREE.MeshStandardMaterial({ color: 0x9a8a74, roughness: 0.7, flatShading: true, vertexColors: true, emissive: c[0], emissiveIntensity: 0.08 }), r = (i, s, x, y, z) => { const o = new THREE.Mesh(GEO.rock(i), m); o.scale.setScalar(s); o.position.set(x, y - s * 0.45, z); o.castShadow = true; return o; }; return spinZ(G(r(0, 0.95, 0, 0, 0), r(1, 0.3, 0.46, 0.3, 0), r(2, 0.24, -0.5, -0.2, 0.1), r(3, 0.2, 0.1, -0.54, -0.1)), 5); },
+  crystal: (c) => { const m = facet(c[0]), p = facet(new THREE.Color(c[0]).lerp(new THREE.Color(0xffffff), 0.45)); return G(shard(m, 0.95), shard(p, 0.55, 0.17, 0.06, -0.12, 0.5), shard(p, 0.5, -0.16, -0.05, -0.16, -0.6), shard(m, 0.36, 0.04, 0.19, -0.2, 0.2)); },
+  iceshard: (c) => { const m = facet(0xa8dcf6), p = facet(0xd8f2ff); return spinZ(G(shard(m, 1.05), shard(p, 0.6, 0.18, 0.05, -0.2, 0.4), shard(p, 0.55, -0.14, 0.12, -0.24, -0.5), shard(m, 0.45, -0.02, -0.18, -0.16)), 6); },
+  fireball: (c) => { const g = G(E(GEO.tongue(), 'flame', c, 0.4, 1.35, 0.4, 0, 0, 0.3, -H), E(GEO.ball(), 'blob', c, 0.36, 0.36, 0.36, 0, 0, 0, 0, { b: 1.35 }), M(sph(0.15), lit(0xfff0c8, 1))); g.userData.tick = (t) => { g.children[1].rotation.set(t * 5, 0, t * 3); }; return g; },
   bubble: (c) => G(M(sph(0.4, 14, 10), new THREE.MeshStandardMaterial({ color: c[0], transparent: true, opacity: 0.45, roughness: 0.05, emissive: c[0], emissiveIntensity: 0.5 })), M(sph(0.08), lit(0xffffff), 0.14, 0.16, 0.2)),
   flask: (c) => spinZ(G(M(sph(0.22), solid(c[0], c[0], 0.9), 0, -0.08, 0), M(cyl(0.07, 0.24, 6), solid(0xd8dee8), 0, 0.2, 0), M(cyl(0.08, 0.06, 6), solid(0x6a4a2c), 0, 0.34, 0)), 7),
   bomb: (c) => G(M(sph(0.28), solid(DARKC)), M(cyl(0.03, 0.14, 4), solid(0x6a4a2c), 0, 0.3, 0), M(sph(0.07), lit(c[0], 2.4), 0, 0.4, 0)),
@@ -138,8 +146,8 @@ const B = {
   wheel: (c) => { const g = G(G(M(new THREE.TorusGeometry(0.42, 0.08, 6, 16), solid(c[2], c[0], 0.9), 0, 0, 0, 0, H, 0), M(box(0.04, 0.8, 0.04), lit(c[0])), M(box(0.04, 0.04, 0.8), lit(c[0])), M(sph(0.5), halo(c[0], 0.2)))); g.userData.tick = (t) => { g.children[0].rotation.x = t * 14; }; return g; },
   disc: (c) => spinY(G(G(M(cyl(0.4, 0.04, 14), solid(STEEL, c[0], 0.8)), M(new THREE.TorusGeometry(0.4, 0.03, 4, 16), lit(c[0]), 0, 0, 0, H))), 20),
   coin: () => spinY(G(G(M(cyl(0.16, 0.03, 12), solid(0xe8b830, 0xe8b830, 0.6), 0, 0, 0, 0, 0, H))), 16),
-  fist: (c) => G(M(box(0.5, 0.46, 0.5), solid(c[2], c[0], 0.45), 0, 0, 0.2), M(box(0.52, 0.12, 0.2), solid(c[0], c[0], 0.6), 0, 0.12, 0.42), M(cyl(0.2, 0.6, 8), solid(c[2], c[0], 0.3), 0, 0, -0.3, H), M(sph(0.55), halo(c[0], 0.18), 0, 0, 0.2)),
-  palm: (c) => G(M(box(0.5, 0.56, 0.12), halo(c[0], 0.75), 0, 0, 0), ...[-0.18, -0.06, 0.06, 0.18].map((x) => M(box(0.09, 0.34, 0.1), halo(c[0], 0.75), x, 0.42, 0)), M(box(0.1, 0.24, 0.1), halo(c[0], 0.75), 0.32, 0.05, 0, 0, 0, -0.6)),
+  fist: (c) => { const m = solid(c[0], c[2], 0.3), w = solid(c[2], c[0], 0.25); return G(ell(0.27, 0.23, 0.25, m, 0, 0, 0.16), ...[-0.19, -0.065, 0.065, 0.19].map((x, k) => M(new THREE.CapsuleGeometry(0.068, 0.19, 3, 8), m, x, 0.05 - Math.abs(k - 1.4) * 0.018, 0.4 - Math.abs(k - 1.4) * 0.02)), M(new THREE.CapsuleGeometry(0.066, 0.2, 3, 8), m, 0.02, -0.15, 0.4, 0, 0, 1.35), M(cyl(0.17, 0.5, 10), w, 0, 0, -0.3, H), M(new THREE.TorusGeometry(0.18, 0.045, 6, 14), m, 0, 0, -0.1)); },
+  palm: (c) => { const m = solid(c[0], c[0], 0.4); return G(ell(0.27, 0.29, 0.11, m, 0, -0.02, 0), ell(0.17, 0.16, 0.12, m, 0.04, -0.26, 0.01), ...[[-0.2, 0.36, 0.14, 0.12], [-0.07, 0.42, 0.2, 0.03], [0.07, 0.41, 0.19, -0.04], [0.2, 0.33, 0.12, -0.13]].map(([x, y, L, r]) => capsule(0.058, L, m, x, y, 0, r)), capsule(0.066, 0.16, m, 0.33, 0.02, 0.03, -0.75)); },
   chain: (c) => G(...[0, 1, 2, 3].map((k) => M(new THREE.TorusGeometry(0.1, 0.03, 4, 8), solid(STEEL, c[0], 0.5), 0, 0, -k * 0.2, 0, k % 2 ? H : 0, 0)), sickle(c, 0, 0, 0.18)),
   ribbon: (c) => { const g = G(...[0, 1, 2, 3, 4].map((k) => M(box(0.02, 0.16, 0.3), lit(c[0], 1.1), 0, 0, -k * 0.28))); g.userData.tick = (t) => g.children.forEach((m, k) => { m.position.x = Math.sin(t * 12 - k * 0.9) * 0.14; m.rotation.z = Math.cos(t * 12 - k * 0.9) * 0.8; }); return g; },
   ink: () => G(M(sph(0.3), new THREE.MeshBasicMaterial({ color: 0x0c0c12 })), M(sph(0.18), new THREE.MeshBasicMaterial({ color: 0x0c0c12 }), 0.22, 0.12, -0.2), M(sph(0.14), new THREE.MeshBasicMaterial({ color: 0x0c0c12 }), -0.2, -0.1, -0.34)),
@@ -182,10 +190,10 @@ const B = {
   gear: (c) => spinZ(G(M(new THREE.TorusGeometry(0.34, 0.1, 4, 8), solid(0x8a909c, c[0], 0.5)), M(cyl(0.12, 0.1, 8), solid(DARKC), 0, 0, 0, H)), 10),
   shield: (c) => G(M(cyl(0.5, 0.06, 10), solid(0x8a909c, c[0], 0.5), 0, 0, 0, H), M(sph(0.14), solid(c[0], c[0], 0.9), 0, 0, 0.06)),
   hammer: (c) => spinZ(G(M(cyl(0.04, 0.9, 6), solid(0x6a4a2c)), M(box(0.5, 0.3, 0.3), solid(0x6a6e78, c[0], 0.5), 0, 0.45, 0)), 10),
-  wave: (c) => G(M(new THREE.RingGeometry(0.5, 0.62, 20, 1, 0.3, 2.5), halo(c[0], 0.8), 0, -0.3, 0)),
-  tornado: (c) => { const g = G(...[0, 1, 2, 3, 4].map((k) => M(new THREE.CylinderGeometry(0.2 + k * 0.14, 0.12 + k * 0.14, 0.34, 10, 1, true), halo(c[0], 0.4), 0, k * 0.34, 0))); g.userData.tick = (t) => g.children.forEach((m, k) => { m.rotation.y = t * (10 - k); m.position.x = Math.sin(t * 6 + k) * 0.06 * k; }); return g; },
+  wave: (c) => G(E(GEO.arc(), 'ring', c, 0.6, 0.6, 0.6, 0, 0, -0.3, -H, { b: 1.3 }), E(GEO.arc(), 'ring', c, 0.42, 0.42, 0.42, 0, 0.16, -0.3, -H, { b: 1.3 })),
+  tornado: (c) => { const g = G(E(GEO.funnel(), 'strand', c, 0.85, 1.75, 0.85, 0, 0, 0, 0, { b: 1.9 }), E(GEO.funnel(), 'strand', c, 0.6, 1.65, 0.6, 0, 0, 0, 0, { b: 1.9 }), E(GEO.funnel(), 'strand', c, 1.1, 0.7, 1.1, 0, 0, 0, 0, { b: 1.4 })); g.userData.tick = (t) => g.children.forEach((m, k) => { m.rotation.y = -t * (9 - k * 2); m.rotation.z = Math.sin(t * 5 + k) * 0.06; }); return g; },
   bolt: (c) => {                                             // a jagged bolt about 1.8 m long that re-forks every frame
-    const segs = [0, 1, 2, 3, 4, 5].map(() => M(box(0.12, 0.12, 1), lit(c[0], 1.1))), glow = [0, 1, 2, 3, 4, 5].map(() => M(box(0.3, 0.3, 1), halo(c[0], 0.3)));      // in the hero's colour: a white core blooms into a block
+    const segs = [0, 1, 2, 3, 4, 5].map(() => M(box(0.11, 0.11, 1), lit(new THREE.Color(c[0]).lerp(new THREE.Color(0xffffff), 0.35), 0.95))), glow = [0, 1, 2, 3, 4, 5].map(() => M(box(0.26, 0.26, 1), halo(c[0], 0.14)));      // in the hero's colour: a white core blooms into a block
     const g = G(...segs, ...glow), a = new THREE.Vector3(), b = new THREE.Vector3();
     const form = () => { let x = 0, y = 0; for (let i = 0; i < 6; i++) { a.set(x, y, -0.9 + i * 0.3); x = i === 5 ? 0 : (Math.random() - 0.5) * 0.55; y = i === 5 ? 0 : (Math.random() - 0.5) * 0.55; b.set(x, y, -0.6 + i * 0.3); for (const m of [segs[i], glow[i]]) { m.position.copy(a).lerp(b, 0.5); m.scale.z = a.distanceTo(b); m.quaternion.setFromUnitVectors(ZZ, b.clone().sub(a).normalize()); } } };
     g.userData.tick = form; form(); return g;
@@ -195,9 +203,9 @@ const B = {
     const disc = G(M(new THREE.RingGeometry(0.58, 1.05, 40), halo(c[0], 0.6)), M(new THREE.RingGeometry(0.5, 0.56, 40), halo(0xffffff, 0.8))); disc.rotation.x = -1.2;
     const g = G(rim, core, disc); core.renderOrder = 2; g.userData.tick = (t) => { disc.rotation.z = t * 3; }; return g;
   },
-  beam: (c) => G(M(cyl(0.08, 1.2, 8), lit(0xffffff, 1.2), 0, 0, 0, H), M(cyl(0.2, 1.3, 8), halo(c[0], 0.4), 0, 0, 0, H)),
-  flame: (c) => G(M(cone(0.22, 0.7, 7), halo(c[0], 0.8), 0, 0, -0.1, -H), M(sph(0.16), lit(0xffffff, 1.1), 0, 0, 0.12), M(cone(0.32, 1.0, 7), halo(c[2], 0.3), 0, 0, -0.3, -H)),
-  smoke: (c) => G(M(sph(0.3), new THREE.MeshBasicMaterial({ color: c[2], transparent: true, opacity: 0.7 })), M(sph(0.22), new THREE.MeshBasicMaterial({ color: c[2], transparent: true, opacity: 0.6 }), 0.2, 0.1, -0.24), M(sph(0.2), new THREE.MeshBasicMaterial({ color: c[2], transparent: true, opacity: 0.5 }), -0.18, 0.06, -0.42)),
+  beam: (c) => G(E(GEO.tube(), 'beam', c, 0.17, 1.3, 0.17, 0, 0, 0, H, { a: 4 }), M(cyl(0.05, 1.2, 8), lit(new THREE.Color(c[0]).lerp(new THREE.Color(0xffffff), 0.7), 1), 0, 0, 0, H)),
+  flame: (c) => G(E(GEO.tongue(), 'flame', c, 0.36, 1.3, 0.36, 0, 0, 0.35, -H), E(GEO.tongue(), 'flame', c, 0.2, 0.9, 0.2, 0, 0, 0.3, -H)),
+  smoke: (c) => { const g = G(...[[0.32, 0, 0, 0], [0.25, 0.2, 0.1, -0.24], [0.22, -0.18, 0.06, -0.42], [0.17, 0.05, 0.2, -0.6]].map(([r, x, y, z]) => E(GEO.ball(), 'blob', c, r, r, r, x, y, z, 0, { b: 1.2 }))); g.userData.tick = (t) => g.children.forEach((m, k) => m.rotation.set(t * (2 + k), t * 1.5, 0)); return g; },
   vine: (c) => G(...[0, 1, 2, 3, 4].map((k) => M(cyl(0.05, 0.3, 5), solid(0x3a6a2a, c[0], 0.3), Math.sin(k * 1.3) * 0.1, 0, -k * 0.26, H)), M(cone(0.08, 0.3, 4), solid(0x3a6a2a, c[0], 0.6), 0, 0, 0.26, H)),
   web: (c) => G(M(new THREE.RingGeometry(0.44, 0.47, 8), halo(0xffffff, 0.8)), M(new THREE.RingGeometry(0.24, 0.26, 8), halo(0xffffff, 0.8)), ...[0, 1, 2, 3].map((k) => M(box(0.94, 0.012, 0.012), halo(c[0], 0.9), 0, 0, 0, 0, 0, k * 0.785))),
   bird: (c) => flyer(c, 1, false), bat: (c) => flyer(c, 1.3, false), butterfly: (c) => flyer(c, 0.8, true),
@@ -231,7 +239,9 @@ const B = {
   spider: (c) => { const g = G(M(sph(0.22), solid(DARKC, c[0], 0.4)), M(sph(0.14), solid(DARKC, c[0], 0.4), 0, 0, 0.26), ...[0, 1, 2, 3, 4, 5, 6, 7].map((k) => M(box(0.5, 0.03, 0.03), solid(DARKC), (k < 4 ? 0.3 : -0.3), -0.08, (k % 4) * 0.14 - 0.2, 0, 0, k < 4 ? -0.5 : 0.5))); return g; },
 };
 export const SHAPES = Object.keys(B);
-export function make(shape, col) { const g = (B[shape] || B.orb)(col); g.userData.shape = B[shape] ? shape : 'orb'; return g; }
+// solid things carry the same ink outline as the fighters and the beasts
+const INKED = new Set(['blade', 'boulder', 'crystal', 'iceshard', 'palm', 'fist', 'spear', 'hammer', 'gear', 'shield', 'disc', 'skull', 'bone', 'bell', 'bomb', 'flask', 'sword', 'shuriken', 'needle', 'dart', 'lantern', 'coin', 'spider', 'drone', 'vine', 'wheel', 'clockhand', 'sandspike']);
+export function make(shape, col) { const g = (B[shape] || B.orb)(col); g.userData.shape = B[shape] ? shape : 'orb'; if (INKED.has(shape) && !g.userData.inked) { inked(g, 1.09); g.userData.inked = true; } return g; }
 export { sickle };
 export const CREATURES = new Set(['bird', 'bat', 'butterfly', 'wolf', 'tiger', 'bear', 'shark', 'fish', 'serpent', 'tortoise', 'bee', 'puppet', 'slime', 'spider', 'drone']);
 export const GROUND = new Set(['wolf', 'tiger', 'bear', 'tortoise', 'slime', 'spider', 'wheel', 'puppet']);      // these run along the floor

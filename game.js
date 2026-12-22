@@ -125,7 +125,7 @@ if (PIC.level) setPicture(PIC.level, true);
 // the modelled kit if it is there (add ?code to the address for the old code-built figures)
 const HAS_KIT = !Q.has('code') && await loadKit('./assets/fighter_kit.glb');
 const makeFigure = (hero) => (ow && ow.figure(hero)) || (HAS_KIT ? new ModelFigure(hero) : new Figure(hero));      // ow: the open world keeps the bodies of its fallen enemies to use again
-const fx = new FX(scene, camera); fx.runeGain = 0.6; fx.ringGain = 0.45;
+const fx = new FX(scene, camera); fx.runeGain = 0.6; fx.ringGain = 0.45; fx.warm();
 { const boom = fx.explosion.bind(fx); fx.explosion = (at, size = 1) => { snd.play('boom', { g: Math.min(1, 0.35 + size * 0.4), p: 1.35 - Math.min(0.55, size * 0.2), gap: 0.12 }); return boom(at, size); }; }
 for (const h of DATA.heroes) { if (h.aura) { h.fx = h.aura; continue; } const a = new THREE.Color(h.fx[0]).lerp(new THREE.Color(h.color), 0.55); h.fx = ['#' + a.getHexString(), h.fx[1], h.color]; }     // effects in the hero's own strong colour: the 2D game's pale highlights turn to white under bloom
 
@@ -278,7 +278,7 @@ const g = {
   text(who, str, color = '#fff', big = false) { this.texts.push({ p: who.center().add(V((Math.random() - 0.5) * 0.6, 0.9, 0)), str, color, big, t: 0 }); },
   banner(a, b = '', color = '#fff', art = '', ms = 2400) { const el = $('banner'); el.style.setProperty('--d', ms + 'ms'); el.innerHTML = (art ? `<img src="${art}" onerror="this.remove()">` : '') + `<b style="color:${color}">${a}</b><span>${b}</span>`; el.classList.toggle('art', !!art); el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); },
   damage(att, def, dmg, quiet) { if (!def.alive) return; def.hp -= dmg; def.hurtAt = this.now; this.stats[att.idx].dmg += dmg; if (!quiet) snd.play('hit', { p: att.hero.pitch, g: 0.6 }); att.en = Math.min(att.enMax, att.en + dmg * 0.3); this.text(def, String(Math.max(1, Math.round(dmg))), '#ffd070'); if (!quiet) fx.hitSpark(def.center(), att.hero.fx, false); if (def.hp <= 0) this.ko(def, att); },
-  hit(att, def, dmg, o = {}, at) {
+  hit(att, def, dmg, o = {}, at) { this.fx.style = att.hero.style;
     if (!def.alive || def.invuln > 0 || this.phase !== 'fight') return 'miss';
     at = at || def.center().lerp(att.center(), 0.25);
     if (def.counter && this.now < def.counter.until) {              // a braced counter: the hit meets nothing, the answer comes from behind
@@ -896,7 +896,7 @@ function cameraStep(dt) {
   }
   const A = g.P[0], B = ow && ow.on ? ow.look : g.P[1], p = A.pos, q = B.pos;      // the open world looks at the one you are fighting, or ahead of you
   const d = flat(p).sub(flat(q)), sep = d.length(); if (sep > 0.8) camDir.lerp(d.normalize(), Math.min(1, dt * (ow && ow.on && ow.swingT > 0 ? 8 : 2.5))).normalize();      // a new target in the open world: the camera comes round fast
-  fx.smoke.mesh.visible = true; let want, look, fov = 50, ultShot = null; if (g.lit) { g.lit = false; hemi.intensity = 1.0 - 0.7 * g.dim; sun.intensity = 2.4 - 1.8 * g.dim; }
+  fx.smoke.mesh.visible = true; let want, look, fov = 50, ultShot = null; fx.near = 0; if (g.lit) { g.lit = false; hemi.intensity = 1.0 - 0.7 * g.dim; sun.intensity = 2.4 - 1.8 * g.dim; }
   if (g.phase === 'over' && !window.__manual) {                        // the winner, from the front, in the right half; the results are on the left
     const w = g.P.find((f) => f.state === 'win') || A, t = (performance.now() - (g.overAt || 0)) / 1000, dist = 4.6; fov = 40;
     const sh = 2 * Math.tan(20 * Math.PI / 180) * dist * camera.aspect * 0.24;
@@ -906,7 +906,7 @@ function cameraStep(dt) {
       if (clearOfStage(want, 1.2)) break;
     }
   } else if (g.cine && g.cine.t0 !== undefined && g.now < g.cine.until && (ultShot = ultCam(g.cine, g.now))) {      // an ultimate's close shots (ult.js); a change of shot is a cut, not a glide
-    want = ultShot.want; look = ultShot.look; fov = ultShot.fov; hemi.intensity = 1.15; sun.intensity = 2.2; g.lit = true; fx.smoke.mesh.visible = ultShot.id === 'back';      // no smoke between the lens and the hero; the sky goes dark for an ultimate; the hero in the close shots does not
+    fx.near = ['low', 'side', 'face', 'blow'].includes(ultShot.id) ? ultShot.want.distanceTo(ultShot.look) + 1.5 : 0; want = ultShot.want; look = ultShot.look; fov = ultShot.fov; hemi.intensity = 1.15; sun.intensity = 2.2; g.lit = true; fx.smoke.mesh.visible = ultShot.id === 'back';      // no smoke between the lens and the hero; the sky goes dark for an ultimate; the hero in the close shots does not
   } else if (g.cine && g.now < g.cine.until) {
     const w = g.cine.who, a = g.now * 0.9;
     if (g.cine.wide) { const R = g.cine.high ? 17 : 11; want = w.pos.clone().add(V(Math.cos(a * 0.5) * R, g.cine.high ? 9.5 : 6, Math.sin(a * 0.5) * R)); for (let k = 0; k < 16 && !clearOfStage(want, 4.2); k++) { const b = a * 0.5 + (k % 2 ? -1 : 1) * Math.ceil((k + 1) / 2) * 0.22; want.set(w.pos.x + Math.cos(b) * R, want.y, w.pos.z + Math.sin(b) * R); } look = w.center().setY(g.cine.high ? 3.4 : w.pos.y + 1); fov = g.cine.high ? 56 : 46; }      // the ultimate's wide shot: back far enough that its giants stay off the lens
