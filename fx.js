@@ -325,7 +325,7 @@ function jag(a, b, depth, amp) {                                         // midp
 // drawn: fitted only in onBeforeRender (as it was), three uploads the new shape a frame late, so a strip is invisible on its
 // first frame, and a still drawn one frame after a skill showed no lightning, no cut line and no rope at all
 const RIBBONS = new Set();
-function ribbon(P, w, color) {
+export function ribbon(P, w, color) {
   const n = P.length, pos = new Float32Array(n * 6), idx = [];
   for (let i = 0; i < n - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(idx);

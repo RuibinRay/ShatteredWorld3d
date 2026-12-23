@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { roomBoxes, BOX } from './rooms.js';
 import { Kit, toonMat, inkMat, CELL, rng, mix, mul, PAL, wallFace, roomCore, roofPiece, flatRoofPiece, ruin, ramp } from './stagekit.js';
+import { drawCut, cutTime } from './cutfx.js';
 import { build as buildVillage } from './stage_village.js';
 import { build as buildCity } from './stage_city.js';
 import { build as buildOpen } from './stage_open.js';
@@ -74,7 +75,7 @@ export class StageWorld {
     this.kit = new Kit(this.def.kit || (id === 'city' ? 5 : 3)); this.kitS = new Kit(9);
     this.buildings = []; this.cells = []; this.cols = []; this.loose = []; this.extras = []; this.sky = null; this.groundMesh = null;
     this.group = new THREE.Group(); this.group.name = 'stage_' + id;
-    this.t = 0; this.queue = []; this.slabs = []; this.stumps = []; this.pulls = []; this.cutSet = new Set(); this.cutQ = []; this.timed = []; this.hots = []; this.sliced = 0; this.hue = '#bfe6ff';
+    this.t = 0; this.queue = []; this.slabs = []; this.stumps = []; this.pulls = []; this.cutSet = new Set(); this.cutQ = []; this.timed = []; this.hots = []; this.sliced = 0; this.strokes = 0; this.src = null; this.hue = '#bfe6ff';
     this.phys = []; this.fly = []; this.rest = []; this.sink = []; this.hunks = []; this.spawned = 0; this.dustN = 0; this.soundT = 0;
     this.stat = { verbs: {}, broken: 0, chipped: 0, cuts: 0, collapsed: 0, last: '' };
     this.def.build(this);
@@ -440,19 +441,28 @@ export class StageWorld {
   // a moment later, so two blocks slide apart
   cut(p, dir, reach, tag, o = {}) {
     let hit = 0; const hi = o.hi || 0.45, th = o.th || 0.4;
-    for (const b of this.near(p, reach)) {
+    for (const b of this.near(p, reach).sort((u, v) => Math.hypot(u.x - p.x, u.z - p.z) - u.rad - Math.hypot(v.x - p.x, v.z - p.z) + v.rad)) {
       const smash = (d) => { const L = b.local(p); for (const c of b.cells) if (c.alive && this.gap(c, L) <= d && this.destroy(c, V(dir.x * 7, 3, dir.z * 7))) hit++; };      // this one only: a punch here also knocked the ground floor out of the house next to a street lamp
       if (b.prop) { smash(2); continue; }
       if (this.t - b.cutT < 0.5 || (tag && b.cutTag === tag.id)) { hit++; continue; }      // the same blow again: counted, or its fallback smashed the ground floor and the whole house sank before the gap showed
-      const H = Math.max(...b.cells.filter((c) => c.alive).map((c) => c.box[4]), 0); if (H < 2.4) { smash(3); continue; }
+      const H = Math.max(...b.cells.filter((c) => c.alive).map((c) => c.box[4]), 0), S = this.src; if (H < 2.4) { smash(3); continue; }
       // it slides across the picture whichever way the blow went: sliding straight away from the camera, a block hardly seemed to move
       const cam = this.ctx.camera.position, sd = V(-(b.z - cam.z), 0, b.x - cam.x); if (sd.lengthSq() < 0.01) sd.set(-dir.z, 0, dir.x); sd.normalize(); { const s = sd.x * dir.x + sd.z * dir.z; if (Math.abs(s) > 0.2 ? s < 0 : this.stat.cuts % 2) sd.negate(); }      // the way the blow pushes it, or by turns
-      const job = (y, down, t) => { const fl = this.flav, hue = this.hue; return () => { const kf = this.flav, kh = this.hue; this.flav = fl; this.hue = hue; const n = UP.clone().multiplyScalar(Math.cos(t)).addScaledVector(down, Math.sin(t)).normalize(), ok = this.slice(b, new THREE.Plane().setFromNormalAndCoplanarPoint(n, V(b.x, y, b.z)), down, { th: t }); this.flav = kf; this.hue = kh; if (ok) this.stat.cuts++; return ok; }; };
+      const job = (y, down, t) => { const fl = this.flav, hue = this.hue, n = UP.clone().multiplyScalar(Math.cos(t)).addScaledVector(down, Math.sin(t)).normalize(), plane = new THREE.Plane().setFromNormalAndCoplanarPoint(n, V(b.x, y, b.z)); return Object.assign(() => { const kf = this.flav, kh = this.hue; this.flav = fl; this.hue = hue; const ok = this.slice(b, plane, down, { th: t, drawn: !!S }); this.flav = kf; this.hue = kh; if (ok) this.stat.cuts++; return ok; }, { plane }); };
       // one building is cut in a step and the rest wait their turn: Sen's ultimate cut eleven at once in the open world, 128 ms in one step
-      const two = o.twice && H > 6.5, y1 = Math.max(1.6, Math.min(H * (two ? Math.max(hi, 0.66) : hi) + 0.4, H - 1)), first = job(y1, sd, Math.min(th, Math.atan(Math.max(0.35, (y1 - 0.3) / Math.max(2, b.rad)))));
+      const two = o.twice && H > 6.5 && (!S || this.strokes === 0), reach1 = S && S.kind !== 'fall' ? S.at.y + (two ? 3.8 : 2.4) : 99, y1 = Math.max(1.6, Math.min(H * (two ? Math.max(hi, 0.66) : hi) + 0.4, H - 1, reach1)), first = job(y1, sd, Math.min(th, Math.atan(Math.max(0.35, (y1 - 0.3) / Math.max(2, b.rad)))));
       b.cutT = this.t; b.cutTag = tag ? tag.id : 0; hit += 3;
+      const second = two ? job(Math.max(1.6, Math.min(H * 0.34, y1 - 1.8)), sd.clone().negate(), 0.34) : null;
+      // the edge is drawn first, in the plane of the cut, and the block is cut when it is through (cutfx.js)
+      if (S) {
+        const order = this.strokes++, wait = order * 0.03, T = cutTime(S.kind, false);
+        const stroke = (at, j, back) => { const draw = () => { this.ctx.fx.style = S.style; drawCut(this.ctx.fx, b, j.plane, Object.assign({}, S, { back, full: order < (S.kind === 'beam' ? 2 : 4), top: (x, z) => this.top(x, z) })); }; if (at > 0) this.timed.push({ at: this.t + at, job: draw, now: true }); else draw(); };
+        stroke(wait, first, false); this.timed.push({ at: this.t + wait + T, job: first }); b.cutT = this.t + wait + T;
+        if (second) { stroke(wait + T, second, true); this.timed.push({ at: this.t + wait + T + cutTime(S.kind, true), job: second }); }
+        continue;
+      }
       if (this.sliced++ < 1) first(); else this.cutQ.push(first);
-      if (two) this.timed.push({ at: this.t + 0.2, job: job(Math.max(1.6, H * 0.34), sd.clone().negate(), 0.34) });
+      if (two) this.timed.push({ at: this.t + 0.2, job: second });
     }
     return hit;
   }
@@ -574,7 +584,7 @@ export class StageWorld {
       this.slabs.push(Object.assign(S, { t: 0, n: n.clone(), dh, ctr, cells: small, groups, runs, lids, total: above.length, b, axis: V().crossVectors(UP, down).normalize(), th, w, down, topple: !!o.topple, off: V(), v: V(), ang: 0, om: 0, free: false, land: 0, hot: hc, pivot: ctr.clone().addScaledVector(down, w * 0.8).setY(0.3), hold: o.topple ? 0.02 : 0.05, y0: -(n.x * b.x + n.z * b.z + plane.constant) / n.y, M: new THREE.Matrix4() }));
       if (o.topple) { this.stat.toppled = (this.stat.toppled || 0) + 1; this.ctx.snd.play('crumble', { p: 0.45, g: 1 }); }
     }
-    if (!o.topple) { const yc = -(n.x * ctr.x + n.z * ctr.z + plane.constant) / n.y, tn = Math.tan(th), R = b.rad + 1.5, a = ctr.clone().addScaledVector(down, -R).setY(yc + tn * R), e = ctr.clone().addScaledVector(down, R).setY(Math.max(0.2, yc - tn * R)); if (this.ctx.fx.cutLine) this.ctx.fx.cutLine(a, e, 0.6, this.hue); }
+    if (!o.topple && !o.drawn) { const yc = -(n.x * ctr.x + n.z * ctr.z + plane.constant) / n.y, tn = Math.tan(th), R = b.rad + 1.5, a = ctr.clone().addScaledVector(down, -R).setY(yc + tn * R), e = ctr.clone().addScaledVector(down, R).setY(Math.max(0.2, yc - tn * R)); if (this.ctx.fx.cutLine) this.ctx.fx.cutLine(a, e, 0.6, this.hue); }
     return true;
   }
 
@@ -710,6 +720,9 @@ export class StageWorld {
     const vel = V(dir.x * 5, 2, dir.z * 5), sh = tag && tag.s ? tag.s.shape || '' : '', edge = !!tag && (EDGED.has(sh) || (tag.hero && EDGESTYLE.has(tag.hero.style) && k !== 'pillar')), blade = tag && (tag.blade || edge), hero = tag && tag.hero, W = (hero && HERO[hero.id]) || {}, w = (v) => W[v] || 1;
     { const f = hero && FLAV[hero.style]; this.flav = f ? Object.assign({ cols: hero.fx }, f) : null; }
     this.hue = (c && c.hero.fx && c.hero.fx[c.hero.style === 'shadow' || c.hero.style === 'ink' ? 2 : 0]) || '#bfe6ff';
+    // what the cut is drawn with (cutfx.js): the hero's own beam from the hand, an edge falling from the sky, or the blade that is passing here
+    this.src = c ? { kind: k === 'beam' ? 'beam' : k === 'strike' ? 'fall' : 'blade', at: at.clone(), from: () => c.fig.hand(), d: dir.clone(), hue: this.hue, style: c.hero.style, prism: c.hero.style === 'prism' } : null;
+    if (c && tag.s && tag.s.col && c.hero.style !== 'shadow' && c.hero.style !== 'ink') this.hue = tag.s.col[0]; if (this.src) this.src.hue = this.hue;      // the line of a cut has the colour of the skill that made it
     let verb, n = 0;
     const run = (v, fn) => { verb = v; n = fn(); };
     if (power < 0) run('implode', () => this.implode(at, Math.min(r, 20)));
@@ -740,7 +753,7 @@ export class StageWorld {
     else if (k === 'field' || k === 'hold') run('chip', () => this.chip(at, k === 'field' ? r : 2.4, vel));
     else run('punch', () => this.punch(at, dir, 0.6, 1.8));
     if (this.flav && this.flav.soot && n) this.soot(at, Math.min(r, 6) + 2.5);
-    this.flav = null;
+    this.flav = null; this.src = null;
     if (n) { this.stat.verbs[verb] = (this.stat.verbs[verb] || 0) + 1; this.stat.last = verb; }
     // loose pieces lying about are pushed as well
     this.push(at, r, power);
@@ -770,8 +783,8 @@ export class StageWorld {
 
   // ───────── every tick ─────────
   step(dt) {
-    this.t += dt; this.spawned = 0; this.dustN = 0; this.sliced = 0;
-    if (this.timed.length) this.timed = this.timed.filter((q) => { if (q.at > this.t) return true; this.cutQ.push(q.job); return false; });
+    this.t += dt; this.spawned = 0; this.dustN = 0; this.sliced = 0; this.strokes = 0;
+    if (this.timed.length) { const due = this.timed.filter((q) => q.at <= this.t); this.timed = this.timed.filter((q) => q.at > this.t); for (const q of due) if (q.now) q.job(); else this.cutQ.push(q.job); }
     if (this.cutQ.length) { this.sliced = 1; this.cutQ.shift()(); }
     // cells whose time has come break now, but no more than about 36 new bodies in one step: the rest wait a frame
     if (this.queue.length) { const due = [], keep = []; for (const q of this.queue) (q.at <= this.t ? due : keep).push(q); this.queue = keep; for (const q of due) { if (this.spawned >= 36 && this.t - q.at < 0.25) { keep.push(q); continue; } this.flav = q.flav; this.destroy(q.cell, q.vel, q.o); } this.flav = null; }
@@ -809,7 +822,7 @@ export class StageWorld {
       const s = this.slabs[i]; s.t += dt; const fx = this.ctx.fx;
       if (s.t > s.hold && s.topple) { s.om += (0.5 + 2.4 * Math.sin(Math.min(1.5, s.ang + 0.06))) * dt * (s.b.top > 12 ? 0.8 : 1.15); s.ang += s.om * dt; }
       else if (s.t > s.hold) {
-        if (!s.free) { if (s.v.lengthSq() === 0) s.v.copy(s.dh).multiplyScalar(3.2); s.v.addScaledVector(s.dh, (4.5 + 11 * Math.sin(s.th)) * dt); if (s.off.length() > s.w * 0.85) { s.free = true; s.om = 0.35; } }
+        if (!s.free) { if (s.v.lengthSq() === 0) s.v.copy(s.dh).multiplyScalar(4.6); s.v.addScaledVector(s.dh, (4.5 + 11 * Math.sin(s.th)) * dt); if (s.off.length() > s.w * 0.85) { s.free = true; s.om = 0.35; } }
         else { s.v.y -= 19 * dt; s.om += 1.7 * dt; s.ang += s.om * dt; }
         s.off.addScaledVector(s.v, dt);
         if (!s.free && Math.random() < 0.7) { const q = s.ctr.clone().addScaledVector(s.down, (Math.random() - 0.2) * s.w), across = (Math.random() - 0.5) * 2 * s.w; q.x -= s.down.z * across; q.z += s.down.x * across; q.y = -(s.n.x * (q.x - s.b.x) + s.n.z * (q.z - s.b.z)) / s.n.y + s.y0; this.puff(q, [0.74, 0.7, 0.64], 1, 0.9); if (Math.random() < 0.35) fx.embers(q, [this.hue, '#ffffff', '#ffd9a0'], 2, 4); }
