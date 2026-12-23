@@ -101,7 +101,7 @@ export function build(S) {
     const gates = [0, H, Math.PI, -H];
     for (let i = 0; i < 228; i++) {
       const a = i / 228 * Math.PI * 2; if (gates.some((g) => Math.abs(Math.atan2(Math.sin(a - g), Math.cos(a - g))) < 0.16)) continue;
-      const hh = 2.5 + rr() * 0.5; k.cyl(Math.cos(a) * 28.6, 0, Math.sin(a) * 28.6, 0.19, 0.17, hh, 6, mul(PAL.wood, 0.8 + rr() * 0.3)); k.cyl(Math.cos(a) * 28.6, hh, Math.sin(a) * 28.6, 0.17, 0.02, 0.35, 6, PAL.woodLt, { ink: false });
+      const hh = 2.5 + rr() * 0.5; S.post(Math.cos(a) * 28.6, Math.sin(a) * 28.6, () => { k.cyl(Math.cos(a) * 28.6, 0, Math.sin(a) * 28.6, 0.19, 0.17, hh, 6, mul(PAL.wood, 0.8 + rr() * 0.3)); k.cyl(Math.cos(a) * 28.6, hh, Math.sin(a) * 28.6, 0.17, 0.02, 0.35, 6, PAL.woodLt, { ink: false }); });
     }
     for (const g of gates) {
       k.pushAt(Math.cos(g) * 28.6, 0, Math.sin(g) * 28.6, -g + H);

@@ -22,7 +22,7 @@ export const STAGES = {
 export const ROSTER12 = ['isolde', 'nami', 'brakk', 'fenn', 'brann', 'opal', 'maren', 'vega', 'tor', 'sen', 'kestra', 'fumi'];
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0);
-const HIDE = -9000, PHYS_CAP = 220, FLY_CAP = 500, REST_CAP = 420, NEAR = 26, HUNK_CAP = 24;
+const _pd = new THREE.Vector3(), HIDE = -9000, PHYS_CAP = 220, FLY_CAP = 500, REST_CAP = 420, NEAR = 26, HUNK_CAP = 24;
 const SMALL = new Set(['bullet', 'dart', 'needle', 'arrow', 'card', 'feather', 'petal', 'leaf', 'coin', 'note', 'bee', 'flask', 'bomb', 'shuriken', 'chain', 'bone']);
 const BLADES = new Set(['katana', 'greatsword', 'sword', 'bonesword', 'scythe', 'axe']);
 // what a skill throws that has an edge: it slices a building too, whoever throws it. Beams and wind cut as well
@@ -72,7 +72,7 @@ export class StageWorld {
   // ctx: { scene, RAPIER, g, fx, snd, camera, houses, piece, world() }
   constructor(ctx, id) {
     this.ctx = ctx; this.id = id; this.def = STAGES[id]; this.rand = rng(this.def.seed || (id === 'city' ? 77 : 11));
-    this.kit = new Kit(this.def.kit || (id === 'city' ? 5 : 3)); this.kitS = new Kit(9);
+    this.kit = new Kit(this.def.kit || (id === 'city' ? 5 : 3)); this.kitS = new Kit(9); this.posts = [];
     this.buildings = []; this.cells = []; this.cols = []; this.loose = []; this.extras = []; this.sky = null; this.groundMesh = null;
     this.group = new THREE.Group(); this.group.name = 'stage_' + id;
     this.t = 0; this.queue = []; this.slabs = []; this.stumps = []; this.pulls = []; this.cutSet = new Set(); this.cutQ = []; this.timed = []; this.hots = []; this.sliced = 0; this.strokes = 0; this.src = null; this.shot = null; this.hue = '#bfe6ff';
@@ -142,6 +142,18 @@ export class StageWorld {
   }
   // scenery that never breaks: fn(kit)
   scenery(fn) { fn(this.kitS, this.rand); }
+  // a tall thin thing of the scenery (a palisade's stake): while it stands before the lens or before a fighter only its foot is drawn
+  post(x, z, fn) { const v0 = this.kitS.verts; fn(this.kitS); this.posts.push({ x, z, v0, v1: this.kitS.verts, low: false, y: null }); }
+  dockPosts(cp, dir, fighters) {
+    const at = this.gs && this.gs.attributes.position; if (!at) return; const a = at.array;
+    for (const s of this.posts) {
+      const dx = s.x - cp.x, dz = s.z - cp.z, d2 = dx * dx + dz * dz; let low = cp.y < 5 && d2 < 30 && dx * dir.x + dz * dir.z > -0.5;
+      for (const f of fighters) { if (low) break; const ax = f.pos.x - cp.x, az = f.pos.z - cp.z, L2 = ax * ax + az * az; if (L2 < 1) continue; const t = (dx * ax + dz * az) / L2; if (t > 0.02 && t < 1 && cp.y + (f.pos.y - cp.y) * t < 3.3 && (dx - ax * t) ** 2 + (dz - az * t) ** 2 < 1.7) low = true; }
+      if (low === s.low) continue; s.low = low; s.y ||= Float32Array.from({ length: s.v1 - s.v0 }, (_, i) => a[(s.v0 + i) * 3 + 1]);
+      for (let i = 0; i < s.y.length; i++) a[(s.v0 + i) * 3 + 1] = low ? Math.min(s.y[i], 0.45) : s.y[i];
+      at.addUpdateRange(s.v0 * 3, (s.v1 - s.v0) * 3); at.needsUpdate = true;
+    }
+  }
   // a loose block of the kind the courtyard uses (crate, barrel, fence rail): made again every round
   block(size, x, y, z, rotY, col, drum = false) { this.loose.push({ size, x, y, z, rotY, col, drum }); }
   ground(mesh) { this.groundMesh = mesh; this.group.add(mesh); }
@@ -159,7 +171,7 @@ export class StageWorld {
     const three = (geo, cull = false) => { const a = new THREE.Mesh(geo, tm); a.receiveShadow = true; a.frustumCulled = cull; const b = new THREE.Mesh(geo.userData.ink, im); b.frustumCulled = cull; const c = new THREE.Mesh(geo.userData.shadow, caster); c.castShadow = true; c.frustumCulled = cull; this.group.add(a, b, c); return a; };
     this.mesh = this.def.open ? this.buckets(g, three) : three(g);
     if (this.kitS.verts) {
-      const gs = this.kitS.geometry();
+      const gs = this.gs = this.kitS.geometry();
       three(gs);
     }
     // the debris batches
@@ -568,21 +580,31 @@ export class StageWorld {
         if (v1 === v0) { c.alive = false; }
       }
     }
+    // a low house has no whole cell above the cut, only the sliced part of each: the block was made without any and was gone in
+    // its first step, so the roof vanished (Garo, Kestra). Now every such part is a piece of its own that falls, breaks and lies
+    const caps = []; if (!o.topple && above.length < 4) for (const [col, rs] of [...lids]) {
+      if (above.some((c) => c.col === col)) continue;      // goes with the cell over it
+      const src = cross.filter((c) => c.col === col).sort((a, d) => d.lv - a.lv)[0], lo = V(1e9, 1e9, 1e9), hi = V(-1e9, -1e9, -1e9);
+      for (const [a, e] of rs) for (let i = a * 3; i < e * 3; i += 3) { cv.set(top.P[i], top.P[i + 1], top.P[i + 2]); if (cv.y < HIDE / 2) continue; lo.min(cv); hi.max(cv); }
+      if (hi.y < lo.y) continue; const box = src.box.slice(); box[1] = lo.y; box[4] = Math.max(lo.y + 0.2, hi.y); lids.delete(col);
+      caps.push({ b, P: src.P, col, lv: 1, kind: 'roof', box, cw: lo.clone().add(hi).multiplyScalar(0.5), thick: hi.y - lo.y, lidRuns: rs });
+    }
     // the top: one rigid thing that lifts, hangs, slides and tips, then bursts
     const ctr = V(); let cnt = 0;
     for (const c of above) { c.alive = false; c.gone = true; this.refresh(c); ctr.add(c.cw); cnt++; }
+    for (const c of caps) { ctr.add(c.cw); cnt++; }
     if (!cnt) for (const c of cross) { ctr.add(c.cw); cnt++; }
     ctr.multiplyScalar(1 / Math.max(1, cnt));
     for (const col of b.cols) this.height(col);
     const th = o.th || 0.4, down = slideDir.clone().setY(0).normalize(), xs = b.cols.map((k) => k.wx * down.x + k.wz * down.z);
     // the cut faces glow in the hero's colour and cool down
     const glow = (P, off) => { if (!P.length) return null; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: this.hue, transparent: true, opacity: 0.6, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); m.frustumCulled = false; m.renderOrder = 2; this.group.add(m); return m; };
-    const hot = glow(capL); if (hot) this.hots.push({ m: hot, t: 0, life: 0.75 });
+    const hot = glow(capL); if (hot) this.hots.push({ m: hot, t: 0, life: 0.75, b });
     if (top.P.length) {
       const g = mk(top), S = meshes(g), w = Math.max(1.5, Math.max(...xs) - Math.min(...xs)) / 2 + 1.4;
       const dh = down.clone().multiplyScalar(Math.cos(th)).setY(-Math.sin(th)), hc = glow(capT); if (hc) this.hots.push({ m: hc, t: 0, life: 0.75, slab: S });
-      const { groups, small } = this.pickHunks(above);
-      this.slabs.push(Object.assign(S, { t: 0, n: n.clone(), dh, ctr, cells: small, groups, runs, lids, total: above.length, b, axis: V().crossVectors(UP, down).normalize(), th, w, down, topple: !!o.topple, off: V(), v: V(), ang: 0, om: 0, free: false, land: 0, hot: hc, pivot: ctr.clone().addScaledVector(down, w * 0.8).setY(0.3), hold: o.topple ? 0.02 : 0.05, y0: -(n.x * b.x + n.z * b.z + plane.constant) / n.y, M: new THREE.Matrix4() }));
+      const { groups, small } = this.pickHunks(above.concat(caps.filter((c) => c.thick > 0.7))); small.push(...caps.filter((c) => c.thick <= 0.7));      // a sliver only breaks into tiles
+      this.slabs.push(Object.assign(S, { t: 0, n: n.clone(), dh, ctr, cells: small, groups, runs, lids, total: above.length + caps.length, b, axis: V().crossVectors(UP, down).normalize(), th, w, down, topple: !!o.topple, off: V(), v: V(), ang: 0, om: 0, free: false, land: 0, hot: hc, pivot: ctr.clone().addScaledVector(down, w * 0.8).setY(0.3), hold: o.topple ? 0.02 : 0.05, y0: -(n.x * b.x + n.z * b.z + plane.constant) / n.y, M: new THREE.Matrix4() }));
       if (o.topple) { this.stat.toppled = (this.stat.toppled || 0) + 1; this.ctx.snd.play('crumble', { p: 0.45, g: 1 }); }
     }
     if (!o.topple && !o.drawn) { const yc = -(n.x * ctr.x + n.z * ctr.z + plane.constant) / n.y, tn = Math.tan(th), R = b.rad + 1.5, a = ctr.clone().addScaledVector(down, -R).setY(yc + tn * R), e = ctr.clone().addScaledVector(down, R).setY(Math.max(0.2, yc - tn * R)); if (this.ctx.fx.cutLine) this.ctx.fx.cutLine(a, e, 0.6, this.hue); }
@@ -605,13 +627,14 @@ export class StageWorld {
     return { groups, small: [...left] };
   }
   // take a cell's points out of the block that carried it
-  unrun(s, c, run = s.runs.get(c)) { if (!run) return; const at = s.g.attributes.position, a = at.array; for (let i = run[0] * 3; i < run[1] * 3; i += 3) { a[i] = 0; a[i + 1] = HIDE; a[i + 2] = 0; } at.addUpdateRange(run[0] * 3, (run[1] - run[0]) * 3); at.needsUpdate = true; }
+  unrun(s, c, run = s.runs.get(c)) { if (c && c.lidRuns) { for (const r of c.lidRuns) this.unrun(s, null, r); return; } if (!run) return; const at = s.g.attributes.position, a = at.array; for (let i = run[0] * 3; i < run[1] * 3; i += 3) { a[i] = 0; a[i + 1] = HIDE; a[i + 2] = 0; } at.addUpdateRange(run[0] * 3, (run[1] - run[0]) * 3); at.needsUpdate = true; }
   // the points of some cells, in their own space: rooms where the plain block was, open to the sides that broke
   hunkGeometry(s, cells) {
     const b = s.b, P = [], N = [], C = [], O = [], q = V(), set = new Set(cells), A = V(), B = V();
     const box8 = Array.from({ length: 8 }, () => V());
     const lone = (c) => (d) => cells.find((k) => k !== c && k.lv === c.lv && k.col.ix === c.col.ix + DIRS[d][0] && k.col.iz === c.col.iz + DIRS[d][1]) || null;
     for (const c of cells) {
+      if (c.lidRuns) { const g = s.g.attributes, pp = g.position.array, nn = g.normal.array, cc = g.color.array, oo = g.aOut.array; for (const run of c.lidRuns) for (let i = run[0] * 3; i < run[1] * 3; i += 3) { if (pp[i + 1] < HIDE / 2) continue; for (let k = 0; k < 3; k++) { P.push(pp[i + k]); N.push(nn[i + k]); C.push(cc[i + k]); O.push(oo[i + k]); } } continue; }
       const G = c.geo, idx = G.g.index ? G.g.index.array : null, pa = G.pos0, ca = G.col.array, na = G.g.attributes.normal.array, oa = G.g.attributes.aOut.array, hollow = c.kind === 'wall' && G === this.main && c.parts.length >= 6;
       const list = hollow ? roomBoxes(c, DIRS, lone(c)).concat(this.tornEdges(c, cells, lone(c))) : [];
       for (const [x0, y0, z0, x1, y1, z1, col] of list) {
@@ -830,7 +853,7 @@ export class StageWorld {
       }
       _q.setFromAxisAngle(s.axis, s.ang); const o = s.topple ? s.pivot : s.ctr, lift = s.topple ? 0 : 0.05 + 0.3 * Math.min(1, s.t / 0.08) * Math.max(0, 1 - s.t / 0.9);      // the blow parts them: a gap you can see through
       const M = s.M.makeTranslation(-o.x, -o.y, -o.z).premultiply(_m.makeRotationFromQuaternion(_q)).premultiply(_m.makeTranslation(o.x + s.off.x, o.y + s.off.y + lift, o.z + s.off.z));
-      { const cp = this.ctx.camera.position, c2 = s.ctr.clone().applyMatrix4(M); s.mesh.visible = s.ink.visible = Math.hypot(cp.x - c2.x, cp.z - c2.z) > s.b.rad * 0.9 || cp.y > s.b.top + 1; if (s.hot) s.hot.visible = s.mesh.visible; }
+      { const cp = this.ctx.camera.position, c2 = s.ctr.clone().applyMatrix4(M); s.mesh.visible = s.ink.visible = Math.hypot(cp.x - c2.x, cp.z - c2.z) > (this.shot && this.shot.b === s.b ? s.b.rad * 0.9 : s.b.rad + 2.5) || cp.y > s.b.top + 1; if (s.hot) s.hot.visible = s.mesh.visible; }
       for (const m of [s.mesh, s.ink, s.hot]) if (m) { m.matrixAutoUpdate = false; m.matrix.copy(M); m.matrixWorldNeedsUpdate = true; }
       let fresh = 0; const at = V(), v = s.topple ? s.down.clone().multiplyScalar(3 + 5 * s.om) : s.v.clone().multiplyScalar(0.55).setY(-2);
       if (s.t > s.hold + 0.1) for (let k = s.cells.length - 1; k >= 0 && fresh < 6; k--) { const c = s.cells[k], w = c.cw.clone().applyMatrix4(M); if (w.y > 1.0) continue; fresh++; at.add(w); s.cells.splice(k, 1); this.unrun(s, c); this.shatter(c, v, w.setY(0.8)); this.stat.broken++; }
@@ -855,7 +878,7 @@ export class StageWorld {
 
   // ───────── the camera never moves for a building: what is in the way is not drawn ─────────
   preDraw(camera, fighters, phase) {
-    const cp = camera.position, want = new Set();
+    const cp = camera.position, want = new Set(); if (this.posts.length) this.dockPosts(cp, camera.getWorldDirection(_pd), phase === 'select' ? [] : fighters);
     if (phase !== 'select') for (const col of this.cols) {
       if (!col.cells.some((c) => c.alive)) continue;
       const top = col.b.cutT > -9 ? Math.max(...col.b.cols.map((k) => k.h)) + 0.2 : col.b.top, rad = Math.max(col.hw, col.hd) + 0.5 + (col.b.lens || 0);
@@ -875,6 +898,7 @@ export class StageWorld {
     // a building is cut away whole: with only some columns gone, the dark inside faces of the rest filled the picture
     for (const col of [...want]) if (!col.b.prop) for (const k of col.b.cols) { want.add(k); k.cutT = Math.max(k.cutT, col.cutT); }
     for (const col of this.cols) { const on = want.has(col); if (on !== col.cut) { col.cut = on; for (const c of col.cells) this.refresh(c); } }
+    for (const h of this.hots) h.m.visible = h.slab ? h.slab.mesh.visible : !(h.b && h.b.cols.some((c) => c.cut));      // a house that is not drawn has no glowing cut either: its faces hung in the air as pale sheets
     for (const h of this.hunks) {
       const dx = h.p.x - cp.x, dy = h.p.y - cp.y, dz = h.p.z - cp.z; let cut = Math.hypot(dx, dy, dz) < h.rad + 1.6;
       if (phase !== 'select') for (const f of fighters) { if (cut) break; const ax = f.pos.x - cp.x, ay = f.pos.y + 1 - cp.y, az = f.pos.z - cp.z, L2 = ax * ax + ay * ay + az * az; if (L2 < 1) continue; const t = (dx * ax + dy * ay + dz * az) / L2; if (t > 0.04 && t < 0.96 && Math.hypot(dx - ax * t, dy - ay * t, dz - az * t) < h.rad * 0.8 + 0.3) cut = true; }
@@ -889,7 +913,7 @@ export class StageWorld {
       if (cut) { const B = this.batches[it.shape]; B.m.setMatrixAt(it.slot, ZERO); B.m.instanceMatrix.needsUpdate = true; this.hid.push(it); }
     }
   }
-  postDraw() { this.main.full = false; this.main.nr = 0; for (const s of this.stumps) { s.full = false; s.nr = 0; } for (const it of this.hid || []) { this.put(it); } for (const B of this.batches) if (B.dirty) { B.m.instanceMatrix.needsUpdate = true; B.dirty = false; } }
+  postDraw() { if (this.gs) this.gs.attributes.position.clearUpdateRanges(); this.main.full = false; this.main.nr = 0; for (const s of this.stumps) { s.full = false; s.nr = 0; } for (const it of this.hid || []) { this.put(it); } for (const B of this.batches) if (B.dirty) { B.m.instanceMatrix.needsUpdate = true; B.dirty = false; } }
 
   // ───────── the bot walks round a wall, and goes through it if that fails ─────────
   steer(me, inp) {

@@ -55,15 +55,19 @@ export function blocked(b, a, p) {
 // feet of the player, then of the other one. Returns { a, up } or null when no place shows both the cut and the player: a cut
 // is never worth losing sight of your own fighter
 const SWING = [0, 0.35, -0.35, 0.7, -0.7, 1.05, -1.05, 1.4, -1.4], LIFT = [0, 3.5, 7];
-export function chooseSwing(shot, want, look, bodies, fov, aspect, mid, near) {
-  let best = null; const b = shot.b, y = planeY(shot.plane, b.x, b.z), cut = cutPoints(shot, want), lands = V(b.x + shot.down.x * (b.rad + 2), 1.2, b.z + shot.down.z * (b.rad + 2)), marks = [V(b.x, y + 0.6, b.z), lands];      // where the cut is, and where the block comes down
+export function chooseSwing(shot, want, look, bodies, fov, aspect, mid, near, from = null) {
+  let best = null; const b = shot.b, y = planeY(shot.plane, b.x, b.z), cut = cutPoints(shot, want), lands = V(b.x + shot.down.x * (b.rad + 2), 1.2, b.z + shot.down.z * (b.rad + 2)), marks = [V(b.x, y + 0.6, b.z), lands], ends = cut.slice(0, 2);      // where the cut is, and where the block comes down
   for (const up of LIFT) for (const a of SWING) {
-    let cost = Math.abs(a) * 7 + up; if (best && cost >= best.cost) continue;
+    let cost = Math.abs(a) * 7 + up + (from === null ? 0 : Math.abs(a - from) * 9); if (best && cost >= best.cost) continue;
     const r = pullBack(want, look, [...bodies, ...cut, lands], fov, aspect, a, mid, up); if (!r.fits) continue; const p = r.pos; cost += r.s;
     if (blocked(b, p, bodies[0]) || blocked(b, p, V(bodies[1].x, bodies[1].y + 0.9, bodies[1].z))) continue;
     if (bodies[2] && blocked(b, p, bodies[2])) cost += 16; if (blocked(b, p, lands)) cost += 6;
     if (p.y < b.top + 0.6 && b.cols.some((c) => Math.hypot(c.wx - p.x, c.wz - p.z) < Math.max(c.hw, c.hd) + 3.2 + (b.lens || 0))) cost += 40;
-    for (const o of near) { if (best && cost >= best.cost) break; if (o === b) continue; if (marks.some((q) => blocked(o, p, q))) cost += 5; else if (!o.prop && bodies.some((q) => blocked(o, p, q))) cost += 4; }      // trees too
+    // from behind the slope the block goes away from the lens and the uncut side of the roof covers it
+    { const vx = p.x - b.x, vz = p.z - b.z, away = -(vx * shot.down.x + vz * shot.down.z) / ((Math.hypot(vx, vz) || 1) * (Math.hypot(shot.down.x, shot.down.z) || 1)); if (away > 0.35) cost += away * 9; }
+    // a roof or a wall that close fills the picture: the cut has to be seen from a few metres off, whoever's house it is
+    for (const o of near) if (o.prop) { if (Math.hypot(p.x - o.x, p.z - o.z) < 4 && p.y < o.top + 1 && (p.x - o.x) * (p.x - look.x) + (p.z - o.z) * (p.z - look.z) > 0) cost += 1; } else { const d = Math.min(...o.cols.map((c) => c.cells.some((q) => q.alive) && (p.x - c.wx) * (p.x - look.x) + (p.z - c.wz) * (p.z - look.z) > 0 ? Math.hypot(p.x - c.wx, p.z - c.wz) : 99)); if (d < 8) cost += (8 - d) * 2.5; }
+    for (const o of near) { if (best && cost >= best.cost) break; if (o === b) continue; for (const q of ends) if (blocked(o, p, q)) cost += 2; if (marks.some((q) => blocked(o, p, q))) cost += 5; else if (!o.prop && bodies.some((q) => blocked(o, p, q))) cost += 4; }      // trees too
     if (!best || cost < best.cost) best = { a, up, cost };
   }
   return best;

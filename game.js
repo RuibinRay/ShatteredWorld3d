@@ -945,7 +945,7 @@ function cameraStep(dt) {
   let pull = 0; const shot = stage && stage.shot, base = (g.cutcam ?? CUTCAM) && shot && !ultShot && !(g.cine && g.now < g.cine.until) && g.phase !== 'over' ? pullK(shot, g.now, stage.slabs) : 0;
   if (base > 0) {
     const roam = ow && ow.on && !ow.tgt, body = (f) => [f.pos.clone().setY(f.pos.y + 1.95), f.pos.clone().setY(f.pos.y + 0.05)], me = body(A), both = roam ? me : [...me, ...body(B)], fov1 = fov + 5, mid = p.clone().lerp(q, roam ? 0 : 0.5);
-    const pick = () => { const near = stage.buildings.filter((b) => Math.hypot(b.x - p.x, b.z - p.z) < 45); shot.next = g.now + 0.25; let c = null; for (const two of roam ? [false] : [true, false]) if ((c = chooseSwing(shot, want, look, two ? both : me, fov1, camera.aspect, two ? mid : p, near))) { c.two = two; break; } return c; };
+    const pick = () => { const near = stage.buildings.filter((b) => Math.hypot(b.x - p.x, b.z - p.z) < 45); shot.next = g.now + 0.25; let c = null; for (const two of roam ? [false] : [true, false]) if ((c = chooseSwing(shot, want, look, two ? both : me, fov1, camera.aspect, two ? mid : p, near, shot.cam ? shot.a : null))) { c.two = two; break; } return c; };
     if (shot.cam === undefined) { shot.cam = pick(); if (shot.cam) [shot.a, shot.up] = g.pullK > 0.3 ? g.pullAt : [0, 0]; }      // with both fighters, with the player alone, or (no place shows the cut and the player) no pull; a second cut goes on from where the first one left the camera
     if (shot.cam) {
       const c = shot.cam, e = Math.min(1, dt * 14); shot.a += (c.a - shot.a) * e; shot.up += (c.up - shot.up) * e;
