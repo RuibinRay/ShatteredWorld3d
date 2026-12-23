@@ -19,6 +19,7 @@ import { STAGES, ROSTER12, StageWorld, tagFor } from './stages.js';
 import { OpenWorld } from './openworld.js';
 import { SwingTrail, strikeLine } from './trail.js';
 import { ultMoves, ultCam } from './ult.js';
+import { pullK, pullBack, cutPoints, chooseSwing, hiddenBy } from './cutcam.js';
 import { HD, faceArt, fullArt, pixelArt, setFace } from './portraits.js';
 
 await RAPIER.init();
@@ -870,7 +871,7 @@ function draw() {
       const mtx = new THREE.Matrix4(); p.mesh.getMatrixAt(p.index, mtx); hid.push([p, mtx]); p.mesh.setMatrixAt(p.index, ZEROM); p.mesh.instanceMatrix.needsUpdate = true;
     }
   }
-  if (stage) stage.preDraw(camera, ow && ow.on ? ow.seen() : g.P, g.phase);
+  if (stage) { const who = ow && ow.on ? ow.seen() : g.P, s = g.pullK > 0 && stage.shot; stage.preDraw(camera, s ? [...who, { pos: s.block ? s.block.clone().setY(s.block.y - 1) : V(s.b.x, 1.5, s.b.z) }] : who, g.phase); }      // nothing between the camera and a cut either
   composer.render();
   if (stage) stage.postDraw();
   for (const [m, s] of kept) m.scale.copy(s);
@@ -887,6 +888,7 @@ function clearOfStage(p, r) {
   return true;
 }
 const camPos = V(0, 5, 17), camLook = V(0, 1.2, 0), camDir = V(-1, 0, 0);
+const CUTCAM = new URLSearchParams(location.search).get('cutcam') !== '0', ghost = { on: false, pos: V(), look: V(), w: V(), l: V() };      // ghost: where the camera would be without the pull; W goes by it
 let runK = 0, castK = 0;      // while a skill is cast the camera swings out to the side, so what crosses between the fighters is seen across the picture
 function cameraStep(dt) {
   if (g.phase === 'select') {                                         // the hero under the cursor stands in the right half, a shrine behind
@@ -939,6 +941,21 @@ function cameraStep(dt) {
       if (d < 1.6 && t < 0.97) { const k = (1.9 - d) / (d || 1) * (1 - t * 0.5); want.x += (d ? ox : -az) * k; want.z += (d ? oz : ax) * k; }
     }
   }
+  // a skill has just cut a building (Ray: "Pull it back"): the camera steps back and turns until the cut and the fighters are in the picture (cutcam.js)
+  let pull = 0; const shot = stage && stage.shot, base = (g.cutcam ?? CUTCAM) && shot && !ultShot && !(g.cine && g.now < g.cine.until) && g.phase !== 'over' ? pullK(shot, g.now, stage.slabs) : 0;
+  if (base > 0) {
+    const roam = ow && ow.on && !ow.tgt, body = (f) => [f.pos.clone().setY(f.pos.y + 1.95), f.pos.clone().setY(f.pos.y + 0.05)], me = body(A), both = roam ? me : [...me, ...body(B)], fov1 = fov + 5, mid = p.clone().lerp(q, roam ? 0 : 0.5);
+    const pick = () => { const near = stage.buildings.filter((b) => Math.hypot(b.x - p.x, b.z - p.z) < 45); shot.next = g.now + 0.25; let c = null; for (const two of roam ? [false] : [true, false]) if ((c = chooseSwing(shot, want, look, two ? both : me, fov1, camera.aspect, two ? mid : p, near))) { c.two = two; break; } return c; };
+    if (shot.cam === undefined) { shot.cam = pick(); if (shot.cam) [shot.a, shot.up] = g.pullK > 0.3 ? g.pullAt : [0, 0]; }      // with both fighters, with the player alone, or (no place shows the cut and the player) no pull; a second cut goes on from where the first one left the camera
+    if (shot.cam) {
+      const c = shot.cam, e = Math.min(1, dt * 14); shot.a += (c.a - shot.a) * e; shot.up += (c.up - shot.up) * e;
+      g.pullAt = [shot.a, shot.up]; const seen = c.two ? both : me, r = pullBack(want, look, [...seen, ...cutPoints(shot, want)], fov1, camera.aspect, shot.a, c.two ? mid : p, shot.up);
+      if (g.now >= shot.next) { shot.next = g.now + 0.1; if (hiddenBy(shot, r.pos, seen)) shot.cam = pick(); }      // a rush went through the house: look from another side
+      if (!ghost.on) { ghost.on = true; ghost.pos.copy(camPos); ghost.look.copy(camLook); } ghost.w.copy(want); ghost.l.copy(look); want.lerp(r.pos, base); look.lerp(r.look, base); fov += 5 * base; pull = base;
+    }
+  }
+  if (ghost.on && !pull) { ghost.w.copy(want); ghost.l.copy(look); }
+  g.pullK = pull;
   if (g.phase === 'intro' && !window.__manual) {                       // the round opens on a sweep round the two fighters into the fighting view
     const e = Math.max(0, g.introT / INTRO) ** 2, mid = p.clone().lerp(q, 0.5), v = want.clone().sub(mid), a = e * 1.7, cs = Math.cos(a), sn = Math.sin(a);
     want.set(mid.x + (v.x * cs - v.z * sn) * (1 + 0.15 * e), want.y + 1.0 * e, mid.z + (v.x * sn + v.z * cs) * (1 + 0.15 * e));
@@ -947,10 +964,16 @@ function cameraStep(dt) {
   { const id = ultShot ? ultShot.id : g.cine && g.cine.wide && g.cine.t0 !== undefined && g.now < g.cine.until ? 'wide' : null; if (id && id !== g.shotId) { camPos.copy(want); camLook.copy(look); camera.fov = fov; } g.shotId = id; }
   { const S = ultShot || (g.cine && g.now < g.cine.until) || g.phase === 'over' ? 0 : A.state === 'dash' ? 1 : A.sprint || 0; runK += (S - runK) * Math.min(1, dt * 5); if (S || runK > 0.01) { const roam = ow && ow.on && !ow.duel; fov += (roam ? 13 : 5) * runK; if (roam) { want.addScaledVector(camDir, 0.8 * runK); want.y -= 0.25 * runK; } } }      // speed: the view widens
   if (ow && ow.on && !ow.tgt && runK > 0.01) { const q = Math.min(1, runK) * 0.8 * dt; camPos.x += A.vel.x * q; camPos.z += A.vel.z * q; camLook.x += A.vel.x * q; camLook.z += A.vel.z * q; }      // carried along at speed, or a sprint would leave the camera metres behind
-  camPos.lerp(want, Math.min(1, dt * (6 + 5 * runK + 6 * (g.punchK || 0)))); camLook.lerp(look, Math.min(1, dt * (9 + 5 * runK)));
+  { const k = Math.min(1, dt * (6 + 5 * runK + 6 * (g.punchK || 0) + 6 * pull)), m = camPos.distanceTo(want) * k; camPos.lerp(want, pull > 0 && m > 48 * dt ? k * 48 * dt / m : k); }      // toward a cut no faster than 48 m/s, or it is a jump
+  if (pull > 0) { const dx = camPos.x - p.x, dz = camPos.z - p.z, d = Math.hypot(dx, dz); if (d < 3 && camPos.y < p.y + 4) { camPos.x = p.x + (d > 0.01 ? dx / d : camDir.x) * 3; camPos.z = p.z + (d > 0.01 ? dz / d : camDir.z) * 3; } }      // round the player, not through them
+  camLook.lerp(look, Math.min(1, dt * (9 + 5 * runK + 2 * pull)));
   camera.fov += (fov - camera.fov) * Math.min(1, dt * 6); camera.updateProjectionMatrix();
   camera.position.copy(camPos); camera.lookAt(camLook);
   camFwd.copy(flat(camLook).sub(flat(camPos))).normalize();
+  if (ghost.on) {                                                      // the turn toward a cut is for the eyes only: W still means what it meant, until the camera is back
+    ghost.pos.lerp(ghost.w, Math.min(1, dt * (6 + 5 * runK))); ghost.look.lerp(ghost.l, Math.min(1, dt * (9 + 5 * runK))); camFwd.copy(flat(ghost.look).sub(flat(ghost.pos))).normalize();
+    if (!pull && (ghost.pos.distanceTo(camPos) < 0.2 || (g.cine && g.now < g.cine.until) || g.phase !== 'fight')) ghost.on = false;
+  }
   if (ow && ow.on && !ow.tgt) camFwd.set(Math.sin(ow.yaw), 0, Math.cos(ow.yaw));      // roaming with no enemy: W is straight ahead, not toward the point the camera looks at from its place at your shoulder
   sun.target.position.set(0, 0, 0); if (ow && ow.on) ow.light(sun);
   fx.applyShake(camera); camera.position.y = Math.max(camera.position.y, 0.32); camera.rotateZ((Math.random() * 2 - 1) * Math.min(1, fx.shake) ** 2 * 0.05);      // the shake turns the camera too, by the square of its strength
@@ -1212,7 +1235,7 @@ function frame(now) {
 buildSelect(); buildStage();
 window.__sw = {
   POSES, strikeReach,
-  g, HEROES, start: startMatch, kit: HAS_KIT, kitParts, renderer, snd, sel, menuKey, padPoll, showSelect, setStage, STAGES, ROSTER12, camera, scene,
+  g, HEROES, start: startMatch, kit: HAS_KIT, kitParts, renderer, snd, sel, menuKey, padPoll, showSelect, setStage, STAGES, ROSTER12, camera, camFwd, scene,
   get stage() { return stage; }, get stageId() { return stageId; }, get ow() { return ow; }, perfLog, composer, bloom, sun, PIC, setPicture, pictureMode, pictureAuto,
   // n whole frames (tick, camera, draw) at the picture level now set: for measuring what a level costs
   raw(n = 1) { window.__manual = true; if (g.phase === 'intro') { g.introT = 0; g.phase = 'fight'; } for (let i = 0; i < n; i++) { const t0 = performance.now(); tick(1 / 60 * g.timeScale); cameraStep(1 / 60); g.tickMs = performance.now() - t0; draw(); g.drawMs = performance.now() - t0 - g.tickMs; } },

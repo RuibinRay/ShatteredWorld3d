@@ -75,7 +75,7 @@ export class StageWorld {
     this.kit = new Kit(this.def.kit || (id === 'city' ? 5 : 3)); this.kitS = new Kit(9);
     this.buildings = []; this.cells = []; this.cols = []; this.loose = []; this.extras = []; this.sky = null; this.groundMesh = null;
     this.group = new THREE.Group(); this.group.name = 'stage_' + id;
-    this.t = 0; this.queue = []; this.slabs = []; this.stumps = []; this.pulls = []; this.cutSet = new Set(); this.cutQ = []; this.timed = []; this.hots = []; this.sliced = 0; this.strokes = 0; this.src = null; this.hue = '#bfe6ff';
+    this.t = 0; this.queue = []; this.slabs = []; this.stumps = []; this.pulls = []; this.cutSet = new Set(); this.cutQ = []; this.timed = []; this.hots = []; this.sliced = 0; this.strokes = 0; this.src = null; this.shot = null; this.hue = '#bfe6ff';
     this.phys = []; this.fly = []; this.rest = []; this.sink = []; this.hunks = []; this.spawned = 0; this.dustN = 0; this.soundT = 0;
     this.stat = { verbs: {}, broken: 0, chipped: 0, cuts: 0, collapsed: 0, last: '' };
     this.def.build(this);
@@ -203,7 +203,7 @@ export class StageWorld {
     for (const s of this.stumps) { this.group.remove(s.mesh, s.ink); s.g.dispose(); }
     for (const s of this.slabs) { this.group.remove(s.mesh, s.ink); s.g.dispose(); }
     for (const h of this.hunks) { h.body = null; this.dropHunk(h); }
-    this.stumps = []; this.slabs = []; this.hunks = []; this.queue = []; this.pulls = []; this.cutQ = []; this.timed = []; this.sliced = 0; this.cutSet.clear(); this.t = 0;
+    this.stumps = []; this.slabs = []; this.hunks = []; this.queue = []; this.pulls = []; this.cutQ = []; this.timed = []; this.sliced = 0; this.shot = null; this.cutSet.clear(); this.t = 0;
     for (const c of this.cells) { c.alive = true; c.hp = c.hp0; c.shown = true; c.geo = M; c.gone = false; c.sooty = false; if (c.orig) { Object.assign(c, c.orig); c.orig = null; } }
     for (const b of this.buildings) { b.down = false; b.cutT = b.due = -9; }
     const w = this.ctx.world();
@@ -456,6 +456,7 @@ export class StageWorld {
       // the edge is drawn first, in the plane of the cut, and the block is cut when it is through (cutfx.js)
       if (S) {
         const order = this.strokes++, wait = order * 0.03, T = cutTime(S.kind, false);
+        if (!order && !(this.shot && this.ctx.g.now - this.shot.t < 1 && this.ctx.g.now >= this.shot.t)) this.shot = { b, plane: first.plane, down: sd.clone(), t: this.ctx.g.now };      // where the camera should look (cutcam.js): the first cut of a blow, one at a time
         const stroke = (at, j, back) => { const draw = () => { this.ctx.fx.style = S.style; drawCut(this.ctx.fx, b, j.plane, Object.assign({}, S, { back, full: order < (S.kind === 'beam' ? 2 : 4), top: (x, z) => this.top(x, z) })); }; if (at > 0) this.timed.push({ at: this.t + at, job: draw, now: true }); else draw(); };
         stroke(wait, first, false); this.timed.push({ at: this.t + wait + T, job: first }); b.cutT = this.t + wait + T;
         if (second) { stroke(wait + T, second, true); this.timed.push({ at: this.t + wait + T + cutTime(S.kind, true), job: second }); }
