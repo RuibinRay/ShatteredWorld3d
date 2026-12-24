@@ -12,9 +12,11 @@
 // Keys on top of the fighting keys: E talk, C challenge, Q leave, F aim at a sparring shade, arrows or a drag to look.
 import * as THREE from 'three';
 import { fullArt, setFace } from './portraits.js';
+import { fineness } from './paint.js';
+import { faceStep } from './face.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0);
-const VIOLET = ['#b26bff', '#f0d9ff', '#5a2ca0'], GOLDS = ['#ffd24a', '#fff2b0', '#ff9a20'], LOCK = 19, UNLOCK = 27, NEAR = 46, FAR = 54, REACH = 3.2;
+const VIOLET = ['#b26bff', '#f0d9ff', '#5a2ca0'], GOLDS = ['#ffd24a', '#fff2b0', '#ff9a20'], LOCK = 19, UNLOCK = 27, NEAR = 46, AHEAD = 82, FAR = 54, REACH = 3.2;
 const blank = () => ({ move: V(), jump: false, atk: false, launcher: false, sweep: false, dive: false, dash: false, run: false, guard: false, charge: false, skill: null });
 const IDLE = blank();
 // marks: a ring under anyone you can strike, a marker over the one you are aiming at
@@ -135,7 +137,18 @@ export class OpenWorld {
   }
   // bodies are kept by hero, so one that comes back into view (or into a duel) is not built again
   keep(hero, fig) { if (!this.pool.has(hero)) this.pool.set(hero, []); this.pool.get(hero).push(fig); }
-  figure(hero) { const L = this.pool.get(hero); if (!L || !L.length) return null; const f = L.pop(); f.root.visible = true; f.root.scale.setScalar(1); f.tint(0, 0); if (f.unspin) f.unspin(); f.snap(f.stance); return f; }
+  figure(hero) { const L = this.pool.get(hero); if (!L || !L.length) return null; const f = L.pop(); f.root.visible = true; f.root.scale.set(...(f.build || [1, 1, 1])); f.tint(0, 0); if (f.unspin) f.unspin(); f.snap(f.stance); return f; }
+  // a resident not seen yet is made before it comes into view, in small jobs: its face a look at a time, then the body in its clothes
+  prepare(hero) {
+    const { g, makeFigure } = this.c; if (!hero.look || (this.pool.get(hero) || []).length) return;
+    for (let i = 0; i < 6; i++) g.soon(() => faceStep(hero, true));
+    // the body, then its pictures to the graphics card one a frame, and only then is it ready to stand there
+    g.soon(() => {
+      if (!this.on || (this.pool.get(hero) || []).length || this.folk.some((n) => n.hero === hero && n.fig)) return;
+      fineness(0.5); const f = makeFigure(hero); fineness(1); this.keep(hero, f);
+      for (const t of f.pictures ? f.pictures() : []) g.soon(() => this.c.renderer.initTexture(t));
+    });
+  }
   drop(f) { const { scene } = this.c; scene.remove(f.fig.root); scene.remove(f.ice); if (f.mark) scene.remove(f.mark); if (f.trail) f.trail.dispose(); if (f.trail2) f.trail2.dispose(); f.ice.geometry.dispose(); f.ice.material.dispose(); this.keep(f.hero, f.fig); }
 
   // ───────── residents ─────────
@@ -292,10 +305,13 @@ export class OpenWorld {
   step(dt, live) {
     const { g, bot, fx, scene, makeFigure } = this.c, me = this.me, S = this.S, t = this.stat.t;
     // residents near enough to see stand there, breathe, and turn to you when you come close; the rest are not drawn at all
+    let made = 0; const now = performance.now();
     for (const n of this.folk) {
       if (this.duel && this.duel.npc === n) continue;
       const d = Math.hypot(n.x - me.pos.x, n.z - me.pos.z);
-      if (!n.fig && d < NEAR) { n.fig = this.figure(n.hero) || makeFigure(n.hero); n.fig.plant = 'stand'; n.fig.root.position.set(n.x, 0, n.z); n.fig.root.rotation.y = n.yaw; n.fig.snap(n.fig.stance); scene.add(n.fig.root); }
+      if (d < AHEAD && !n.ready) { n.ready = true; this.prepare(n.hero); }
+      // a body that is not ready yet: one a drawn frame at most (a slow frame holds several ticks, and four at once stopped it for 0.4 s)
+      if (!n.fig && d < NEAR && ((this.pool.get(n.hero) || []).length || (window.__manual ? d < 14 || made++ < 1 : now - (this.madeAt || 0) > 45 && (this.madeAt = now)))) { fineness(0.5); n.fig = this.figure(n.hero) || makeFigure(n.hero); fineness(1); n.fig.plant = 'stand'; n.fig.root.position.set(n.x, 0, n.z); n.fig.root.rotation.y = n.yaw; n.fig.snap(n.fig.stance); scene.add(n.fig.root); }
       else if (n.fig && d > FAR) { scene.remove(n.fig.root); this.keep(n.hero, n.fig); n.fig = null; }
       if (!n.fig) continue;
       const want = d < 8 ? Math.atan2(me.pos.x - n.x, me.pos.z - n.z) : n.yaw0; let dy = want - n.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); n.yaw += dy * Math.min(1, dt * 5);

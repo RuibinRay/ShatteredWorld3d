@@ -18,8 +18,10 @@ import { Sound } from './sound.js';
 import { STAGES, ROSTER12, StageWorld, tagFor } from './stages.js';
 import { frame as lotFrame } from './stagekit.js';
 import { OpenWorld } from './openworld.js';
+import { Warm } from './warm.js';
 import { SwingTrail, Scuff, strikeLine } from './trail.js';
 import { ultMoves, ultCam } from './ult.js';
+import { fineness } from './paint.js';
 import { pullK, pullBack, cutPoints, chooseSwing, hiddenBy, ROUND, SPIN } from './cutcam.js';
 const camDirWas = new THREE.Vector3(0, 0, 1);
 import { HD, faceArt, fullArt, pixelArt, setFace } from './portraits.js';
@@ -192,7 +194,7 @@ function stageBuild() {
   if (court) return false;
   stage = stageCache[stageId]; stage.load();
   for (const m of batches.values()) { m.material = stage.pieceMat; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
-  if (STAGES[stageId].open) ow = owMade ||= new OpenWorld({ g, scene, fx, snd, camera, Fighter, makeFigure, HEROES, DATA, ROSTER: ROSTER12, bot, stage: () => stage, houses, camDir, held, pressed, $, toast, sun, canvas: renderer.domElement });
+  if (STAGES[stageId].open) ow = owMade ||= new OpenWorld({ g, scene, renderer, fx, snd, camera, Fighter, makeFigure, HEROES, DATA, ROSTER: ROSTER12, bot, stage: () => stage, houses, camDir, held, pressed, $, toast, sun, canvas: renderer.domElement });
   syncPieces(true); return true;
 }
 
@@ -471,10 +473,17 @@ const g = {
     fx.ring(t.center(), 0.3, 3.2, 0.3, col[0], dir, 0.1);
   },
   // a copy of a hero in a pose, tinted in a colour: Rook's and Rue's clones, Vesper's afterimages. Its own materials, so it can fade
+  // Copies are kept and handed out again once they have left the scene: twelve built at once held a frame for a quarter of a second
   clone(hero, pose = 'dash', col) {
-    const f = makeFigure(hero), tint = new THREE.Color(col ? col[0] : hero.color); f.plant = POSES[pose] && !(POSES[pose].hy > 0.14) && pose !== 'dash' ? 'stand' : 'free'; f.snap(pose);
-    f.root.traverse((o) => { if (!o.isMesh || !o.material) return; o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 1; if (o.material.emissive) { o.material.emissive = tint.clone(); o.material.emissiveIntensity = 0.3; } o.castShadow = false; });      // solid, with its outline: a see-through copy read as a ghost
-    f.root.userData.shape = 'clone'; f.root.userData.fig = f; return f.root;
+    let L = COPIES.get(hero); if (!L) COPIES.set(hero, L = []); let f = L.find((q) => !q.root.parent); if (!f) { f = this.copy(hero); if (L.length < 14) L.push(f); }
+    const tint = new THREE.Color(col ? col[0] : hero.color), r = f.root; r.position.set(0, 0, 0); r.rotation.set(0, 0, 0); r.scale.set(...(f.build || [1, 1, 1])); r.visible = true;
+    f.plant = POSES[pose] && !(POSES[pose].hy > 0.14) && pose !== 'dash' ? 'stand' : 'free'; f.snap(pose); if (f.setExpr) f.setExpr('angry');
+    for (const mt of f.own) { mt.opacity = 1; if (mt.emissive) { mt.emissive.copy(tint); mt.emissiveIntensity = 0.3; } } return r;
+  },
+  copy(hero) {
+    const f = makeFigure(hero); f.own = [];
+    f.root.traverse((o) => { if (!o.isMesh || !o.material) return; const was = o.material; o.material = was.clone(); if (Object.hasOwn(was, 'onBeforeCompile')) { o.material.onBeforeCompile = was.onBeforeCompile; o.material.customProgramCacheKey = was.customProgramCacheKey; } o.material.transparent = true; if (o.material.emissive) o.material.emissive = o.material.emissive.clone(); f.own.push(o.material); o.castShadow = false; });      // solid, with its outline: a see-through copy read as a ghost
+    f.root.userData.shape = 'clone'; f.root.userData.fig = f; return f;
   },
   camDir(p) { return camera.position.clone().sub(p).normalize(); }, camPos() { return camera.position.clone(); },
   ko(def, att, word = 'K.O.') {
@@ -602,7 +611,7 @@ class Fighter {
       const sees = f && f.pos && !over && !round && ['move', 'guard', 'charge', 'attack', 'cast', 'jump'].includes(st); fig.look = null;
       if (sees) { const dx = f.pos.x - this.pos.x, dz = f.pos.z - this.pos.z, d = Math.hypot(dx, dz), y = Math.atan2(dx, dz) - this.yaw, a = Math.atan2(Math.sin(y), Math.cos(y)); if (d < (st === 'cast' ? 40 : 18) && d > 0.3 && Math.abs(a) < 1.75) fig.look = { yaw: a, pitch: Math.atan2(f.pos.y - this.pos.y - 0.12, Math.max(1, d)), w: st === 'cast' ? 0.7 : st === 'move' && sp > 1 ? 0.8 : 1 }; } }
     if (fig.blink) { this.blinkT = (this.blinkT ?? 1 + Math.random() * 3) - dt; fig.blink(this.blinkT > 0 && this.blinkT < 0.11); if (this.blinkT <= 0) this.blinkT = 2.2 + Math.random() * 3.2; }      // blinks every two to five seconds
-    if (fig.setExpr) { const ult = this.anim && this.ultLock; fig.setExpr(['hurt', 'air', 'down', 'dead', 'getup'].includes(st) ? 'hurt' : ult || st === 'charge' ? 'shout' : ['attack', 'cast', 'dash', 'guard'].includes(st) ? (this.atk && this.atk.i === 3 ? 'shout' : 'angry') : 'calm'); }
+    if (fig.setExpr) { const ult = this.anim && this.ultLock; fig.setExpr(['hurt', 'air', 'down', 'dead', 'getup'].includes(st) ? 'hurt' : st === 'win' ? 'smile' : ult || st === 'charge' ? 'shout' : ['attack', 'cast', 'dash', 'guard'].includes(st) ? (this.atk && this.atk.i === 3 ? 'shout' : 'angry') : 'calm'); }
     this.hpSeen = this.hp; this.stunSeen = st === 'hurt' ? this.stunT : 0; fig.root.position.copy(this.pos); fig.root.rotation.y = this.yaw; fig.update(dt);      // the root first: the feet hold their place against it
     // feet that slide leave their marks on the floor, and a little dust
     if (fig.feet) { const slides = plant === 'slide' && this.onGround && sp > 1.6 && fig.run.ground !== 'slide', y = this.pos.y + 0.022; if (slides) fig.feet.f.forEach((f, k) => { if (f.on && f.lift < 0.02) (this.scuff ||= new Scuff(scene)).push(k, f.X, y, f.Z, !this.slid); }); else if (this.slid && this.scuff) this.scuff.stop(); this.slid = slides; }
@@ -851,13 +860,19 @@ function bot(me) {
 }
 
 // ───────── a match ─────────
+// small jobs done one a frame while playing (never in a test, which makes things when it needs them): bodies and copies ahead of need
+const JOBS = [], COPIES = new Map(), COPYN = { rook: 12, rue: 12, vesper: 6 }; g.soon = (fn) => { JOBS.push(fn); };
+function warmCopies() {
+  for (const [h, L] of COPIES) if (!g.P.some((f) => f.hero === h)) { for (const f of L) if (f.dispose) f.dispose(); COPIES.delete(h); }      // last match's copies go
+  for (const f of g.P) { const h = f.hero, n = COPYN[h.id] || (['shadow', 'smoke', 'mimic', 'void'].includes(h.style) ? 1 : 0); for (let i = 0; i < n; i++) g.soon(() => { let L = COPIES.get(h); if (!L) COPIES.set(h, L = []); if (L.length < n) L.push(g.copy(h)); }); }
+}
 const INTRO = 2.0, GUARD = Object.assign({}, NONE, { guard: true });
-function clearFighters() { for (const f of g.P) { scene.remove(f.fig.root); scene.remove(f.ice); if (f.trail) f.trail.dispose(); if (f.trail2) f.trail2.dispose(); } if (ow) ow.clear(); g.P = []; }
+function clearFighters() { for (const f of g.P) { scene.remove(f.fig.root); if (!ow && f.fig.dispose) f.fig.dispose(); scene.remove(f.ice); if (f.trail) f.trail.dispose(); if (f.trail2) f.trail2.dispose(); } if (ow) ow.clear(); g.P = []; }
 function newRound() {
   const [a, b] = g.heroes; clearFighters(); buildStage();
   for (const t of g.timers) { try { t.done && t.done(); } catch (e) { /* its fighter is gone */ } } fx.clear();
   g.P = [new Fighter(HEROES[a], 0), new Fighter(HEROES[b], 1)]; g.P[0].foe = g.P[1]; g.P[1].foe = g.P[0];
-  g.timers = []; g.freeze = 0; g.timeScale = 1; g.cine = null; g.bars(false); g.sky(0); g.dim = 0.01; g.skyStep(1); g.phase = 'intro'; g.introT = INTRO; g.fightCalled = false; g.clock = 99; g.clockSaid = 99;
+  g.timers = []; JOBS.length = 0; warmCopies(); g.freeze = 0; g.timeScale = 1; g.cine = null; g.bars(false); g.sky(0); g.dim = 0.01; g.skyStep(1); g.phase = 'intro'; g.introT = INTRO; g.fightCalled = false; g.clock = 99; g.clockSaid = 99;
   const final = g.wins[0] === 1 && g.wins[1] === 1;
   g.banner(g.training ? 'TRAINING' : final ? 'FINAL ROUND' : 'ROUND ' + g.round, HEROES[a].name + '  vs  ' + HEROES[b].name, '#fff', '', INTRO * 1000 - 450); snd.play('gong');
   hudNames(); camPos.set(0, 5, 17); camLook.set(0, 1.2, 0); camera.fov = 50; camera.updateProjectionMatrix(); g.snapCam = !window.__manual;
@@ -1178,19 +1193,34 @@ function setStage(id, quiet) {
   if (!inRoster(DATA.heroes[sel.cur])) selMove(rosterIdx()[0], true);
   if (changed && g.phase === 'select') { buildStage(); if (!quiet) snd.play('tick'); saveOpts(); }
 }
+// the way the hero stands on the select screen: the turn at which its own weapon, arms and shoulder pieces are off its face
+// (three points of the face, seen from the select camera, over the whole swing of the body to and fro)
+function clearTurn(f) {
+  if (f.turn !== undefined || !f.b || !f.b.head) return f.turn ?? 0.3;
+  const eye = V(SEL_AT.x - 6.2, 0.86, SEL_AT.z - 12.4 * Math.tan(Math.PI / 12) * 1.78 * 0.295), ray = new THREE.Raycaster(), things = [], N = {}, ofHead = (o) => { for (; o; o = o.parent) if (o === f.b.head) return true; return false; };
+  f.root.traverse((o) => { if (o.isMesh && !o.isSkinnedMesh && o.visible && o.geometry && o.material.side !== THREE.BackSide && !ofHead(o)) things.push(o); });
+  const hidden = (k) => {
+    if (N[k] !== undefined) return N[k]; N[k] = 0; f.root.rotation.y = -Math.PI / 2 + k * 0.3; f.root.updateMatrixWorld(true);
+    const arm = ['_l', '_r'].flatMap((s) => { const P = ['upperarm', 'forearm', 'hand'].map((n) => f.b[n + s] && f.b[n + s].getWorldPosition(V())); return P.every(Boolean) ? [P[1], P[2], P[1].clone().lerp(P[2], 0.5), P[0].clone().lerp(P[1], 0.6)] : []; });
+    for (const [x, y] of [[-0.035, 0.12], [0.035, 0.12], [0, 0.05]]) { const p = f.b.head.localToWorld(V(x, y, 0.1)), d = p.clone().sub(eye), L = d.length(); d.normalize(); ray.set(eye, d); ray.near = L - 1.8; ray.far = L - 0.03; if (ray.intersectObjects(things, false).length || arm.some((q) => { const w = q.clone().sub(eye), a = w.dot(d); return a < L - 0.04 && w.addScaledVector(d, -a).length() < 0.07; })) N[k]++; }
+    return N[k];
+  };
+  let best = 1, low = 99; for (const c of [1, 0, 2, -1, -2, 3]) { const n = hidden(c - 1) + 2 * hidden(c) + hidden(c + 1); if (n < low) { low = n; best = c; } }
+  f.turnHid = low; return (f.turn = best * 0.3);
+}
 function selPreview(id) {
   if (sel.fig) { scene.remove(sel.fig.root); sel.fig = null; }
   sel.id = id; if (!id) return;
   let f = sel.figs.get(id);
-  if (!f) { f = makeFigure(HEROES[id]); sel.figs.set(id, f); if (sel.figs.size > 14) sel.figs.delete(sel.figs.keys().next().value); }
-  f.plant = 'slide'; f.root.position.copy(SEL_AT); f.root.rotation.y = -Math.PI / 2 + 0.3; f.snap(f.stance); if (f.setExpr) f.setExpr('calm');
+  if (!f) { f = makeFigure(HEROES[id]); sel.figs.set(id, f); if (sel.figs.size > 14) { const old = sel.figs.keys().next().value; if (sel.figs.get(old).dispose) sel.figs.get(old).dispose(); sel.figs.delete(old); } }
+  f.plant = 'slide'; f.root.position.copy(SEL_AT); f.snap(f.stance); f.update(0.016); f.root.rotation.y = -Math.PI / 2 + clearTurn(f); if (f.setExpr) f.setExpr('calm');
   scene.add(f.root); sel.fig = f;
 }
 function selStep(dt) {
   const f = sel.fig; if (!f) return;
   sel.t += dt; sel.cheerT -= dt;
-  f.setPose(sel.cheerT > 0 ? (f.win || 'win') : f.stance, 9); if (f.setExpr) f.setExpr(sel.cheerT > 0 ? 'shout' : 'calm');
-  f.root.rotation.y = -Math.PI / 2 + 0.3 + 0.4 * Math.sin(sel.t * 0.5); f.update(dt);
+  f.setPose(sel.cheerT > 0 ? (f.win || 'win') : f.stance, 9); if (f.setExpr) f.setExpr(sel.cheerT > 0 ? 'smile' : 'calm'); if (f.blink) { sel.blinkT = (sel.blinkT ?? 2) - dt; f.blink(sel.blinkT > 0 && sel.blinkT < 0.11); if (sel.blinkT <= 0) sel.blinkT = 2.2 + Math.random() * 3.2; }
+  f.root.rotation.y = -Math.PI / 2 + (f.turn ?? 0.3) + 0.32 * Math.sin(sel.t * 0.5); f.update(dt);
 }
 function selCard(id) {
   const h = HEROES[id], k = h.skills, card = $('card'), p1 = sel.pick.length ? HEROES[sel.pick[0]] : null;
@@ -1214,7 +1244,8 @@ function selMove(i, quiet) {
   i = Math.max(0, Math.min(DATA.heroes.length - 1, i));
   const id = DATA.heroes[i].id; if (i === sel.cur && sel.id === id) return;
   sel.cur = i; sel.tiles.forEach((b, k) => b.classList.toggle('cur', k === i));
-  selPreview(id); selCard(id); if (!quiet) snd.play('tick');
+  clearTimeout(sel.due); if (sel.figs.has(id) || window.__manual) selPreview(id); else sel.due = setTimeout(() => { if (g.phase === 'select' && DATA.heroes[sel.cur].id === id) selPreview(id); }, 90);      // a body never shown before is made only once the cursor rests: sweeping across the grid built every hero on the way
+  selCard(id); if (!quiet) snd.play('tick');
 }
 function selConfirm(id = DATA.heroes[sel.cur].id) {
   snd.play('pick', { p: sel.pick.length ? 1.25 : 1 }); sel.cheerT = 0.9;
@@ -1319,18 +1350,22 @@ function perf(real) {
 
 // ───────── the loop ─────────
 let last = performance.now(), acc = 0;
+// every shader built ahead of the fight (warm.js); ?cold leaves it out
+const WARM = Q.has('cold') || !HAS_KIT ? null : new Warm({ g, scene, fx, renderer, composer, camera, HEROES, figure: (h) => { fineness(0.5); try { return makeFigure(h); } finally { fineness(1); } }, copy: (h) => { fineness(0.5); try { return g.copy(h); } finally { fineness(1); } } });
 function frame(now) {
   const real = Math.min(0.1, (now - last) / 1000); last = now;
   if (!window.__manual) {
     padPoll();
     if (g.paused) pressed.clear();
     else { acc += real; let n = 0; while (acc >= 1 / 60 && n < 4) { tick(1 / 60 * (g.slowT > 0 && g.phase === 'fight' ? 0.35 : g.timeScale)); acc -= 1 / 60; n++; } g.slowT = (g.slowT || 0) - real; cameraStep(real); }
+    // things made ahead: a few milliseconds' worth a frame (small jobs go together, a big one alone)
+    if (JOBS.length && !g.paused) { const T = performance.now(); try { do JOBS.shift()(); while (JOBS.length && performance.now() - T < 5); } catch (e) { console.error('a job made ahead failed', e); } } else if (WARM && !WARM.done && !g.paused) WARM.step();
     draw(); hud(); if (ow && ow.on) ow.hud(); pictureAuto(real); if (PERF) perf(real);
   }
   requestAnimationFrame(frame);
 }
 buildSelect(); buildStage();
-window.__sw = {
+window.__sw = { clearTurn, SEL_AT, warm: WARM,
   POSES, strikeReach,
   g, HEROES, start: startMatch, kit: HAS_KIT, kitParts, renderer, snd, sel, menuKey, padPoll, showSelect, setStage, STAGES, ROSTER12, camera, camFwd, scene,
   get stage() { return stage; }, get stageId() { return stageId; }, get ow() { return ow; }, perfLog, composer, bloom, sun, PIC, setPicture, pictureMode, pictureAuto,

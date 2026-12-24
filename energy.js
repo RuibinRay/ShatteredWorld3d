@@ -87,6 +87,7 @@ const FRAG = {
 // ───────── shapes shared by every effect: built once, then only scaled ─────────
 const once = (k, f) => { if (!cache.has(k)) cache.set(k, f()); return cache.get(k); };
 const lathe = (P, n = 18) => new THREE.LatheGeometry(P.map(([r, y]) => new THREE.Vector2(r, y)), n);
+export const KINDS = Object.keys(FRAG);
 export const GEO = {
   plume: () => once('plume', () => lathe([[1.15, 0], [0.92, 0.12], [0.78, 0.3], [0.74, 0.5], [0.8, 0.7], [0.92, 0.88], [1.02, 1]])),      // a column that flares at the foot and the head
   sliver: () => once('sliver', () => lathe([[0.001, -0.5], [0.42, -0.36], [0.84, -0.14], [1, 0], [0.84, 0.14], [0.42, 0.36], [0.001, 0.5]], 7)),      // a stroke: a point at each end
