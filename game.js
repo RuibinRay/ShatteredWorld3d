@@ -21,6 +21,7 @@ import { frame as lotFrame } from './stagekit.js';
 import { OpenWorld } from './openworld.js';
 import { Warm } from './warm.js';
 import { SwingTrail, Scuff, strikeLine } from './trail.js';
+import { Sign } from './sign.js';
 import { ultMoves, ultCam, heightCam } from './ult.js';
 import { fineness } from './paint.js';
 import { pullK, pullBack, cutPoints, chooseSwing, hiddenBy, ROUND, SPIN } from './cutcam.js';
@@ -84,6 +85,24 @@ function strikeReach(fig, part = 'hand_r') {
   }
   return out;
 }
+// The same blow struck lower or higher, k from -1 to 1: the hips, the back and the limb that strikes go together. Every blow was
+// posed at one height, and whoever is struck is still bent over from the blow before: until 2026-12-24 a hook went over the head
+// in 17 of 27 combos. Fighter.update picks k while the blow is on its way, so that it lands on the head or the chest that is there
+const level = (p, part, k) => {
+  if (Math.abs(k) < 0.02) return p; const q = Object.assign({}, p), dn = Math.max(0, -k), d = 26 * k, mv = (n) => { if (p[n]) q[n] = [p[n][0] + d, p[n][1], p[n][2]]; };
+  q.hy = (p.hy || 0) - 0.15 * dn; q.bend = (p.bend || 0) + 16 * dn - 8 * Math.max(0, k);
+  if (/foot|shin/.test(part)) mv(/_l$/.test(part) ? 'lL' : 'lR'); else if (/hand|forearm|shield/.test(part)) { const l = /_l$|shield/.test(part), a = p[l ? 'aL' : 'aR'], b = p[l ? 'aR' : 'aL']; mv(l ? 'aL' : 'aR'); if (a && b && !p.one && Math.abs(a[0] - b[0]) < 40) mv(l ? 'aR' : 'aL'); }
+  return q;
+};
+const STRIKES = new Map();
+// The body of a fighter as a line from the floor under them through the hips, the back and the neck to the crown, where it is now
+const spineOf = (f) => { const P = [f.pos.clone()], b = f.fig.b; f.fig.root.updateMatrixWorld(true); for (const n of ['pelvis', 'spine', 'chest', 'neck', 'head']) if (b[n]) P.push(b[n].getWorldPosition(V())); const h = P[P.length - 1]; P.push(b.head.localToWorld(V(0, 0.2, 0)).sub(h).setLength(0.17).add(h)); return P; };
+const nearSpine = (P, p) => { let m = 9, at = P[0]; for (let i = 0; i + 1 < P.length; i++) { const e = P[i + 1].clone().sub(P[i]), w = Math.max(0, Math.min(1, p.clone().sub(P[i]).dot(e) / Math.max(1e-6, e.lengthSq()))), q = e.multiplyScalar(w).add(P[i]), d = p.distanceTo(q); if (d < m) { m = d; at = q; } } return [at, m]; };
+// the middle of the body at a height; of someone bent double, the part that is nearer to whoever strikes
+const bodyAt = (P, y, from) => { let best = null, m = 1e9; for (let i = P.length - 2; i >= 0; i--) { const a = P[i], b = P[i + 1], lo = Math.min(a.y, b.y), hi = Math.max(a.y, b.y); if (y < lo || y > hi) continue; const q = a.clone().lerp(b, Math.abs(b.y - a.y) < 1e-4 ? 0.5 : (y - a.y) / (b.y - a.y)), d = Math.hypot(q.x - from.x, q.z - from.z); if (d < m - 0.05) { m = d; best = q; } } return best || (y > P[1].y ? P.reduce((a, b) => (b.y > a.y ? b : a)) : P[0]).clone(); };
+// the part of a figure that strikes, now: from where on the blade it cuts to its tip, or the front of the fist, the foot, the knee
+const touchLine = (fig, r) => { if (r.weapon) { const L = strikeLine(fig, r); if (L) return [L[0] ? L[0].clone() : null, L[1].clone()]; } fig.root.updateMatrixWorld(true); const b = fig.b[r.bone]; return b ? [null, b.localToWorld(V(...(MITT[r.bone] || [0, 0, 0])))] : null; };
+const SKIN = 0.16;
 const cdOf = (slot, s) => slot === 'ult' ? 1 : slot === 'mode' ? CD_MODE : Math.max(CD_MIN, (s.cd || 60) / 60 + (s.cost || 25) * CD_PER_ENERGY);
 const $ = (id) => document.getElementById(id);
 
@@ -373,7 +392,7 @@ const g = {
     snd.play(o.heavy ? 'heavy' : att.fig.bladed && !o.skill ? 'cut' : 'hit', { p: att.hero.pitch });
     if (!o.noflash) def.flashT = o.heavy ? 0.07 : 0.045;
     att.en = Math.min(att.enMax, att.en + dealt * 0.45); def.en = Math.min(def.enMax, def.en + dealt * 0.2);
-    fx.hitSpark(at, att.hero.fx, !!o.heavy && !o.small, !o.skill); this.wreck(at, o.heavy ? 3 : 1.8, o.heavy ? 42 : 20); this.text(def, String(Math.max(1, Math.round(dealt))), o.heavy ? '#ffb040' : '#ffe9a8', !!o.heavy);      // a blow knocks what stands behind them
+    const land = () => { fx.hitSpark(at, att.hero.fx, !!o.heavy && !o.small, !o.skill); this.wreck(at, o.heavy ? 3 : 1.8, o.heavy ? 42 : 20); }; this.text(def, String(Math.max(1, Math.round(dealt))), o.heavy ? '#ffb040' : '#ffe9a8', !!o.heavy);      // a blow knocks what stands behind them
     this.freeze = Math.max(this.freeze, o.soft ? 0 : o.stop ?? (o.heavy ? 0.09 : 0.045)); this.shaken = def; def.react = o.react || null; this.stopFx = o.stop !== undefined;
     const armored = def.armor > 0 || (def.buff && def.buff.armor);
     if (!armored) {
@@ -397,8 +416,9 @@ const g = {
       if (e.includes('slow')) def.slowT = 3;
     }
     if (def.hp <= 0) this.ko(def, att);
-    if (!armored && this.freeze > 0.02 && def.posture) def.posture(0.034);
+    if (!armored && this.freeze > 0.02 && def.posture) { def.posture(0.034); def.heldAt = this.now; }
     if (!armored && def.fig.shove) { const p = o.heavy ? 1.5 : 1, dir = flat(def.pos).sub(flat(att.pos)).normalize(), z = dir.x * Math.sin(def.yaw) + dir.z * Math.cos(def.yaw), x = dir.x * Math.cos(def.yaw) - dir.z * Math.sin(def.yaw), gut = o.react === 'hurt2' ? -1 : 1; def.fig.shove({ bend: z * 13 * p * gut, nod: z * 12 * p * gut, lean: -x * 10 * p, twist: (def.hurtK ? -1 : 1) * 7 * p, aL0: 8 * p, aL1: 12 * p, aR1: 12 * p }); }      // past the reaction itself, the way the blow went: the hit-stop holds them there
+    if (o.meet) at = this.meet(att, def, o.meet) || at; land();
     return 'hit';
   },
   blast(at, r, power, quiet) {                                     // wake and throw the stage's pieces; a pillar that loses pieces stops being a wall
@@ -457,12 +477,24 @@ const g = {
   // where a blow touches them: along the part that strikes, the place nearest the upright middle of the body, brought out to
   // its skin. The star of a hit used to stand a quarter of the way between the two of them, a metre from the blade that landed
   contact(f, a) {
-    const r = a.kind === 'combo' && f.onGround && !(a.ex.far > 1) && f.strike && f.strike[a.i], d = f.foe; if (!r) return undefined;
+    const A = a.aim || (a.kind === 'combo' && f.onGround && !(a.ex.far > 1) && f.strike && f.strike[a.i]), d = f.foe; if (!A || !d.fig.b || !d.fig.b.head) return undefined;
     if (f.fig.vel) for (const k in f.fig.vel) f.fig.vel[k] *= 0.2; f.fig.update(0.001);      // the bones where the blow has put them, now: they were still those of the frame before
-    const L = strikeLine(f.fig, r); if (!L) return undefined;
-    const A = L[0] || L[1], dir = d.dirTo(f.pos), g0 = d.fig.wide ? 0.32 : 0.2; let y = L[1].y, m = 1e9;
-    for (let i = 0; i <= 10; i++) { const p = A.clone().lerp(L[1], i / 10), q = Math.hypot(p.x - d.pos.x, p.z - d.pos.z) + Math.max(0, p.y - d.pos.y - 1.6); if (q < m) { m = q; y = p.y; } }
-    return V(d.pos.x + dir.x * g0, Math.max(d.pos.y + 0.25, Math.min(d.pos.y + 1.6, y)), d.pos.z + dir.z * g0);
+    const n = this.touching(f, d, A); if (!n) return undefined; a.near = n.m; return this.skinAt(n, d, A);
+  },
+  // the place along whatever strikes that is nearest to the body it strikes, and the place on that body's middle line
+  touching(f, d, A) {
+    const L = touchLine(f.fig, A); if (!L) return null; const B = spineOf(d), o = { m: 9, p: null, q: null };
+    for (let i = 0; i <= 10; i++) { const x = (L[0] || L[1]).clone().lerp(L[1], i / 10), n = nearSpine(B, x); if (n[1] < o.m) { o.m = n[1]; o.p = x; o.q = n[0]; } }
+    return o;
+  },
+  skinAt(n, d, A) { const out = n.p.clone().sub(n.q), skin = A.weapon ? 0.05 : d.fig.wide ? 0.24 : SKIN; return out.lengthSq() > 1e-6 ? n.q.clone().addScaledVector(out.normalize(), Math.max(0.12, Math.min(skin, n.m))) : n.q.clone(); },
+  // The hit-stop holds the one who is struck already thrown into the reaction, so the head was a foot away from the fist that hit it.
+  // Whoever strikes goes that last bit with them, and the star stands where the two touch
+  meet(f, d, a) {
+    const A = a.aim, n = A && d.fig.b && d.fig.b.head && this.touching(f, d, A); if (!n) return undefined;
+    const skin = A.weapon ? 0.05 : d.fig.wide ? 0.24 : SKIN, go = V(n.q.x - n.p.x, 0, n.q.z - n.p.z), far = go.length();
+    if (n.m > skin && far > 0.02) { go.multiplyScalar(Math.min(0.5, n.m - skin, far) / far); const was = f.dist(d); f.pos.add(go); if (f.dist(d) < 0.62 && f.dist(d) < was) f.pos.sub(go); else { n.p.add(go); n.m = n.p.distanceTo(n.q); } }
+    return this.skinAt(n, d, A);
   },
   // where the striking hand or foot of a blow is now
   strikeAt(f, a) { const r = f.strike && f.strike[a.i], L = r && strikeLine(f.fig, r); return L ? L[1].clone() : null; },
@@ -517,11 +549,13 @@ const PACE = { duel: { run: 7.2, top: 13, ramp: 0.35, dash: 32, dashT: 0.21, cha
 const paceOf = (f) => (ow && ow.on && !ow.duel && f === g.P[0] ? PACE.roam : PACE.duel);
 
 // ───────── a fighter ─────────
+const SIGNED = !location.search.includes('nosign'), ACTS = new Set(['attack', 'cast', 'hurt', 'air', 'down', 'dead', 'getup', 'dash', 'charge']);      // `?nosign`: without what each hero carries at rest (sign.js)
 class Fighter {
   constructor(hero, idx) {
     Object.assign(this, { hero, idx, pos: V(idx ? 6 : -6, 0, 0), vel: V(), yaw: idx ? -Math.PI / 2 : Math.PI / 2, hpMax: HP, hp: HP, enMax: 300, en: 100, state: 'move', t: 0, onGround: true, jumps: 0,
       atk: null, cds: {}, inp: null, backT: 9, blockT: 0, stunT: 0, invuln: 0, armor: 0, lockT: 0, castId: 0, counter: null, buff: null, slowT: 0, burn: null, frozenT: 0, statusLock: 0, guardT: 0, dashCd: 0, sprint: 0, dashT: 0.21, dashVy: 0, comboTaken: 0, combo: 0, comboT: 0, alive: true, atkSeq: 0, phase: 0, foe: null });
-    this.fig = makeFigure(hero); scene.add(this.fig.root); this.blows = comboFor(hero, this.fig.bladed); this.fig.plant = 'stand'; this.strike = this.blows.map((b, i) => { this.fig.snap(typeof b[1] === 'string' ? POSES[b[1]] : b[1]); return strikeReach(this.fig, PART[(this.blows.names || [])[i]]); }); this.fig.snap(this.fig.stance);      // the four blows of J J J J, this hero's own (figure.js COMBO_OF)
+    this.fig = makeFigure(hero); scene.add(this.fig.root); this.sign = SIGNED && this.fig.b ? new Sign(hero, this.fig, fx) : null; this.blows = comboFor(hero, this.fig.bladed); this.fig.plant = 'stand'; if (!STRIKES.has(hero.id)) STRIKES.set(hero.id, this.blows.map((b, i) => { const P = typeof b[1] === 'string' ? POSES[b[1]] : b[1], nm = (this.blows.names || [])[i], part = PART[nm] || 'hand_r', flex = Math.abs(P.yaw || 0) < 60 && Math.abs(P.pitch || 0) < 50, own = (p) => { if (!p) return null; const q = this.fig.root.worldToLocal(p.clone()), k = this.fig.root.scale.x; return [q.x * k, q.y * k, q.z * k]; };
+      const at = (k) => { this.fig.snap(flex ? level(P, part, k) : P); const r = strikeReach(this.fig, PART[nm]); return r && Object.assign(r, { L: (touchLine(this.fig, r) || []).map(own) }); }, r = at(0); if (r && r.L.length) { const lo = at(-1), hi = at(1); r.aim = { part, flex, weapon: r.weapon, bone: r.bone, wi: r.wi, P: [lo.L, r.L, hi.L] }; } return r; })); this.strike = STRIKES.get(hero.id); this.fig.snap(this.fig.stance);      // the four blows of J J J J, this hero's own (figure.js COMBO_OF)
     // what the hands do in a guard, in the air and on the floor depends on what they hold: a shaft or a blade stands across in front, a fist covers
     const lay = this.fig.lay && this.fig.lay._r; this.steel = !!(this.fig.bladed && lay && !lay.worn && hero.weapon !== 'bow'); this.light = hero.look && hero.look.build !== 'heavy' && ['kick', 'claw', 'fist', 'gun', 'twin', 'iai', 'sword', 'throw', 'sweep'].includes(hero.melee);
     this.guardPose = hero.offhand === 'shield' || hero.weapon === 'shield' || hero.stance === 'guard' ? POSES.guardS : this.steel ? POSES.guardW : POSES.guard;
@@ -565,15 +599,27 @@ class Fighter {
     const sr = st && !ex.far && this.strike ? this.strike[Math.min(i, 3)] : null, big = this.fig.root.scale.x > 1.2 ? 1.08 : 0.92;      // where the lunge stops: the striking part on the body, never nearer than two bodies can stand, never past the blow's reach
     const girth = f && f.fig && f.fig.wide ? 0.13 : 0, stop = sr && !OLDSTOP ? Math.max(big + girth * 0.5, Math.min(reach * 0.93, sr.weapon ? sr.far - 0.05 + girth * 0.4 : sr.far + 0.25 + girth)) : reach * 0.72;      // a heavy body is met sooner
     this.fig.unspin();
-    if (this.dist(f) < 9) this.face(f.pos);
+    if (this.dist(f) < 9) { const d = this.dirTo(f.pos); if (!(kind === 'combo' && i > 0 && d.x * Math.sin(this.yaw) + d.z * Math.cos(this.yaw) > 0.78)) this.face(f.pos); }      // the later blows of a combo turn from the one before: they are aimed (aimBlow)
     const gap = this.dist(f) - reach * 0.8, sn = st ? st[1] : nm + 's', loft = air && kind === 'combo' ? (p) => aloft(p, i) : (p) => p, w = loft(POSES[st ? st[0] : nm + 'w']), S = loft(POSES[sn]), turns = Math.abs(S.yaw || 0) > 200 || Math.abs(S.pitch || 0) > 100;
     // round 26: the slide toward the target follows it through the wind-up (lunge, lungeLeft), and the body
     // comes from the last blow's follow-through (from) and carries on into this one's (ft)
-    this.atk = { d, i, n: list.length, kind, t: 0, hitDone: false, swung: false, queued: false, w, s: S, ft: loft(follow(w, S, st && this.onGround ? 0.42 : 0.25, sn)), from, spin: turns, tilt: st ? st[2] : null, ex, reach, stop,
-      lunge: this.onGround && gap < (this.sprint > 0.5 ? 5 : 3.4), lungeLeft: this.sprint > 0.5 ? 5.4 : 3.8, backLeft: OLDSTOP ? 0 : sr && sr.weapon ? 1.3 : 0.25 };
+    this.atk = { d, i, n: list.length, kind, t: 0, hitDone: false, swung: false, queued: false, w, s: S, ft: loft(follow(w, S, st && this.onGround ? 0.42 : 0.25, sn)), from, spin: turns, tilt: st ? st[2] : null, ex, reach, stop, aim: sr && !OLDSTOP && this.onGround ? sr.aim : null, k: 0, go: 0, least: big * 0.84 + girth * 0.6, s0: null, ft0: null,
+      lunge: this.onGround && gap < (this.sprint > 0.5 ? 5 : 3.4), lungeLeft: this.sprint > 0.5 ? 5.4 : 3.8, backLeft: OLDSTOP ? 0 : sr && sr.weapon ? 1.3 : 0.5 };
     this.state = 'attack'; this.atkSeq++;
     if (air && kind !== 'dive') this.vel.y = Math.max(this.vel.y, 2.5);
     if (kind === 'dive') this.atk.dir = this.dirTo(f.pos);
+  }
+  // where a blow is going: at the body as it is bent at that moment, not at the spot it stands on. The height first (level), the
+  // place on the blade that is at that height, then how far there is to go (go) and how far to the side the hand or the tip is (off).
+  // Until 2026-12-24 half of all blows landed more than 35 cm from the middle of whoever they struck
+  aimBlow(a, f, dt) {
+    const B = spineOf(f), top = Math.max(...B.map((p) => p.y)) - 0.08, lo = Math.min(top, f.pos.y + 0.3), A = a.aim, Y = this.pos.y, mix = (p, q, w) => p.map((v, i) => v + (q[i] - v) * w), pt = (L, u) => (L[0] ? mix(L[0], L[1], u) : L[1]);
+    const at = (k, u) => mix(pt(A.P[1], u), pt(A.P[k < 0 ? 0 : 2], u), Math.abs(k)); let u = 1, off = 9;
+    for (const v of A.weapon ? [1, 0.85, 0.7, 0.55, 0.4] : [1]) { const y = Y + at(0, v)[1], m = Math.abs(Math.max(lo, Math.min(top, y)) - y); if (m < off - 0.02) { off = m; u = v; } }
+    const y0 = Y + at(0, u)[1], dy = Math.max(lo, Math.min(top, y0)) - y0, den = Y + at(dy < 0 ? -1 : 1, u)[1] - y0, k = A.flex && Math.abs(dy) > 0.03 && den * dy > 0 && Math.abs(den) > 0.04 ? Math.sign(dy) * Math.min(1, dy / den) : 0;
+    a.k += (k - a.k) * Math.min(1, dt * 24); if (A.flex) { a.s0 ||= a.s; a.ft0 ||= a.ft; a.s = level(a.s0, A.part, a.k); a.ft = level(a.ft0, A.part, a.k * 0.8); }
+    const S = at(a.k, u), T = a.T = bodyAt(B, Y + S[1], this.pos); a.off = Math.max(-0.5, Math.min(0.5, Math.atan2(S[0], S[2])));
+    a.go = Math.hypot(T.x - this.pos.x, T.z - this.pos.z) - Math.hypot(S[0], S[2]) - (A.weapon ? (u > 0.95 ? -0.06 : 0) : f.fig.wide ? 0.24 : SKIN);
   }
   // the body this frame: the pose its state asks for, what its feet do on the floor (feet.js) and what its eyes are on. A blow
   // that lands calls it once more for the one who is struck, so that the hit-stop holds them already knocked out of shape
@@ -710,6 +756,7 @@ class Fighter {
       else if (this.bufAtk > 0 && !a.queued) { a.queued = true; this.bufAtk = 0; }
       if (a.kind === 'dive') { this.vel.copy(a.dir).multiplyScalar(13).setY(-17); fx.trail(this.center(), this.hero.fx, 0.8, 0.25); if (this.onGround && fr > 3) { fx.dust(this.pos, 8, 1.6); this.atk = null; this.state = 'move'; } }
       if (!this.atk) { /* the dive landed */ } else {
+      if (a.aim && f && f.fig.b && f.fig.b.head && fr <= d.hitAt) this.aimBlow(a, f, dt);
       { // three parts to a blow: in from the last one's follow-through, the strike, and on into its own follow-through
         const p = fr / d.hitAt, lead = a.from ? 0.4 : 0.3; let pose;        // round 28: the strike pose is reached 60% of the way to the hit and the body is driven hard onto it, so the blow lands in its pose (a light blow has 4 frames, and the body used to be half-way)
         if (fr < d.hitAt) pose = p < lead ? (a.from ? blend(a.from, a.w, p / lead) : a.w) : blend(a.w, a.s, Math.min(1, (p - lead) / (1 - lead) / 0.6) ** 2);
@@ -722,10 +769,10 @@ class Fighter {
         this.fig.setPose(pose, fr > d.hitAt - 2.6 && fr < d.hitAt + 1.5 ? 90 : a.ex.fast ? 54 : 34);
       }
       if (fr < d.hitAt && a.lunge && this.onGround) {                      // turn with the target and close on it, wherever it has gone since the blow began
-        if (this.dist(f) < 9) { let turn = Math.atan2(f.pos.x - this.pos.x, f.pos.z - this.pos.z) - this.yaw; turn = Math.atan2(Math.sin(turn), Math.cos(turn)); this.yaw += Math.max(-10 * dt, Math.min(10 * dt, turn)); }
-        const left = Math.max(1, Math.ceil(d.hitAt - fr)), want = (this.dist(f) - a.stop) / left, step = want >= 0 ? Math.min(want, a.lungeLeft) : Math.max(want, -a.backLeft);      // what is left of the gap, shared over the frames left: it arrives on the last one. Too close for the weapon: a short step back
-        if (step > 0) { this.pos.addScaledVector(V(Math.sin(this.yaw), 0, Math.cos(this.yaw)), step); a.lungeLeft -= step; }
-        else if (step < 0) { this.pos.addScaledVector(V(Math.sin(this.yaw), 0, Math.cos(this.yaw)), step); a.backLeft += step; }
+        const T = a.aim && a.T, to = T ? this.dirTo(T) : V(Math.sin(this.yaw), 0, Math.cos(this.yaw)), apart = this.dist(f);
+        if (apart < 9) { let turn = Math.atan2((T || f.pos).x - this.pos.x, (T || f.pos).z - this.pos.z) - (T ? a.off : 0) - this.yaw; turn = Math.atan2(Math.sin(turn), Math.cos(turn)); this.yaw += Math.max(-12 * dt, Math.min(12 * dt, turn)); }
+        const left = Math.max(1, Math.ceil(d.hitAt - fr)), all = T ? Math.min(apart - a.least, Math.max(apart - a.reach * 0.93, a.go)) : apart - a.stop, want = all / left, step = want >= 0 ? Math.min(want, a.lungeLeft) : Math.max(want, -a.backLeft);      // what is left of the gap, shared over the frames left: it arrives on the last one. Too close for the weapon: a short step back
+        if (step) { this.pos.addScaledVector(T ? to : V(Math.sin(this.yaw), 0, Math.cos(this.yaw)), step); if (step > 0) a.lungeLeft -= step; else a.backLeft += step; }
       }
       if (fr >= d.hitAt && !a.swung) { a.swung = true; if (this.fig.arrive && a.kind !== 'dive') this.fig.arrive(); g.swing(this, a); }
       if (!a.hitDone && fr >= d.hitAt && fr <= d.hitEnd + 1) {
@@ -733,7 +780,7 @@ class Fighter {
         if (flat(to).length() < a.reach && ahead > -0.3 && dy < 1.9) {
           const last = (a.kind === 'combo' && a.i === a.n - 1) || a.kind === 'sweep' || a.kind === 'dive', lau = a.kind === 'launcher', air = a.kind === 'combo' && !this.onGround, tl = a.tilt ?? 0;
           const r = g.hit(this, f, d.dmg * (this.hero.tune > 1 ? 1 + (this.hero.tune - 1) * 0.5 : 1), { kx: (d.kx || 1) * KX * (last ? 0.8 : 0.45), ky: lau ? 13 : air ? (a.i === a.n - 1 ? -9 : 5.5) : d.ky ? -d.ky * KY : 0, stun: d.stun + 6, heavy: !!d.heavy || lau || a.kind === 'dive', down: !!d.down || a.kind === 'sweep' || a.kind === 'dive', launch: lau,
-            stop: a.kind === 'combo' && this.onGround ? (last ? 0.11 : a.i === a.n - 2 ? 0.06 : 0.04) : undefined, last: last && a.kind === 'combo' && this.onGround, trip: a.kind === 'sweep', spin: !!a.spin, stagger: a.kind === 'combo' && this.onGround && a.i === a.n - 2, react: lau ? 'hurtUp' : a.kind !== 'combo' ? null : a.ex.react ? a.ex.react : Math.abs(tl) > 1.3 ? (HEAVYHIT.has(this.hero.melee) || this.fig.bladed ? 'hurtDown' : 'hurtUp') : tl > 0.45 ? 'hurtL' : tl < -0.45 ? 'hurtR' : a.i % 2 ? 'hurt2' : 'hurt' }, g.contact(this, a));
+            stop: a.kind === 'combo' && this.onGround ? (last ? 0.11 : a.i === a.n - 2 ? 0.06 : 0.04) : undefined, last: last && a.kind === 'combo' && this.onGround, trip: a.kind === 'sweep', spin: !!a.spin, stagger: a.kind === 'combo' && this.onGround && a.i === a.n - 2, meet: a.aim && a.kind === 'combo' && this.onGround ? a : null, react: lau ? 'hurtUp' : a.kind !== 'combo' ? null : a.ex.react ? a.ex.react : Math.abs(tl) > 1.3 ? (HEAVYHIT.has(this.hero.melee) || this.fig.bladed ? 'hurtDown' : 'hurtUp') : tl > 0.45 ? 'hurtL' : tl < -0.45 ? 'hurtR' : a.i % 2 ? 'hurt2' : 'hurt' }, g.contact(this, a));
           if (r !== 'miss') { a.hitDone = true; if (this.onGround && a.kind === 'combo' && r === 'hit' && !a.ex.far) { this.vel.x += Math.sin(this.yaw) * 2.6; this.vel.z += Math.cos(this.yaw) * 2.6; } if (r === 'hit' && a.kind === 'combo' && a.i === a.n - 1 && this.onGround) g.finisher(this, f); if (air && a.i < a.n - 1) this.vel.y = Math.max(this.vel.y, 5.5); if (!this.fig.bladed) fx.burst(f.center(), this.hero.fx, 6, 4, [0.5, 0.05], 0.2, 0.2); }
         }
       }
@@ -791,7 +838,7 @@ class Fighter {
       else { if (ox < oz) L.x += Math.sign(L.x || 1) * ox; else L.z += Math.sign(L.z || 1) * oz; const w = fromHouse(hs, L); this.pos.x = w.x; this.pos.z = w.z; }
     }
     if (climb && this.sprint > 0.1 && Math.hypot(this.pos.x - px, this.pos.z - pz) < Math.hypot(this.vel.x, this.vel.z) * dt * 0.35) { this.sprint = Math.max(0, this.sprint - dt * 6); this.vel.x *= 0.7; this.vel.z *= 0.7; }      // run head-on into a wall: the sprint is over
-    this.going = moving; this.posture(dt); const fig = this.fig;
+    this.going = moving; if (this.heldAt === g.now && g.freeze > 0) this.fig.root.position.copy(this.pos); else this.posture(dt); const fig = this.fig; if (this.sign) this.sign.update(dt, !!this.atk || ACTS.has(this.state), Math.hypot(this.vel.x, this.vel.z), camera.position);      // struck in this very tick: the body stays as the blow left it, or it has moved on from the star when the hit-stop holds the picture
     // the stroke of a blow, drawn from what really swings (trail.js): from a little before the hit to a little after it
     { const a = this.state === 'attack' && this.atk, fr = a ? a.t * 60 : 0, r = a ? (a.kind === 'combo' && this.onGround && this.strike ? this.strike[a.i] : { weapon: !!(fig.weapons && fig.weapons.length && fig.bladed), wi: 0, bone: 'hand_r' }) : this.state === 'cast' && this.ultLock && this.anim && this.lockMax - this.lockT > 1.2 ? (this.strike && this.strike[0]) : null;
       if (r && fig.b && (!a || (fr > a.d.hitAt - 5 && fr < a.d.hitAt + 7 && !a.ex.far))) { const L = strikeLine(fig, r); if (L) (this.trail ||= new SwingTrail(scene, this.hero.meleeCol || this.hero.fx)).push(L[0], L[1], this.center().add(V(0, 0.15, 0)), r.bone && r.bone.startsWith('foot') ? 0.18 : 0.13); }
@@ -1228,13 +1275,13 @@ function selPreview(id) {
   let f = sel.figs.get(id);
   if (!f) { f = makeFigure(HEROES[id]); sel.figs.set(id, f); if (sel.figs.size > 14) { const old = sel.figs.keys().next().value; if (sel.figs.get(old).dispose) sel.figs.get(old).dispose(); sel.figs.delete(old); } }
   f.plant = 'slide'; f.root.position.copy(SEL_AT); f.snap(f.stance); f.update(0.016); f.root.rotation.y = -Math.PI / 2 + clearTurn(f); if (f.setExpr) f.setExpr('calm');
-  scene.add(f.root); sel.fig = f;
+  scene.add(f.root); sel.fig = f; if (SIGNED && f.b) f.sign ||= new Sign(HEROES[id], f, fx);
 }
 function selStep(dt) {
   const f = sel.fig; if (!f) return;
   sel.t += dt; sel.cheerT -= dt;
   f.setPose(sel.cheerT > 0 ? (f.win || 'win') : f.stance, 9); if (f.setExpr) f.setExpr(sel.cheerT > 0 ? 'smile' : 'calm'); if (f.blink) { sel.blinkT = (sel.blinkT ?? 2) - dt; f.blink(sel.blinkT > 0 && sel.blinkT < 0.11); if (sel.blinkT <= 0) sel.blinkT = 2.2 + Math.random() * 3.2; }
-  f.root.rotation.y = -Math.PI / 2 + (f.turn ?? 0.3) + 0.32 * Math.sin(sel.t * 0.5); f.update(dt);
+  f.root.rotation.y = -Math.PI / 2 + (f.turn ?? 0.3) + 0.32 * Math.sin(sel.t * 0.5); f.update(dt); if (f.sign) f.sign.update(dt, sel.cheerT > 0, 0, camera.position);
 }
 function selCard(id) {
   const h = HEROES[id], k = h.skills, card = $('card'), p1 = sel.pick.length ? HEROES[sel.pick[0]] : null;
@@ -1388,7 +1435,7 @@ window.__sw = { clearTurn, SEL_AT, warm: WARM,
   // n ticks without drawing, calling fn(i) after each: for measuring a step at a time
   steps(n, fn) { window.__manual = true; fullPicture(); if (g.phase === 'intro') { g.introT = 0; g.phase = 'fight'; } for (let i = 0; i < n; i++) { tick(1 / 60 * g.timeScale); cameraStep(1 / 60); if (fn) fn(i); } },
   // a still from a free camera, for stage pictures: from p, looking at q
-  async view(p, q, fov = 50, name = 'view') { window.__manual = true; fullPicture(); camera.fov = fov; camera.updateProjectionMatrix(); camera.position.set(...p); camera.lookAt(...q); draw(); return name ? this.save(name) : 0; },
+  async view(p, q, fov = 50, name = 'view') { window.__manual = true; fullPicture(); camera.fov = fov; camera.updateProjectionMatrix(); camera.position.set(...p); camera.lookAt(...q); camera.updateMatrixWorld(); for (const P of [fx.glow, fx.flakes, fx.sparks, fx.smoke]) P.update(0, camera); draw(); return name ? this.save(name) : 0; },      // the particles turn to the camera of this picture: they stood edge-on, still facing the game's own
   advance(sec, fight = true) { window.__manual = true; fullPicture(); if (fight && g.phase === 'intro') { g.introT = 0; g.phase = 'fight'; } const n = Math.round(sec * 60); const t0 = performance.now(); for (let i = 0; i < n; i++) { tick(1 / 60 * g.timeScale); cameraStep(1 / 60); } g.tickMs = performance.now() - t0; draw(); g.drawMs = performance.now() - t0 - g.tickMs; hud(); return n; },
   // a still of one skill: the hero casts it at a standing dummy 7 m away and the picture is taken `at` seconds in
   async still(id, slot, at = 0.6, name, close = false) { startMatch(id, id === 'brakk' ? 'kael' : 'brakk', { dummy: true }); this.advance(0.3); const A = g.P[0]; A.en = 300; A.pos.set(-3.5, 0, 0); g.P[1].pos.set(3.5, 0, 0); this.advance(0.1); if (slot === 'j') { for (let k = 0; k < 4; k++) { this.tap('KeyJ'); this.advance(0.16); } } else A.trySkill(slot); this.advance(at); if (close) { const f = V(Math.sin(A.yaw), 0, Math.cos(A.yaw)); camera.fov = 40; camera.updateProjectionMatrix(); camera.position.copy(A.pos).addScaledVector(f, 3.0).add(V(f.z * 2.6, 1.5, -f.x * 2.6)); camera.lookAt(A.pos.clone().setY(A.pos.y + 1.0)); draw(); } return this.save(name || id + '_' + slot); },
@@ -1462,10 +1509,11 @@ window.__sw = { clearTurn, SEL_AT, warm: WARM,
       startMatch(id, id === 'ryo' ? 'kael' : 'ryo', { dummy: true }); this.advance(0.3); const [A, B] = g.P; A.pos.set(-dist / 2, 0, 0); B.pos.set(dist / 2, 0, 0); this.advance(0.1);
       let blow = 0, got = -1; const row = []; pressed.add('KeyJ');
       for (let i = 0; i < 400 && blow < 4; i++) {
-        tick(1 / 60); const a = A.atk; if (!a) { if (blow > 0 || i > 30) break; continue; }
+        const pre = spineOf(B); tick(1 / 60); const a = A.atk; if (!a) { if (blow > 0 || i > 30) break; continue; }
         const fr = a.t * 60; if (a.i > blow) blow = a.i;
         if (a.i === blow && !a.queued && fr > 1 && blow < 3) pressed.add('KeyJ');
-        if (a.hitDone && got < blow) { got = blow; if (a.ex.far) row.push(['far']); else { const r = strikeReach(A.fig, PART[(A.blows.names || [])[blow]]), d = A.dist(B); row.push(r ? [+(r.far - d).toFixed(2), r.weapon ? 'w' : '', +d.toFixed(2)] : ['?']); } if (blow === 3) break; }
+        if (a.hitDone && got < blow) { got = blow; if (a.ex.far) row.push(['far']); else { const r = strikeReach(A.fig, PART[(A.blows.names || [])[blow]]), d = A.dist(B); const off = (P) => { let m = 9; const L = r && touchLine(A.fig, r); if (L) for (let u = 0; u <= 12; u++) m = Math.min(m, nearSpine(P, (L[0] || L[1]).clone().lerp(L[1], u / 12))[1]); return +m.toFixed(2); };
+          row.push(r ? [+(r.far - d).toFixed(2), r.weapon ? 'w' : '', +d.toFixed(2), +(A.pos.y + r.y - Math.max(...pre.map((p) => p.y))).toFixed(2), +(a.near || 9).toFixed(2), off(spineOf(B))] : ['?']); } if (blow === 3) break; }
       }
       out[id] = row;
     }

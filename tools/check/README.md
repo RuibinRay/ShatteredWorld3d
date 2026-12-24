@@ -22,6 +22,8 @@ Four Chromes, ports 9333 to 9336, each with its own scratch folder. Use Chrome w
 | `sheet.sh <name> <what>...` | 10 to 30 s | Pictures of any skill at any moment on one sheet, `shots/<name>.jpg`: `sheet.sh a cols=6 cw=330 nami.i@.4,.62 kiri.ult@1.4,2.4 kind:blink@.27` |
 
 One browser port, one job: a second script on a busy port closes the page under the first.
+**Short of memory? `BROWSERS=2 bash late.sh`** (or any other check) uses ports 9333 and 9334 only and takes about as long: a page needs 1.5 GB, and
+with four of them and little free memory the pictures came out black and each part took twice its time. Look at the free memory first.
 Start the four Chromes anew every few hours: after some thousand page loads each held 2 to 3 GB, the PC ran out of memory and every
 check took three times as long.
 `GP=4198 sheet.sh ...` takes the same pictures from another copy of the game served on that port, for a before and after.

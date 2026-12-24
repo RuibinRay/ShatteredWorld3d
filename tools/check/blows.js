@@ -1,4 +1,7 @@
 // do all four blows of J J J J land, for every hero, and where is the striking part when they do (metres short of the body; below 0: inside its edge)
 const sw = window.__sw, out = {}; window.__manual = true; sw.setStage('courtyard'); const m = sw.meleeTest(); const v = Object.values(m); out.melee = [v.length, v.filter(q => q[0] === 4).length];
 const c = sw.contactCheck(), W = [], F = []; let thr = 0; for (const id in c) for (const b of c[id]) { if (b[0] === 'far') continue; if (b[0] > 0.12) thr++; (b[1] ? W : F).push(b[0]); } const med = (a) => a.sort((x, y) => x - y)[a.length >> 1]; out.contact = { weapons: [W.length, med(W), Math.max(...W)], limbs: [F.length, med(F), Math.max(...F)], through: thr };
+// and in three dimensions, to the line through the middle of the body as it is bent then: as the blow lands, and in the picture the hit-stop holds
+const T = { weapons: [[], []], limbs: [[], []] }; for (const id in c) for (const b of c[id]) if (b.length > 5) { const t = T[b[1] ? 'weapons' : 'limbs']; t[0].push(b[4]); t[1].push(b[5]); } const say = (a) => { const s = a.slice().sort((x, y) => x - y); return { median: s[s.length >> 1], nine_in_ten: s[Math.floor(s.length * 0.9)], over_30cm: s.filter((x) => x > 0.3).length + ' of ' + s.length }; };
+out.touch = { weapons: { lands: say(T.weapons[0]), held: say(T.weapons[1]) }, limbs: { lands: say(T.limbs[0]), held: say(T.limbs[1]) } };
 out.errs = window.__errs.slice(0, 3); return JSON.stringify(out);

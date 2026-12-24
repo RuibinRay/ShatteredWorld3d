@@ -52,13 +52,13 @@ export const POSES = {
   win3: { hy: -0.06, bend: -10, nod: -6, aL: [4, 84, 112], tL: -90, aR: [4, 84, 112], tR: -90, lL: [6, 14, 22], lR: [-6, 14, 22] },                    // both arms flexed
 
   // ── struck: thrown back, folded, turned by a hook from either side, driven down, lifted ──
-  hurt: { bend: -30, nod: -20, twist: -24, hy: -0.06, aL: [34, 54, 52], aR: [-12, 62, 46], lL: [22, 34, 10], lR: [-26, 40, 12] },
+  hurt: { bend: -30, nod: -20, twist: -24, hy: -0.13, aL: [34, 54, 52], aR: [-12, 62, 46], lL: [22, 34, 10], lR: [-26, 40, 12] },
   hurt2: { hy: -0.2, bend: 46, nod: 6, twist: 12, aL: [46, -12, 106], aR: [50, -16, 110], lL: [30, 52, 8], lR: [-14, 48, 10] },        // folded at the gut, arms over it
-  hurtL: { hy: -0.08, bend: -4, lean: 24, twist: -50, head: -28, nod: 10, aL: [40, 62, 40], aR: [-20, 44, 70], lL: [14, 26, 18], lR: [-20, 34, 4] },
-  hurtR: { hy: -0.08, bend: -4, lean: -24, twist: 50, head: 28, nod: 10, aL: [-20, 44, 70], aR: [40, 62, 40], lL: [-20, 34, 4], lR: [14, 26, 18] },
+  hurtL: { hy: -0.15, bend: -4, lean: 24, twist: -50, head: -28, nod: 10, aL: [40, 62, 40], aR: [-20, 44, 70], lL: [14, 26, 18], lR: [-20, 34, 4] },
+  hurtR: { hy: -0.15, bend: -4, lean: -24, twist: 50, head: 28, nod: 10, aL: [-20, 44, 70], aR: [40, 62, 40], lL: [-20, 34, 4], lR: [14, 26, 18] },
   hurtDown: { hy: -0.36, bend: 54, nod: 26, aL: [66, 40, 60], aR: [62, 44, 56], lL: [40, 82, 16], lR: [-6, 78, 16] },
   dazed: { hy: -0.12, bend: 24, nod: 26, aL: [14, 12, 22], aR: [10, 14, 18], wR: 40, lL: [22, 38, 12], lR: [-14, 40, 14] },               // out on their feet: the head and the arms hanging
-  hurtUp: { hy: 0.08, bend: -36, nod: -34, aL: [-10, 74, 24], aR: [-24, 72, 26], lL: [12, 8, 8], lR: [-12, 10, 8] },
+  hurtUp: { hy: -0.09, bend: -34, nod: -34, aL: [-10, 74, 24], aR: [-24, 72, 26], lL: [26, 40, 12], lR: [-26, 26, 14] },
   // knocked off the floor, limp: arched and trailing on the way up, on the back with the limbs after it on the way down
   airUp: { mid: 1, pitch: -26, bend: -30, nod: -26, aL: [24, 52, 16], aR: [2, 60, 14], lL: [30, 28, 10], lR: [4, 46, 14] },
   airDn: { mid: 1, pitch: -74, bend: -4, nod: 12, aL: [66, 56, 14], aR: [52, 64, 18], lL: [54, 36, 12], lR: [28, 54, 14] },
@@ -78,7 +78,7 @@ export const POSES = {
   tuck: { bend: 40, nod: 20, aL: [40, 30, 100], aR: [50, 30, 100], lL: [80, 120, 8], lR: [70, 110, 8] },
   airB: { mid: 1, pitch: -44, bend: 40, nod: 26, aL: [76, 14, 18], aR: [66, 20, 26], lL: [50, 26, 9], lR: [32, 40, 12] },
   airL: { mid: 1, pitch: -96, bend: -26, nod: -22, twist: 10, aL: [146, 42, 18], aR: [110, 68, 28], lL: [22, 36, 13], lR: [-8, 58, 16] },      // laid out on the air, the arms trailing over the head
-  twirl: { hy: 0.1, pitch: -12, lean: 22, bend: -10, nod: -14, aL: [20, 100, 8], aR: [10, 96, 12], lL: [24, 30, 26], lR: [-34, 56, 20] },
+  twirl: { hy: 0.1, mid: 1, pitch: -42, lean: 26, bend: -18, nod: -24, aL: [30, 88, 16], aR: [0, 92, 20], lL: [20, 26, 12], lR: [-2, 52, 14] },
   crush: { hy: -0.5, bend: 58, nod: 24, aL: [60, 40, 90], aR: [70, 40, 96], lL: [40, 110, 14], lR: [-10, 100, 14] },
   airBack: { lie: 1, pitch: -88, bend: -20, nod: -22, aL: [-16, 62, 14], aR: [-6, 78, 22], lL: [16, 34, 14], lR: [-6, 44, 16] },      // the bounce: the hips lead, the head and the limbs hang
   airFront: { lie: 1, pitch: 86, bend: -16, nod: -20, aL: [120, 40, 30], aR: [100, 50, 24], lL: [-16, 40, 12], lR: [-8, 62, 14] },
@@ -303,6 +303,8 @@ export const STANCES = {
   spear: { hy: -0.12, twist: -40, bend: 6, aR: [-12, 12, 46], wR: 20, aL: [66, -18, 34], lL: [30, 40, 10], lR: [-26, 34, 14] },                               // the point at the enemy
   staff: { hy: -0.01, twist: 8, aR: [40, 14, 62], wR: 2, aL: [6, 14, 30], lR: [10, 10, 9], lL: [-8, 8, 12] },                                                 // the staff upright beside them
   twin: { hy: -0.13, twist: -26, bend: 7, aL: [58, 4, 60], wL: 60, aR: [34, 6, 100], wR: 40, lL: [28, 40, 12], lR: [-22, 34, 14] },                            // one blade ahead of the other
+  blades: { hy: -0.27, bend: 27, twist: -20, aL: [30, 30, 40], wL: 74, aR: [6, 30, 74], wR: 62, lL: [48, 82, 16], lR: [-10, 74, 18] },                         // low, a blade in either hand and both of them below the chin (Tarek, Sable: theirs stood across the face)
+  orb: { hy: -0.02, twist: 16, bend: -1, aR: [30, 26, 66], wR: 6, aL: [18, 58, 84], rL: -80, lR: [16, 16, 9], lL: [-12, 14, 12] },                              // the staff upright on one side, the other palm raised under what floats over it (Vega)
   bow: { hy: -0.04, twist: -40, bend: 2, aL: [54, 0, 14], aR: [18, 14, 84], lL: [20, 20, 10], lR: [-18, 20, 14] },                                            // an archer at rest: the bow held low and forward
   gun: { hy: -0.03, twist: 40, bend: -2, aR: [62, 4, 60], aL: [6, 18, 40], lR: [18, 18, 8], lL: [-14, 14, 14] },                                              // side-on, the revolver up by the shoulder's line
   thrower: { hy: -0.06, twist: -34, aR: [30, 30, 118], aL: [58, 2, 58], lL: [20, 26, 9], lR: [-18, 24, 13] },                                                 // the throwing hand cocked by the ear

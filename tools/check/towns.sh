@@ -1,7 +1,7 @@
 # towns.sh: blows, wreck tests, bot matches and the open world, four browsers at once (about 3 minutes)
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"; T0=$SECONDS
 say() { local got; got="$(run "$2" "$3")"; echo "[$((SECONDS - T0)) s] $1: $got"; }
-( export CDP_PORT=9333; say blows blows.js; say world world.js ) &
-( export CDP_PORT=9334; say wreck wreck.js "window.__towns = ['village', 'city']" ) &
-( export CDP_PORT=9335; say wreck wreck.js "window.__towns = ['world']; window.__half = 0" ) &
-( export CDP_PORT=9336; say matches matches.js; say wreck wreck.js "window.__towns = ['world']; window.__half = 1" ) & wait
+one() { say blows blows.js; say world world.js; }; two() { say wreck wreck.js "window.__towns = ['village', 'city']"; }
+three() { say wreck wreck.js "window.__towns = ['world']; window.__half = 0"; }; four() { say matches matches.js; say wreck wreck.js "window.__towns = ['world']; window.__half = 1"; }
+if [ "$WIDE" -ge 4 ]; then ( export CDP_PORT=9333; one ) & ( export CDP_PORT=9334; two ) & ( export CDP_PORT=9335; three ) & ( export CDP_PORT=9336; four ) & wait
+else ( export CDP_PORT=9333; one; two ) & ( export CDP_PORT=9334; four; three ) & wait; fi

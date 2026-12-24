@@ -205,8 +205,11 @@ export class Figure {
 }
 // the stance a hero stands in: the one their data names, made particular by how they fight
 const STANCE_BY = { fighter: { brawl: 'brawl', palm: 'palm', kick: 'kick' }, casual: { gun: 'gun', throw: 'thrower', spear: 'staff', brawl: 'brawl', palm: 'palm' }, caster: { spear: 'staff' }, sword: { spear: 'spear' }, dancer: { twin: 'twin', kick: 'kick' } };
-const STANCE_OF = { bando: 'reach' };
-export const stanceFor = (hero) => STANCE_OF[hero.id] ? STANCES[STANCE_OF[hero.id]] : hero.weapon === 'bow' ? STANCES.bow : hero.weapon === 'rapier' || hero.weapon === 'stinger' ? STANCES.fence : STANCES[(STANCE_BY[hero.stance] || {})[hero.melee] || (hero.stance === 'casual' && hero.weapon && hero.weapon !== 'none' ? 'casualArmed' : hero.stance)] || POSES.idle;
+const STANCE_OF = { bando: 'reach', tarek: 'blades', sable: 'blades', vega: 'orb', orin: 'spear' };
+const stand = (hero) => STANCE_OF[hero.id] ? STANCES[STANCE_OF[hero.id]] : hero.weapon === 'bow' ? STANCES.bow : hero.weapon === 'rapier' || hero.weapon === 'stinger' ? STANCES.fence : STANCES[(STANCE_BY[hero.stance] || {})[hero.melee] || (hero.stance === 'casual' && hero.weapon && hero.weapon !== 'none' ? 'casualArmed' : hero.stance)] || POSES.idle;
+// under a cloak the feet stay closer: in the wide stances a knee stood out through the cloth
+const closer = (P) => ({ ...P, hy: (P.hy || 0) * 0.45, lL: P.lL.map((v) => v * 0.55), lR: P.lR.map((v) => v * 0.55) }), CLOAKED = {};
+export const stanceFor = (hero) => { const P = stand(hero); return hero.look && hero.look.outfit === 'cloak' && P.lL && P.lR ? (CLOAKED[hero.id] ||= closer(P)) : P; };
 // ───────── runs (round 25, Ray: "unique running for each, don't have to look like ninja") ─────────
 // A run is two poses the body swings between (left foot forward, right foot forward), made by one of the gaits below
 // from a few numbers, plus how fast the legs turn over (rate), how much the hips bounce (bob) and how far the body
@@ -219,7 +222,7 @@ const GAITS = {
   // a sprinter: leaning in, elbows square, arms driving
   sprint: (k, o) => ({ hy: -0.07, bend: o.lean ?? 24, twist: k * (o.tw ?? 16), head: -k * 8, ...legs(k, o.st ?? 58, 38, o.kf ?? 28, 82), ...pump(k, o.amp ?? 56, o.el ?? 96) }),
   // the ninja run, both arms trailing: kept for the real ninja only
-  ninja: (k, o) => ({ hy: -0.08, bend: o.lean ?? 28, aL: [-65 - k * 3, 14, 15], aR: o.blade ? [34 + k * 3, 6, 118] : [-68 + k * 3, 14, 15], ...legs(k, 55, 35, 30, 75) }),
+  ninja: (k, o) => ({ hy: -0.08, bend: o.lean ?? 28, twist: k * 8, aL: [-65 - k * 5, 16, 18], aR: o.blade ? [-56 + k * 5, 20, 16] : [-68 + k * 5, 14, 15], wR: o.blade ? 88 : 0, ...legs(k, 58, 38, 30, 82) }),
   // an easy jog, upright
   jog: (k, o) => ({ hy: -0.05, bend: o.lean ?? 12, twist: k * 12, head: -k * 6, ...legs(k, o.st ?? 46, 30, 30, 70), ...pump(k, o.amp ?? 38, o.el ?? 88) }),
   // a swordsman: the blade held low and back in the right hand, the left hand forward for balance
@@ -243,7 +246,7 @@ const GAITS = {
   // a heavy man: short stomping steps, elbows out
   stomp: (k, o) => ({ hy: -0.1, bend: o.lean ?? 14, twist: k * 12, ...legs(k, o.st ?? 42, 26, 40, 56, 10), ...pump(k, o.amp ?? 30, 72, 34) }),
   // on all fours, nearly: hands reaching for the ground in turn
-  beast: (k, o) => ({ hy: o.hy ?? -0.34, bend: o.lean ?? 52, head: o.head ?? 0, aL: k > 0 ? [84, 20, 30] : [-40, 24, 40], aR: k > 0 ? [-40, 24, 40] : [84, 20, 30], ...legs(k, 70, 40, 70, 80, 4) }),
+  beast: (k, o) => ({ hy: o.hy ?? -0.2, bend: o.lean ?? 56, twist: k * 12, head: o.head ?? -6, aL: k > 0 ? [92, 16, 22] : [-34, 22, 46], aR: k > 0 ? [-34, 22, 46] : [92, 16, 22], ...legs(k, 74, 46, 52, 92, 4) }),
   // a bear's charge: bent double, arms wide to grab
   bear: (k, o) => ({ hy: -0.16, bend: o.lean ?? 28, twist: k * 10, aL: [60 - k * 16, 44, 50], aR: [60 + k * 16, 44, 50], ...legs(k, 50, 30, 44, 70, 10) }),
   // a dancer: long leaps, arms carried out to the sides
@@ -265,9 +268,9 @@ const GAITS = {
   // a steam engine: elbows locked to the ribs, forearms driving like pistons
   piston: (k, o) => ({ hy: -0.08, bend: 8, twist: k * 6, aR: k > 0 ? [50, 4, 110] : [-10, 4, 110], aL: k > 0 ? [-10, 4, 110] : [50, 4, 110], ...legs(k, 40, 26, 36, 56, 8) }),
   // a wrestler's sliding advance: knees wide, hips low, palms thrusting in turn
-  sumo: (k, o) => ({ hy: -0.2, bend: 10, twist: k * 12, lL: k > 0 ? [44, 56, 26] : [-16, 40, 26], lR: k > 0 ? [-16, 40, 26] : [44, 56, 26], aR: k > 0 ? [82, 10, 18] : [48, 16, 104], aL: k > 0 ? [48, 16, 104] : [82, 10, 18] }),
+  sumo: (k, o) => ({ hy: -0.16, bend: 16, twist: k * 22, head: -k * 12, lL: k > 0 ? [56, 60, 24] : [-22, 40, 24], lR: k > 0 ? [-22, 40, 24] : [56, 60, 24], aR: k > 0 ? [82, 10, 18] : [48, 16, 104], aL: k > 0 ? [48, 16, 104] : [82, 10, 18] }),
   // behind a shield: the shield arm leading, the body turned in behind it
-  shield: (k, o) => ({ hy: -0.12, bend: 22, twist: -30 + k * 4, aL: [30, 10, 104], tL: 74, aR: [-28 + k * 10, 20, 72], ...legs(k, 46, 30, 36, 68, 6) }),
+  shield: (k, o) => ({ hy: -0.1, bend: 20, twist: -26 + k * 9, steady: 1, aL: [34, 8, 108], tL: 78, aR: [-14 + k * 34, 20, 76], ...legs(k, 58, 38, 34, 78, 6) }),
   // a fencer's advance: side on, the point leading, the back hand up
   fencer: (k, o) => ({ hy: -0.1, bend: o.lean ?? 6, twist: 44 + k * 4, aR: [-4 + k * 4, 10, 22], wR: 8, aL: [-28, 44, 100], ...legs(k, o.st ?? 46, 30, 30, 60) }),
   // a puppet: knees jerked high, elbows and wrists hanging from strings
@@ -279,7 +282,7 @@ const GAITS = {
   // one hand held up and steady with what it carries, the other arm doing the running
   carry: (k, o) => ({ hy: -0.04, bend: o.lean ?? 10, twist: k * 8, head: -k * 4, aR: [o.up ?? 70, 24, o.el ?? 110], aL: oneArm(k, 34, 72, 10), ...legs(k, o.st ?? 44, 28, 30, 66) }),
   // an archer: the bow held forward and low in the left hand, the right arm driving
-  bow: (k, o) => ({ hy: -0.06, bend: 20, twist: -20 + k * 8, aL: [54, 0, 14], aR: k > 0 ? [48, 12, 92] : [-40, 12, 84], ...legs(k, 56, 36, 28, 80) }),
+  bow: (k, o) => ({ hy: -0.06, bend: 20, twist: -14 + k * 17, head: -k * 8, aL: [34 - k * 26, 8, 34], aR: k > 0 ? [52, 12, 92] : [-44, 12, 84], ...legs(k, 56, 36, 28, 80) }),
   // not a run but a long fast stride: upright, arms still, nothing hurried
   stride: (k, o) => ({ hy: 0, bend: o.lean ?? 4, twist: k * 6, aL: [-12 - k * 8, 10, 12], aR: [-12 + k * 8, 12, 14], ...legs(k, 40, 28, 8, 36) }),
   // low and even: one palm ahead, one at the waist, changing with each step
@@ -289,7 +292,7 @@ const GAITS = {
   // two blades crossed low in front
   cross: (k, o) => ({ hy: -0.2, bend: 36, twist: k * 8, aL: [50 + k * 6, -20, 60], aR: [50 - k * 6, -20, 64], ...legs(k, 56, 36, 36, 84) }),
   // two blades held out and back, the body low between them
-  blades: (k, o) => ({ hy: -0.16, bend: 30, twist: k * 12, aL: [-34 - k * 6, 46, 18], aR: [-34 + k * 6, 46, 18], wL: 84, wR: 84, ...legs(k, 60, 40, 28, 88) }),
+  blades: (k, o) => ({ hy: -0.14, bend: 28, twist: k * 20, head: -k * 10, aL: [-26 - k * 24, 40, 24 + k * 10], aR: [-26 + k * 24, 40, 24 - k * 10], wL: 84, wR: 84, ...legs(k, 60, 40, 28, 88) }),
   // prowling low, the chain hand swinging wide
   prowl: (k, o) => ({ hy: -0.36, bend: 48, twist: 10 + k * 8, head: -8, aR: [20 + k * 24, 46, 60], aL: [58, 24, 40], ...legs(k, 62, 30, 84, 92, 12) }),
   // one arm much heavier than the other: it hangs forward and the body leans after it
@@ -329,9 +332,9 @@ const RUN_OF = {
   convergence: ['stride', { rate: 0.8, bob: 0.015, sway: 1 }], vex: ['gauntlet', { rate: 1.05 }], zara: ['carry', { up: 112, el: 126, lean: 4, rate: 1, bob: 0.07, sway: 5 }],
   coda: ['dancer', { st: 52, lean: -6, rate: 0.95, bob: 0.07 }], vesna: ['shoulder', { lean: 20, st: 56, amp: 30, rate: 1.15, bob: 0.03 }], apis: ['fencer', { st: 34, lean: 12, rate: 1.6, bob: 0.02 }],
   hex: ['shroud', { lean: 44, rate: 0.9, bob: 0.02, sway: 4 }], lux: ['spear', { lean: 6, rate: 1.05, bob: 0.06 }], fumi: ['piston', { rate: 1.3, bob: 0.07, sway: 2 }],
-  slick: ['slide', { rate: 0.75, bob: 0.01, sway: 13 }], kova: ['beast', { hy: -0.4, lean: 60, head: -20, rate: 1.15 }], hart: ['spear', { lean: 22, rate: 1.15 }],
+  slick: ['slide', { rate: 0.75, bob: 0.01, sway: 13 }], kova: ['beast', { hy: -0.24, lean: 64, head: -20, rate: 1.15, bob: 0.08 }], hart: ['spear', { lean: 22, rate: 1.15 }],
   elixa: ['carry', { up: 62, el: 100, st: 32, lean: 8, rate: 1.35, bob: 0.01, sway: 1 }], tor: ['shield', { rate: 0.9, bob: 0.06 }], opal: ['lowhands', { lean: 2, st: 34, rate: 1.1, bob: 0.03, sway: 2 }],
-  taro: ['sumo', { rate: 1.1, bob: 0.01, sway: 7 }], rue: ['jog', { amp: 28, lean: 6, st: 40, rate: 1, bob: 0.04 }], mako: ['lopsided', { rate: 0.85, bob: 0.07, sway: 4 }],
+  taro: ['sumo', { rate: 1.05, bob: 0.05, sway: 13 }], rue: ['jog', { amp: 28, lean: 6, st: 40, rate: 1, bob: 0.04 }], mako: ['lopsided', { rate: 0.85, bob: 0.07, sway: 4 }],
   sora: ['skip', { rate: 1.05, bob: 0.12, sway: 4 }], ryo: ['taiji', { rate: 0.85, bob: 0.01, sway: 2 }], itsuki: ['proud', { rate: 1.1, bob: 0.05 }],
   itsuki2: ['float', { hy: 0.08, lean: 26, quiet: true, bob: 0.02, sway: 2, rate: 0.45 }],
 };
@@ -367,7 +370,7 @@ const swing = (L, S, u, out) => {
 export function runPose(R, phase, v = 7.2, sprint = 0) {
   const sw = Math.sin(phase), p = blend(R[0], R[1], 0.5 + (0.5 + 0.13 * sprint) * sw), u = phase / (Math.PI * 2), fr = (x) => x - Math.floor(x), bob = R.bob ?? 0.05; p.lean = (p.lean || 0) + (R.sway ?? 3) * sw;
   // the shoulders go against the hips and the arms with them, whatever they carry: in half the gaits the trunk and both arms were still
-  { const t = (n) => (R[n].twist || 0), more = Math.max(0, 26 - (t(1) - t(0))) / 2, F = (n, k) => (R[n][k] || NIL)[0]; if (R.ground === 'run') { p.twist = (p.twist || 0) + more * sw; p.hip = (p.hip || 0) - 6 * sw; for (const [k, d] of [['aR', 1], ['aL', -1]]) if (p[k] && Math.abs(F(1, k) - F(0, k)) < 18) p[k] = [p[k][0] + 12 * sw * d, p[k][1], p[k][2] + 7 * sw * d]; } }
+  { const t = (n) => (R[n].twist || 0), more = Math.max(0, 26 - (t(1) - t(0))) / 2, F = (n, k) => (R[n][k] || NIL)[0]; if (R.ground === 'run') { p.twist = (p.twist || 0) + more * sw; p.hip = (p.hip || 0) - 6 * sw; for (const [k, d] of [['aR', 1], ['aL', -1]]) if (p[k] && !(k === 'aL' && R[0].steady) && Math.abs(F(1, k) - F(0, k)) < 18) p[k] = [p[k][0] + 12 * sw * d, p[k][1], p[k][2] + 7 * sw * d]; } }
   if (R.ground !== 'run') { p.hy = (p.hy || 0) + bob * (1 - Math.abs(sw)); p.on = p.toes = null; return p; }
   const S = Math.min(0.46, Math.max(0.12, 0.84 * cadence(v, R) / Math.max(v, 1))), l = [0, 0, 0, 0], r = [0, 0, 0, 0], a = swing(R.leg, S, fr(u + 0.5), l), b = swing(R.leg, S, fr(u), r);
   p.lL = [l[0], l[1], R.leg.out]; p.lR = [r[0], r[1], R.leg.out]; p.on = [a ? 1 : 0, b ? 1 : 0]; p.toes = [l[3], r[3]];
@@ -415,31 +418,31 @@ export const PART = {
 // every hero's four blows. Check: `__sw.comboCheck()` lists any two heroes with the same four
 const COMBO_OF = {
   // bare fists
-  kael: ['jab', 'body', 'hook', 'upper'], dyna: ['jab', 'backfist', 'frontkick', 'smash'], bando: ['jab', 'upper', 'haymaker', 'smash'], rook: ['elbow', 'backfist', 'lowkick', 'spinkick'],
+  kael: ['jab', 'body', 'knee', 'upper'], dyna: ['jab', 'backfist', 'frontkick', 'smash'], bando: ['jab', 'upper', 'haymaker', 'smash'], rook: ['elbow', 'backfist', 'lowkick', 'spinkick'],
   ivo: ['jab', 'body', 'hookL', 'axe'], vex: ['body', 'upper', 'sidekick', 'smash'], slick: ['backfist', 'lowkick', 'headbutt', 'stamp'], rue: ['cross', 'hookL', 'knee', 'upper'],
   // open hands
   gale: ['palmheel', 'chop', 'sidekick', 'palms'], hollis: ['chop', 'liftpalms', 'spinback', 'stamp'], lin: ['finger', 'chop', 'sweep', 'palmheel'], oda: ['palmheel', 'backfist', 'headbutt', 'palms'],
-  taro: ['palms', 'palmheel', 'shoulder', 'stamp'], ryo: ['chop', 'palms', 'lowkick', 'palmheel'], itsuki: ['jab', 'palmheel', 'frontkick', 'palms'], itsuki2: ['palmheel', 'elbow', 'spinkick', 'palms'],
+  taro: ['palms', 'palmheel', 'shoulder', 'stamp'], ryo: ['chop', 'lowkick', 'elbow', 'liftpalms'], itsuki: ['jab', 'palmheel', 'frontkick', 'palms'], itsuki2: ['palmheel', 'elbow', 'spinkick', 'palms'],
   // brawlers
   brakk: ['haymaker', 'body', 'upper', 'smash'], ashka: ['hook', 'bodyL', 'knee', 'haymaker'], brann: ['claws', 'haymakerL', 'stamp', 'smash'], dune: ['backfist', 'upper', 'knee', 'smash'],
   fumi: ['body', 'knee', 'upper', 'palms'], tor: ['bash', 'frontkick', 'bashup', 'shoulder'],
   // casters
-  pyra: ['castraise', 'cast1', 'spinkick', 'castburst'], vega: ['thrust', 'riser', 'whirl', 'castpalm'], moro: ['castsweep', 'castraise', 'castpull', 'caststamp'], pell: ['castpull', 'caststamp', 'cast2', 'castraise'],
+  pyra: ['castraise', 'cast1', 'spinkick', 'castburst'], vega: ['thrust', 'riser', 'lowcut', 'castpalm'], moro: ['castsweep', 'castraise', 'castpull', 'caststamp'], pell: ['castpull', 'caststamp', 'cast2', 'castraise'],
   ume: ['castpalm', 'castraise', 'castsweep', 'castburst'], opal: ['caststamp', 'castpalm', 'castpoint', 'castraise'],
   // swords and what is held like one
   nyra: ['cutdown', 'lowcut', 'riser', 'cleave'], vesper: ['stab', 'lowkick', 'cutup', 'risecut'], mira: ['cutup', 'lowcut', 'stab', 'whirl'], noct: ['stab', 'whirl', 'riser', 'cleave'],
   tessa: ['riser', 'lowcut', 'frontkick', 'lunge'], ferra: ['wide', 'frontkick', 'riser', 'ground'], corvin: ['flat', 'frontkick', 'whirl', 'leapcut'], thorne: ['wide', 'cutdown', 'frontkick', 'cleave'],
   isa: ['cutup', 'stab', 'slam', 'riser'], convergence: ['lowcut', 'stab', 'whirl', 'cleave'], apis: ['stab', 'lowkick', 'lunge', 'riser'],
   // spears and staffs
-  isolde: ['lowthrust', 'riser', 'whirl', 'slam'], orin: ['cutup', 'thrust', 'frontkick', 'slam'], maren: ['thrust', 'lowthrust', 'riser', 'slam'], lux: ['lowthrust', 'thrust', 'cutup', 'whirl'], hart: ['lowthrust', 'wide', 'thrust', 'cleave'],
+  isolde: ['lowthrust', 'riser', 'whirl', 'slam'], orin: ['cutup', 'thrust', 'frontkick', 'slam'], maren: ['wide', 'lowthrust', 'riser', 'slam'], lux: ['lowthrust', 'thrust', 'cutup', 'whirl'], hart: ['lowthrust', 'wide', 'thrust', 'cleave'],
   // sweeping weapons: fan, chain, ribbon, kite, paper
   kiri: ['chop', 'wide', 'sidekick', 'whirl'], kestra: ['flat', 'lowcut', 'spinkick', 'whirl'], tarek: ['slam', 'wide', 'lowkick', 'whirl'], coda: ['cutup', 'lowcut', 'risecut', 'whirl'], sora: ['backfist', 'sidekick', 'upper', 'spinkick'],
   // great weapons
-  aldric: ['cleave', 'wide', 'whirl', 'ground'], nami: ['wide', 'riser', 'cleave', 'whirl'], garo: ['riser', 'wide', 'shoulder', 'ground'], vesna: ['riser', 'lowcut', 'wide', 'whirl'], mako: ['cleave', 'wide', 'upper', 'ground'],
+  aldric: ['cleave', 'riser', 'whirl', 'ground'], nami: ['wide', 'riser', 'cleave', 'whirl'], garo: ['riser', 'wide', 'shoulder', 'ground'], vesna: ['riser', 'lowcut', 'wide', 'whirl'], mako: ['cleave', 'wide', 'upper', 'ground'],
   // thrown things
   zara: ['throw', 'throwL', 'frontkick', 'throwfar'], hex: ['throw', 'sidekick', 'airthrow', 'throwfar'], elixa: ['throwlob', 'sidekick', 'throwdown', 'castburst'],
   // claws, kicks, twin blades, the quick-draw and the gun
-  fenn: ['haymaker', 'lowkick', 'pounce', 'claws'], kova: ['claws', 'lowkick', 'haymaker', 'flykick'], tarn: ['frontkick', 'lowkick', 'spinkick', 'axe'], yara: ['bowshot', 'sidekick', 'spinkick', 'flykick'],
+  fenn: ['haymaker', 'lowkick', 'pounce', 'claws'], kova: ['claws', 'lowkick', 'haymaker', 'flykick'], tarn: ['frontkick', 'lowkick', 'spinkick', 'axe'], yara: ['bowshot', 'lowkick', 'spinkick', 'flykick'],
   sable: ['leftcut', 'lowcut', 'claws', 'whirl'], mika: ['leftcut', 'stab', 'spinkick', 'claws'], sen: ['draw', 'cutup', 'draw2', 'drawfar'], jax: ['shoot', 'pommel', 'frontkick', 'fanfire'],
 };
 // a hero's combo as blows; a hero without an entry keeps their style's four

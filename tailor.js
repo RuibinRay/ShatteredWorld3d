@@ -24,7 +24,7 @@ const FIG = {
   plate: { side: [[0.86, 1.05], [0.95, 1.02], [1.05, 0.96], [1.14, 1.0], [1.28, 1.12], [1.38, 1.14], [1.46, 1.03], [1.53, 1]], fz: [[0.86, 1], [1.5, 1]], bz: [[0.86, 1.08], [1.0, 1.0], [1.3, 1.2], [1.42, 1.12], [1.52, 1]],
     arm: [[0.84, 1], [0.91, 1.12], [0.98, 1.28], [1.06, 1.46], [1.14, 1.28], [1.25, 1.5], [1.34, 1.42], [1.41, 1.32], [1.48, 1.06]], leg: [[0.08, 1.05], [0.15, 1.12], [0.24, 1.22], [0.36, 1.4], [0.47, 1.22], [0.55, 1.24], [0.68, 1.34], [0.8, 1.28], [0.92, 1.08]], calf: 0.01, belly: [0.014, 1.02, 0.13], chest: 0.042, hip: 0.014 },
 };
-FIG.sumo = Object.assign({}, FIG.heavy, { belly: [0.13, 1.0, 0.16], chest: 0.05, side: [[0.8, 1.22], [0.9, 1.44], [0.98, 1.52], [1.05, 1.5], [1.15, 1.34], [1.28, 1.22], [1.38, 1.14], [1.46, 1.03], [1.53, 1]], bz: [[0.82, 1.35], [0.92, 1.5], [1.0, 1.52], [1.1, 1.4], [1.3, 1.26], [1.42, 1.13], [1.52, 1]],
+FIG.sumo = Object.assign({}, FIG.heavy, { belly: [0.2, 1.02, 0.19], chest: 0.06, side: [[0.8, 1.26], [0.9, 1.54], [0.98, 1.66], [1.05, 1.64], [1.15, 1.46], [1.28, 1.22], [1.38, 1.14], [1.46, 1.03], [1.53, 1]], bz: [[0.82, 1.35], [0.92, 1.5], [1.0, 1.52], [1.1, 1.4], [1.3, 1.26], [1.42, 1.13], [1.52, 1]],
   leg: [[0.08, 1.08], [0.15, 1.16], [0.24, 1.3], [0.36, 1.52], [0.47, 1.3], [0.55, 1.34], [0.68, 1.52], [0.8, 1.52], [0.92, 1.4]] });
 for (const k in FIG) { const f = FIG[k]; for (const q of ['side', 'fz', 'bz', 'arm', 'leg']) f[q] = table(f[q]); }
 // a skinny or a small body: a share of the man's figure, thinner in the limb (the root's scale makes the rest of the difference)
@@ -39,9 +39,11 @@ export function limbs(o) {
   return (o.geometry.userData.limb = { A, G });
 }
 const MITTEN = /^(body__skin|ex_gloves__|ex_bandages__)/;      // the hands of these are cut off at the wrist: hands.js puts real ones there
+// a cloak falls wider the lower it goes: the kit's hung straight, and in a wide stance a knee stood out through it
+const flared = (src) => { if (src.userData.flared) return src.userData.flared; const g = src.clone(), P = g.attributes.position; for (let i = 0; i < P.count; i++) { const y = P.getY(i); if (y > 1.05) continue; const k = 1 + 0.36 * Math.min(1, (1.05 - y) / 0.95) ** 1.1; P.setX(i, P.getX(i) * k); P.setZ(i, P.getZ(i) * k); } g.computeVertexNormals(); g.userData = { shared: true }; return (src.userData.flared = g); };
 // cut: everything above this height that is not an arm is left out (a bare chest over an armoured skirt)
 export function figure(o, kind, cut = 0) {
-  const F = FIG[kind], src = o.geometry; if (!F || FREE.test(o.name)) return src;
+  const F = FIG[kind], src = o.geometry; if (/^out_cloak/.test(o.name)) return flared(src); if (!F || FREE.test(o.name)) return src;
   const done = (src.userData.fig ||= {}), as = kind + (cut || ''); if (done[as]) return done[as];
   const g = src.clone(), P = g.attributes.position, { A } = limbs(o), skirt = /^out_/.test(o.name), loose = /^ex_/.test(o.name), belt = /^ex_mawashi/.test(o.name);      // the wrestler's belt was modelled round a big belly already: it is let out a little, not by the body's own share
   for (let i = 0; i < P.count; i++) {

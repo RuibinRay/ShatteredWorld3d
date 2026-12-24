@@ -193,6 +193,11 @@ const TORSO = {
   drip: (P, o, c, y = 1.42) => all(P, (x, r) => { const n = 17; box(x, -0.6, +y, 2.4, 0.3, c); for (let i = 0; i < n; i++) { const s = (i + 0.5) / n * TS, l = 0.03 + r() * 0.17, w = 0.014 + r() * 0.012; line(x, [[s, +y + 0.02], [s, y - l]], w * 1.6, c); dot(x, s, y - l, w, c, 1, 1.3); } }, 3),
   mend: (P, o, c, e) => { P.on(0.25, (x) => { box(x, 0.05, 1.08, 0.07, 0.07, c); x.setLineDash([0.012, 0.008]); x.strokeStyle = css(o.ink(e || 'w')); x.lineWidth = 0.004; x.strokeRect(0.055, 1.085, 0.06, 0.06); x.setLineDash([]); }); P.on(0.75, (x) => { box(x, -0.14, 1.09, 0.06, 0.055, c); x.setLineDash([0.012, 0.008]); x.strokeStyle = css(o.ink(e || 'w')); x.lineWidth = 0.004; x.strokeRect(-0.135, 1.095, 0.05, 0.045); x.setLineDash([]); }); },
   chev: (P, o, c, y = 1.3, w = 0.03) => { for (const u of [0.25, 0.75]) P.on(u, (x) => line(x, [[-0.2, +y + 0.09], [0, +y], [0.2, +y + 0.09]], +w, c)); },
+  // a cloth thrown over the left shoulder: the shirt shows on the right of the chest, folds run down across the front from that shoulder
+  drape: (P, o, c, e) => { const d = o.ink('c').clone().multiplyScalar(0.4), l = o.ink('c').clone().lerp(new THREE.Color('#ffd9a8'), 0.45);
+    P.on(0.25, (x) => { const S = [[0.012, 1.6], [0.004, 1.44], [-0.05, 1.32, -0.15, 1.235], [-0.2, 1.2, -0.3, 1.19], [-0.3, 1.6]]; area(x, S, c); line(x, S.slice(0, 4), 0.016, 'k'); line(x, S.slice(0, 4), 0.009, e);
+      for (let i = 0; i < 7; i++) { const a = [0.055 + i * 0.034, 1.455 - i * 0.017], b = [-0.03 + i * 0.045, 1.31 - i * 0.012], q = [-0.15 + i * 0.052, 1.2 - (i % 2) * 0.03]; brush(x, [a, b, q], 0.003, 0.017 - i * 0.0012, 0.002, d, 0.9); brush(x, [[a[0] + 0.012, a[1]], [b[0] + 0.015, b[1]], [q[0] + 0.012, q[1] + 0.012]], 0.001, 0.005, 0.001, l, 0.8); } });
+    P.on(0.75, (x) => { for (let i = 0; i < 4; i++) two((k) => brush(x, flip([[0.07 + i * 0.036, 1.45 - i * 0.016], [0.1 + i * 0.04, 1.36], [0.11 + i * 0.048, 1.2 - (i % 2) * 0.03]], k), 0.003, 0.012, 0.002, d, 0.75)); }); },
   collar: (P, o, c) => all(P, (x) => box(x, -0.6, 1.462, 2.4, 0.2, c)),
   crest: (P, o, name, a, b, back, y, r) => crest(P, 0.75, +(y || o.crestY), +(r || o.crestR), name, a, b, back, o),
   badge: (P, o, name, a, b, back) => crest(P, 0.25, 1.315, 0.026, name, a, b, back, Object.assign({}, o, { s: 0.088 })),
@@ -257,7 +262,7 @@ const DESIGN = {
   sen: { t: 'fall:petal:#ff8ab8:#ffc0da:0.9 hem:#b8a8d8:0.03 wrapv:#b8a8d8:0.026 sashx:t:#c82a68:0.075 crest:sakura:t:w::0.78:0.1', a: 'cuff:#b8a8d8:0.026 fall:petal:#ff8ab8', l: 'boot:t' },
   vega: { t: 'fall:star:g:#fff0c0:1.15 pan:#3a1468:0.055:g hem:g:0.045 collar:g crest:orbit:g:w:#3a1468:0.76:0.105', a: 'cuff:g:0.026 fall:star:g', l: 'boot:g' },
   tessa: { sa: 'shirt:#f2ece2', t: 'side:#6e3a2a vstripe:#bd7a62:24:0.004 pock:#6e3a2a:g btn:g hem:#6e3a2a:0.016', l: 'seam:#e8a090:0.01 knee:b garter:b boot:g toe:g' },
-  jax: { t: 'tri:k:0.05 band:#f0c890:1.075:0.01 band:k:1.1:0.02 band:#f0c890:1.135:0.01 crest:sun:#f5c56a:k:k:1.27:0.075', l: 'seam:b:0.04 garter:b:0.72:right knee:#4a3a2c boot:g toe:g' },
+  jax: { t: 'drape:#1c1a24:#f0c050 collar:#1c1a24 tri:k:0.05 band:#f0c890:1.075:0.01 band:k:1.1:0.02 band:#f0c890:1.135:0.01 crest:sun:#f5c56a:k:k:1.27:0.075', l: 'seam:b:0.04 garter:b:0.72:right knee:#4a3a2c boot:g toe:g' },
   ferra: { base: '#3f66cc', t: 'chev:r:1.31:0.022 crest:magnet:r:w:#1a2350:1.27:0.085 hazard:k:g:0.03', a: 'right:r:g ring:g:1.33:0.01', l: 'plate:#4a72dc knee:r:k boot:r', sa: 'sleeve:#1f2a5c' },
   kiri: { t: 'fall:crane:t:#e88aa2:0.7 hem:t:0.045 wrapv:t:0.03 crest:crane:t:#e88aa2:#ffffff:0.62:0.11', a: 'cuff:t:0.034', l: 'boot:t' },
   tarn: { t: 'side:w:0.028 chev:w:1.25:0.026 chev:#9fc4ff:1.19:0.012 hem:w:0.012 crest:speed:w:#9fc4ff:#1c3f94:1.215:0.088', l: 'seam:w:0.03 end:#2a5fd0:0.03 boot:w' },
@@ -273,7 +278,7 @@ const DESIGN = {
   kestra: { t: 'side:#741230 blaze:t:#ffd24a:0.12 lap:t:k crest:flame:t:#ffe08a:#560e24:1.235:0.09', a: 'epau:#741230:t cuff:t:0.026', l: 'seam:t:0.018 blaze:t:#ffd24a boot:t' },
   ivo: { t: 'side:g:0.018 chev:g:1.32:0.011 hem:g:0.016 crest:burst:g:k::1.225:0.1', l: 'seam:k:0.03 knee:#a87200:k end:k:0.03 wraps:k' },
   nami: { t: 'side:#0e2470 swell:#3a7af0:#caf0f8 lap:#0e2470:t dbl:t crest:shark:#caf0f8:#0e2470:#0e2470:0.9:0.1', a: 'cuff:t:0.026 ring:t:1.0:0.006', l: 'seam:t:0.012 boot:t' },
-  lin: { t: 'side:#c8eaf0 wrapv:t:0.028 hem:t:0.026 crest:lotus:t:#bfeef5:#ffffff:1.215:0.088', a: 'cuff:t:0.02 ring:t:1.26:0.006', l: 'seam:t:0.012 wraps:#e8f4f6' },
+  lin: { pants: '#9ca2c8', t: 'side:#c8eaf0 wrapv:t:0.028 band:#9ca2c8:0.82:0.105 crest:lotus:t:#bfeef5:#ffffff:1.215:0.088', a: 'cuff:t:0.02 ring:t:1.26:0.006', l: 'seam:t:0.012 wraps:#e8f4f6' },
   corvin: { t: 'plume:#4b3a74:#120c1e crest:raven:#c3a6ff:#1a1030:#2c1850:1.18:0.105', a: 'plume:#4b3a74:#120c1e', l: 'seam:t:0.01 boot:g' },
   thorne: { t: 'side:#481824 lap:#3a141e:t ribs:t spine:t:k hem:t:0.012 crest:skull:t:#3a141e::0.78:0.085', a: 'cuff:#3a141e:0.06 ring:t:0.985:0.006', l: 'seam:t:0.01 boot:t' },
   ume: { t: 'pock:#1f4e39:t zip:g fall:spore:t:#ffd8ff:0.26 crest:mush:t:w:#1b4332:1.24:0.082', a: 'cuff:t:0.02 ring:g:1.28:0.008', l: 'knee:t:k mark:mush:t:w boot:t toe:t' },
@@ -298,7 +303,7 @@ const DESIGN = {
   tor: { t: 'chev:#dfeefc:1.31:0.013 crest:tower:#e0f0ff:#2b3a4a::1.27:0.092', a: 'epau:#2f4a72:w', l: 'plate:#4a6c98 knee:#dfeefc:k boot:s', sa: 'sleeve:#26364a' },
   opal: { t: 'puff:#9a9ac8 hem:t:0.034 zip:t crest:gem:t:#8ad8ff:#ffffff:1.235:0.08', a: 'puff:#9a9ac8 cuff:t:0.026', l: 'mark:gem:w:#8ad8ff knee:#ffd0e6:w end:w:0.03 boot:t' },
   taro: { t: 'band:g:0.965:0.012 crest:mon:g:k::0.86:0.045', soft: 1 },
-  rue: { pants: '#f0a49a', t: 'side:#9a1c2c check:#a81e30:0.5:0.74 hem:w:0.018 lap:w:k btn:w crest:mask:w:k:#7a1422:0.9:0.088', a: 'cuff:w:0.03 check:#a81e30', l: 'seam:r:0.012 mark:mask:w:k boot:r' },
+  rue: { pants: '#d8424c', boots: '#2c161c', t: 'side:#9a1c2c check:#a81e30:0.5:0.74 hem:w:0.018 lap:w:k btn:w crest:mask:w:k:#7a1422:0.9:0.088', a: 'cuff:w:0.03 check:#a81e30', l: 'seam:#2c161c:0.016 mark:mask:w:k boot:w' },
   mako: { base: '#f28420', pants: '#3a404c', boots: '#d8d6e2', t: 'side:#3a404c:0.06 pan:#e4e2ee:0.085:k band:#3a404c:1.035:0.03 band:#3a404c:1.12:0.012 hem:#e4e2ee:0.03 front:num:#f28420:#3a404c::1.3:0.036 crest:num:#e4e2ee:#3a404c:#c85a10:1.27:0.09', a: 'low:#e4e2ee:k:1.17 ring:#3a404c:1.12:0.05', l: 'plate:#f28420 knee:#e4e2ee:k boot:#f28420 toe:k', sa: 'sleeve:#3a404c' },
   sora: { t: 'zip:w pock:#4a66bc:w fall:cloud:w:#d8e8ff:0.2 collar:w crest:kite:w:#ff5a8a:#34509e:1.235:0.088', a: 'cuff:w:0.034 ring:#ff5a8a:1.3:0.014', l: 'seam:w:0.018 knee:#ff5a8a:w boot:#ff5a8a toe:w' },
   ryo: { t: 'split:#17171b wrapv:#8a8a96:0.02 hem:#8a8a96:0.01 crest:taiji:w:k::1.22:0.1', a: 'right:#17171b cuff:#8a8a96:0.01', l: 'other:w' },

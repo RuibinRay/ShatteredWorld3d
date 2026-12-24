@@ -58,7 +58,7 @@ export async function loadKit(url) {
 // the tip, so a cape streams in a run, swings on when the run stops and lies down again. No physics, one draw as before.
 // On the side of the body that the cloth is pushed against it hardly moves: it does not go through the legs.
 const LOOSE = [
-  [/^ex_cape__/, 0, (x, y, z) => ((1.42 - y) / 1.08) ** 1.25], [/^out_cloak__/, 0, (x, y, z) => 0.85 * ((1.3 - y) / 0.98) ** 1.3], [/^ex_longscarf__/, 0, (x, y, z) => (1.38 - y) / 0.9], [/^ex_scarf__/, 0, (x, y, z) => 0.5 * (1.38 - y) / 0.36], [/^ex_poncho__/, 0, (x, y, z) => 0.32 * (1.36 - y) / 0.38],
+  [/^ex_cape__/, 0, (x, y, z) => ((1.42 - y) / 1.08) ** 1.25], [/^out_cloak__/, 0.25, (x, y, z) => 0.95 * ((1.3 - y) / 0.98) ** 1.15], [/^ex_longscarf__/, 0, (x, y, z) => (1.38 - y) / 0.9], [/^ex_scarf__/, 0, (x, y, z) => 0.5 * (1.38 - y) / 0.36], [/^ex_poncho__/, 0, (x, y, z) => 0.32 * (1.36 - y) / 0.38],
   [/^out_(robe|kimono)__/, 1, (x, y, z) => 0.8 * (0.9 - y) / 0.86], [/^out_dress__/, 1, (x, y, z) => 0.55 * (0.92 - y) / 0.42], [/^out_coat__/, 1, (x, y, z) => 0.62 * (0.94 - y) / 0.42], [/^out_tailcoat__/, 1, (x, y, z) => 0.7 * (0.94 - y) / 0.47], [/^out_gi__/, 1, (x, y, z) => 0.1 * (0.93 - y) / 0.09],
   [/^ex_sash__/, 1, (x, y, z) => 0.38 * (0.98 - y) / 0.24], [/^ex_tail__/, 1, (x, y, z) => 0.6 * (-0.1 - z) / 0.45],
   [/^hair_long__/, 2, (x, y, z) => 0.55 * (1.58 - y) / 0.39], [/^hair_ponytail__/, 2, (x, y, z) => (z < -0.12 ? 0.55 * Math.hypot(y - 1.7, z + 0.12) / 0.4 : 0)], [/^hair_longponytail__/, 2, (x, y, z) => (z < -0.12 ? 0.85 * Math.hypot(y - 1.72, z + 0.12) / 0.74 : 0)],
@@ -86,6 +86,7 @@ const SWAY = `#include <skinning_vertex>
     float q = aLoose.x * mix( 1.0, mix( 0.08, 1.0, smoothstep( -0.3, 0.65, side ) ), smoothstep( 0.02, 0.1, r ) );
     vec3 off = s * q; float fl = sin( uSwT * 13.0 + position.y * 9.0 + position.x * 4.0 ) * 0.09 * min( r, 0.6 ) + sin( uSwT * 1.9 + position.y * 4.0 + position.x * 2.0 ) * 0.022;
     vec2 n = normalize( position.xz + vec2( 1e-4 ) ); off.xz += n * max( fl, -0.01 ) * aLoose.x; off.y += 0.42 * dot( off.xz, off.xz ) / ( 0.22 + aLoose.x );
+    if ( aLoose.y > 0.2 && aLoose.y < 0.3 ) { float op = ( 0.05 + clamp( - s.z, 0.0, 0.7 ) ) * smoothstep( -0.06, 0.12, position.z ) * aLoose.x; off.x += sign( position.x ) * op * 0.6; off.z -= op * 0.95; off.y += op * 0.12; }
     transformed += off;
   }
 #endif`;
@@ -168,7 +169,7 @@ export class ModelFigure {
     // "angel ring"). Both are added in the toon shader, so every slot keeps its own colour and the outline is unchanged
     const rimC = new THREE.Color(hero.colorHi || 0xffffff).lerp(new THREE.Color(0xffffff), 0.5).multiplyScalar(0.22);
     // what drags the cloth and the hair: six arrows (chest, hips, head; now, and a moment ago for the tips) and the time, shared by every material of this figure
-    const SW = this.sw = { u: { value: [0, 1, 2, 3, 4, 5].map(() => new THREE.Vector3()) }, t: { value: Math.random() * 50 }, k: [[10.5, 0.28, 0.072, 1.0, 0.95, 0.7], [13, 0.36, 0.036, 0.46, 0.7, 0.55], [13.5, 0.32, 0.046, 0.5, 0.45, 0.7]].map(([w, z, drag, max, len, g]) => ({ w, z, drag, max, len, g, p: new THREE.Vector3(), s: new THREE.Vector3(), v: new THREE.Vector3(), late: [], on: false })) };
+    const SW = this.sw = { u: { value: [0, 1, 2, 3, 4, 5].map(() => new THREE.Vector3()) }, t: { value: Math.random() * 50 }, k: [[10.5, 0.28, (L.outfit === 'cloak' ? 0.125 : 0.09), 1.0, 0.95, 0.7], [13, 0.36, 0.036, 0.46, 0.7, 0.55], [13.5, 0.32, 0.046, 0.5, 0.45, 0.7]].map(([w, z, drag, max, len, g]) => ({ w, z, drag, max, len, g, p: new THREE.Vector3(), s: new THREE.Vector3(), v: new THREE.Vector3(), late: [], on: false })) };
     const swaying = (sh) => { sh.uniforms.uSw = SW.u; sh.uniforms.uSwT = SW.t; sh.vertexShader = SWAY_DEF + sh.vertexShader.replace('#include <skinning_vertex>', SWAY); };
     const fig = OLDBODY ? null : figureOf(L, outfit), girth = new THREE.Vector2(...GIRTH[fig || 'm']);      // whose body it is (tailor.js)
     // o: { paint: { t, a, l } the painted sheets, mul: 1 when they only shade the colour, body: the bare skin, hair, metal, gloss, warm: the shade of skin }

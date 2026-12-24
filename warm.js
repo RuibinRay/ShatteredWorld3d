@@ -11,6 +11,7 @@ import { SHAPES, make } from './shapes.js';
 import { SwingTrail, Scuff } from './trail.js';
 import { LINK } from './props.js';
 import { hide, inkM } from './skinkit.js';
+import { Sign } from './sign.js';
 
 const DEEP = -80, AT_ONCE = 5, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export class Warm {
@@ -35,10 +36,12 @@ export class Warm {
       ['a whirlwind of fire', () => make('tornado', Object.assign(['#ff8030', '#ffd080', '#802000'], { hero: { style: 'fire' } }))],
       ['effects', () => this.caught(() => fx.warm())],
       ['effects 2', () => this.caught((p, c) => { const q = V(1, DEEP + 1, 0); fx.decal(p, 1, 0x1a1410, 1); fx.crack(p, 1, 1); fx.mark(p, 1, c[0], 1); fx.line(p, q, c[0], 0.1, 1); fx.bolt(p, q, c[0], 1); fx.tether(c[0], 0.1, 1, 0.2).set?.(p, q); fx.rays(p, 1, 1); fx.orb(c[0], 0.3); fx.cutLine(p, q, 1); fx.bladeArc(p, V(0, 1, 0), 2, 1); fx.frost(p, V(1, 0, 0)); })],
+      ['what heroes carry', () => { const G = new THREE.Group(); for (const id of ['kael', 'rue', 'maren', 'coda', 'ume', 'isa', 'tessa', 'vega', 'elixa', 'pyra', 'lux']) if (HEROES[id]) new Sign(HEROES[id], { b: {}, root: G }, fx); return G; }],
       ['trails', () => { const box2 = { add: () => {} }, a = new SwingTrail(box2, C), b = new Scuff(box2), G = new THREE.Group(); a.m.visible = b.m.visible = true; G.add(a.m, b.m); return G; }],
-      ['plain', () => { const G = new THREE.Group(); G.add(one(new THREE.CylinderGeometry(1, 1, 1, 6), new THREE.MeshToonMaterial()), one(box, new THREE.MeshStandardMaterial({ transparent: true })), one(box, new THREE.MeshBasicMaterial({ fog: false })), one(box, new THREE.MeshBasicMaterial({ side: THREE.BackSide })), one(box, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, transparent: true })), inst(new THREE.MeshStandardMaterial({ flatShading: true })), inst(new THREE.MeshStandardMaterial({ flatShading: true }), true), inst(new THREE.MeshBasicMaterial({ side: THREE.BackSide }))); const cv = document.createElement('canvas'); cv.width = cv.height = 4; G.add(one(box, new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), side: THREE.DoubleSide }))); const slab = inst(new THREE.MeshStandardMaterial({ flatShading: true, vertexColors: true })); slab.geometry = GEO.rock(0); G.add(slab); return G; }],
+      ['plain', () => { const G = new THREE.Group(); G.add(one(new THREE.CylinderGeometry(1, 1, 1, 6), new THREE.MeshToonMaterial()), one(box, new THREE.MeshStandardMaterial({ transparent: true })), one(box, new THREE.MeshBasicMaterial({ fog: false })), one(box, new THREE.MeshBasicMaterial({ side: THREE.BackSide })), one(box, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, transparent: true })), inst(new THREE.MeshStandardMaterial({ flatShading: true })), inst(new THREE.MeshStandardMaterial({ flatShading: true }), true), inst(new THREE.MeshBasicMaterial({ side: THREE.BackSide }))); const cv = document.createElement('canvas'); cv.width = cv.height = 4; for (const fog of [true, false]) G.add(one(box, new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), side: THREE.DoubleSide, fog }))); const slab = inst(new THREE.MeshStandardMaterial({ flatShading: true, vertexColors: true })); slab.geometry = GEO.rock(0); G.add(slab); return G; }],
     ];
-    for (const id of ['noct', 'vesper', 'moro', 'convergence']) if (HEROES[id]) L.push(['a copy of ' + id, () => this.copy(HEROES[id]).root]);
+    for (const id of ['noct', 'vesper', 'moro', 'convergence', 'kael', 'fenn', 'aldric', 'sable']) if (HEROES[id])      // these eight have between them every material a copy of any hero is made of (Rue copies whoever stands across from her)
+      L.push(['a copy of ' + id, () => this.copy(HEROES[id]).root]);
     for (const s of this.samples || []) L.push(s);
     for (const id of ['aldric', 'mako', 'fenn', 'kova', 'pell', 'sable', 'dyna', 'kael']) if (HEROES[id]) L.push([id, () => this.figure(HEROES[id]).root]);
     for (const s of SHAPES) L.push(['the ' + s, () => make(s, C)]);      // the rest of the things a skill throws: their models are built here too, not in the fight
