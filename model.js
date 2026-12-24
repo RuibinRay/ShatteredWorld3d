@@ -9,21 +9,70 @@ import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { POSES, weapon as boxWeapon, stanceFor, runFor, winFor } from './figure.js';
 import { forge, forgeLeft, shieldFor, bowFor, scabbardFor } from './weapons.js';
 import { dress } from './gear.js';
+import { Feet, armTo } from './feet.js';
 const OLDW = location.search.includes('oldweapons');      // ?oldweapons: the box weapons of rounds 4 to 31, to compare
 
 const D = Math.PI / 180, SKIN = 0xe0b088;
 // the pose channels: [name in the figure's state, key in a pose, index in that key or -1]
-const CH = ['hy', 'pitch', 'yaw', 'lean', 'twist', 'bend', 'head', 'tL', 'tR'].map((k) => [k, k, -1]).concat(['aL', 'aR', 'lL', 'lR'].flatMap((k) => [0, 1, 2].map((i) => [k + i, k, i])));
-const ZERO = [0, 0, 0], want = (p, key, i) => (i < 0 ? p[key] ?? 0 : (p[key] || ZERO)[i] || 0);
+// what each one does is written at the top of poses.js
+const CH = ['hy', 'pitch', 'yaw', 'lean', 'side', 'twist', 'hip', 'bend', 'head', 'nod', 'tL', 'tR', 'rL', 'rR', 'fL', 'fR', 'wL', 'wR'].map((k) => [k, k, -1]).concat(['aL', 'aR', 'lL', 'lR'].flatMap((k) => [0, 1, 2].map((i) => [k + i, k, i])));
+const ZERO = [0, 0, 0], want = (p, key, i) => (i < 0 ? p[key] ?? 0 : (p[key] || ZERO)[i] || 0), LAYS = { wL: '_l', wR: '_r' };
 // each channel is a spring, so a pose arrives with a little overshoot and settles. The head and the forearms are softer
 // and come round late; the legs and the height are stiffer and barely overshoot.
-const SOFT = { head: 0.6, aL2: 0.85, aR2: 0.85, lL0: 1.15, lR0: 1.15, lL1: 1.15, lR1: 1.15, hy: 1.1 };
+const SOFT = { head: 0.6, nod: 0.7, wL: 0.8, wR: 0.8, fL: 0.8, fR: 0.8, aL2: 0.85, aR2: 0.85, lL0: 1.15, lR0: 1.15, lL1: 1.15, lR1: 1.15, hy: 1.1 };
 const DAMP = { hy: 0.9, pitch: 0.9, yaw: 0.85, lL0: 0.85, lR0: 0.85, lL1: 0.85, lR1: 0.85, lL2: 0.9, lR2: 0.9 };
 const RAMP = new THREE.DataTexture(new Uint8Array([105, 105, 105, 255, 185, 185, 185, 255, 255, 255, 255, 255]), 3, 1); RAMP.minFilter = RAMP.magFilter = THREE.NearestFilter; RAMP.needsUpdate = true;
+// how far a raised arm keeps to the line straight ahead whatever the chest does: not at all hanging, wholly at shoulder height.
+// A pose's arm numbers say where the arm goes from the hero's front (0 out = at the opponent, 90 forward = level); until
+// 2026-12-24 the chest's turn and bend were added on top, and every straight punch, palm, throw and thrust went out sixty
+// degrees to the side of its target
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), AHEAD = (a) => { const k = clamp((a - 15) / 50, 0, 1); return k * k * (3 - 2 * k) * (1 - 0.7 * clamp((a - 112) / 58, 0, 1)); };
+// a weapon held in two hands: where along it (from the first hand) the second may hold, the hand slides between the two, and
+// how near the pose must bring it before it takes hold
+const GRIP2 = { aldric: [-0.24, -0.15, 0.6], nami: [-0.22, -0.13, 0.6], vesna: [0.24, 0.56, 0.6], ferra: [0.1, 0.36, 0.4], isolde: [0.2, 0.62, 0.36], orin: [0.2, 0.62, 0.36], vega: [0.2, 0.5, 0.3], maren: [0.55, 0.95, 0.4], lux: [0.2, 0.7, 0.4], hart: [0.2, 0.7, 0.4], isa: [0.14, 0.4, 0.26], nyra: [-0.13, -0.1, 0.34], mira: [-0.13, -0.1, 0.34], noct: [-0.13, -0.1, 0.34], convergence: [-0.14, -0.1, 0.34], sen: [-0.13, -0.1, 0.3], thorne: [-0.13, -0.1, 0.3] };
+// the parts of a body that can touch the floor: a point on a bone and how thick the body is there
+const RESTS = [['head', 0, 0.1, 0, 0.14], ['chest', 0, 0.14, 0, 0.13], ['spine', 0, 0.02, 0, 0.11], ['pelvis', 0, -0.02, -0.01, 0.12], ['upperarm_l', 0, 0, 0, 0.07], ['upperarm_r', 0, 0, 0, 0.07], ['forearm_l', 0, 0, 0, 0.05], ['forearm_r', 0, 0, 0, 0.05], ['hand_l', 0, -0.07, 0, 0.045], ['hand_r', 0, -0.07, 0, 0.045], ['shin_l', 0, 0, 0, 0.065], ['shin_r', 0, 0, 0, 0.065], ['foot_l', 0, -0.05, -0.04, 0.045], ['foot_r', 0, -0.05, -0.04, 0.045], ['foot_l', 0, -0.05, 0.12, 0.035], ['foot_r', 0, -0.05, 0.12, 0.035]];
+// held this far up from where the forge puts the hand: a trident two and a half metres ahead of its owner went half a metre through whoever it struck
+const HELD = { maren: 0.35 };
+// how far a weapon is laid along the forearm when the pose does not say (LAY); what is worn on the fist rather than held always points along it (WORN)
+const LAY = { katana: 30, blade: 30, greatsword: 26, great: 26, rapier: 60, stinger: 60, bonesword: 30, axe: 20, twin: 50, dagger: 50, sickle: 30, chain: 20, whip: 20, fan: 24, ribbon: 40, umbrella: 20, shuriken: 40, hammer: 26, club: 26 };
+const WORN = { claw: 84, claws: 84, gauntlet: 90, tonfa: 90, mecharm: 90, needles: 74, cards: 50, gun: 0, twinguns: 90, flask: 0, bell: 20, puppet: 0, book: 0, lantern: 0, bow: 90, mirror: 20 };
+const _ea = new THREE.Euler(), _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion(), _qc = new THREE.Quaternion(), _va = new THREE.Vector3(), _vb = new THREE.Vector3(), YUP = new THREE.Vector3(0, 1, 0), XAX = new THREE.Vector3(1, 0, 0), ZAX = new THREE.Vector3(0, 0, 1);
 let KIT = null; const PARTS = new Set();
 export async function loadKit(url) {
-  try { const g = await new GLTFLoader().loadAsync(url); KIT = g.scene; KIT.traverse((o) => { if (o.isMesh) PARTS.add(o.name.split('__')[0]); }); hangSkirts(); return PARTS.has('body'); } catch (e) { KIT = null; return false; }
+  try { const g = await new GLTFLoader().loadAsync(url); KIT = g.scene; KIT.traverse((o) => { if (o.isMesh) PARTS.add(o.name.split('__')[0]); }); hangSkirts(); loosen(); return PARTS.has('body'); } catch (e) { KIT = null; return false; }
 }
+// ── cloth and hair that follow the body (Ray, 2026-12-24) ──
+// Every free end of the kit (a cape's hem, a coat's tails, a ponytail) carries how loose it is, 0 where it is sewn on to 1 at
+// the tip, and what carries it: 0 the chest, 1 the hips, 2 the head. The body drags them: each of the three has one point on a
+// spring that lags behind it (ModelFigure._sway), and the shader moves every loose vertex by its share of that, later towards
+// the tip, so a cape streams in a run, swings on when the run stops and lies down again. No physics, one draw as before.
+// On the side of the body that the cloth is pushed against it hardly moves: it does not go through the legs.
+const LOOSE = [
+  [/^ex_cape__/, 0, (x, y, z) => ((1.42 - y) / 1.08) ** 1.25], [/^out_cloak__/, 0, (x, y, z) => 0.85 * ((1.3 - y) / 0.98) ** 1.3], [/^ex_longscarf__/, 0, (x, y, z) => (1.38 - y) / 0.9], [/^ex_scarf__/, 0, (x, y, z) => 0.5 * (1.38 - y) / 0.36], [/^ex_poncho__/, 0, (x, y, z) => 0.32 * (1.36 - y) / 0.38],
+  [/^out_(robe|kimono)__/, 1, (x, y, z) => 0.8 * (0.9 - y) / 0.86], [/^out_dress__/, 1, (x, y, z) => 0.55 * (0.92 - y) / 0.42], [/^out_coat__/, 1, (x, y, z) => 0.62 * (0.94 - y) / 0.42], [/^out_tailcoat__/, 1, (x, y, z) => 0.7 * (0.94 - y) / 0.47], [/^out_gi__/, 1, (x, y, z) => 0.1 * (0.93 - y) / 0.09],
+  [/^ex_sash__/, 1, (x, y, z) => 0.38 * (0.98 - y) / 0.24], [/^ex_tail__/, 1, (x, y, z) => 0.6 * (-0.1 - z) / 0.45],
+  [/^hair_long__/, 2, (x, y, z) => 0.55 * (1.58 - y) / 0.39], [/^hair_ponytail__/, 2, (x, y, z) => (z < -0.12 ? 0.55 * Math.hypot(y - 1.7, z + 0.12) / 0.4 : 0)], [/^hair_longponytail__/, 2, (x, y, z) => (z < -0.12 ? 0.85 * Math.hypot(y - 1.72, z + 0.12) / 0.74 : 0)],
+  [/^hair_braid__/, 2, (x, y, z) => 0.6 * (1.5 - y) / 0.48], [/^hair_wild__/, 2, (x, y, z) => 0.5 * (Math.hypot(x, y - 1.62, z) - 0.15) / 0.36], [/^hair_spiky__/, 2, (x, y, z) => 0.1 * (Math.hypot(x, y - 1.62, z) - 0.15) / 0.1], [/^hair_flame__/, 2, (x, y, z) => 0.16 * (y - 1.74) / 0.2], [/^hair_mohawk__/, 2, (x, y, z) => 0.08 * (y - 1.74) / 0.12],
+  [/^hair_(bob|short|bun|twinbuns|topknot)__/, 2, (x, y, z) => 0.07 * (1.62 - y) / 0.1], [/^ex_headband__/, 2, (x, y, z) => (z < -0.1 ? 0.5 * Math.hypot(y - 1.66, z + 0.1) / 0.24 : 0)], [/^ex_beard__/, 2, (x, y, z) => 0.06 * (1.52 - y) / 0.08], [/^head_veil__/, 2, (x, y, z) => 0.16 * (1.5 - y) / 0.15],
+];
+function loosen() {
+  KIT.traverse((o) => { if (!o.isMesh || o.geometry.attributes.aLoose) return; const P = o.geometry.attributes.position, A = new Float32Array(P.count * 2), L = LOOSE.find(([re]) => re.test(o.name));
+    if (L) for (let i = 0; i < P.count; i++) { const w = L[2](P.getX(i), P.getY(i), P.getZ(i)); A[i * 2] = w > 0 ? Math.min(1, w) : 0; A[i * 2 + 1] = L[1]; }
+    o.geometry.setAttribute('aLoose', new THREE.BufferAttribute(A, 2)); });
+}
+const SWAY_DEF = 'attribute vec2 aLoose;\nuniform vec3 uSw[6];\nuniform float uSwT;\n';
+const SWAY = `#include <skinning_vertex>
+#ifdef USE_SKINNING
+  if ( aLoose.x > 0.0 ) {
+    vec3 s0 = aLoose.y < 0.5 ? uSw[0] : aLoose.y < 1.5 ? uSw[1] : uSw[2], s1 = aLoose.y < 0.5 ? uSw[3] : aLoose.y < 1.5 ? uSw[4] : uSw[5];
+    vec3 s = mix( s0, s1, aLoose.x * 0.85 ); float r = length( s.xz ), side = dot( normalize( position.xz + vec2( 1e-4 ) ), s.xz / max( r, 1e-4 ) );
+    float q = aLoose.x * mix( 1.0, mix( 0.08, 1.0, smoothstep( -0.3, 0.65, side ) ), smoothstep( 0.02, 0.1, r ) );
+    vec3 off = s * q; float fl = sin( uSwT * 13.0 + position.y * 9.0 + position.x * 4.0 ) * 0.09 * min( r, 0.6 ) + sin( uSwT * 1.9 + position.y * 4.0 + position.x * 2.0 ) * 0.022;
+    vec2 n = normalize( position.xz + vec2( 1e-4 ) ); off.xz += n * max( fl, -0.01 ) * aLoose.x; off.y += 0.42 * dot( off.xz, off.xz ) / ( 0.22 + aLoose.x );
+    transformed += off;
+  }
+#endif`;
 // Long skirts hang (round 25). With one leg forward and one back, a robe's cloth was stretched between the two thighs
 // into a fan of faces: pale where the rim light caught them, black where the ink shell came through. It showed on 17
 // heroes at every stride, from the side and from behind, which is where the game's camera is. For the four long outfits:
@@ -84,27 +133,38 @@ export class ModelFigure {
     // cel shading with an anime rim: a soft light along the silhouette, and on hair a shine band across the top (the
     // "angel ring"). Both are added in the toon shader, so every slot keeps its own colour and the outline is unchanged
     const rimC = new THREE.Color(hero.colorHi || 0xffffff).lerp(new THREE.Color(0xffffff), 0.5).multiplyScalar(0.22);
-    const toon = (c, hairBand = false) => {
+    // what drags the cloth and the hair: six arrows (chest, hips, head; now, and a moment ago for the tips) and the time, shared by every material of this figure
+    const SW = this.sw = { u: { value: [0, 1, 2, 3, 4, 5].map(() => new THREE.Vector3()) }, t: { value: Math.random() * 50 }, k: [[10.5, 0.28, 0.072, 1.0, 0.95, 0.7], [13, 0.36, 0.036, 0.46, 0.7, 0.55], [13.5, 0.32, 0.046, 0.5, 0.45, 0.7]].map(([w, z, drag, max, len, g]) => ({ w, z, drag, max, len, g, p: new THREE.Vector3(), s: new THREE.Vector3(), v: new THREE.Vector3(), late: [], on: false })) };
+    const swaying = (sh) => { sh.uniforms.uSw = SW.u; sh.uniforms.uSwT = SW.t; sh.vertexShader = SWAY_DEF + sh.vertexShader.replace('#include <skinning_vertex>', SWAY); };
+    const toon = (c, hairBand = false, rim = 1) => {
       const m = new THREE.MeshToonMaterial({ color: c, gradientMap: RAMP });
       m.onBeforeCompile = (sh) => {
-        sh.uniforms.uRim = { value: rimC }; sh.uniforms.uBand = { value: new THREE.Color(c).lerp(new THREE.Color(0xffffff), 0.6).multiplyScalar(hairBand ? 0.32 : 0) };
+        swaying(sh);
+        sh.uniforms.uRim = { value: rim === 1 ? rimC : rimC.clone().multiplyScalar(rim) }; sh.uniforms.uBand = { value: new THREE.Color(c).lerp(new THREE.Color(0xffffff), 0.6).multiplyScalar(hairBand ? 0.32 : 0) };
         sh.fragmentShader = 'uniform vec3 uRim;\nuniform vec3 uBand;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `
           { vec3 nv = normalize( normal ); float rim = 1.0 - clamp( dot( nv, normalize( vViewPosition ) ), 0.0, 1.0 );
             outgoingLight += uRim * smoothstep( 0.55, 0.85, rim );
             outgoingLight += uBand * smoothstep( 0.28, 0.42, nv.y ) * ( 1.0 - smoothstep( 0.5, 0.66, nv.y ) ); }
           #include <opaque_fragment>`);
       };
-      m.customProgramCacheKey = () => 'toonrim';
+      m.customProgramCacheKey = () => 'toonrimsway';
       return m;
     };
     const clothC = new THREE.Color(L.cloth || hero.color), trimC = new THREE.Color(L.trim || hero.colorHi), darkC = new THREE.Color(L.dark || 0x2c2e3c);
     const irisC = new THREE.Color(L.eye || hero.colorHi); if (lum(irisC) > 0.55) irisC.multiplyScalar(0.62);
-    const slot = { skin: toon(skinC), hair: toon(hairC, true), cloth: toon(clothC), trim: toon(trimC), dark: toon(darkC), metal: toon(clothC.clone().lerp(new THREE.Color(0xaeb6c4), 0.22)),
+    // long cloth: little rim light (between two legs in stride a robe's whole side turned pale with it), and drawn on the inside too (the far side of the skirt was missing, and the black of its outline showed there)
+    const longCloth = ['robe', 'kimono', 'coat', 'dress', 'cloak'].includes(outfit) || (L.sig || []).includes('out_tailcoat');
+    const slot = { skin: toon(skinC), hair: toon(hairC, true), cloth: toon(clothC, false, longCloth ? 0.3 : 1), trim: toon(trimC), dark: toon(darkC), metal: toon(clothC.clone().lerp(new THREE.Color(0xaeb6c4), 0.22)),
       eye: new THREE.MeshBasicMaterial({ color: 0x17141c }), white: new THREE.MeshBasicMaterial({ color: 0xe6e2dc }), iris: new THREE.MeshBasicMaterial({ color: irisC }), mouth: new THREE.MeshBasicMaterial({ color: 0x5a1c24 }) };
+    if (longCloth) slot.cloth.side = THREE.DoubleSide; if (longCloth || ex.has('cape')) slot.trim.side = THREE.DoubleSide;
     const boots = toon(trimC.clone().lerp(darkC, 0.5)), faceLine = new THREE.MeshBasicMaterial({ color: 0x1c1820 });
     this.mats = [...Object.values(slot), boots].filter((m) => m.emissive); const tintMore = (m) => { this.mats.push(m); return m; };
     const ink = new THREE.MeshBasicMaterial({ color: 0x14121a, side: THREE.BackSide });
-    ink.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_SKINNING\n  transformed += normalize( objectNormal ) * 0.011;\n#endif'); };
+    // the outline: the back faces of a copy pushed out 11 mm along its normals. Where a skirt is stretched between two legs its triangles lie
+    // across their own normals, the copy is not pushed out of the cloth at all, and it showed there as a black patch: a face more than 75 degrees off its normal draws no ink
+    ink.onBeforeCompile = (sh) => { swaying(sh); sh.vertexShader = 'varying vec3 vInkN;\nvarying vec3 vInkP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_SKINNING\n  transformed += normalize( objectNormal ) * 0.011;\n#endif').replace('#include <project_vertex>', '#include <project_vertex>\n#ifdef USE_SKINNING\n  vInkN = - transformedNormal;\n#else\n  vInkN = vec3( 0.0, 0.0, -1.0 );\n#endif\n  vInkP = mvPosition.xyz;');
+      sh.fragmentShader = 'varying vec3 vInkN;\nvarying vec3 vInkP;\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n  if ( dot( normalize( vInkN ), normalize( cross( dFdx( vInkP ), dFdy( vInkP ) ) ) ) > -0.25 ) discard;'); };
+    ink.customProgramCacheKey = () => 'inkout';
     // the parts this hero wears
     const want = new Set(['body', 'head', 'legs_boots']), only = new Set();
     if ((L.sig || []).includes('ex_mawashi')) want.delete('legs_boots');
@@ -155,7 +215,7 @@ export class ModelFigure {
     for (const o of outlines) { const ol = new THREE.SkinnedMesh(o.geometry, ink); ol.bind(o.skeleton, o.bindMatrix); ol.frustumCulled = false; o.parent.add(ol); ol.position.copy(o.position); ol.quaternion.copy(o.quaternion); ol.scale.copy(o.scale); }
     // the shape seen through a wall (xray): the same parts once more in one flat colour with a dark edge, drawn only where something
     // stands at least 0.6 m nearer than they do. Drawn after the world and before the fighter, so a body never hides itself
-    { const c = new THREE.Color(hero.color), hsl = c.getHSL({}); c.setHSL(hsl.h, Math.min(1, hsl.s * 1.25), Math.min(0.62, Math.max(0.5, hsl.l))); const mk = (color, grow) => { const m = new THREE.MeshBasicMaterial({ color, depthFunc: THREE.GreaterDepth, depthWrite: false, fog: false }); m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_SKINNING\n  transformed += normalize( objectNormal ) * ' + grow + ';\n#endif').replace('#include <project_vertex>', '#include <project_vertex>\n  vec4 nearer = mvPosition; nearer.xyz *= 1.0 - 0.6 / max( 1.0, length( mvPosition.xyz ) ); nearer = projectionMatrix * nearer; gl_Position.z = nearer.z / nearer.w * gl_Position.w;'); }; m.customProgramCacheKey = () => 'xray' + grow; return m; };
+    { const c = new THREE.Color(hero.color), hsl = c.getHSL({}); c.setHSL(hsl.h, Math.min(1, hsl.s * 1.25), Math.min(0.62, Math.max(0.5, hsl.l))); const mk = (color, grow) => { const m = new THREE.MeshBasicMaterial({ color, depthFunc: THREE.GreaterDepth, depthWrite: false, fog: false }); m.onBeforeCompile = (sh) => { swaying(sh); sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_SKINNING\n  transformed += normalize( objectNormal ) * ' + grow + ';\n#endif').replace('#include <project_vertex>', '#include <project_vertex>\n  vec4 nearer = mvPosition; nearer.xyz *= 1.0 - 0.6 / max( 1.0, length( mvPosition.xyz ) ); nearer = projectionMatrix * nearer; gl_Position.z = nearer.z / nearer.w * gl_Position.w;'); }; m.customProgramCacheKey = () => 'xray' + grow; return m; };
       const edge = mk(0x14121a, '0.05'), fill = mk(c, '0.004'); this.behind = [];
       for (const o of outlines) for (const [m, order] of [[edge, 1], [fill, 1.5]]) { const x = new THREE.SkinnedMesh(o.geometry, m); x.bind(o.skeleton, o.bindMatrix); x.frustumCulled = false; x.visible = false; x.renderOrder = order; x.userData.xray = true; o.parent.add(x); x.position.copy(o.position); x.quaternion.copy(o.quaternion); x.scale.copy(o.scale); this.behind.push(x); } }
     for (const k of ['upperarm_l', 'upperarm_r']) if (this.b[k]) this.b[k].rotation.order = 'XZY';
@@ -176,15 +236,17 @@ export class ModelFigure {
     const FIST = [1.12, 0.62, 1.3], openStyle = ['palm', 'caster', 'throw', 'claw'].includes(hero.melee);
     const weapon = (kind, a, b, left) => (OLDW ? null : kind === 'scabbard' ? scabbardFor(hero, a, b) : kind === wp ? (left ? forgeLeft(hero, a, b) : forge(hero, a, b)) : null) || boxWeapon(kind, a, b);
     this.weapons = [];                                                  // everything held, either hand (game.js measures how far a blow's striking part reaches)
-    const inHand = (bone, w) => { if (!bone) return; this.weapons.push(w); const k = new THREE.Group(); k.scale.set(1 / FIST[0], 1 / FIST[1], 1 / FIST[2]); k.position.y = -0.075; k.add(w); bone.add(k); };
+    const inHand = (bone, w) => { if (!bone) return; this.weapons.push(w); const k = new THREE.Group(); k.scale.set(1 / FIST[0], 1 / FIST[1], 1 / FIST[2]); k.position.y = -0.075; const lay = new THREE.Group(); lay.add(w); k.add(lay); bone.add(k); return lay; };
+    this.lay = {};      // the wrist of each hand that holds something: { n: the group that turns, d: the weapon's own lay, worn: it never changes }
+    const hold = (sfx, w, kind) => { const n = inHand(this.b['hand' + sfx], w); if (n) this.lay[sfx] = { n, d: OLDW ? 0 : WORN[kind] ?? LAY[kind] ?? 0, worn: OLDW || kind in WORN }; };
     this.kind = wp; this.held = { _r: !['none', 'bow', 'shield', 'kite'].includes(wp), _l: two || wp === 'bow' || (['dagger', 'gun', 'flask', 'lantern', 'book'].includes(off) && !two) };
-    if (!['none', 'bow', 'shield', 'kite'].includes(wp)) { const w = weapon(wp, hi, fxc); if (wp === 'gun') { w.scale.setScalar(1.3); w.rotation.x = OLDW ? -Math.PI / 2 : Math.PI / 2; } inHand(this.b.hand_r, w); this.weapon = w; }      // a revolver big enough to read
-    if (two) { const w = weapon(wp, hi, fxc, true); inHand(this.b.hand_l, w); this.weaponL = w; }
-    if (['dagger', 'gun', 'flask', 'lantern', 'book'].includes(off) && !two) inHand(this.b.hand_l, weapon(off, hi, fxc));
-    if ((off === 'scabbard' || hero.melee === 'iai') && this.b.pelvis) { const sc = weapon('scabbard', hi, fxc); sc.position.set(0.17, 0.02, -0.1); sc.rotation.set(0.5, Math.PI, 0); this.b.pelvis.add(sc); }
+    if (!['none', 'bow', 'shield', 'kite'].includes(wp)) { const w = weapon(wp, hi, fxc); if (wp === 'gun') { w.scale.setScalar(1.3); w.rotation.x = OLDW ? -Math.PI / 2 : Math.PI / 2; } if (HELD[hero.id] && !OLDW) w.position.z -= HELD[hero.id]; hold('_r', w, wp); this.weapon = w; }      // a revolver big enough to read
+    if (two) { const w = weapon(wp, hi, fxc, true); hold('_l', w, wp); this.weaponL = w; }
+    if (['dagger', 'gun', 'flask', 'lantern', 'book'].includes(off) && !two) hold('_l', weapon(off, hi, fxc), off);
+    if ((off === 'scabbard' || hero.melee === 'iai') && this.b.pelvis) { const sc = weapon('scabbard', hi, fxc); sc.position.set(0.17, 0.02, -0.1); sc.rotation.set(0.5, Math.PI, 0); this.b.pelvis.add(sc); this.sheath = sc; }
     if ((wp === 'shield' || off === 'shield') && this.b.forearm_l && !OLDW) { const sd = shieldFor(hero, slot.metal.color, slot.trim.color); sd.position.set(0.1, -0.13, 0); this.b.forearm_l.add(sd); }
     else if ((wp === 'shield' || off === 'shield') && this.b.forearm_l) { const sd = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.04, 14), slot.metal); sd.rotation.z = Math.PI / 2; sd.position.set(0.09, -0.13, 0); sd.castShadow = true; this.b.forearm_l.add(sd); const boss = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 6), slot.trim); boss.position.y = -0.02; sd.add(boss); }
-    if (wp === 'bow' && this.b.hand_l && !OLDW) inHand(this.b.hand_l, bowFor(hero, fxc));
+    if (wp === 'bow' && this.b.hand_l && !OLDW) hold('_l', bowFor(hero, fxc), 'bow');
     else if (wp === 'bow' && this.b.hand_l) { const bw = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.02, 4, 14, Math.PI), toon(0x6a4a2c)); bw.rotation.set(0, Math.PI / 2, Math.PI / 2); inHand(this.b.hand_l, bw); }
     // a heavy build is more than a wider figure: mass on the bones, from the rest pose, in the outfit's own material.
     // A belly and a broad chest, thick upper arms and forearms, thighs and calves; a sumo's belly is bigger and bare.
@@ -218,35 +280,101 @@ export class ModelFigure {
     dress(this, hero, L, fxc);      // this hero's own pieces over the outfit (gear.js)
     for (const sfx of ['_l', '_r']) if (this.b['hand' + sfx] && (this.held[sfx] || !openStyle)) this.b['hand' + sfx].scale.set(...FIST);
     this.cur = {}; this.vel = {}; for (const [id] of CH) { this.cur[id] = 0; this.vel[id] = 0; }
+    // plant: what the feet do, set each frame by whoever moves the figure: 'stand', 'slide', 'run' or 'free' (feet.js).
+    // look: { yaw, pitch, w }: where the eyes go, in radians from the way the root faces, and how much. grip2: the second hand on the shaft
+    this.feet = new Feet(); this.plant = 'free'; this.look = null; this.lookK = 0; this.lookY = 0; this.lookX = 0; this.mv = { x: 0, z: 0, px: null, pz: 0, lx: 0, lz: 0 };
+    this.grip2 = !OLDW && this.weapon ? GRIP2[hero.id] || null : null; this.gripK = 0; this.midK = 0;
     this.target = POSES.idle; this.rate = 14; this.t = Math.random() * 20;
+    this.wide = L.build === 'heavy';
     this.bladed = ['blade', 'katana', 'great', 'greatsword', 'twin', 'spear', 'sickle', 'claw', 'claws', 'fan', 'shuriken', 'brush', 'hammer', 'club', 'ribbon', 'staff', 'scythe', 'axe', 'whip', 'chain', 'rapier', 'stinger', 'tonfa', 'nunchaku', 'bonesword', 'umbrella', 'wheel'].includes(wp);
+    // a weapon this long goes into the floor in any low pose: whoever has one carries it as they do standing (game.js braces for a stop, a leap, a landing)
+    { const w = this.weapon, t = w && w.userData.tip; this.long = !!t && t.length() * w.scale.x > 1.25; }
     this.stance = stanceFor(hero); this.run = runFor(hero); this.win = winFor(hero);
     this.snap(this.stance);
   }
   setPose(p, rate = 14) { this.target = typeof p === 'string' ? POSES[p] : p; this.rate = rate; }
-  snap(p) { this.target = typeof p === 'string' ? POSES[p] : p; for (const [id, key, i] of CH) { this.cur[id] = want(this.target, key, i); this.vel[id] = 0; } this._pose(0); }
+  // where a channel is wanted now. A pose that says nothing about the wrist leaves the weapon as it is carried
+  _want(p, id, key, i) { return LAYS[id] && p[id] === undefined ? (this.lay[LAYS[id]] ? this.lay[LAYS[id]].d : 0) : want(p, key, i); }
+  snap(p) { this.target = typeof p === 'string' ? POSES[p] : p; for (const [id, key, i] of CH) { this.cur[id] = this._want(this.target, id, key, i); this.vel[id] = 0; } this._pose(0); }
   update(dt) {
     if (!(dt > 0)) return;
     dt = Math.min(dt, 0.1); this.t += dt;
     const p = this.target, c = this.cur, v = this.vel, w0 = this.rate * 1.6, n = Math.min(8, Math.max(1, Math.ceil(dt * w0 / 0.6))), h = dt / n;
-    for (let k = 0; k < n; k++) for (const [id, key, i] of CH) { const w = w0 * (SOFT[id] || 1); v[id] += (w * w * (want(p, key, i) - c[id]) - 2 * (DAMP[id] || 0.66) * w * v[id]) * h; c[id] += v[id] * h; }
-    this._pose(p === this.stance ? 1 : 0.25);
+    for (let k = 0; k < n; k++) for (const [id, key, i] of CH) { const w = w0 * (SOFT[id] || 1); v[id] += (w * w * (this._want(p, id, key, i) - c[id]) - 2 * (DAMP[id] || 0.66) * w * v[id]) * h; c[id] += v[id] * h; }
+    if (p.hard) { c.yaw = p.yaw || 0; v.yaw = 0; c.pitch = p.pitch || 0; v.pitch = 0; }      // a spin that is timed frame by frame is not left to lag behind on its spring: the foot was still a quarter turn away when the kick landed
+    this._move(dt); this._pose(p === this.stance ? 1 : 0.25, dt);
+  }
+  // how the root moves, seen from the body: the body leans into a start and back against a stop
+  _move(dt) {
+    const m = this.mv, r = this.root, s = Math.sin(r.rotation.y), c = Math.cos(r.rotation.y); let vx = 0, vz = 0;
+    if (m.px !== null) { const dx = (r.position.x - m.px) / dt, dz = (r.position.z - m.pz) / dt; if (Math.hypot(dx, dz) < 60) { vx = dx * c - dz * s; vz = dx * s + dz * c; } }
+    const ax = clamp((vx - m.x) / dt, -45, 45), az = clamp((vz - m.z) / dt, -45, 45), on = this.plant === 'stand' || this.plant === 'run' ? 1 : 0, k = Math.min(1, dt * 11);
+    m.lz += (clamp(az * 0.34, -11, 11) * on - m.lz) * k; m.lx += (clamp(-ax * 0.22, -7, 7) * on - m.lx) * k; m.x = vx; m.z = vz; m.px = r.position.x; m.pz = r.position.z;
   }
   // calm: 1 standing in the stance (the body breathes and shifts its weight), less in the middle of a move
-  _pose(calm) {
-    const c = this.cur, v = this.vel, b = this.b, t = this.t, set = (bone, x, y, z) => { if (bone) bone.rotation.set(x, y, z); };
-    const br = Math.sin(t * 2.1) * calm, sway = Math.sin(t * 0.8) * calm, up = Math.abs(c.pitch) > 50 ? 0 : 1;
-    this.tilt.position.y = c.hy + 0.006 * br; this.tilt.rotation.set(c.pitch * D, c.yaw * D, (c.lean + 1.1 * sway) * D);
-    const bend = (c.bend + 1.3 * br) * D, twist = (c.twist + 1.6 * sway) * D;
-    set(b.spine, bend * 0.55, twist * 0.55, 0); set(b.chest, bend * 0.45, twist * 0.45, 0);
-    set(b.head, -Math.max(-30, Math.min(40, c.bend)) * 0.4 * D * up, (c.head + 2.5 * Math.sin(t * 0.53) * calm) * D, 0);
-    for (const [key, sfx, m] of [['L', '_l', 1], ['R', '_r', -1]]) {
-      const a = 'a' + key, l = 'l' + key, a0 = c[a + 0], a1 = c[a + 1] + 1.4 * br, a2 = c[a + 2], l0 = c[l + 0], l1 = c[l + 1], l2 = c[l + 2];
-      set(b['upperarm' + sfx], -a0 * D, -m * (Math.min(15, Math.max(0, a2) * 0.14) + c['t' + key]) * D, m * a1 * D); set(b['forearm' + sfx], -a2 * 0.86 * D, 0, 0);
-      set(b['hand' + sfx], Math.max(-0.5, Math.min(0.5, (v[a + 0] + v[a + 2]) * D * 0.012)), 0, 0);
-      set(b['thigh' + sfx], -l0 * D, 0, m * l2 * D); set(b['shin' + sfx], l1 * D, 0, 0);
-      set(b['foot' + sfx], Math.max(-0.9, Math.min(0.9, (l0 - l1) * D)), 0, 0);
+  _pose(calm, dt = 0) {
+    const c = this.cur, v = this.vel, b = this.b, t = this.t, mode = this.plant, feet = this.feet, set = (bone, x, y, z) => { if (bone) bone.rotation.set(x, y, z); };
+    const br = Math.sin(t * 2.1) * calm, sway = Math.sin(t * 0.8) * calm, up = Math.abs(c.pitch) > 50 ? 0 : 1, m = this.mv;
+    feet.place(this, dt, mode, this.target, this.rate);
+    this.tilt.position.set(feet.sx, c.hy + 0.006 * br, feet.sz); this.tilt.rotation.set((c.pitch + (dt ? m.lz : 0)) * D, c.yaw * D, (c.lean + 1.1 * sway + (dt ? m.lx : 0)) * D);
+    { this.midK += ((this.target.mid ? 1 : 0) - this.midK) * (dt ? Math.min(1, dt * 24) : 1); if (this.midK > 0.01) { const P = c.pitch * D; this.tilt.position.y += 0.95 * (1 - Math.cos(P)) * this.midK; this.tilt.position.z -= 0.95 * Math.sin(P) * this.midK; } }      // `mid`: turned over about the hips, not about the feet
+    // the hips lead: a third of the chest's turn is theirs, and a running body turns them after the leading leg
+    const bend = c.bend + 1.3 * br, twist = c.twist + 1.6 * sway, hipY = mode === 'run' ? clamp((c.lR0 - c.lL0) * 0.1, -14, 14) : clamp(twist * 0.32, -24, 24) + c.hip, hipX = clamp(bend * 0.14, -6, 8), hipZ = 1.4 * sway;
+    set(b.pelvis, hipX * D, hipY * D, hipZ * D); set(b.spine, (bend - hipX) * 0.55 * D, (twist - hipY) * 0.5 * D, (c.side * 0.55 - hipZ * 0.6) * D); set(b.chest, (bend - hipX) * 0.45 * D, (twist - hipY) * 0.5 * D, (c.side * 0.45 - hipZ * 0.4) * D);
+    feet.solve(this, dt, mode, this.stance01, this.toes);
+    // the head and the neck: the pose's own turn, or on what the eyes are fixed on
+    const L = this.look, k = Math.min(1, dt * 12); this.lookK += ((L ? L.w * up : 0) - this.lookK) * (dt ? k : 1);
+    if (L) { const y = clamp(L.yaw / D - c.yaw - twist, -76, 76), x = clamp(3 - L.pitch / D - bend * 0.94 - c.pitch, -48, 40); this.lookY += (y - this.lookY) * (dt ? Math.min(1, dt * 16) : 1); this.lookX += (x - this.lookX) * (dt ? Math.min(1, dt * 16) : 1); }
+    const q = this.lookK, hy = (c.head + 2.5 * Math.sin(t * 0.53) * calm) * (1 - q) + this.lookY * q, hx = -clamp(bend, -30, 40) * 0.4 * up * (1 - q) + this.lookX * q + c.nod;
+    set(b.neck, hx * 0.35 * D, hy * 0.38 * D, -c.side * 0.2 * D); set(b.head, hx * 0.65 * D, hy * 0.62 * D, -c.side * 0.3 * D);
+    _qc.copy(b.pelvis.quaternion).multiply(b.spine.quaternion).multiply(b.chest.quaternion).invert();      // out of the chest's turn and bend, back to the way the body faces
+    for (const [key, sfx, sd] of [['L', '_l', 1], ['R', '_r', -1]]) {
+      const a = 'a' + key, a0 = c[a + 0], a1 = c[a + 1] + 1.4 * br, a2 = c[a + 2], ua = b['upperarm' + sfx]; if (!ua) continue;
+      ua.quaternion.setFromEuler(_ea.set(-a0 * D, -sd * (Math.min(15, Math.max(0, a2) * 0.14) + c['t' + key]) * D, sd * a1 * D, 'XZY')); const ah = AHEAD(a0); if (ah > 0) ua.quaternion.premultiply(_qa.identity().slerp(_qc, ah));
+      // the forearm rolls (half in the forearm, half at the wrist), the wrist bends, and what the hand holds is laid along the arm
+      const roll = -sd * c['r' + key] * D, L = this.lay[sfx], lay = L ? (L.worn ? L.d : c['w' + key]) : 0, own = L && !L.worn ? Math.min(34, lay * 0.4) : 0;
+      if (b['forearm' + sfx]) b['forearm' + sfx].quaternion.setFromAxisAngle(XAX, -a2 * 0.86 * D).multiply(_qb.setFromAxisAngle(YUP, roll * 0.5));
+      if (b['hand' + sfx]) b['hand' + sfx].quaternion.setFromAxisAngle(YUP, roll * 0.5).multiply(_qb.setFromAxisAngle(ZAX, -sd * c['f' + key] * D)).multiply(_qa.setFromAxisAngle(XAX, own * D + clamp((v[a + 0] + v[a + 2]) * D * 0.012, -0.5, 0.5)));
+      if (L) L.n.rotation.x = (lay - own) * D;
     }
+    if (this.sheath && this.weapon) this._sheathe(dt);
+    this._lie(dt);
+    if (this.grip2) this._second(dt);
+    this._sway(dt);
+  }
+  // the cloth and the hair: one lagging point each for the chest, the hips and the head. It is dragged by how that part of the
+  // body moves (running, turning, being thrown), falls straight when the body leans, and swings on when the body stops
+  _sway(dt) {
+    const S = this.sw, b = this.b; if (!S || !b.chest) return; S.t.value += dt; this.tilt.updateWorldMatrix(true, false); this.tilt.getWorldQuaternion(_qa).invert(); const rs = this.root.scale;
+    [[b.chest, 0, 0.1, -0.14], [b.pelvis, 0, -0.1, -0.1], [b.head, 0, 0.06, -0.14]].forEach(([bone, x, y, z], i) => {
+      const q = S.k[i]; bone.updateWorldMatrix(true, false); _va.set(x, y, z).applyMatrix4(bone.matrixWorld);
+      if (!(dt > 0) || !q.on || q.p.distanceToSquared(_va) > 9) { q.on = true; q.p.copy(_va); if (!(dt > 0)) { q.s.set(0, 0, 0); q.v.set(0, 0, 0); q.late.length = 0; S.u.value[i].set(0, 0, 0); S.u.value[i + 3].set(0, 0, 0); return; } }
+      if (dt < 0.004) { q.p.copy(_va); return; }
+      _vb.copy(_va).sub(q.p).divideScalar(-dt).multiplyScalar(q.drag); q.p.copy(_va); _vb.y *= 0.6; if (_vb.length() > q.max) _vb.setLength(q.max);
+      bone.getWorldQuaternion(_qb); _va.set(0, -1, 0).applyQuaternion(_qb); _vb.x -= _va.x * q.len * q.g * (1 - (this.lieK || 0)); _vb.z -= _va.z * q.len * q.g * (1 - (this.lieK || 0)); _vb.y += (-1 - _va.y) * q.len * q.g * (1 - (this.lieK || 0));
+      const n = Math.max(1, Math.ceil(dt * q.w / 0.5)), h = dt / n; for (let k = 0; k < n; k++) { q.v.addScaledVector(_va.copy(_vb).sub(q.s).multiplyScalar(q.w * q.w).addScaledVector(q.v, -2 * q.z * q.w), h); q.s.addScaledVector(q.v, h); }
+      const M = q.max * 1.25; if (q.s.length() > M) q.s.setLength(M);
+      q.late.push(q.s.clone()); while (q.late.length > Math.max(2, Math.round(0.09 / dt))) q.late.shift();
+      for (const [k, s] of [[i, q.s], [i + 3, q.late[0]]]) { const o = S.u.value[k].copy(s).applyQuaternion(_qa); o.x /= rs.x; o.y /= rs.y; o.z /= rs.z; }
+    });
+  }
+  // lying, thrown down or getting up off the floor: whatever part of the body is lowest rests on it, however the body is turned
+  _lie(dt) {
+    const want = this.target.lie ? 1 : 0; this.lieK = (this.lieK || 0) + (want - (this.lieK || 0)) * (dt ? Math.min(1, dt * 26) : 1); if (this.lieK < 0.01) return;
+    this.root.updateMatrixWorld(true); let low = 1e9; for (const [n, x, y, z, r] of RESTS) { const bn = this.b[n]; if (bn) low = Math.min(low, bn.localToWorld(_va.set(x, y, z)).y - r * (this.wide && n !== 'head' ? 1.35 : 1)); }
+    this.tilt.position.y -= (low - this.root.getWorldPosition(_va).y) * this.lieK / this.root.scale.y;
+  }
+  // the blade in its scabbard: a pose with `sheath` puts the right hand on the hilt at the hip and the blade along the scabbard
+  _sheathe(dt) {
+    const want = this.target.sheath ? 1 : 0; this.sheathK = (this.sheathK || 0) + (want - (this.sheathK || 0)) * (dt ? Math.min(1, dt * (want ? 14 : 60)) : 1); if (this.sheathK < 0.02) return;
+    this.root.updateMatrixWorld(true); const sc = this.sheath; sc.localToWorld(_va.set(0, 0, -0.42)); const p = _va.clone(), ax = sc.localToWorld(_va.set(0, 0, 0.6)).sub(p).normalize().clone(); armTo(this, '_r', p, ax, this.sheathK, true);
+  }
+  // the left hand on the shaft of a weapon held in two, when the pose brings it near enough
+  _second(dt) {
+    const w = this.weapon, h = this.b.hand_l; if (!w || !h) return; this.root.updateMatrixWorld(true); const [lo, hi, near] = this.grip2;
+    h.localToWorld(_vb.set(0, -0.075, 0)); const z = clamp(w.worldToLocal(_va.copy(_vb)).z, lo, hi); w.localToWorld(_va.set(0, 0, z)); const d = _va.distanceTo(_vb), r = this.b.upperarm_l.getWorldPosition(_vb).distanceTo(_va);
+    const want = this.target.one ? 0 : clamp((near + 0.14 - d) / 0.14, 0, 1) * clamp((0.66 - r) / 0.05, 0, 1); this.gripK += (want - this.gripK) * (dt ? Math.min(1, dt * 22) : 1);
+    if (this.gripK > 0.01) armTo(this, '_l', _va.clone(), _vb.set(0, 0, 1).applyQuaternion(w.getWorldQuaternion(_qb)).clone(), this.gripK);
   }
   // the face's expression: calm, angry, shout or hurt (the game sets it from the fighter's state)
   // show the body through whatever stands before it, or stop
@@ -257,7 +385,13 @@ export class ModelFigure {
   setExpr(e) { if (e === this.expr || !this.faces[e]) return; this.expr = e; for (const [k, list] of Object.entries(this.faces)) for (const o of list) o.visible = k === e; if (this.blinking) this.blink(true, true); }
   // a blink: the whites and irises of the face showing go for a tenth of a second, leaving the lid lines
   blink(on, force) { if (on === this.blinking && !force) return; this.blinking = on; for (const o of this.eyeBits) if (o.userData.expr === this.expr) o.visible = !on; }
-  unspin() { if (this.cur.yaw > 180) this.cur.yaw -= 360; if (this.cur.pitch < -180) this.cur.pitch += 360; }
+  unspin() { if (this.cur.yaw > 180) this.cur.yaw -= 360; if (this.cur.pitch < -180) this.cur.pitch += 360; else if (this.cur.pitch > 180) this.cur.pitch -= 360; }
+  // the frame a blow lands on: whatever the springs still owe the pose is paid at once, so the hit-stop holds the strike itself
+  arrive(k = 0.9) { const p = this.target, c = this.cur, v = this.vel; for (const [id, key, i] of CH) { c[id] += (this._want(p, id, key, i) - c[id]) * k; v[id] *= 1 - 0.7 * k; } for (const f of this.feet.f) if (!f.on) f.w = 0; }
+  // a knock: speed given to channels of the body at once (degrees a second); the pose pulls them back
+  jolt(o) { for (const k in o) if (this.vel[k] !== undefined) this.vel[k] += o[k]; }
+  // shoved: moved at once, so that a hit-stop holds it; the pose takes it back after
+  shove(o) { for (const k in o) if (this.cur[k] !== undefined) this.cur[k] += o[k]; this.update(0.001); }
   hand(right = true) { const bone = this.b[right ? 'hand_r' : 'hand_l']; return bone ? bone.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, -0.05, 0)) : this.root.position.clone().add(new THREE.Vector3(0, 1, 0)); }
   tint(color, amount) { for (const m of this.mats) { m.emissive.set(amount > 0 ? color : 0x000000); m.emissiveIntensity = amount; } }
 }

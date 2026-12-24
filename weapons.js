@@ -150,4 +150,9 @@ export function bowFor(hero, fxc) {
   f.box(0.05, 0.17, 0.07, 0, 0, 0.1, '#3f5a2a'); f.ball(0.02, 0.03, 0, 0.13, C(fxc), { n: 1, glow: true }); f.base = 0; f.tip = 0.2; return f.make(C(fxc));
 }
 // the scabbard a quick-draw hero wears at the hip
-export function scabbardFor(hero, hi, fxc) { const f = new Forge(); const w = hero.id === 'sen' ? '#7a2440' : BLACK; f.plate([[-0.3, 0.03], [0.3, 0.045], [0.72, 0.085], [0.74, 0.03], [0.3, -0.02], [-0.3, -0.032]], 0.034, w); f.box(0.046, 0.082, 0.05, 0, 0, -0.28, GOLD); f.box(0.046, 0.078, 0.045, 0, 0.055, 0.7, GOLD); f.box(0.05, 0.085, 0.06, 0, 0.005, -0.02, C(hi), { ink: 0.005 }); return f.make(C(fxc)); }
+export function scabbardFor(hero, hi, fxc) {
+  // it follows the blade's own curve and is a little longer and wider, so a sheathed sword is wholly inside it (model.js _sheathe)
+  const f = new Forge(), w = hero.id === 'sen' ? '#7a2440' : BLACK, N = 10, cur = hero.id === 'sen' ? 0.15 : 0.1, len = hero.id === 'sen' ? 1.12 : 1, z0 = -0.29, up = [], dn = [];
+  for (let i = 0; i <= N; i++) { const s = i / N, z = z0 + (len + 0.05) * s, m = cur * s * s; up.push([z, m + 0.048 - 0.006 * s]); dn.push([z, m - 0.048 + 0.006 * s]); } const at = (s) => [z0 + (len + 0.05) * s, cur * s * s];
+  f.plate(up.concat(dn.reverse()), 0.042, w); f.box(0.054, 0.108, 0.05, 0, 0, z0 + 0.02, GOLD); { const [z, y] = at(0.97); f.box(0.054, 0.1, 0.06, 0, y, z, GOLD); } { const [z, y] = at(0.24); f.box(0.058, 0.11, 0.06, 0, y, z, C(hi), { ink: 0.005 }); }
+  return f.make(C(fxc)); }

@@ -27,6 +27,9 @@ const DARKS = new Set(['gravity', 'singularity', 'void']), INKY = new Set(['shad
 const NOAV = new Set(['orb', 'beam', 'blade', 'wave', 'bolt']);        // shown by other means than a big copy of the thing
 // the hero's own version of a shape: gravity and void heroes throw black holes, lightning heroes throw real bolts
 const sig = (shape, h, s) => (shape === 'orb' && DARKS.has(h.style) ? 'blackhole' : h.style === 'bolt' && (shape === 'dart' || shape === 'orb') ? 'bolt' : shape === 'puppet' && (h.style === 'smoke' || h.style === 'mimic') ? 'clone' : shape === 'mirror' && h.style === 'void' ? 'door' : h.style === 'time' && (shape === 'dart' || (shape === 'clock' && s && ['shot', 'strike', 'rush'].includes(s.kind))) ? 'clockhand' : shape === 'puppet' && s && /cradle/i.test(s.name || '') ? 'cradle' : shape === 'wave' && h.style === 'magnet' ? 'magnet' : shape === 'wave' && h.style === 'mech' ? 'fist' : h.style === 'sand' && shape === 'palm' ? 'sandhand' : h.style === 'sand' && shape === 'spear' ? 'sandspike' : h.style === 'taiji' && shape === 'disc' ? 'taiji' : shape);
+// the thing a hero's ordinary blow throws or ends on, in their own version of it (a shadow hand, a taiji disc, a porcelain mask), as their skills have it
+export const blowCol = (h) => Object.assign([...(h.meleeCol || h.fx)], { hero: h, name: '', dark: DARKSTYLE.has(h.style) });
+export const blowThing = (h, shape, col) => { const m = make(sig(shape, h), col); if (col.dark) darken(m, col); return m; };
 const shapeOf = (s, h) => sig(s.shape || DEFAULT[s.kind] || 'orb', h || {}, s);
 const rgb = (hex) => new THREE.Color(hex).toArray();
 const RUSH = { sword: 'ias', iai: 'ias', great: 'hss', twin: 'xs', spear: 'sps', kick: 'a3s', palm: 'pms', caster: 'pms', brawl: 'hbs', hammer: 'hss', fist: 'a1s', claw: 'xs', gun: 'a3s', throw: 'a1s', sweep: 'hss' };      // the pose a hero rushes in: a thrust, a kick, a palm, a shoulder

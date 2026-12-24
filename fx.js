@@ -117,6 +117,7 @@ export function runeTexture(seed = 1, color = '#9fe8ff') {
 
 // Effect materials are not disposed when an effect ends: disposing the last user of a shader deletes the compiled program,
 // and the next effect of that kind compiles it again (a draw stall of 150 to 900 ms on Windows). Geometry is still freed.
+let RAYQ = null;
 export class FX {
   constructor(scene, camera) {
     this.scene = scene; this.camera = camera;
@@ -175,6 +176,13 @@ export class FX {
     const m = new THREE.Mesh(new THREE.RingGeometry(1 - width, 1, 64), new THREE.MeshBasicMaterial({ color, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
     m.position.copy(at); m.lookAt(at.clone().add(normal)); this.scene.add(m);
     this.add(life, (f) => { const e = 1 - (1 - f) ** 3; m.scale.setScalar(r0 + (r1 - r0) * e); m.material.opacity = (1 - f) ** 1.5 * (this.ringGain ?? 0.7); }, () => this.scene.remove(m));
+  }
+  // the lines a drawn page puts round a blow: wedges from the rim that point at it, its middle left clear, for a few frames
+  rays(at, r = 3.2, life = 0.13, light = 0xffffff, dark = 0x14121a) {
+    const m = new THREE.Mesh(RAYQ ||= new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: { uR: { value: r }, uT: { value: 0 }, uS: { value: Math.random() * 90 }, uL: { value: new THREE.Color(light) }, uD: { value: new THREE.Color(dark) } }, transparent: true, depthTest: false, depthWrite: false, toneMapped: false,
+      vertexShader: 'uniform float uR; varying vec2 vP; void main() { vP = position.xy; gl_Position = projectionMatrix * (modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0) + vec4(position.xy * uR, 0.0, 0.0)); }',
+      fragmentShader: 'uniform float uT; uniform float uS; uniform vec3 uL; uniform vec3 uD; varying vec2 vP; float h(float n) { return fract(sin(n * 78.233 + uS) * 43758.5453); }\nvoid main() { float d = length(vP); if (d > 1.0) discard; float s = (atan(vP.y, vP.x) / 6.28318 + 0.5) * 58.0, i = floor(s), k = h(i); if (k < 0.42) discard; float a = 0.5 + 0.3 * h(i + 7.0) + 0.22 * uT, w = (d - a) / (1.0 - a); if (w < 0.0 || abs(fract(s) - 0.5) > 0.42 * w * (1.0 - smoothstep(0.9, 1.0, d))) discard; gl_FragColor = vec4(mix(uD, uL, step(0.7, k)), 0.9 * (1.0 - uT)); }' }));
+    m.position.copy(at); m.frustumCulled = false; m.renderOrder = 9; this.scene.add(m); this.add(life, (f) => { m.material.uniforms.uT.value = f; }, () => this.scene.remove(m));
   }
   decal(at, radius, color = 0x1a1410, life = 20, alpha = 0.85) {                    // a scorch or frost mark on the ground
     const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');

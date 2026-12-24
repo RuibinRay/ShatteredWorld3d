@@ -295,13 +295,14 @@ export class OpenWorld {
     for (const n of this.folk) {
       if (this.duel && this.duel.npc === n) continue;
       const d = Math.hypot(n.x - me.pos.x, n.z - me.pos.z);
-      if (!n.fig && d < NEAR) { n.fig = this.figure(n.hero) || makeFigure(n.hero); n.fig.snap(n.fig.stance); n.fig.root.position.set(n.x, 0, n.z); n.fig.root.rotation.y = n.yaw; scene.add(n.fig.root); }
+      if (!n.fig && d < NEAR) { n.fig = this.figure(n.hero) || makeFigure(n.hero); n.fig.plant = 'stand'; n.fig.root.position.set(n.x, 0, n.z); n.fig.root.rotation.y = n.yaw; n.fig.snap(n.fig.stance); scene.add(n.fig.root); }
       else if (n.fig && d > FAR) { scene.remove(n.fig.root); this.keep(n.hero, n.fig); n.fig = null; }
       if (!n.fig) continue;
       const want = d < 8 ? Math.atan2(me.pos.x - n.x, me.pos.z - n.z) : n.yaw0; let dy = want - n.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); n.yaw += dy * Math.min(1, dt * 5);
       const f = n.fig; f.setPose(f.stance, 9); if (f.setExpr) f.setExpr(this.talk === n ? 'shout' : 'calm');
       if (f.blink) { n.blinkT = (n.blinkT ?? 1 + Math.random() * 3) - dt; f.blink(n.blinkT > 0 && n.blinkT < 0.11); if (n.blinkT <= 0) n.blinkT = 2.2 + Math.random() * 3.2; }
-      f.update(dt); f.root.position.set(n.x, 0, n.z); f.root.rotation.y = n.yaw;
+      { const y = Math.atan2(me.pos.x - n.x, me.pos.z - n.z) - n.yaw, a = Math.atan2(Math.sin(y), Math.cos(y)); f.plant = 'stand'; f.look = d < 11 && Math.abs(a) < 1.5 ? { yaw: a, pitch: Math.atan2(me.pos.y - 0.05, Math.max(1, d)), w: 1 } : null; }      // their eyes follow you
+      f.root.position.set(n.x, 0, n.z); f.root.rotation.y = n.yaw; f.update(dt);
       // you do not walk through them
       if (d < 0.75 && d > 1e-3 && me.state !== 'dash') { const k = (0.75 - d) / d; me.pos.x -= (n.x - me.pos.x) * k; me.pos.z -= (n.z - me.pos.z) * k; }
     }

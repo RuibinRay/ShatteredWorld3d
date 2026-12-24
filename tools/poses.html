@@ -1,0 +1,52 @@
+<!doctype html>
+<!-- poses.html: any pose of any hero, seen from the front, the side and straight above, without the game.
+     A blow is judged from the side in the game's stills, and from the side a punch that goes sixty degrees wide of the target
+     looks right. The view from above shows it. The red post stands where the opponent's chest is, the line on the floor runs
+     to it. Scripts call window.__poses(items, options); an item is [label, hero, pose or (fig) => {...}]. -->
+<html lang="en"><head><meta charset="utf-8"><title>Shattered Worlds 3D: poses</title>
+<style>body { margin: 0; background: #9fb6c8; font: 13px system-ui, sans-serif; } canvas { display: block; }</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+</head><body><script type="module">
+import * as THREE from 'three';
+import { loadKit, ModelFigure } from '../model.js';
+import * as FIG from '../figure.js';
+const DATA = await (await fetch('../heroes.json', { cache: 'no-store' })).json(), HEROES = Object.fromEntries(DATA.heroes.map((h) => [h.id, h]));
+await loadKit('../assets/fighter_kit.glb');
+const W = 1600, H = 900, R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' }); R.setSize(W, H); R.setPixelRatio(1); R.toneMapping = THREE.ACESFilmicToneMapping; document.body.append(R.domElement);
+const VIEWS = { front: [0.55, 0.12], side: [Math.PI / 2, 0.08], left: [-Math.PI / 2, 0.08], top: [0, 9], back: [Math.PI - 0.5, 0.25], full: [0, 0.08] };
+window.__poses = async (items, o = {}) => {
+  const V = (o.views || ['front', 'side', 'top']).map((v) => [v, ...(VIEWS[v] || [0.5, 0.1])]), n = items.length * V.length, cols = o.cols || 12, rows = o.rows || Math.ceil(n / cols), cw = W / cols, ch = H / rows, sc = new THREE.Scene(), tags = [], figs = new Map(), out = [];
+  sc.background = new THREE.Color(o.bg ?? 0xaab8c4); sc.add(new THREE.HemisphereLight(0xdfe8ff, 0x7a7466, 1.2)); const dl = new THREE.DirectionalLight(0xffe6c4, 2.2); dl.position.set(-3, 5, 4); sc.add(dl);
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(1.6, 40), new THREE.MeshBasicMaterial({ color: 0x8d97a0 })); floor.rotation.x = -Math.PI / 2; floor.position.y = -0.002; sc.add(floor);
+  const line = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.004, 1.6), new THREE.MeshBasicMaterial({ color: 0x3a4450 })); line.position.z = 0.8; sc.add(line);
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.7, 8), new THREE.MeshBasicMaterial({ color: 0xd03030 })); post.position.set(0, 0.85, o.post ?? 1.05); post.visible = o.post !== 0; sc.add(post);
+  const cam = new THREE.PerspectiveCamera(22, cw / ch, 0.05, 60); R.setScissorTest(false); R.setClearColor(sc.background, 1); R.clear(); R.autoClear = false; R.setScissorTest(true); let i = 0;
+  for (const [label, id, pose] of items) {
+    if (!figs.has(id)) figs.set(id, new ModelFigure(HEROES[id])); const f = figs.get(id); sc.add(f.root); f.root.position.set(0, 0, 0); f.root.rotation.y = 0;
+    f.look = o.look === false ? null : { yaw: 0, pitch: 0, w: 1 };      // the eyes on the opponent, as in a fight
+    const P = typeof pose === 'string' ? FIG.POSES[pose] : pose; f.plant = o.plant || (P && typeof P === 'object' && Math.abs(P.pitch || 0) < 10 && (P.hy || 0) < 0.12 && Math.abs(P.yaw || 0) < 100 ? 'stand' : 'free');      // the feet as the game would have them: on the floor unless the pose is in the air
+    if (typeof pose === 'function') { const r = await pose(f, FIG); if (r) out.push(label + ' ' + JSON.stringify(r)); } else f.snap(pose);
+    f.root.updateMatrixWorld(true);
+    for (const [v, yaw, up] of V) {
+      const c = new THREE.Vector3(0, o.cy ?? 0.92, o.cz ?? 0.25).add(o.follow ? f.root.position : new THREE.Vector3()), d = (o.dist ?? 6.2) * Math.max(1, ch / cw * 0.98);
+      if (v === 'top') { cam.position.set(c.x, c.y + d, c.z + 0.001); cam.up.set(0, 0, -1); } else { cam.up.set(0, 1, 0); cam.position.set(c.x + Math.sin(yaw) * d, c.y + d * up, c.z + Math.cos(yaw) * d); } cam.lookAt(c);
+      const x = (i % cols) * cw, y = Math.floor(i / cols) * ch; R.setViewport(x, H - y - ch, cw, ch); R.setScissor(x, H - y - ch, cw, ch); R.render(sc, cam); tags.push([x + 4, y + 13, v === V[0][0] ? label : v]); i++;
+    }
+    sc.remove(f.root);
+  }
+  R.setScissorTest(false); R.autoClear = true;
+  if (o.name) {
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d'); x.drawImage(R.domElement, 0, 0); x.font = '12px system-ui, sans-serif'; x.fillStyle = '#10181f'; for (const [a, b, s] of tags) x.fillText(s, a, b);
+    const bin = atob(cv.toDataURL('image/jpeg', 0.9).split(',')[1]), arr = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) arr[k] = bin.charCodeAt(k); out.push('saved ' + await fetch(`http://127.0.0.1:${o.port || 4196}/${o.name}.jpg`, { method: 'POST', body: arr }).then((r) => r.status).catch(String));
+  }
+  return out.join('\n');
+};
+// a moment of a run, reached by running there, so the feet have landed and pushed off on the way: ['label', hero, __run(phase, metres a second, sprint)]
+window.__run = (end, v = 7.2, S = 0) => (f, F) => {
+  const G = f.run, dt = 1 / 60, w = F.cadence(v, G) * Math.PI * 2 * dt, n = 80; f.root.position.z = -n * v * dt; f.mv.px = null; f.snap(f.stance); let ph = end - n * w;
+  for (let k = 0; k < n; k++) { f.root.position.z += v * dt; ph += w; const p = F.runPose(G, ph, v, S); f.plant = G.ground; f.stance01 = G.ground === 'run' ? p.on : null; f.toes = p.toes; f.setPose(p, 66); f.update(dt); }
+  f.root.position.z = 0;
+};
+window.__FIG = FIG; window.__HEROES = HEROES; window.__THREE = THREE;
+window.__sw = { poses: true };
+</script></body></html>

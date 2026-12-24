@@ -10,58 +10,61 @@ import { POSES, comboFor } from './figure.js';
 
 export const T1 = 1.25, T2 = 2.6;
 const P = {
+  // (Ray, 2026-12-24) written again to the rules of poses.js: + twist brings the right shoulder forward, a raised arm is aimed from the way the hero faces
   // sword: the blade upright before the face, swept out to the side, levelled at them
-  swA: { hy: -0.02, twist: 10, bend: -4, head: -6, aR: [96, -24, 108], aL: [84, -34, 116], lL: [6, 12, 12], lR: [-8, 14, 12] },
-  swB: { hy: -0.12, twist: 58, bend: 6, head: -50, aR: [40, 86, 6], aL: [30, 10, 96], lL: [30, 38, 12], lR: [-30, 36, 14] },
-  swC: { hy: -0.16, twist: -46, bend: 10, head: 36, aR: [90, 6, 2], aL: [-44, 34, 70], lL: [-28, 30, 12], lR: [44, 48, 12] },
+  swA: { hy: -0.03, twist: 4, bend: -2, nod: 6, aR: [48, -24, 104], wR: 48, aL: [46, -28, 104], lL: [6, 14, 12], lR: [-8, 14, 12] },
+  swB: { hy: -0.14, twist: -52, bend: 6, aR: [54, 78, 8], wR: 82, rR: -60, aL: [62, -10, 84], lL: [34, 42, 12], lR: [-30, 36, 14] },
+  swC: { hy: -0.2, twist: 46, bend: 10, aR: [90, -8, 2], wR: 86, aL: [-40, 34, 70], lR: [48, 54, 10], lL: [-34, 26, 13] },
   // great: the point driven into the floor, both hands on it; heaved up over the head
-  grA: { hy: -0.14, bend: 26, head: -8, aR: [54, -20, 40], aL: [54, -20, 40], lL: [16, 34, 18], lR: [-8, 30, 18] },
-  grB: { hy: 0.06, bend: -26, head: 18, aR: [176, -6, 26], aL: [176, -6, 26], lL: [12, 14, 18], lR: [-14, 14, 18] },
+  grA: { hy: -0.1, bend: 12, nod: 10, aR: [84, -18, 46], wR: 214, aL: [82, -20, 48], lL: [16, 30, 18], lR: [-8, 28, 18] },
+  grB: { hy: 0.05, bend: -20, nod: -10, aR: [160, -6, 30], wR: 88, aL: [158, -10, 34], lL: [12, 14, 18], lR: [-14, 14, 18] },
   // quick-draw: low and still, the hand on the hilt
-  iaA: { hy: -0.3, twist: 66, bend: 30, head: -48, aR: [26, -56, 84], aL: [4, 6, 92], lL: [56, 72, 12], lR: [-42, 62, 14] },
+  iaA: { hy: -0.32, twist: 46, bend: 28, sheath: true, aR: [38, -52, 64], rR: 84, wR: 6, aL: [-4, 12, 84], lR: [60, 82, 12], lL: [-38, 58, 14] },
   // pole: turned overhead, planted
-  poA: { hy: 0.04, twist: -20, bend: -8, head: 14, aR: [168, 22, 30], aL: [120, -10, 70], lL: [10, 14, 12], lR: [-12, 14, 12] },
-  poB: { hy: -0.08, twist: 24, bend: 2, aR: [66, 30, 54], aL: [-20, 40, 50], lL: [22, 26, 16], lR: [-22, 26, 16] },
+  poA: { hy: 0.04, twist: -14, bend: -8, nod: -12, one: true, aR: [158, 8, 30], wR: 6, aL: [96, 60, 30], lL: [10, 14, 12], lR: [-12, 14, 12] },
+  poB: { hy: -0.08, twist: -18, bend: 0, one: true, aR: [58, 34, 62], wR: 22, aL: [6, 48, 96], tL: 50, lL: [22, 28, 16], lR: [-22, 28, 16] },
   // caster: off the floor, arms open; gathered; let go
-  caA: { hy: 0.34, bend: -20, head: 22, aL: [36, 82, 26], aR: [36, 82, 26], lL: [16, 44, 6], lR: [-14, 60, 6] },
-  caB: { hy: 0.42, bend: 12, head: -10, aL: [78, -30, 96], aR: [78, -30, 96], lL: [30, 62, 6], lR: [-6, 74, 6] },
-  caC: { hy: 0.36, bend: -14, head: 10, aL: [128, 40, 14], aR: [128, 40, 14], lL: [8, 34, 8], lR: [-22, 50, 8] },
+  caA: { hy: 0.34, bend: -20, nod: -14, aL: [36, 82, 26], aR: [36, 82, 26], rL: -60, rR: -60, wR: 60, lL: [16, 44, 6], lR: [-14, 60, 6] },
+  caB: { hy: 0.42, bend: 14, nod: 6, aL: [66, -34, 102], aR: [66, -34, 102], tL: 24, tR: 24, wR: 46, lL: [34, 66, 6], lR: [-2, 78, 6] },
+  caC: { hy: 0.36, bend: -14, nod: -8, aL: [126, 34, 12], aR: [126, 34, 12], ...{ rL: 90, fL: -70, rR: 90, fR: -70 }, wR: 40, lL: [8, 34, 8], lR: [-22, 50, 8] },
   // fist: knuckles into the palm, then the roar
-  fiA: { hy: -0.06, bend: 12, head: -12, aL: [72, -36, 98], aR: [72, -36, 98], lL: [14, 22, 20], lR: [-14, 22, 20] },
-  fiB: { hy: -0.12, bend: -20, head: 20, aL: [18, 74, 104], aR: [18, 74, 104], lL: [20, 36, 26], lR: [-20, 36, 26] },
+  fiA: { hy: -0.06, bend: 10, nod: 8, aL: [58, -36, 104], tL: 44, aR: [58, -36, 104], tR: 44, lL: [14, 22, 20], lR: [-14, 22, 20] },
+  fiB: { hy: -0.14, bend: -20, nod: -20, aL: [2, 80, 112], tL: -88, aR: [2, 80, 112], tR: -88, lL: [20, 38, 26], lR: [-20, 38, 26] },
   // kick: on one leg, the other high
-  kiA: { hy: 0.02, twist: -14, bend: 4, aL: [70, 20, 92], aR: [40, 34, 100], lL: [0, 10, 8], lR: [88, 116, 6] },
-  kiB: { hy: 0.02, twist: -40, bend: -26, aL: [40, 40, 60], aR: [-30, 50, 50], lL: [-4, 12, 8], lR: [128, 12, 4] },
+  kiA: { hy: 0.02, twist: -18, bend: 4, aL: [70, 8, 96], aR: [40, 20, 108], lL: [0, 12, 8], lR: [92, 120, 6] },
+  kiB: { hy: 0.02, twist: -34, hip: 44, bend: -26, aL: [46, 30, 80], aR: [-30, 50, 50], lL: [-4, 14, 8], lR: [130, 8, 4] },
   // palm: a slow circle of the arms, sinking
-  paA: { hy: -0.08, twist: 34, bend: 0, aR: [140, 30, 40], aL: [36, -20, 80], lL: [24, 32, 16], lR: [-20, 30, 16] },
-  paB: { hy: -0.2, twist: -34, bend: 6, aL: [140, 30, 40], aR: [36, -20, 80], lL: [-20, 44, 18], lR: [30, 50, 18] },
+  paA: { hy: -0.1, twist: 26, bend: 0, aR: [138, 12, 40], rR: 60, fR: -40, aL: [30, -18, 84], rL: -50, lL: [-22, 32, 16], lR: [28, 36, 16] },
+  paB: { hy: -0.22, twist: -26, bend: 6, aL: [138, 12, 40], rL: 60, fL: -40, aR: [30, -18, 84], rR: -50, lL: [34, 52, 18], lR: [-24, 46, 18] },
   // beast: on all fours, then the howl
-  beA: { hy: -0.5, bend: 74, head: -52, aL: [92, 16, 12], aR: [88, 18, 12], lL: [86, 118, 18], lR: [40, 112, 18] },
-  beB: { hy: -0.12, bend: -30, head: 44, aL: [-24, 58, 70], aR: [-24, 58, 70], lL: [26, 48, 20], lR: [-16, 48, 20] },
+  beA: { hy: -0.42, bend: 70, nod: -46, aL: [40, 14, 12], aR: [44, 18, 14], wL: 60, wR: 60, lL: [70, 104, 18], lR: [30, 100, 18] },
+  beB: { hy: -0.14, bend: -30, nod: -36, aL: [-24, 58, 70], aR: [-24, 58, 70], wL: 60, wR: 60, lL: [26, 50, 20], lR: [-16, 50, 20] },
   // brawl: beats the chest
-  brA: { hy: -0.1, bend: -12, head: 12, twist: 14, aL: [44, -22, 132], aR: [30, 60, 96], lL: [18, 30, 26], lR: [-14, 30, 26] },
-  brB: { hy: -0.1, bend: -12, head: 12, twist: -14, aR: [44, -22, 132], aL: [30, 60, 96], lL: [18, 30, 26], lR: [-14, 30, 26] },
+  brA: { hy: -0.12, bend: -12, nod: -8, twist: -16, aL: [34, -34, 128], tL: 50, aR: [30, 64, 96], lL: [18, 32, 26], lR: [-14, 32, 26] },
+  brB: { hy: -0.12, bend: -12, nod: -8, twist: 16, aR: [34, -34, 128], tR: 50, aL: [30, 64, 96], lL: [18, 32, 26], lR: [-14, 32, 26] },
   // gun: hat brim down, then both hands out
-  guA: { hy: -0.02, twist: 26, bend: 10, head: -14, aL: [130, -30, 118], aR: [8, 22, 60], lL: [14, 16, 14], lR: [-16, 18, 14] },
-  guB: { hy: -0.12, twist: -16, bend: 4, aR: [90, -4, 2], aL: [84, -28, 18], lL: [24, 34, 16], lR: [-26, 32, 16] },
+  guA: { hy: -0.02, twist: -22, bend: 8, nod: 16, aL: [112, -22, 132], aR: [6, 20, 56], lL: [14, 16, 14], lR: [-16, 18, 14] },
+  guB: { hy: -0.14, twist: 10, bend: 6, aR: [90, -9, 2], aL: [84, -30, 22], lR: [28, 38, 14], lL: [-26, 32, 16] },
   // sweep and throw: a dancer's turn, the arm drawn far back
-  swpA: { hy: 0.04, twist: 30, bend: -8, head: 8, aR: [150, 34, 20], aL: [20, 78, 20], lL: [6, 10, 6], lR: [-26, 40, 6] },
-  thA: { hy: -0.1, twist: 64, bend: -6, head: -46, aR: [-30, 60, 70], aL: [84, 10, 10], lL: [40, 42, 10], lR: [-30, 34, 12] },
+  swpA: { hy: 0.04, twist: -20, bend: -8, nod: -8, aR: [148, 30, 20], wR: 70, aL: [24, 80, 18], lL: [4, 8, 6], lR: [-30, 46, 6] },
+  thA: { hy: -0.12, twist: -66, bend: -8, aR: [20, 76, 84], tR: -40, wR: 50, aL: [88, -8, 10], lL: [38, 42, 10], lR: [-30, 34, 12] },
   // twin blades crossed, then thrown wide
-  twA: { hy: -0.12, bend: 14, aL: [84, -44, 60], aR: [84, -44, 60], lL: [24, 36, 14], lR: [-22, 34, 14] },
-  twB: { hy: -0.08, bend: -16, aL: [58, 88, 8], aR: [58, 88, 8], lL: [22, 30, 20], lR: [-22, 30, 20] },
-  // the cannon arm: braced, shoulder behind it
-  haA: { hy: -0.2, twist: 40, bend: 14, head: -30, aR: [60, 6, 70], aL: [70, -40, 80], lL: [36, 50, 18], lR: [-34, 46, 18] },
-  haB: { hy: -0.22, twist: -30, bend: 8, head: 20, aR: [94, 2, 2], aL: [78, -30, 40], lL: [-26, 40, 18], lR: [44, 56, 18] },
+  twA: { hy: -0.14, bend: 14, aL: [78, -46, 72], aR: [78, -46, 72], wL: 60, wR: 60, lL: [26, 38, 14], lR: [-22, 36, 14] },
+  twB: { hy: -0.1, bend: -14, nod: -10, aL: [60, 84, 8], aR: [60, 84, 8], wL: 84, wR: 84, lL: [24, 34, 20], lR: [-22, 34, 20] },
+  // the cannon arm: drawn back, then braced and fired with the other hand on it
+  haA: { hy: -0.22, twist: -46, bend: 10, aR: [6, 16, 96], aL: [76, -14, 40], lL: [36, 50, 18], lR: [-34, 46, 18] },
+  haB: { hy: -0.26, twist: 34, bend: 12, aR: [92, -9, 2], aL: [74, -42, 56], tL: 20, lR: [48, 60, 16], lL: [-36, 36, 18] },
   // the leap before the closing blow, and the closing blows
-  leap: { hy: 1.35, bend: -28, head: 16, aR: [186, 6, 40], aL: [150, 30, 50], lL: [62, 104, 10], lR: [10, 92, 10] },
-  slam: { hy: -0.42, bend: 52, head: -30, twist: -14, aR: [58, -10, 6], aL: [-40, 46, 44], lL: [88, 122, 12], lR: [-26, 96, 12] },
-  slam2: { hy: -0.36, bend: 50, head: -28, aR: [58, -14, 8], aL: [58, -14, 8], lL: [80, 112, 14], lR: [-24, 88, 14] },
-  hover: { hy: 0.95, bend: -16, head: 6, aL: [150, 46, 16], aR: [150, 46, 16], lL: [10, 40, 8], lR: [-16, 56, 8] },
-  thrust: { hy: 0.2, bend: 26, head: -14, aL: [88, -6, 4], aR: [88, -6, 4], lL: [-20, 30, 10], lR: [40, 60, 10] },
-  lunge: { hy: -0.3, twist: -64, bend: 26, head: 40, aR: [94, 4, 2], aL: [-50, 40, 30], lL: [-52, 16, 10], lR: [74, 86, 10] },
-  cutout: { hy: -0.26, twist: -78, bend: 14, head: 56, aR: [70, 84, 2], aL: [-30, 36, 40], lL: [-46, 24, 14], lR: [62, 72, 14] },
+  leap: { hy: 1.35, bend: -26, nod: 14, aR: [164, 4, 62], wR: 8, aL: [152, 8, 66], lL: [66, 108, 10], lR: [14, 96, 10] },
+  chop: { hy: -0.36, twist: 40, bend: 40, nod: -16, aR: [40, -26, 8], wR: 82, rR: -34, aL: [-30, 38, 60], lR: [84, 116, 12], lL: [-34, 86, 14] },
+  slam: { hy: -0.44, bend: 48, nod: -24, twist: 30, aR: [46, -6, 6], wR: 78, aL: [-38, 44, 50], lL: [88, 124, 12], lR: [-24, 100, 12] },
+  slam2: { hy: -0.38, bend: 48, nod: -22, aR: [48, -10, 10], wR: 88, aL: [46, -14, 14], wL: 80, lL: [80, 114, 14], lR: [-22, 92, 14] },
+  hover: { hy: 0.95, bend: -16, nod: -4, aL: [150, 36, 16], aR: [150, 36, 16], wR: 60, lL: [14, 44, 8], lR: [-14, 60, 8] },
+  thrust: { hy: 0.22, pitch: 12, bend: 16, aL: [80, -10, 4], aR: [80, -10, 4], ...{ rL: 90, fL: -70, rR: 90, fR: -70 }, wR: 80, lL: [-22, 34, 10], lR: [36, 60, 10] },
+  lunge: { hy: -0.32, twist: 52, bend: 22, aR: [86, -4, 0], wR: 84, aL: [-60, 32, 24], lR: [72, 78, 9], lL: [-46, 12, 12] },
+  cutout: { hy: -0.28, twist: -58, bend: 10, aR: [80, 80, 4], wR: 84, rR: 74, aL: [-26, 26, 70], lR: [64, 72, 12], lL: [-44, 20, 14] },
 };
+export const ULTP = P;
 const turn = (p, deg) => Object.assign({}, p, { yaw: deg });
 // [when, pose, spring rate]. The opening, by the way the hero fights
 const OPEN = {
@@ -73,7 +76,7 @@ const OPEN = {
   sweep: [[0, turn(P.swpA, 0), 24], [0.15, turn(P.swpA, 360), 11], [0.85, P.thA, 24]], throw: [[0, P.guA, 16], [0.55, P.thA, 24]],
 };
 // the closing blow: how they gather for it and how it lands
-const CLOSE = { sword: ['leap', 'cutout'], iai: ['iaA', 'cutout'], great: ['leap', 'slam2'], spear: ['leap', 'lunge'], twin: ['leap', 'cutout'], caster: ['hover', 'thrust'], palm: ['hover', 'thrust'], fist: ['leap', 'slam'], brawl: ['leap', 'slam2'], hammer: ['haA', 'haB'], claw: ['leap', 'slam2'], kick: ['leap', 'slam'], gun: ['guA', 'guB'], sweep: ['swpA', 'cutout'], throw: ['thA', 'lunge'] };
+const CLOSE = { sword: ['leap', 'chop'], iai: ['iaA', 'cutout'], great: ['leap', 'slam2'], spear: ['leap', 'lunge'], twin: ['leap', 'twB'], caster: ['hover', 'thrust'], palm: ['hover', 'thrust'], fist: ['leap', 'slam'], brawl: ['leap', 'slam2'], hammer: ['haA', 'haB'], claw: ['leap', 'slam2'], kick: ['leap', 'slam'], gun: ['guA', 'guB'], sweep: ['swpA', 'cutout'], throw: ['thA', 'lunge'] };
 const cache = new Map();
 export function ultMoves(hero) {
   if (cache.has(hero.id)) return cache.get(hero.id);
