@@ -8,7 +8,8 @@
   "finisher": "Rising uppercut; amber lightning forks up from the fist.",
   "stance": "fighter",
   "look": {
-   "cloth": "#6e76b7"
+   "cloth": "#6e76b7",
+   "band": "#2fc4d4"
   },
   "notes": "White spiky hair, cyan headband, long red scarf, torn blue vest, bandaged fists crackling amber."
  },
@@ -97,7 +98,8 @@
     "scarf",
     "sash",
     "bandages"
-   ]
+   ],
+   "band": "#f4f4ee"
   },
   "notes": "Teal swept hair, white headband, sleeveless white robe, long pale-green sashes streaming, wind round an open hand."
  },
@@ -133,7 +135,11 @@
   "meleeShape": "shuriken",
   "finisher": "Reverse-grip slash, then a fan of black stars; the red scarf trails.",
   "stance": "low",
-  "look": {},
+  "look": {
+   "hairStyle": "hood",
+   "outfit": "cloak",
+   "cloth": "#1f2440"
+  },
   "notes": "Navy cloth head to toe, only eyes showing, long crimson scarf, short straight blade held in reverse grip."
  },
  "orin": {
@@ -161,11 +167,10 @@
   "look": {
    "hairStyle": "long",
    "hair": "#a9a9c0",
-   "cloth": "#4a4a5c",
+   "cloth": "#6a6a86",
    "dark": "#2e2a34",
    "extras": [
-    "belt",
-    "glasses"
+    "belt"
    ]
   },
   "notes": "Very long silver-grey hair, black mirror visor over the eyes, slate high-collar coat, mirror-glass sabre."
@@ -204,7 +209,10 @@
   "meleeShape": "sword",
   "finisher": "Overhead cleave; a column of gold light and flagstone chips.",
   "stance": "heavy",
-  "look": {},
+  "look": {
+   "cloth": "#5a5d68",
+   "dark": "#34363f"
+  },
   "notes": "Closed steel helm with gold visor glow, full plate, dark red cape, door-length greatsword on the shoulder."
  },
  "sen": {
@@ -241,7 +249,9 @@
   "finisher": "Thrust; a dial of twelve ticks sweeps round and the hand stops.",
   "stance": "sword",
   "look": {
-   "shirt": "#eeeae0"
+   "shirt": "#f2ece2",
+   "cloth": "#a8624a",
+   "hair": "#d8582a"
   },
   "notes": "Copper hair with brass goggles pushed up, white shirt, brown waistcoat, pocket watch, clock-hand rapier."
  },
@@ -268,9 +278,9 @@
   "stance": "heavy",
   "look": {
    "outfit": "armor",
-   "cloth": "#3a55b0",
+   "cloth": "#2f6fd0",
    "dark": "#151b49",
-   "hair": "#e8284a"
+   "hair": "#f0303c"
   },
   "notes": "Tall red mohawk, blue plate armour, one big red gauntlet, scrap orbiting her hand, saw-backed junk cleaver."
  },
@@ -295,7 +305,9 @@
   "meleeShape": "none",
   "finisher": "Flying knee into a heel kick; a blue boot-print stamps the target.",
   "stance": "fighter",
-  "look": {},
+  "look": {
+   "band": "#3a86ff"
+  },
   "notes": "Blue headband, short black hair, royal blue sleeveless top, white hand wraps, knee raised, blue speed streaks."
  },
  "maren": {
@@ -320,7 +332,11 @@
   "meleeShape": "arrow",
   "finisher": "Kicks them back, then a point-blank arrow tipped with lamp flame.",
   "stance": "dancer",
-  "look": {},
+  "look": {
+   "cloth": "#6e5638",
+   "hair": "#b4562a",
+   "dark": "#3e3322"
+  },
   "notes": "Long auburn ponytail, olive-khaki jacket, yellow sash, pale longbow at full draw, arrow glowing gold."
  },
  "brann": {
@@ -346,7 +362,8 @@
   "stance": "fighter",
   "look": {
    "cloth": "#28727e",
-   "hair": "#1a2228"
+   "hair": "#1f8a94",
+   "band": "#1c2026"
   },
   "notes": "Dark spiky hair, steel-plate headband, wide grin, open teal jacket, see-through teal copies of himself behind."
  },
@@ -381,7 +398,8 @@
   "finisher": "A clawed shadow hand rises under the foe and pins them.",
   "stance": "casual",
   "look": {
-   "outfit": "coat"
+   "outfit": "coat",
+   "cloth": "#565b86"
   },
   "notes": "Tired pale face, black hair in a high knot, long slate coat, fist in palm, shadow hands reaching."
  },
@@ -448,7 +466,12 @@
   "meleeShape": "shark",
   "finisher": "Heavy cleaver sweep; a water whip lashes out and a shark bites.",
   "stance": "heavy",
-  "look": {},
+  "look": {
+   "cloth": "#1c3fb0",
+   "trim": "#9fdcf8",
+   "dark": "#0a1550",
+   "hair": "#12245a"
+  },
   "notes": "Shaggy dark-blue hair over pale blue skin, deep blue coat, huge notched cleaver on her shoulder, dripping water."
  },
  "lin": {
@@ -508,7 +531,13 @@
   "meleeShape": "chain",
   "finisher": "Whirls the chain overhead, then it snaps out to full length.",
   "stance": "low",
-  "look": {},
+  "look": {
+   "cloth": "#6a4028",
+   "dark": "#1c1a1c",
+   "extras": [
+    "belt"
+   ]
+  },
   "notes": "Grey bandana, tall lean raider, brown leather vest with brass buckles, long iron chain, brass weight, short sickle."
  },
  "isa": {
@@ -533,7 +562,11 @@
   "meleeShape": "shuriken",
   "finisher": "Hurls the giant shuriken; it spins out and comes back through them.",
   "stance": "heavy",
-  "look": {},
+  "look": {
+   "cloth": "#5b616c",
+   "trim": "#c3cad4",
+   "dark": "#3a3e48"
+  },
   "notes": "Silver knight in a closed helm, heavy plate, four-bladed shuriken as wide as his chest held like a shield."
  },
  "mika": {
@@ -579,7 +612,11 @@
   "meleeShape": "orb",
   "finisher": "Red fist then blue; a repulse ring blows out, filings snap back.",
   "stance": "fighter",
-  "look": {},
+  "look": {
+   "extras": [
+    "belt"
+   ]
+  },
   "notes": "Short black hair, black high-collar jacket, steel gauntlets, one fist glowing red, the other pale blue."
  },
  "zara": {
@@ -634,7 +671,8 @@
   "finisher": "Three quick stings; a spiral of glowing bees bursts from the blade.",
   "stance": "sword",
   "look": {
-   "stripes": "#1a1a1a"
+   "stripes": "#1a1a1a",
+   "extras": []
   },
   "notes": "Small gold crown, short black hair, bright smile, orange-and-black striped jumper, cloud of glowing bees, amber stinger."
  },
@@ -677,13 +715,15 @@
   "finisher": "Holds, then vents: a heavy shove in a blast of scalding steam.",
   "stance": "casual",
   "look": {
-   "outfit": "gi",
+   "outfit": "jacket",
    "trim": "#c9a24a",
    "extras": [
-    "shoulderpads",
     "belt",
     "backpack"
-   ]
+   ],
+   "cloth": "#5f616c",
+   "dark": "#3a3c46",
+   "shirt": "#4a4c58"
   },
   "notes": "Big masked ninja in dark grey, arms crossed, brass boiler valves on his shoulders, white steam pouring off."
  },
@@ -697,7 +737,7 @@
   "stance": "casual",
   "look": {
    "build": "slim",
-   "skin": "#b8e070"
+   "skin": "#c6e05a"
   },
   "notes": "Lanky see-through green slime man, round bald head, huge toothy grin, dark green vest, dripping, hands on hips."
  },
@@ -709,7 +749,11 @@
   "meleeShape": "tiger",
   "finisher": "Pouncing double swipe; a roaring spirit tiger rakes through the target.",
   "stance": "low",
-  "look": {},
+  "look": {
+   "cloth": "#ece2d0",
+   "trim": "#2a2420",
+   "dark": "#a08c68"
+  },
   "notes": "Wild orange hair, brown skin striped like a tiger, white feather collar, fang pendant, spirit beasts behind him."
  },
  "hart": {
@@ -720,7 +764,10 @@
   "meleeShape": "spear",
   "finisher": "Full-reach thrust; the long leaf blade shoots out, red tassel snapping.",
   "stance": "sword",
-  "look": {},
+  "look": {
+   "cloth": "#2f7048",
+   "hairStyle": "short"
+  },
   "notes": "Green cap with a red band, green caravan coat, very long spear held on the diagonal, tip glinting."
  },
  "elixa": {
@@ -742,7 +789,11 @@
   "meleeShape": "shield",
   "finisher": "Steps in behind the shield and rams; a wall of light knocks them back.",
   "stance": "guard",
-  "look": {},
+  "look": {
+   "cloth": "#3f6090",
+   "dark": "#1c2c44",
+   "trim": "#9fc0e8"
+  },
   "notes": "Steel-blue plate and closed helm, huge round riveted shield held in front, arrows and shards bouncing off."
  },
  "opal": {
@@ -786,7 +837,13 @@
   "meleeShape": "disc",
   "finisher": "Copies the last blow as a ghost, then spins her porcelain mask out.",
   "stance": "casual",
-  "look": {},
+  "look": {
+   "shirt": "#f4b0a6",
+   "outfit": "jacket",
+   "extras": [
+    "belt"
+   ]
+  },
   "notes": "White theatre mask with a painted smile, dark hair, red coat, pink trousers, spare mask in hand."
  },
  "mako": {
@@ -810,7 +867,8 @@
   "stance": "dancer",
   "look": {
    "build": "small",
-   "cloth": "#5a78d0"
+   "cloth": "#4f7be0",
+   "outfit": "coat"
   },
   "notes": "Small girl, spiky pink hair, blue hooded coat, white-and-blue kite the size of a sail overhead."
  },
@@ -822,7 +880,9 @@
   "meleeShape": "disc",
   "finisher": "Light palm then dark palm together; a turning taiji disc bursts.",
   "stance": "fighter",
-  "look": {},
+  "look": {
+   "skin": "#b98a62"
+  },
   "notes": "Short black hair, dark skin, gi white on one side and black on the other, one palm glowing white."
  },
  "itsuki": {

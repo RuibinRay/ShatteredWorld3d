@@ -24,18 +24,20 @@ const KIND = {
 // iris colour first, then: kind, m:<mouth>, lips:<colour>, shade:<eye shadow colour>, brow:<colour>, glow (lit eyes, no whites), and marks
 const LOOK = {
   kael: '#28b8e0 sharp m:smirk', nyra: '#4f9ce6 sharp lips:#c77f86', fenn: '#b47aff fierce glow', isolde: '#7fc4ee calm lips:#c98a92 shade:#b9cdea', brakk: '#e0a030 stern scarbrow', pyra: '#ff8a1e fierce lips:#b8433a',
-  gale: '#27b98a soft m:line', ashka: '#ff7a1e fierce lava lips:#7a3428', dyna: '#c98a1e grin freckles', vesper: '#e2304a sharp shade:#4a2030', orin: '#e04dff fierce m:smirk', mira: '#aab6d8 sharp lips:#b98088', noct: '#5ad6c8 sharp glow oneeye',
+  gale: '#27b98a soft m:line', ashka: '#ff7a1e fierce lava lips:#7a3428', dyna: '#c98a1e grin freckles', vesper: '#ff3a50 sharp glow', orin: '#e04dff fierce m:smirk', mira: '#aab6d8 calm lips:#b98088', noct: '#5ad6c8 sharp glow oneeye',
   bando: '#7a9a2a grin', aldric: '#ffd86a stern glow', sen: '#a84a78 calm', vega: '#e8b030 calm shade:#7a3ab0 lips:#8a3a5a gem', tessa: '#5a9a5a sharp m:smirk freckles lips:#c4625a', jax: '#7f98a8 stern stubble scarcheek', ferra: '#5a88d8 fierce warpaint lips:#a8433a', kiri: '#c8324a soft m:line lips:#c8283c',
   tarn: '#3a86ff fierce', maren: '#2a9d8f calm lips:#a8584a', yara: '#d8a010 sharp freckles lips:#b8605a', brann: '#a8542a fierce scarbrow bags', rook: '#1fb0a2 grin', sable: '#9a6cff sharp shade:#3a1a5a lips:#8a4a6a', dune: '#f0c860 calm shade:#8a5a2a', moro: '#8f95c8 sharp bags lids',
   pell: '#d84ab8 sharp', hollis: '#6a994e closed old', kestra: '#ff8a2a fierce lips:#c03038 shade:#b04a2a', ivo: '#ffb703 fierce scarbrow', nami: '#48c4ea sharp fangs gills lips:#5a88a0', lin: '#4fb6c8 calm lips:#c98a88', corvin: '#a04ae0 sharp glow oneeye', thorne: '#c8b860 sharp gaunt',
   ume: '#a86ae8 child blush', tarek: '#b08a2a stern stubble scarcheek', isa: '#b0304a calm shade:#d8425a lips:#c8283c flower', garo: '#dfe8f4 stern glow', mika: '#8fa0f0 sharp lips:#b06a88', oda: '#8a5a2a closed dot', convergence: '#ffffff calm glow cracks', vex: '#e63946 fierce odd:#5aa0ff',
-  zara: '#d8a030 soft m:smirk lips:#c0202c mole shade:#7a3a2a', coda: '#e04aa8 child m:smile blush lips:#d8608a', vesna: '#e01020 sharp shade:#5a1020 lips:#8a1020 tear', apis: '#e8940a child m:grin blush', hex: '#80ffdb sharp glow stitches', lux: '#35c0ee sharp shade:#d8a83a lips:#b8686a', fumi: '#d8a83a stern',
+  zara: '#d8a030 soft m:smirk lips:#c0202c mole shade:#7a3a2a', coda: '#e04aa8 child m:smile blush lips:#d8608a', vesna: '#e01020 sharp shade:#5a1020 lips:#8a1020 tear', apis: '#e8940a child m:grin blush', hex: '#80ffdb fierce lips:#4a5f5c shade:#2c4a4a stitches', lux: '#35c0ee sharp shade:#d8a83a lips:#b8686a', fumi: '#d8a83a stern',
   slick: '#1f5a3a slime', kova: '#f0a020 fierce tiger fangs m:grin', hart: '#4a9a4a sharp', elixa: '#a05af0 child manic lips:#a8487a', tor: '#cfe8ff stern glow', opal: '#ee5aa8 child m:smile blush star lips:#d8608a', taro: '#6a4a2a stern', rue: '#c8323c soft', mako: '#ffb84a stern', sora: '#e8486a child plaster blush',
   ryo: '#6a4a34 calm', itsuki: '#ff2036 sharp m:smirk shade:#8a1626', itsuki2: '#b05aff fierce shade:#4a1a7a runes',
 };
 const C = (v) => new THREE.Color(v), css = (c, a = 1) => { const s = c.getStyle ? c : C(c); const q = s.clone().convertLinearToSRGB(); return `rgba(${Math.round(q.r * 255)},${Math.round(q.g * 255)},${Math.round(q.b * 255)},${a})`; }, mix = (a, b, k) => C(a).lerp(C(b), k);
 const lum = (c) => 0.3 * c.r + 0.59 * c.g + 0.11 * c.b;
 
+// hair over the whole forehead, or a hat: a shade below it
+const FRINGE = new Set('kael bando dyna rook pell apis kova sora coda hart zara tarn vex jax tarek'.split(' '));
 function read(hero) {
   const L = hero.look || {}, w = (LOOK[hero.id] || '').split(' '), o = { iris: C('#6a5a4a'), kind: L.face || (L.gender === 'f' ? 'soft' : 'sharp'), marks: new Set(), fem: L.gender === 'f' };
   w.forEach((t, i) => { if (!t) return; if (i === 0) { o.iris = C(t); return; } const [k, v] = t.split(':'); if (KIND[k]) o.kind = k; else if (v) o[k] = v; else o.marks.add(k); });
@@ -43,7 +45,7 @@ function read(hero) {
   // the lines of a face are drawn in a deep shade of its skin, not in black: black lines are for the outline
   o.line = o.dark ? mix(o.skin, '#000000', 0.72) : mix(o.skin, '#2a0c14', 0.78); o.shadow = mix(o.skin, o.dark ? '#120608' : '#8a3a3e', 0.5); o.lash = mix(o.hair, '#120c14', lum(o.hair) > 0.25 ? 0.95 : 0.8);
   o.browC = o.brow ? C(o.brow) : lum(o.hair) > 0.42 ? mix(o.hair, '#5a5468', 0.55) : mix(o.hair, '#140c10', 0.35); if (Math.abs(lum(o.browC) - lum(o.skin)) < 0.05) o.browC = o.dark ? mix(o.browC, '#000000', 0.75) : mix(o.browC, '#1a0c10', 0.6);
-  o.bald = /bald|mohawk/.test((hero.look || {}).hairStyle || ''); if (o.marks.has('glow')) o.glow = true; return o;
+  o.bald = /bald|mohawk/.test((hero.look || {}).hairStyle || ''); if (o.marks.has('glow')) o.glow = true; o.fringe = FRINGE.has(hero.id); return o;
 }
 
 // one drawn face. x: the canvas, already moved to its cell; e: the expression
@@ -57,7 +59,7 @@ function paint(x, o, e) {
   const sh = (a) => css(o.shadow, a);
 
   // the shade of the hair on the forehead, and the hollow beside the nose
-  if (!glow && !o.bald) { const g = x.createLinearGradient(0, py(1.683), 0, py(1.638)); g.addColorStop(0, sh(0.55)); g.addColorStop(1, sh(0)); x.fillStyle = g; x.fillRect(0, 0, S, py(1.638)); }
+  if (!glow && o.fringe) { const g = x.createLinearGradient(0, py(1.683), 0, py(1.638)); g.addColorStop(0, sh(0.55)); g.addColorStop(1, sh(0)); x.fillStyle = g; x.fillRect(0, 0, S, py(1.638)); }
   if (glow) { blob(0, 1.6, 0.095, C('#05040a'), 0.92, 1.1); blob(0, 1.6, 0.11, C('#05040a'), 0.6, 1.0); }      // a face in the shadow of its hood or its visor
   if (o.marks.has('gaunt') || o.marks.has('bags')) for (const k of [-1, 1]) blob(k * 0.058, 1.552, 0.024, o.shadow, 0.4, 1.5);
   if (o.marks.has('blush') || (F && !glow && o.kind === 'soft')) for (const k of [-1, 1]) { blob(k * 0.054, 1.571, 0.017, C('#ff5a6a'), o.dark ? 0.2 : 0.32, 0.62); if (o.marks.has('blush')) for (let i = 0; i < 3; i++) brush([[k * (0.049 + i * 0.005), 1.5735], [k * (0.047 + i * 0.005), 1.568]], 0.0007, 0.001, 0.0006, css(C('#e8424e'), 0.55)); }

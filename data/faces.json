@@ -222,9 +222,7 @@
  },
  "vex": {
   "face": "fierce",
-  "sig": [
-   "ex_gauntlet"
-  ]
+  "sig": []
  },
  "zara": {
   "face": "soft",
@@ -243,9 +241,7 @@
  },
  "apis": {
   "face": "soft",
-  "sig": [
-   "head_crown"
-  ]
+  "sig": []
  },
  "hex": {
   "face": "sharp",
@@ -264,9 +260,7 @@
  },
  "slick": {
   "face": "grin",
-  "sig": [
-   "hair_lump"
-  ]
+  "sig": []
  },
  "kova": {
   "face": "fierce",
@@ -276,9 +270,7 @@
  },
  "hart": {
   "face": "sharp",
-  "sig": [
-   "head_capgoggles__trim"
-  ]
+  "sig": []
  },
  "elixa": {
   "face": "soft",

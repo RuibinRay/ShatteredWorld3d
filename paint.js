@@ -248,21 +248,21 @@ const DESIGN = {
   gale: { t: 'side:#c4e6d2 wrapv:#3fae7e:0.03 hem:#3fae7e:0.022 crest:wind:#2f9a6c:#7dffb2:#f4fff8:1.235:0.088', l: 'seam:#7dffb2:0.016 garter:w:0.7 wraps:#d8efe0' },
   ashka: { t: 'cracks:#ff4a10:#ffd87a:22 crest:lava:#ff5a1f:#1c1618::1.27:0.095', a: 'veins:#ff4a10:#ffd87a', l: 'veins:#ff4a10:#ffd87a boot:#ff5a1f', sa: 'veins:#c83a10' },
   dyna: { t: 'pock:#e07a2a:k zip:k hazard:k:t:0.05 crest:bomb:k:#ff5a1e:#f5c542:1.235:0.082', a: 'epau:#e07a2a:k ring:k:1.2:0.014', l: 'camo:#8a7448:#54472e knee:#e07a2a garter:b:0.73:left boot:k toe:#e07a2a' },
-  vesper: { t: 'side:#10162a wrapv:#36426e:0.026 band:r:1.065:0.01 crest:moon:r:w:#10162a:1.235:0.085', a: 'epau:#10162a:r lace:#6a78ae', l: 'seam:#36426e:0.02 garter:r:0.71:left wraps:#36426e' },
+  vesper: { t: 'fall:ash:r::0.3 hem:r:0.016 crest:moon:r:w:#10162a:1.17:0.105', a: 'epau:#10162a:r lace:#6a78ae', l: 'seam:#36426e:0.02 garter:r:0.71:left wraps:#36426e' },
   orin: { t: 'side:d:0.05:t circuit:t:12 collar:t crest:door:t:#120a24:#1c1830:1.2:0.095', l: 'seam:t:0.012 knee:#33265c:t end:t:0.016 boot:t' },
   mira: { t: 'side:#2e2a34:0.055:s lap:#2e2a34:s btn:s hem:s:0.012 crest:mirror:w:#9fb8d8:#2e2a34:0.8:0.095', a: 'cuff:#2e2a34:0.07 ring:s:0.99:0.006', l: 'seam:s:0.01 boot:s' },
   noct: { t: 'cracks:x::5 hem:x:0.008 crest:eye:x:#0a1214:#0c1518:1.17:0.1', l: 'seam:x:0.008 boot:x' },
   bando: { t: 'side:#3a6c82 pock:#3a6c82:k btn:k hem:t:0.014 crest:fist:t:k:#27475a:1.235:0.08', l: 'seam:#4c4c58:0.03 knee:#4c4c58:t garter:b:0.74:left end:t:0.018 boot:k toe:t' },
-  aldric: { t: 'pan:#7a2430:0.03:g', a: 'epau:#7a2430:g', l: 'plate:#9aa2b8 knee:#9aa2b8:g boot:g', sa: 'sleeve:#4a5064', cape: 'side:#4c1018:0.03 hem:g:0.024 fall:lionlet:g:g:0.24 crest:lion:g:#4c1018::1.04:0.13' },
+  aldric: { boots: '#50535f', t: 'pan:#7a2430:0.03:g', a: 'epau:#7a2430:g', l: 'plate:#858a98 knee:#858a98:g boot:g', sa: 'sleeve:#4a5064', cape: 'side:#4c1018:0.03 hem:g:0.024 fall:lionlet:g:g:0.24 crest:lion:g:#4c1018::1.04:0.13' },
   sen: { t: 'fall:petal:#ff8ab8:#ffc0da:0.9 hem:#b8a8d8:0.03 wrapv:#b8a8d8:0.026 sashx:t:#c82a68:0.075 crest:sakura:t:w::0.78:0.1', a: 'cuff:#b8a8d8:0.026 fall:petal:#ff8ab8', l: 'boot:t' },
   vega: { t: 'fall:star:g:#fff0c0:1.15 pan:#3a1468:0.055:g hem:g:0.045 collar:g crest:orbit:g:w:#3a1468:0.76:0.105', a: 'cuff:g:0.026 fall:star:g', l: 'boot:g' },
-  tessa: { t: 'side:#5a4030 vstripe:#8c6c58:24:0.004 pock:#5a4030:g btn:g hem:#5a4030:0.016', l: 'seam:#e8a090:0.01 knee:b garter:b boot:g toe:g' },
+  tessa: { sa: 'shirt:#f2ece2', t: 'side:#6e3a2a vstripe:#bd7a62:24:0.004 pock:#6e3a2a:g btn:g hem:#6e3a2a:0.016', l: 'seam:#e8a090:0.01 knee:b garter:b boot:g toe:g' },
   jax: { t: 'tri:k:0.05 band:#f0c890:1.075:0.01 band:k:1.1:0.02 band:#f0c890:1.135:0.01 crest:sun:#f5c56a:k:k:1.27:0.075', l: 'seam:b:0.04 garter:b:0.72:right knee:#4a3a2c boot:g toe:g' },
   ferra: { base: '#3f66cc', t: 'chev:r:1.31:0.022 crest:magnet:r:w:#1a2350:1.27:0.085 hazard:k:g:0.03', a: 'right:r:g ring:g:1.33:0.01', l: 'plate:#4a72dc knee:r:k boot:r', sa: 'sleeve:#1f2a5c' },
   kiri: { t: 'fall:crane:t:#e88aa2:0.7 hem:t:0.045 wrapv:t:0.03 crest:crane:t:#e88aa2:#ffffff:0.62:0.11', a: 'cuff:t:0.034', l: 'boot:t' },
   tarn: { t: 'side:w:0.028 chev:w:1.25:0.026 chev:#9fc4ff:1.19:0.012 hem:w:0.012 crest:speed:w:#9fc4ff:#1c3f94:1.215:0.088', l: 'seam:w:0.03 end:#2a5fd0:0.03 boot:w' },
   maren: { t: 'side:#c8e6df swell:#2a9d8f:#9fe0d6 lap:#c8e6df:t btn:t crest:wave:t:#eafaf6::0.9:0.1', a: 'low:t:w:1.12', l: 'seam:t:0.014 boot:w' },
-  yara: { t: 'yoke:#8a5a32:k zip:g pock:#54532a:k fall:leaf:#8f9a3a:#b8b04a:0.2 crest:leafbow:t:w:#3f3e20:1.18:0.075', a: 'epau:#8a5a32:k low:#8a5a32:k:1.13', l: 'camo:#5a5430:#383420 knee:b garter:b:0.74:left boot:g' },
+  yara: { t: 'yoke:#8a5a32:k zip:g pock:#54402a:k fall:leaf:#8f9a3a:#b8b04a:0.2 crest:leafbow:t:w:#3f3e20:1.18:0.075', a: 'epau:#8a5a32:k low:#8a5a32:k:1.13', l: 'camo:#5a4a30:#3a2e20 knee:b garter:b:0.74:left boot:g' },
   brann: { t: 'pan:#4a2620:0.05 cross:b:0.036 hem:#c9a98a:0.055 crest:paw:#e0c4a4:k:#4a2620:0.82:0.105', a: 'cuff:#c9a98a:0.055 ring:b:1.2:0.03', l: 'wraps:#8a6a4a boot:b' },
   rook: { t: 'side:#1f5a64 wrapv:t:0.028 hem:t:0.018 crest:echo:w:t:#113a42:1.235:0.088', a: 'epau:#1f5a64:t cuff:t:0.022', l: 'seam:t:0.014 knee:#323e4c garter:k:0.72:right wraps:#323e4c' },
   sable: { t: 'side:k:0.085:t circuit:t:9 crest:bolt:#c0b0ff:k:k:1.22:0.075', a: 'rail:k:0.05 low:k:t:1.1', l: 'seam:t:0.012 veins:t knee:k:t boot:t' },
@@ -272,14 +272,14 @@ const DESIGN = {
   hollis: { t: 'comb:#4a5842:0.04:0.92:0.8 pan:#4a5842:0.05 hem:#9aa878:0.045 crest:shell:#9aa878:#3a4632::1.23:0.105', a: 'cuff:#9aa878:0.04', l: 'boot:b' },
   kestra: { t: 'side:#741230 blaze:t:#ffd24a:0.12 lap:t:k crest:flame:t:#ffe08a:#560e24:1.235:0.09', a: 'epau:#741230:t cuff:t:0.026', l: 'seam:t:0.018 blaze:t:#ffd24a boot:t' },
   ivo: { t: 'side:g:0.018 chev:g:1.32:0.011 hem:g:0.016 crest:burst:g:k::1.225:0.1', l: 'seam:k:0.03 knee:#a87200:k end:k:0.03 wraps:k' },
-  nami: { t: 'side:#062840 swell:#1f6f9f:#caf0f8 lap:#062840:t dbl:t crest:shark:#caf0f8:#0a3a5a:#062840:0.9:0.1', a: 'cuff:t:0.026 ring:t:1.0:0.006', l: 'seam:t:0.012 boot:t' },
+  nami: { t: 'side:#0e2470 swell:#3a7af0:#caf0f8 lap:#0e2470:t dbl:t crest:shark:#caf0f8:#0e2470:#0e2470:0.9:0.1', a: 'cuff:t:0.026 ring:t:1.0:0.006', l: 'seam:t:0.012 boot:t' },
   lin: { t: 'side:#c8eaf0 wrapv:t:0.028 hem:t:0.026 crest:lotus:t:#bfeef5:#ffffff:1.215:0.088', a: 'cuff:t:0.02 ring:t:1.26:0.006', l: 'seam:t:0.012 wraps:#e8f4f6' },
   corvin: { t: 'plume:#4b3a74:#120c1e crest:raven:#c3a6ff:#1a1030:#2c1850:1.18:0.105', a: 'plume:#4b3a74:#120c1e', l: 'seam:t:0.01 boot:g' },
   thorne: { t: 'side:#481824 lap:#3a141e:t ribs:t spine:t:k hem:t:0.012 crest:skull:t:#3a141e::0.78:0.085', a: 'cuff:#3a141e:0.06 ring:t:0.985:0.006', l: 'seam:t:0.01 boot:t' },
   ume: { t: 'pock:#1f4e39:t zip:g fall:spore:t:#ffd8ff:0.26 crest:mush:t:w:#1b4332:1.24:0.082', a: 'cuff:t:0.02 ring:g:1.28:0.008', l: 'knee:t:k mark:mush:t:w boot:t toe:t' },
-  tarek: { t: 'side:b pock:b:g cross:#1c140a:0.03 hem:g:0.01 crest:sickle:g:s:#1c140a:1.2:0.09', l: 'seam:b:0.03 knee:b:g garter:b:0.74 boot:g', sa: 'band:#6a3a28' },
+  tarek: { t: 'side:#3a2216 straps:#3a2216:g hem:g:0.01 crest:sickle:g:s:#1c140a:1.2:0.09', l: 'knee:b:g garter:b:0.74 boot:g', sa: 'band:#6a3a28' },
   isa: { t: 'blot:k::8 hem:k:0.045 wrapv:r:0.03 crest:enso:k:r::0.74:0.13', a: 'cuff:k:0.034 blot:k', l: 'boot:r' },
-  garo: { t: 'pan:#4e5666:0.032:w crest:shuriken:#3a4250:w:#c8d0dc:1.27:0.092', a: 'epau:#4e5666:w', l: 'plate:#9aa4b4 knee:#c8d0dc:k boot:s', sa: 'sleeve:#2c3038' },
+  garo: { t: 'pan:#4e5666:0.032:w crest:shuriken:#3a4250:w:#c8d0dc:1.27:0.092', a: 'epau:#4e5666:w', l: 'plate:#868e9a knee:#c8d0dc:k boot:s', sa: 'sleeve:#2c3038' },
   mika: { t: 'side:#5e54c8:0.06:t fall:star:t:w:0.4 chev:t:1.33:0.008 crest:moons:t:w:#241e58:1.23:0.08', a: 'rail:t:0.01 low:#5e54c8:t:1.1', l: 'seam:t:0.012 knee:#5e54c8:t boot:t' },
   oda: { t: 'hem:#8a4a1a:0.055 sashx:#a8441a::0.08 crest:bell:#8a4a1a:#fff2d0:#f4bc74:0.8:0.11', a: 'cuff:#8a4a1a:0.04', l: 'boot:b' },
   convergence: { t: 'fall:star:w:#b48cff:1.1 cracks:#8a4aff:#efe0ff:24 crest:hollow:#b48cff:#05030a::1.17:0.11', a: 'veins:#8a4aff:#efe0ff', l: 'veins:#8a4aff:#efe0ff' },
@@ -290,15 +290,15 @@ const DESIGN = {
   apis: { t: 'stripe:k:4:0.052 collar:#fff1b8 crest:comb:g:k:#fff1b8:1.24:0.075', a: 'ring:k:1.35:0.04 ring:k:1.25:0.04 ring:k:1.15:0.04', l: 'knee:#fca311:k mark:comb:g:k end:g:0.026 boot:g' },
   hex: { t: 'mend:#33486a:x fall:ash:x::0.4 hem:x:0.01 crest:hexeye:x:k:#101a2a:1.16:0.108', a: 'lace:x', l: 'seam:x:0.008 garter:x:0.7:left boot:x' },
   lux: { t: 'side:#1f3a98:0.05:g lap:g:k hem:g:0.018 crest:prism:w:#cfe6ff:#16266a:1.12:0.09', a: 'epau:g:k cuff:g:0.028', l: 'seam:g:0.018 knee:g:k boot:g' },
-  fumi: { t: 'side:#1a1e22 cross:b:0.034 front:gauge:g:w::1.27:0.045', a: 'epau:#1a1e22:g cuff:g:0.018', l: 'knee:g:k wraps:#4a505a' },
+  fumi: { t: 'side:#3a3c46 cross:b:0.034 front:gauge:g:w::1.27:0.045', a: 'epau:#3a3c46:g cuff:g:0.018', l: 'knee:g:k wraps:#4a505a' },
   slick: { t: 'drip:#8fe05a:1.42 crest:grin:#b8f07a:#123a26:#1b4332:1.19:0.088', l: 'drip:#8fe05a boot:#8fe05a', sa: 'drops:#7ad05a' },
-  kova: { t: 'side:#a8541c yoke:#ffe8d6:b tri:#ffe8d6:0.05 crest:claws:k:w:#ffe8d6:1.16:0.075', l: 'tiger:#241a12 end:#ffe8d6:0.045 boot:#ffe8d6', sa: 'tiger:#3a2014', st: 'tiger:#3a2014' },
+  kova: { t: 'side:#2a2420 yoke:#fffaf0:k tri:#2a2420:0.05 crest:claws:k:w:#ffe8d6:1.16:0.075', l: 'seam:#7a6a4a:0.014 knee:#8a7a58:k garter:k:0.72:left boot:#4a3a28 toe:k', sa: 'tiger:#3a2014', st: 'tiger:#3a2014' },
   hart: { t: 'pock:#274a2e:k lap:#274a2e:k btn:g strap:b hem:r:0.026 crest:stag:#efe6ca:k:#20402a:0.8:0.1', a: 'cuff:r:0.026 ring:b:1.2:0.016', l: 'camo:#24341a:#3e5430 knee:b boot:b toe:r' },
   elixa: { t: 'side:#dcc6f4 pock:#dcc6f4:t btn:t blot:#5ad06a::3 blot:#ff6aa8::2 hem:t:0.016 crest:flask:t:#7ae08a:#ffffff:0.84:0.1', a: 'low:t:w:1.01', l: 'seam:t:0.012 boot:t' },
-  tor: { t: 'chev:#dfeefc:1.31:0.013 crest:tower:#e0f0ff:#2b3a4a::1.27:0.092', a: 'epau:#3f5a74:w', l: 'plate:#6a8aa8 knee:#dfeefc:k boot:s', sa: 'sleeve:#26364a' },
+  tor: { t: 'chev:#dfeefc:1.31:0.013 crest:tower:#e0f0ff:#2b3a4a::1.27:0.092', a: 'epau:#2f4a72:w', l: 'plate:#4a6c98 knee:#dfeefc:k boot:s', sa: 'sleeve:#26364a' },
   opal: { t: 'puff:#9a9ac8 hem:t:0.034 zip:t crest:gem:t:#8ad8ff:#ffffff:1.235:0.08', a: 'puff:#9a9ac8 cuff:t:0.026', l: 'mark:gem:w:#8ad8ff knee:#ffd0e6:w end:w:0.03 boot:t' },
   taro: { t: 'band:g:0.965:0.012 crest:mon:g:k::0.86:0.045', soft: 1 },
-  rue: { t: 'side:#9a1c2c check:#a81e30:0.5:0.74 hem:w:0.018 lap:w:k btn:w crest:mask:w:k:#7a1422:0.9:0.088', a: 'cuff:w:0.03 check:#a81e30', l: 'seam:r:0.012 mark:mask:w:k boot:r' },
+  rue: { pants: '#f0a49a', t: 'side:#9a1c2c check:#a81e30:0.5:0.74 hem:w:0.018 lap:w:k btn:w crest:mask:w:k:#7a1422:0.9:0.088', a: 'cuff:w:0.03 check:#a81e30', l: 'seam:r:0.012 mark:mask:w:k boot:r' },
   mako: { base: '#f28420', pants: '#3a404c', boots: '#d8d6e2', t: 'side:#3a404c:0.06 pan:#e4e2ee:0.085:k band:#3a404c:1.035:0.03 band:#3a404c:1.12:0.012 hem:#e4e2ee:0.03 front:num:#f28420:#3a404c::1.3:0.036 crest:num:#e4e2ee:#3a404c:#c85a10:1.27:0.09', a: 'low:#e4e2ee:k:1.17 ring:#3a404c:1.12:0.05', l: 'plate:#f28420 knee:#e4e2ee:k boot:#f28420 toe:k', sa: 'sleeve:#3a404c' },
   sora: { t: 'zip:w pock:#4a66bc:w fall:cloud:w:#d8e8ff:0.2 collar:w crest:kite:w:#ff5a8a:#34509e:1.235:0.088', a: 'cuff:w:0.034 ring:#ff5a8a:1.3:0.014', l: 'seam:w:0.018 knee:#ff5a8a:w boot:#ff5a8a toe:w' },
   ryo: { t: 'split:#17171b wrapv:#8a8a96:0.02 hem:#8a8a96:0.01 crest:taiji:w:k::1.22:0.1', a: 'right:#17171b cuff:#8a8a96:0.01', l: 'other:w' },
@@ -306,12 +306,16 @@ const DESIGN = {
   itsuki2: { t: 'cracks:#9d4edd:#f0d8ff:9 lap:t:k hem:t:0.026 crest:hollow:t:k:#1e0a24:0.8:0.112', a: 'cuff:t:0.045 veins:#9d4edd:#f0d8ff', l: 'veins:#9d4edd:#f0d8ff boot:t' },
 };
 // gloves: glove the whole hand, half the palm only (a wrap, a fingerless glove), metal a gauntlet; l and r when the two differ
-const HANDS = { aldric: { glove: '#8a92a8', metal: 1 }, garo: { glove: '#aab4c0', metal: 1 }, tor: { glove: '#6a8aa8', metal: 1 }, mako: { glove: '#e4e2ee', metal: 1 }, ferra: { r: { glove: '#d0283a', metal: 1 }, l: { glove: '#2f48a0', metal: 1 } }, vex: { r: { glove: '#e63946' }, l: { glove: '#7ab0ff' } }, coda: { glove: '#fbf4f8' }, zara: { glove: '#f4efe6' }, lux: { glove: '#f4efe6' }, isolde: { glove: '#dff2ff' }, nyra: { glove: '#23283a' }, elixa: { glove: '#9a5ad0' }, pell: { glove: '#ffe4f4' }, moro: { glove: '#14162a' }, corvin: { glove: '#241a38' }, noct: { glove: '#0f1a1e' }, convergence: { glove: '#0c0914' }, hart: { glove: '#6a4630' }, brakk: { half: '#6e6a62' }, jax: { half: '#4a3a2c' }, dyna: { half: '#5a3a28' }, yara: { half: '#5a3a28' }, tarn: { half: '#f4efe6' }, ivo: { half: '#17151c' }, kestra: { half: '#ff8a1e' }, sora: { half: '#f4efe6' }, tarek: { half: '#3a2a20' }, maren: { glove: '#2a9d8f' }, vesper: { half: '#c1121f' }, rook: { half: '#113a42' } };
+const HANDS = { aldric: { glove: '#757a88', metal: 1 }, garo: { glove: '#8a92a0', metal: 1 }, tor: { glove: '#4a6c98', metal: 1 }, mako: { glove: '#e4e2ee', metal: 1 }, ferra: { r: { glove: '#d0283a', metal: 1 }, l: { glove: '#2f48a0', metal: 1 } }, vex: { r: { glove: '#e8323e', lit: 1 }, l: { glove: '#9ac4ff', lit: 1 } }, coda: { glove: '#fbf4f8' }, zara: { glove: '#f4efe6' }, lux: { glove: '#f4efe6' }, isolde: { glove: '#dff2ff' }, nyra: { glove: '#23283a' }, elixa: { glove: '#9a5ad0' }, pell: { glove: '#ffe4f4' }, moro: { glove: '#14162a' }, corvin: { glove: '#241a38' }, noct: { glove: '#0f1a1e' }, convergence: { glove: '#0c0914' }, hart: { glove: '#6a4630' }, brakk: { half: '#6e6a62' }, jax: { half: '#4a3a2c' }, dyna: { half: '#5a3a28' }, yara: { half: '#5a3a28' }, tarn: { half: '#f4efe6' }, ivo: { half: '#17151c' }, kestra: { half: '#ff8a1e' }, sora: { half: '#f4efe6' }, tarek: { half: '#3a2a20' }, maren: { glove: '#2a9d8f' }, vesper: { half: '#c1121f' }, rook: { half: '#113a42' } };
 TORSO.hazard = (P, o, c, d, h = 0.05) => all(P, (x) => { box(x, -0.6, o.hem - 0.05, 2.4, +h + 0.05, d); const n = 26, w = TS / n; for (let i = -n; i < n * 2; i++) area(x, [[i * w, o.hem - 0.05], [(i + 0.5) * w, o.hem - 0.05], [(i + 1.2) * w, o.hem + +h], [(i + 0.7) * w, o.hem + +h]], c); });
 TORSO.tiger = (P, o, c) => { for (const u of [0.25, 0.75]) P.on(u, (x) => two((k) => { for (let i = 0; i < 6; i++) brush(x, [[k * 0.2, 1.04 + i * 0.066], [k * 0.12, 1.05 + i * 0.066], [k * 0.05, 1.035 + i * 0.066]], 0.024, 0.016, 0.002, c); })); };
 ARMS.hazard = (P, o, c, d, y) => limb(P, (x) => { full(x, +y, 0.04, d); for (let i = -4; i < 14; i++) area(x, [[i * AS / 8, +y], [(i + 0.5) * AS / 8, +y], [(i + 1.2) * AS / 8, +y + 0.04], [(i + 0.7) * AS / 8, +y + 0.04]], c); });
 // a sleeve of mail on a bare arm, from the wrist to under the collar
 ARMS.sleeve = (P, o, c, y0 = 0.9, y1 = 1.6) => limb(P, (x) => { const q = rel(c, o.skin), dk = q.clone().multiplyScalar(0.35), lt = rel(mix(c, '#ffffff', 0.3), o.skin), n = 20, w = AS / n; full(x, +y0, y1 - y0, q); x.lineWidth = 0.0032; for (let j = 0, y = +y0; y < Math.min(1.49, +y1); y += 0.0115, j++) for (const [col, d] of [[dk, 0], [lt, 0.003]]) { x.strokeStyle = css(col, d ? 0.75 : 1); x.beginPath(); for (let i = -1; i <= n; i++) { const s = (i + (j % 2) * 0.5) * w; x.moveTo(s - w * 0.45, y + d); x.arc(s, y + d, w * 0.45, PI, PI * 2); } x.stroke(); } full(x, +y0, 0.012, dk); });
+// a vest closed with straps: five a side, each with its buckle
+TORSO.straps = (P, o, c = 'b', d = 'g') => { for (const u of [0.25, 0.75]) P.on(u, (x) => { for (let i = 0; i < 5; i++) { const y = 1.0 + i * 0.068; two((k) => { box(x, k > 0 ? 0.03 : -0.17, y, 0.14, 0.027, c); box(x, k > 0 ? 0.03 : -0.17, y - 0.004, 0.14, 0.004, 'k'); box(x, k * 0.088 - 0.016, y - 0.005, 0.032, 0.037, d); box(x, k * 0.088 - 0.007, y + 0.005, 0.014, 0.017, 'k'); }); } }); };
+// a shirt's sleeves on bare arms, rolled up above the elbow
+ARMS.shirt = (P, o, c, y0 = 1.1) => limb(P, (x) => { const q = rel(c, o.skin), dk = q.clone().multiplyScalar(0.7); full(x, +y0, 0.5, q); for (let i = 0; i < 7; i++) brush(x, [[(i + 0.2) * AS / 7, +y0 + 0.05], [(i + 0.55) * AS / 7, +y0 + 0.1 + (i % 3) * 0.03], [(i + 0.3) * AS / 7, +y0 + 0.2]], 0.002, 0.008, 0.001, dk, 0.8); full(x, +y0 + 0.038, 0.005, dk); full(x, +y0 + 0.018, 0.003, dk); full(x, +y0 - 0.003, 0.005, dk); });
 TORSO.sleeve = (P, o, c) => all(P, (x) => box(x, -0.6, 1.0, 2.4, 0.6, rel(c, o.skin)));
 ARMS.bi = (P, o, c, d) => { for (const [s, q] of [['r', c], ['l', d]]) one(P, s, (x) => { full(x, 0, o.cuff + 0.06, q); full(x, o.cuff + 0.066, 0.006, 'k'); full(x, 1.29, 0.026, q); }); };
 ARMS.blot = (P, o, c) => limb(P, (x, r) => { for (let i = 0; i < 5; i++) dot(x, r() * AS, o.cuff + 0.05 + r() * 0.3, 0.008 + r() * 0.016, c, 1, 0.9); }, 37);

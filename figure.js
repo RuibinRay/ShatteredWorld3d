@@ -205,7 +205,8 @@ export class Figure {
 }
 // the stance a hero stands in: the one their data names, made particular by how they fight
 const STANCE_BY = { fighter: { brawl: 'brawl', palm: 'palm', kick: 'kick' }, casual: { gun: 'gun', throw: 'thrower', spear: 'staff', brawl: 'brawl', palm: 'palm' }, caster: { spear: 'staff' }, sword: { spear: 'spear' }, dancer: { twin: 'twin', kick: 'kick' } };
-export const stanceFor = (hero) => hero.weapon === 'bow' ? STANCES.bow : hero.weapon === 'rapier' || hero.weapon === 'stinger' ? STANCES.fence : STANCES[(STANCE_BY[hero.stance] || {})[hero.melee] || (hero.stance === 'casual' && hero.weapon && hero.weapon !== 'none' ? 'casualArmed' : hero.stance)] || POSES.idle;
+const STANCE_OF = { bando: 'reach' };
+export const stanceFor = (hero) => STANCE_OF[hero.id] ? STANCES[STANCE_OF[hero.id]] : hero.weapon === 'bow' ? STANCES.bow : hero.weapon === 'rapier' || hero.weapon === 'stinger' ? STANCES.fence : STANCES[(STANCE_BY[hero.stance] || {})[hero.melee] || (hero.stance === 'casual' && hero.weapon && hero.weapon !== 'none' ? 'casualArmed' : hero.stance)] || POSES.idle;
 // ───────── runs (round 25, Ray: "unique running for each, don't have to look like ninja") ─────────
 // A run is two poses the body swings between (left foot forward, right foot forward), made by one of the gaits below
 // from a few numbers, plus how fast the legs turn over (rate), how much the hips bounce (bob) and how far the body

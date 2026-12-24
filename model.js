@@ -14,9 +14,11 @@ import { faceMask, faceTexture, showFace } from './face.js';
 import { mend, figure, figureOf, limbs, partOf, depthOf, GIRTH } from './tailor.js';
 import { costume, common, fineness, PAINT_DEF, PAINT_FRAG } from './paint.js';
 import { Hand } from './hands.js';
+import { hairFor } from './hair.js';
 const OLDW = location.search.includes('oldweapons');      // ?oldweapons: the box weapons of rounds 4 to 31, to compare
 const OLDBODY = location.search.includes('oldbody');      // ?oldbody: the kit's one straight body, as it was modelled
 const FLAT = location.search.includes('flat');      // ?flat: clothes in one flat colour each, as they were before the costumes were painted
+const OLDHAIR = location.search.includes('oldhair') || OLDBODY;      // ?oldhair: the kit's eleven heads of hair
 const OLDFACE = location.search.includes('oldface');      // ?oldface: the kit's own few shapes for a face
 
 const D = Math.PI / 180, SKIN = 0xe0b088;
@@ -143,7 +145,14 @@ const REDO = { mako: { sig: ['ex_missilepod'], hairStyle: 'short', hair: '#2a243
 // bare above this height, though dressed in armour below it
 const BARE = { brakk: 0.985 };
 // parts of the kit a hero does without: a plume on one helmet of three, a visor where the face is behind glass
+// a kit part in a colour of its own: Fenn's pale wolf, Corvin's beak of horn
+const PARTCOL = { fenn: { head_wolfhood__cloth: '#dedaea', head_wolfhood__dark: '#8f88b4' }, corvin: { head_beakhood__dark: '#c98f62' }, fumi: { ex_pipes__metal: '#b07a3a' }, aldric: { ex_shoulderpads__trim: '#767a88', ex_belt__trim: '#6a4630' } };
+// a head or a fist out of all proportion: Slick, and Bando's stretching arm
+const BIGHEAD = { slick: 1.36 }, BIGFIST = { bando: { sfx: '_r', arm: 1.6, hand: 2.3 } };
+// a face lost in the shade of its hood or behind a visor: only the eyes are drawn (face.js 'glow')
+const SHADOW = new Set(['fenn', 'vesper', 'noct', 'convergence', 'corvin', 'aldric', 'garo', 'tor']);
 const WITHOUT = { garo: ['head_helmet__trim', 'head_helmet__hair'], tor: ['head_helmet__trim', 'head_helmet__hair'] };
+const tipOf = (id) => { const h = OLDHAIR ? null : hairFor(id); if (!h || !h.tip) return null; const c = new THREE.Color(h.tip[0]); return new THREE.Vector4(c.r, c.g, c.b, h.tip[1]); };
 export const EXPRS = ['calm', 'angry', 'shout', 'hurt'];
 
 export class ModelFigure {
@@ -169,16 +178,19 @@ export class ModelFigure {
       const shade = o.warm ? new THREE.Color(0.6, 0.36, 0.33) : new THREE.Color(0.36, 0.34, 0.47).lerp(new THREE.Color(k.r, k.g, k.b).multiplyScalar(0.5 / Math.max(0.12, l)).lerp(new THREE.Color(0.4, 0.4, 0.4), 0.5), 0.3);
       const shine = k.clone().lerp(new THREE.Color(l < 0.1 ? 0x8f9ad0 : 0xffffff), l < 0.1 ? 0.42 : 0.5);
       m.onBeforeCompile = (sh) => {
-        swaying(sh); sh.vertexShader = 'varying vec3 vB;\nvarying float vP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vB = position; vP = aLoose.z;');
-        const U = sh.uniforms; U.uRim = { value: rim === 1 ? rimC : rimC.clone().multiplyScalar(rim) }; U.uShade = { value: shade }; U.uShine = { value: shine }; U.uGloss = { value: o.gloss || 0 }; U.uBody = { value: o.body ? 1 : 0 };
+        swaying(sh); sh.vertexShader = 'varying vec3 vB;\nvarying float vP;\n' + (hairBand ? 'varying float vU;\n' : '') + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vB = position; vP = aLoose.z;' + (hairBand ? ' vU = normal.y;' : ''));
+        const U = sh.uniforms; U.uRim = { value: rim === 1 ? rimC : rimC.clone().multiplyScalar(rim) }; U.uShade = { value: shade }; U.uShine = { value: shine }; U.uGloss = { value: o.gloss || 0 }; U.uBody = { value: o.body ? 1 : 0 }; if (hairBand) U.uTip = { value: o.tip || new THREE.Vector4() };
         if (o.paint) { U.uPT = { value: o.paint.t }; U.uPA = { value: o.paint.a }; U.uPL = { value: o.paint.l }; U.uMul = { value: o.mul ? 1 : 0 }; U.uEl = { value: girth }; }
-        sh.fragmentShader = 'uniform vec3 uRim;\nuniform vec3 uShade;\nuniform vec3 uShine;\nuniform float uGloss;\nuniform float uBody;\nvarying vec3 vB;\nvarying float vP;\n' + (o.paint ? PAINT_DEF : '') + sh.fragmentShader
+        sh.fragmentShader = 'uniform vec3 uRim;\nuniform vec3 uShade;\nuniform vec3 uShine;\nuniform float uGloss;\nuniform float uBody;\nvarying vec3 vB;\nvarying float vP;\n' + (hairBand ? 'uniform vec4 uTip;\nvarying float vU;\n' : '') + (o.paint ? PAINT_DEF : '') + sh.fragmentShader
           // two clean edges between light and shade, a pixel wide at any distance
           .replace('#include <gradientmap_pars_fragment>', `vec3 getGradientIrradiance( vec3 normal, vec3 lightDirection ) {
             float d = dot( normal, lightDirection ), w = fwidth( d ) * 0.8 + 0.004;
             return mix( uShade, mix( mix( uShade, vec3( 1.0 ), 0.56 ), vec3( 1.0 ), smoothstep( 0.3 - w, 0.3 + w, d ) ), smoothstep( -0.24 - w, -0.24 + w, d ) ); }`)
           .replace('#include <color_fragment>', '#include <color_fragment>\n' + (o.paint ? PAINT_FRAG : '') + (hairBand ? `
-            { float a = atan( vB.x, vB.z + 0.01 ), s = sin( a * 31.0 + sin( vB.y * 26.0 + a * 3.0 ) * 1.4 ), z = abs( fract( a * 2.4 ) - 0.5 ) * 2.0, y = vB.y - 1.692 - z * 0.017;
+            if ( vP > 0.9 ) { float q = vP - 1.0, id = floor( q * 0.5 ), s = q - 2.0 * id, r = fract( sin( id * 12.9898 + 4.1 ) * 43758.5453 );
+              diffuseColor.rgb = mix( diffuseColor.rgb, uTip.rgb, uTip.a * smoothstep( 0.42, 1.0, s ) ) * ( 0.88 + 0.2 * r ) * mix( 0.7, 1.0, smoothstep( 0.0, 0.34, s ) );
+              float b = vU + ( r - 0.5 ) * 0.07; diffuseColor.rgb = mix( diffuseColor.rgb, uShine, 0.6 * ( smoothstep( 0.55, 0.575, b ) - smoothstep( 0.7, 0.725, b ) ) * step( 0.06, s ) * step( id, 5.5 ) );
+            } else { float a = atan( vB.x, vB.z + 0.01 ), s = sin( a * 31.0 + sin( vB.y * 26.0 + a * 3.0 ) * 1.4 ), z = abs( fract( a * 2.4 ) - 0.5 ) * 2.0, y = vB.y - 1.692 - z * 0.017;
               diffuseColor.rgb *= ( 1.0 - 0.2 * smoothstep( 0.5, 0.95, s ) ) * mix( 0.78, 1.0, smoothstep( 1.5, 1.68, vB.y ) );
               diffuseColor.rgb = mix( diffuseColor.rgb, uShine, 0.62 * smoothstep( 0.0, 0.0025, y ) * ( 1.0 - smoothstep( 0.008 + z * 0.012, 0.011 + z * 0.012, y ) ) ); }` : ''))
           .replace('#include <opaque_fragment>', `
@@ -201,18 +213,18 @@ export class ModelFigure {
     const fem = L.gender === 'f', own = FLAT ? null : costume(hero, { cloth: clothC, trim: trimC, dark: darkC, metal: metalC, pants: robed ? clothC : darkC, boots: bootC, skin: skinC, deep: deepOf('out_' + (tail ? 'tailcoat' : suit ? 'bodysuit' : outfit), (L.sig || []).includes('ex_poncho')), deepCape: deepOf('ex_cape'), outfit: tail ? 'tailcoat' : suit ? 'bodysuit' : outfit, fem }), all = FLAT ? null : common(fem);
     this.own = own;
     const mine = own ? { paint: own } : {}, folds = all ? { paint: all.plain, mul: 1 } : {}, flesh = all ? { t: own.st || all.skin.t, a: own.sa || all.skin.a, l: all.skin.l } : null;
-    const slot = { skin: toon(skinC, false, 0.8, { warm: 1 }), hair: toon(hairC, true, 0.5), cloth: toon(clothC, false, longCloth ? 0.3 : 1, mine), trim: toon(trimC, false, 1, folds), dark: toon(darkC, false, 1, folds), metal: toon(metalC, false, 0.8, Object.assign({ metal: 1 }, mine)),
+    const slot = { skin: toon(skinC, false, 0.8, { warm: 1 }), hair: toon(hairC, true, 0.5, { tip: tipOf(hero.id) }), cloth: toon(clothC, false, longCloth ? 0.3 : 1, mine), trim: toon(trimC, false, 1, folds), dark: toon(darkC, false, 1, folds), metal: toon(metalC, false, 0.8, Object.assign({ metal: 1 }, mine)),
       eye: new THREE.MeshBasicMaterial({ color: 0x17141c }), white: new THREE.MeshBasicMaterial({ color: 0xe6e2dc }), iris: new THREE.MeshBasicMaterial({ color: irisC }), mouth: new THREE.MeshBasicMaterial({ color: 0x5a1c24 }) };
     if (longCloth) slot.cloth.side = THREE.DoubleSide; if (longCloth || ex.has('cape')) slot.trim.side = THREE.DoubleSide;
     const boots = toon(bootC, false, 1, Object.assign({ gloss: 0.3 }, mine)), pantsM = toon(darkC, false, 0.8, mine), bodyM = toon(skinC, false, 0.8, flesh ? { warm: 1, paint: flesh, mul: 1, body: 1 } : { warm: 1 }), capeM = toon(trimC, false, 0.3, own && own.cape ? { paint: { t: own.cape, a: own.a, l: own.l } } : folds), shirtM = toon(0xf0ebe2, false, 0.6, folds), faceLine = new THREE.MeshBasicMaterial({ color: 0x1c1820 });
     capeM.side = THREE.DoubleSide;
     this.mats = [...Object.values(slot), boots, pantsM, bodyM, capeM, shirtM].filter((m) => m.emissive); const tintMore = (m) => { this.mats.push(m); return m; };
-    const ink = new THREE.MeshBasicMaterial({ color: 0x14121a, side: THREE.BackSide });
+    const inked = (w) => { const ink = new THREE.MeshBasicMaterial({ color: 0x14121a, side: THREE.BackSide });
     // the outline: the back faces of a copy pushed out 11 mm along its normals. Where a skirt is stretched between two legs its triangles lie
     // across their own normals, the copy is not pushed out of the cloth at all, and it showed there as a black patch: a face more than 75 degrees off its normal draws no ink
-    ink.onBeforeCompile = (sh) => { swaying(sh); sh.vertexShader = 'varying vec3 vInkN;\nvarying vec3 vInkP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_SKINNING\n  transformed += normalize( objectNormal ) * 0.011;\n#endif').replace('#include <project_vertex>', '#include <project_vertex>\n#ifdef USE_SKINNING\n  vInkN = - transformedNormal;\n#else\n  vInkN = vec3( 0.0, 0.0, -1.0 );\n#endif\n  vInkP = mvPosition.xyz;');
+    ink.onBeforeCompile = (sh) => { swaying(sh); sh.uniforms.uInk = { value: w }; sh.vertexShader = 'uniform float uInk;\nvarying vec3 vInkN;\nvarying vec3 vInkP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_SKINNING\n  transformed += normalize( objectNormal ) * uInk;\n#endif').replace('#include <project_vertex>', '#include <project_vertex>\n#ifdef USE_SKINNING\n  vInkN = - transformedNormal;\n#else\n  vInkN = vec3( 0.0, 0.0, -1.0 );\n#endif\n  vInkP = mvPosition.xyz;');
       sh.fragmentShader = 'varying vec3 vInkN;\nvarying vec3 vInkP;\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n  if ( dot( normalize( vInkN ), normalize( cross( dFdx( vInkP ), dFdy( vInkP ) ) ) ) > -0.25 ) discard;'); };
-    ink.customProgramCacheKey = () => 'inkout';
+    ink.customProgramCacheKey = () => 'inkout'; return ink; }, ink = inked(0.011);
     // the parts this hero wears
     const want = new Set(['body', 'head', 'legs_boots']), only = new Set();
     if ((L.sig || []).includes('ex_mawashi')) want.delete('legs_boots');
@@ -234,13 +246,15 @@ export class ModelFigure {
     if (outfit === 'gi' || outfit === 'kimono') { const q = have('ex_sash'); if (q) want.add(q); }
     const hidden = new Set([...want].flatMap((p) => HIDES[p] || []));
     if (hidden.has('hair')) for (const p of [...want]) if (p.startsWith('hair_')) want.delete(p);
+    const grown = OLDHAIR || hidden.has('hair') ? null : hairFor(hero.id);      // its own hair, lock by lock (hair.js)
+    if (grown) { for (const p of [...want]) if (p.startsWith('hair_')) want.delete(p); if (hero.id !== 'jax') want.delete('ex_beard'); }
     // the face: one of the set's four expressions shows at a time; the old single face if the kit has no sets
     const set = L.face || (L.gender === 'f' ? 'soft' : 'sharp'), faces = EXPRS.map((e) => 'face_' + set + '_' + e).filter((p) => PARTS.has(p)), drawn = !OLDFACE && !hidden.has('face');
     if (!hidden.has('face') && !drawn) for (const p of faces.length ? faces : ['face']) want.add(p);
     this.faces = {}; this.eyeBits = []; this.blinking = false;
     const under = new Set();
     if (outfit === 'cloak' && !sigOut) under.add('out_coat__cloth');
-    if (!sigOut && (outfit === 'cloak' || (fem && ['vest', 'jacket', 'gi'].includes(outfit)))) under.add('out_suit__white');
+    if (!sigOut && (outfit === 'cloak' || L.shirt || (fem && ['vest', 'jacket', 'gi'].includes(outfit)))) under.add('out_suit__white');
     const near = Math.hypot(darkC.r - skinC.r, darkC.g - skinC.g, darkC.b - skinC.b) < 0.3, underM = tintMore(toon(L.shirt ? new THREE.Color(L.shirt) : outfit === 'cloak' ? clothC.clone().multiplyScalar(0.55) : near ? (lum(darkC) > 0.2 ? 0x24222a : 0xe8e4da) : darkC, false, 1, folds));
     const paleM = toon(0xeeeae2);     // a white mask or hat band lit like cloth: the unlit white face-paint glows under bloom
     const maskM = toon(Math.max(darkC.r, darkC.g, darkC.b) > 0.3 || Math.max(clothC.r, clothC.g, clothC.b) > 0.4 ? 0xf2efe8 : darkC);
@@ -254,17 +268,20 @@ export class ModelFigure {
       const [part, s] = o.name.split('__'), isFace = part.startsWith('face');
       if ((!want.has(part) && !under.has(o.name)) || (WITHOUT[hero.id] || []).includes(o.name) || ([...only].some((q) => q.startsWith(part + '__')) && !only.has(o.name))) { drop.push(o); return; }
       if (fig && o.isSkinnedMesh) o.geometry = figure(o, fig, part === 'out_armor' ? BARE[hero.id] || 0 : 0);
-      o.material = under.has(o.name) ? underM : part === 'legs_boots' ? boots : part === 'legs_pants' ? (robed ? slot.cloth : pantsM) : part === 'body' ? bodyM : part === 'ex_cape' ? capeM : s === 'white' && part.startsWith('out_') ? shirtM : part === 'head_mask' ? maskM : s === 'white' && part.startsWith('head_') ? paleM : isFace && s === 'dark' ? faceLine : slot[s] || slot.cloth; o.castShadow = !isFace; o.frustumCulled = false;
+      o.material = under.has(o.name) ? underM : part === 'head' && SHADOW.has(hero.id) && !OLDFACE ? tintMore(toon(0x0b0910, false, 0.15)) : PARTCOL[hero.id] && PARTCOL[hero.id][o.name] ? tintMore(toon(PARTCOL[hero.id][o.name], false, 0.8)) : part === 'ex_headband' && L.band ? tintMore(toon(L.band, false, 1, folds)) : part === 'legs_boots' ? boots : part === 'legs_pants' ? (robed ? slot.cloth : pantsM) : part === 'body' ? bodyM : part === 'ex_cape' ? capeM : s === 'white' && part.startsWith('out_') ? shirtM : part === 'head_mask' ? maskM : s === 'white' && part.startsWith('head_') ? paleM : isFace && s === 'dark' ? faceLine : slot[s] || slot.cloth; o.castShadow = !isFace; o.frustumCulled = false;
       if (isFace && part !== 'face') { const e = part.split('_').pop(); (this.faces[e] ||= []).push(o); if (s === 'white' || s === 'iris') { o.userData.expr = e; this.eyeBits.push(o); } }
       if (o.isSkinnedMesh && !isFace) outlines.push(o);
     });
     for (const o of drop) o.parent.remove(o);
+    if (grown) { let bd = null; inst.traverse((o) => { if (o.isSkinnedMesh && o.name.startsWith('body__')) bd = o; });
+      const names = bd.skeleton.bones.map((b) => b.name); if (!grown.geo.attributes.skinIndex) grown.geo.userData.bones(names.indexOf('head'), names.indexOf('chest'));
+      const h = new THREE.SkinnedMesh(grown.geo, slot.hair); h.name = 'grown__hair'; h.bind(bd.skeleton, bd.bindMatrix); h.position.copy(bd.position); h.quaternion.copy(bd.quaternion); h.scale.copy(bd.scale); h.castShadow = true; h.frustumCulled = false; h.userData.ink = inked(0.0065); bd.parent.add(h); outlines.push(h); this.hair = h; }
     // the face, drawn (face.js): a thin mask over the front of the head, on the head's bone
     if (drawn && this.b.head) { let hd = null; KIT.traverse((o) => { if (o.name === 'head__skin') hd = o.geometry; });
       const m = toon(0xffffff, false, 0.5, { warm: 1 }); this.faceTex = m.map = faceTexture(hero, fineness() < 1); m.transparent = true; m.depthWrite = false; m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2; this.mats.push(m);
       const o = new THREE.Mesh(faceMask(hd, new THREE.Vector3(0, 1.52, 0)), m); o.frustumCulled = false; o.renderOrder = 1; o.receiveShadow = false; this.b.head.add(o); this.faceMesh = o; }
     this.expr = null; this.setExpr('calm');
-    for (const o of outlines) { const ol = new THREE.SkinnedMesh(o.geometry, ink); ol.bind(o.skeleton, o.bindMatrix); ol.frustumCulled = false; o.parent.add(ol); ol.position.copy(o.position); ol.quaternion.copy(o.quaternion); ol.scale.copy(o.scale); }
+    for (const o of outlines) { const ol = new THREE.SkinnedMesh(o.geometry, o.userData.ink || ink); ol.bind(o.skeleton, o.bindMatrix); ol.frustumCulled = false; o.parent.add(ol); ol.position.copy(o.position); ol.quaternion.copy(o.quaternion); ol.scale.copy(o.scale); }
     // the shape seen through a wall (xray): the same parts once more in one flat colour with a dark edge, drawn only where something
     // stands at least 0.6 m nearer than they do. Drawn after the world and before the fighter, so a body never hides itself
     { const c = new THREE.Color(hero.color), hsl = c.getHSL({}); c.setHSL(hsl.h, Math.min(1, hsl.s * 1.25), Math.min(0.62, Math.max(0.5, hsl.l))); const mk = (color, grow) => { const m = new THREE.MeshBasicMaterial({ color, depthFunc: THREE.GreaterDepth, depthWrite: false, fog: false }); m.onBeforeCompile = (sh) => { swaying(sh); sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_SKINNING\n  transformed += normalize( objectNormal ) * ' + grow + ';\n#endif').replace('#include <project_vertex>', '#include <project_vertex>\n  vec4 nearer = mvPosition; nearer.xyz *= 1.0 - 0.6 / max( 1.0, length( mvPosition.xyz ) ); nearer = projectionMatrix * nearer; gl_Position.z = nearer.z / nearer.w * gl_Position.w;'); }; m.customProgramCacheKey = () => 'xray' + grow; return m; };
@@ -275,11 +292,12 @@ export class ModelFigure {
       const heavy = L.build === 'heavy', plate = outfit === 'armor';
       const sp = heavy ? (plate ? [1.1, 1.14] : [1.16, 1.5]) : [1, 1], ch = heavy ? (plate ? [1.16, 1.2] : [1.08, 1.16]) : fem ? [0.9, 1] : [1, 1];
       this.b.spine.scale.set(sp[0], 1, sp[1]); this.b.chest.scale.set(ch[0] / sp[0], 1, ch[1] / sp[1]); this.b.neck.scale.set(1 / ch[0], 1, 1 / ch[1]);
-      if (heavy && !OLDBODY) this.b.head.scale.set(1.16 * 0.835, 1.16, 1.16 * 0.86); else this.b.head.scale.setScalar(1.16);      // a big man's head is a tenth wider than another's, not a third
+      if (heavy && !OLDBODY) this.b.head.scale.set(1.16 * 0.835, 1.16, 1.16 * 0.86); else this.b.head.scale.setScalar(1.16 * (BIGHEAD[hero.id] || 1));      // a big man's head is a tenth wider than another's, not a third
     }
+    const huge = OLDBODY ? null : BIGFIST[hero.id]; if (huge && this.b['forearm' + huge.sfx]) { this.b['forearm' + huge.sfx].scale.set(huge.arm, 1, huge.arm); this.swell = { ['forearm' + huge.sfx]: huge.arm }; }
     // the few things the kit has no part for, on the head and chest
     const hb = this.b.head, cb = this.b.chest, put = (bone, geo, m, x, y, z, rx = 0, ry = 0, rz = 0) => { if (!bone) return; const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.castShadow = true; bone.add(o); return o; };
-    if (hero.melee === 'claw') for (const sd of [-1, 1]) put(hb, new THREE.ConeGeometry(0.05, 0.15, 4), L.hairStyle === 'hood' ? slot.cloth : slot.hair, sd * 0.075, 0.27, -0.005, 0, 0, -sd * 0.3);
+    if (hero.melee === 'claw' && !grown) for (const sd of [-1, 1]) put(hb, new THREE.ConeGeometry(0.05, 0.15, 4), L.hairStyle === 'hood' ? slot.cloth : slot.hair, sd * 0.075, 0.27, -0.005, 0, 0, -sd * 0.3);
     if (hero.style === 'feather' && OLDBODY) { put(hb, new THREE.ConeGeometry(0.034, 0.16, 4), toon(0x2a2a30), 0, 0.075, 0.15, Math.PI / 2 + 0.25); for (let k = -2; k <= 2; k++) put(cb, new THREE.BoxGeometry(0.06, 0.32, 0.016), toon(0x16141c), k * 0.07, -0.02, -0.15, -0.3, 0, k * 0.16); }
     if (ex.has('glasses')) for (const sd of [-1, 1]) put(hb, new THREE.TorusGeometry(0.027, 0.005, 4, 12), faceLine, sd * 0.04, 0.088, 0.1);
     if (ex.has('facepaint')) for (const sd of [-1, 1]) put(hb, new THREE.BoxGeometry(0.009, 0.035, 0.006), slot.trim, sd * 0.058, 0.055, 0.086, 0, sd * 0.5, 0);
@@ -294,7 +312,7 @@ export class ModelFigure {
     this.kind = wp; this.held = { _r: !['none', 'bow', 'shield', 'kite'].includes(wp), _l: two || wp === 'bow' || (['dagger', 'gun', 'flask', 'lantern', 'book'].includes(off) && !two) };
     if (!['none', 'bow', 'shield', 'kite'].includes(wp)) { const w = weapon(wp, hi, fxc); if (wp === 'gun') { w.scale.setScalar(1.3); w.rotation.x = OLDW ? -Math.PI / 2 : Math.PI / 2; } if (HELD[hero.id] && !OLDW) w.position.z -= HELD[hero.id]; hold('_r', w, wp); this.weapon = w; }      // a revolver big enough to read
     if (two) { const w = weapon(wp, hi, fxc, true); hold('_l', w, wp); this.weaponL = w; }
-    if (['dagger', 'gun', 'flask', 'lantern', 'book'].includes(off) && !two) hold('_l', weapon(off, hi, fxc), off);
+    if (['dagger', 'gun', 'flask', 'lantern', 'book'].includes(off) && !two) hold('_l', weapon(off, hi, fxc, true), off);
     if ((off === 'scabbard' || hero.melee === 'iai') && this.b.pelvis) { const sc = weapon('scabbard', hi, fxc); sc.position.set(0.17, 0.02, -0.1); sc.rotation.set(0.5, Math.PI, 0); this.b.pelvis.add(sc); this.sheath = sc; }
     if ((wp === 'shield' || off === 'shield') && this.b.forearm_l && !OLDW) { const sd = shieldFor(hero, slot.metal.color, slot.trim.color); sd.position.set(0.1, -0.13, 0); this.b.forearm_l.add(sd); }
     else if ((wp === 'shield' || off === 'shield') && this.b.forearm_l) { const sd = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.04, 14), slot.metal); sd.rotation.z = Math.PI / 2; sd.position.set(0.09, -0.13, 0); sd.castShadow = true; this.b.forearm_l.add(sd); const boss = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 6), slot.trim); boss.position.y = -0.02; sd.add(boss); }
@@ -318,7 +336,7 @@ export class ModelFigure {
         mass(this.b['thigh' + S], legM, sd * 0.1, 0.7, 0.02, 0.11, 0.19, 0.11); mass(this.b['shin' + S], legM, sd * 0.095, 0.32, -0.02, 0.075, 0.13, 0.075); }
       if (ex.has('beard') && L.hairStyle !== 'hood') { const bd = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.26, 6), slot.hair); bd.rotation.x = Math.PI; if (hb) { hb.add(bd); P.set(0, 1.4, 0.09); this.root.localToWorld(P); hb.worldToLocal(P); bd.position.copy(P); } }      // a long beard to the chest (Hollis, Brann)
     }
-    if (ex.has('goggles') && hb && L.hairStyle !== 'hood') {      // brass goggles pushed up on the forehead (Tessa, Dyna)
+    if (ex.has('goggles') && hb && L.hairStyle !== 'hood' && OLDBODY) {      // brass goggles pushed up on the forehead (Tessa, Dyna)
       this.root.updateMatrixWorld(true); const gg = new THREE.Group(), brass = toon(0xb8862a), glass = new THREE.MeshBasicMaterial({ color: 0x9fe0ff }), Q = new THREE.Vector3(0, 1.69, 0.07);
       for (const sd of [-1, 1]) { const rim = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.014, 6, 16), brass); rim.position.x = sd * 0.048; const ln = new THREE.Mesh(new THREE.CircleGeometry(0.038, 16), glass); ln.position.set(sd * 0.048, 0, 0.006); gg.add(rim, ln); }
       const strap = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.013, 4, 24), toon(0x3a2a20)); strap.rotation.x = Math.PI / 2; strap.position.z = -0.08; gg.add(strap);
@@ -332,8 +350,8 @@ export class ModelFigure {
     dress(this, hero, L, fxc);      // this hero's own pieces over the outfit (gear.js)
     // the hands: closed round what they hold, open on those who strike or cast with the palm. gloves: all of the hand in one colour; half: the palm only, as a wrap or a fingerless glove
     this.hands = {};
-    for (const [sfx, k] of [['_l', 1], ['_r', -1]]) { const bn = this.b['hand' + sfx]; if (!bn) continue; const shut = this.held[sfx] || !openStyle; if (shut) bn.scale.set(...FIST); if (!fig) continue;
-      const w = (own && own.hands && (own.hands[sfx[1]] || own.hands)) || {}, glove = w.glove ? toon(w.glove, false, 0.8, w.metal ? { metal: 1 } : {}) : ex.has('gloves') ? slot.dark : null, half = w.half ? toon(w.half, false, 0.8) : ex.has('bandages') ? slot.trim : null; for (const m of [glove, half]) if (m && !this.mats.includes(m)) this.mats.push(m);
+    for (const [sfx, k] of [['_l', 1], ['_r', -1]]) { const bn = this.b['hand' + sfx]; if (!bn) continue; const shut = this.held[sfx] || !openStyle; if (shut) bn.scale.set(...FIST); if (huge && huge.sfx === sfx) { const k = huge.hand / huge.arm; bn.scale.set(bn.scale.x * k, bn.scale.y * huge.hand, bn.scale.z * k); } if (!fig) continue;
+      const w = (own && own.hands && (own.hands[sfx[1]] || own.hands)) || {}, glove = w.glove ? toon(w.glove, false, 0.8, w.metal ? { metal: 1 } : {}) : ex.has('gloves') ? slot.dark : null, half = w.half ? toon(w.half, false, 0.8) : ex.has('bandages') ? slot.trim : null; for (const m of [glove, half]) if (m && !this.mats.includes(m)) this.mats.push(m); if (w.lit && glove) glove.userData.lit = glove.color.clone();
       if (w.glove && !own.hands.l) inst.traverse((o) => { if (o.name.startsWith('ex_gloves__')) o.material = glove; });
       this.hands[sfx] = new Hand(bn, k, glove || half || slot.skin, glove || slot.skin, { m: 1.06, f: 0.92, heavy: 1.26, plate: 1.26, sumo: 1.2 }[fig], shut ? FIST : [1, 1, 1], shut ? 'fist' : hero.melee === 'claw' ? 'claw' : 'open'); }
     this.cur = {}; this.vel = {}; for (const [id] of CH) { this.cur[id] = 0; this.vel[id] = 0; }
@@ -451,5 +469,5 @@ export class ModelFigure {
   // shoved: moved at once, so that a hit-stop holds it; the pose takes it back after
   shove(o) { for (const k in o) if (this.cur[k] !== undefined) this.cur[k] += o[k]; this.update(0.001); }
   hand(right = true) { const bone = this.b[right ? 'hand_r' : 'hand_l']; return bone ? bone.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, -0.05, 0)) : this.root.position.clone().add(new THREE.Vector3(0, 1, 0)); }
-  tint(color, amount) { for (const m of this.mats) { m.emissive.set(amount > 0 ? color : 0x000000); m.emissiveIntensity = amount; } }
+  tint(color, amount) { for (const m of this.mats) { const lit = m.userData.lit; m.emissive.set(amount > 0 ? color : lit || 0x000000); m.emissiveIntensity = amount > 0 ? amount : lit ? 0.6 : 0; } }
 }

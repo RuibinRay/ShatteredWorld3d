@@ -274,7 +274,8 @@ Object.assign(POSES, { g2s: mirror(POSES.gns), ptw: POSES.spw, pts: POSES.sps })
 
 // ───────── how a hero stands when nothing is happening (data/style.json `stance`) ─────────
 export const STANCES = {
-  fighter: POSES.idle,
+  fighter: { ...POSES.idle, aL: [44, 8, 82], aR: [26, 3, 112] },      // the fists at the collarbone: before the chin they hid the face
+  reach: { ...POSES.idle, twist: -22, bend: 11, aL: [42, 10, 86], aR: [30, 16, 34] },      // Bando: the great fist hangs low and forward
   sword: { hy: -0.11, twist: 12, bend: 5, aR: [46, -16, 46], wR: 56, aL: [44, -26, 70], tL: 10, lR: [28, 38, 9], lL: [-24, 32, 14] },                        // both hands on the hilt, the point at the throat, the right foot ahead
   fence: { hy: -0.15, twist: 54, bend: 0, aR: [62, -4, 36], wR: 82, aL: [6, 72, 92], tL: -70, lR: [32, 42, 6], lL: [-22, 36, 26] },                          // a fencer on guard: side-on, the point out, the back hand up
   sheathed: { hy: -0.16, twist: 36, bend: 12, sheath: true, aR: [36, -50, 66], rR: 84, wR: 6, aL: [-2, 12, 82], lR: [30, 42, 10], lL: [-26, 34, 14] },                     // hand on the hilt
