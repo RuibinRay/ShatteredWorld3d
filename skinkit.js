@@ -140,7 +140,7 @@ float n3(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(mix(h31(i), h31(i + vec3(1, 0, 0)), f.x), mix(h31(i + vec3(0, 1, 0)), h31(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(h31(i + vec3(0, 0, 1)), h31(i + vec3(1, 0, 1)), f.x), mix(h31(i + vec3(0, 1, 1)), h31(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
 `;
 const PAINT = `
-varying vec2 vTM; varying vec3 vQ; varying vec3 vAt; uniform float uKind, uT, uDark, uFreq; uniform vec3 uRim, uPale, uMark; uniform vec4 uVein;
+varying vec2 vTM; varying vec3 vQ; varying vec3 vAt; uniform float uKind, uT, uDark, uFreq; uniform vec3 uRim, uPale, uMark; uniform vec3 uHot; uniform vec4 uVein;
 ${N3}float edge(float e, float v) { float w = fwidth(v) * 0.75 + 1e-5; return smoothstep(e - w, e + w, v); }
 // rows of overlapping rounded plates: x how near the rim of its plate a point is, y a number of its own for each plate
 vec2 plates(vec2 g, float tall) { float row = floor(g.y); vec2 best = vec2(9.0, 0.0); for (int k = 0; k < 2; k++) { float r = row - float(k); vec2 q = vec2(g.x + 0.5 * mod(r, 2.0), g.y - r); float id = floor(q.x); vec2 f = vec2(q.x - id - 0.5, q.y / tall); float d = length(vec2(f.x * 1.15, f.y * 0.62)); if (d < 0.62) { best = vec2(d / 0.62, h31(vec3(id, r, 1.0))); break; } } return best; }
@@ -177,11 +177,11 @@ export function inkM(k = 1) {
 }
 export function hide(o) {
   const m = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: ramp() }), C = (c) => new THREE.Color(...lin(c));
-  const u = { uKind: { value: o.kind || 0 }, uT: TIME, uDark: { value: 0 }, uFreq: { value: o.freq || 1 }, uRim: { value: C(o.rim ?? 0xffffff).multiplyScalar(o.rimk ?? 0.35) }, uPale: { value: C(o.pale ?? 0xffffff) }, uMark: { value: C(o.mark ?? 0x15121a) }, uVein: { value: new THREE.Vector4(...lin(o.vein ?? 0xffffff), o.veins || 0) } };
+  const u = { uKind: { value: o.kind || 0 }, uT: TIME, uDark: { value: 0 }, uFreq: { value: o.freq || 1 }, uRim: { value: C(o.rim ?? 0xffffff).multiplyScalar(o.rimk ?? 0.35) }, uPale: { value: C(o.pale ?? 0xffffff) }, uMark: { value: C(o.mark ?? 0x15121a) }, uVein: { value: new THREE.Vector4(...lin(o.vein ?? 0xffffff), o.veins || 0) }, uHot: { value: new THREE.Vector3(1, 1, 1) } };
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u);
     sh.vertexShader = 'attribute vec2 aTM; attribute vec3 aUV; varying vec2 vTM; varying vec3 vQ; varying vec3 vAt;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vTM = aTM; vQ = aUV; vAt = position;');
-    sh.fragmentShader = PAINT + '\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + EATEN + '\n  vec3 raw = vColor.rgb; if (vTM.x < 0.5) diffuseColor.rgb = paint(diffuseColor.rgb); else if (vTM.x > 4.5 && vTM.x < 5.5) { float g1 = n3(vec3(vQ.y * 5.0, vQ.z * 5.0, vQ.x * 0.35)), g2 = n3(vec3(vQ.y * 14.0, vQ.z * 14.0, vQ.x * 0.9)); diffuseColor.rgb *= 0.84 + 0.22 * edge(0.46, g1) - 0.16 * edge(0.66, g2); } diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.012, 0.009, 0.02), uDark);')
+    sh.fragmentShader = PAINT + '\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + EATEN + '\n  vec3 raw = vColor.rgb * uHot; if (vTM.x < 0.5) diffuseColor.rgb = paint(diffuseColor.rgb); else if (vTM.x > 4.5 && vTM.x < 5.5) { float g1 = n3(vec3(vQ.y * 5.0, vQ.z * 5.0, vQ.x * 0.35)), g2 = n3(vec3(vQ.y * 14.0, vQ.z * 14.0, vQ.x * 0.9)); diffuseColor.rgb *= 0.84 + 0.22 * edge(0.46, g1) - 0.16 * edge(0.66, g2); } diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.012, 0.009, 0.02), uDark);')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n  if (vTM.x < 0.5 && uKind > 1.5 && uKind < 3.5) { float a = n3(vec3(vQ.y * 8.0, vQ.z * 8.0, vQ.x * 1.9 + 3.0)) - 0.5, b = n3(vec3(vQ.y * 8.0 + 9.0, vQ.z * 8.0, vQ.x * 1.9)) - 0.5; normal = normalize(normal + vec3(a, b, 0.0) * 0.8); } else if (vTM.x < 0.5 && uKind > 6.5 && uKind < 7.5) { normal = normalize(normal + (vec3(n3(vAt * 6.0), n3(vAt * 6.0 + 5.0), n3(vAt * 6.0 + 11.0)) - 0.5) * 1.1); }')
       .replace('#include <opaque_fragment>', `  { vec3 nv = normalize(normal), ev = normalize(vViewPosition); float rim = 1.0 - max(dot(nv, ev), 0.0);
     outgoingLight += uRim * smoothstep(0.58, 0.8, rim) * (vTM.x > 2.5 ? 0.0 : 1.0);

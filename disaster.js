@@ -4,10 +4,10 @@
 // giant grows in the sky, hangs, comes down on the last beat and stands where it fell.
 // Like staging.js nothing here deals damage: the ultimate in skills.js does, at the times it always did.
 import * as THREE from 'three';
-import { thing, avatar, strikeAt, V, UP, rnd, ease, flat } from './skills.js';
+import { thing, avatar, strikeAt, spotIn, V, UP, rnd, ease, flat } from './skills.js';
 import { aim, stand, toCam } from './staging.js';
 import { mat, mesh, GEO, isFire } from './energy.js';
-import { hitLens } from './ult.js';
+import { hitLens, endLens } from './ult.js';
 
 const S = Math.sin, C = Math.cos, TAU = Math.PI * 2, clamp = (x) => Math.max(0, Math.min(1, x)), DOWN = new THREE.Vector3(0, -1, 0);      // (nothing from skills.js may be used while this file loads: it is loaded first)
 const rain = (g, T, n, fn) => { for (let k = 0; k < n; k++) g.after(k * T / n, () => fn(k)); };
@@ -20,21 +20,24 @@ export const lying = (m) => { m.traverse((o) => { const u = o.material && o.mate
 
 // ───────── the giants ─────────
 const SIZE = { sword: 13, gear: 10, fist: 8.5, shuriken: 10, bell: 8, palm: 10, bullet: 9, sun: 7.5, ink: 6.5, tortoise: 8 }, SUNK = { sword: 0.36, gear: 0.16, fist: 0.4, shuriken: 0.42, bell: 0.475, palm: 0.16, bullet: 0.32, sun: 0.4, ink: 0.3, tortoise: 0.36 };
+// how far behind the one who is hit it lands, seen from the last shot: over them it hid them; and whose last beat is not the landing (last.js)
+const BACK = { tortoise: 6.4, sun: 4.4, gear: 3.3, bullet: 2.4, shuriken: 2.4, sword: 1.5 }, OWN = new Set(['tarn', 'taro', 'isa']), TONE = { tarn: Object.assign(['#3f86ff', '#e0eeff', '#1a3f9a'], { hero: { style: 'chi', id: 'spirit' } }), taro: Object.assign(['#ffc83a', '#fff0b0', '#c87a10'], { hero: { style: 'chi', id: 'gold' } }) };
+export { TONE };
 const HERALDS = new Set(['sword', 'gear', 'shuriken', 'palm', 'fist', 'bullet']), STAYS = 1.05, SLAM = 0.3;
 export function giant({ g, c, t, at, col, shape, T }) {
-  const fx = g.fx; if (shape === 'bolt') shape = 'fist'; if (shape === 'serpent') { dragon(g, c, t, at, col, T); return; } if (shape === 'bear') { beast(g, c, t, at, col, T, shape); return; }
-  const s = SIZE[shape] || 9, low = s * (SUNK[shape] ?? 0.42), hang = Math.max(low + 5, 8.8), fwd = c.dirTo(t.pos), m = thing(g, shape, col, 0.01); m.position.copy(at).setY(24);
+  const fx = g.fx, own = OWN.has(c.hero.id), at0 = at; col = TONE[c.hero.id] || (c.hero.id === 'garo' ? Object.assign(['#ff7a32', '#ffe6b8', '#c02a08'], { hero: c.hero }) : col); if (g.cine && BACK[shape]) { const l = endLens(g.cine).lens; at = at.clone().addScaledVector(l.sub(at).setY(0).normalize(), -BACK[shape]); } if (shape === 'bolt') shape = 'fist'; if (shape === 'serpent') { dragon(g, c, t, at, col, T); return; } if (shape === 'bear') { beast(g, c, t, at, col, T, shape); return; }
+  const s = SIZE[shape] || 9, low = s * (SUNK[shape] ?? 0.42) + (shape === 'bell' ? 2.25 : 0), hang = Math.max(low + 5, 8.8), fwd = c.dirTo(t.pos), m = thing(g, shape, col, 0.01); m.position.copy(at).setY(24); if (c.hero.id === 'garo') m.traverse((o) => { if (o.material && o.material.userData.beast) o.material.userData.beast.uHot.value.set(1.75, 0.5, 0.12); });
   fx.decal(at, s * 0.55, 0x0a0808, T + 1, 0.45); if (shape === 'ink') strokes(g, at, col, T);
-  const pose = (time) => { const cam = toCam(g, at); if (shape === 'sword' || shape === 'bullet') aim(m, DOWN, cam); else if (shape === 'gear') { aim(m, UP, cam); m.rotateZ(time * 7); } else if (shape === 'fist') aim(m, DOWN, fwd); else if (shape === 'palm') stand(m, UP.clone().cross(cam).addScaledVector(UP, 0.2), DOWN.clone().addScaledVector(cam, 0.35)); else if (shape === 'sun') { m.lookAt(g.camPos()); m.rotateZ(time * 0.7); } else if (shape === 'shuriken') { stand(m, cam.addScaledVector(UP, 0.25), UP); m.rotateY((down ? spun : time) * 13); if (!down) spun = time; } else stand(m, UP, cam); };      // a throwing star lies flat in its own space: its axle to the camera
+  const pose = (time) => { const cam = toCam(g, at); if (shape === 'sword') aim(m, DOWN, UP.clone().cross(cam)); else if (shape === 'bullet') aim(m, DOWN, cam); else if (shape === 'gear') { aim(m, UP, cam); m.rotateZ(time * 7); } else if (shape === 'fist') aim(m, DOWN, fwd); else if (shape === 'palm') stand(m, UP.clone().cross(cam).addScaledVector(UP, 0.2), DOWN.clone().addScaledVector(cam, 0.35)); else if (shape === 'sun') { m.lookAt(g.camPos()); m.rotateZ(time * 0.7); } else if (shape === 'shuriken') { stand(m, cam.addScaledVector(UP, 0.25), UP); m.rotateY((down ? spun : time) * 13); if (!down) spun = time; } else stand(m, UP, cam); };      // a throwing star lies flat in its own space: its axle to the camera
   let down = false, spun = 0;
-  g.each(T + STAYS, (time) => {      // far off and small, then hanging there and swelling, then all at once
+  g.each(own ? T - 0.03 : T + STAYS, (time) => {      // far off and small, then hanging there and swelling, then all at once
     const near = ease(clamp(time / 0.6)), k = clamp((time - T + SLAM) / SLAM), after = Math.max(0, time - T), end = clamp((after - STAYS + 0.2) / 0.2), y0 = 24 - (24 - hang) * near - 0.9 * clamp(time / T), y = y0 + (low - y0) * k * k;
     m.scale.setScalar(Math.max(0.01, s * (0.2 + 0.8 * near) * (1 - end * end))); m.position.set(at.x + S(after * 62) * 0.14 * Math.exp(-after * 6) * (down ? 1 : 0), y, at.z); pose(time);
     if (m.userData.tick && (shape !== 'bell' || down)) m.userData.tick(shape === 'bell' ? after * 1.5 : time); if (shape === 'bell' && down) m.rotateZ(S(after * 16) * 0.1 * Math.exp(-after * 2));
     if (!down && time > 0.4 && Math.random() < 0.5) fx.embers(m.position.clone().add(V(rnd(s * 0.3), -s * 0.3, rnd(s * 0.3))), col, 2, 3);
-    if (k >= 1 && !down) { down = true; fx.shards(at.clone().setY(0.6), 16, 2.2, 0x8a8478, col, true); if (shape === 'bell') for (let i = 0; i < 5; i++) g.after(i * 0.12, () => fx.ring(at.clone().setY(1.2 + i * 0.5), 2, 17, 0.7, col[0], UP, 0.12)); }
+    if (k >= 1 && !down && !own) { down = true; fx.shards(at.clone().setY(0.6), 16, 2.2, 0x8a8478, col, true); if (shape === 'bell') for (let i = 0; i < 5; i++) g.after(i * 0.12, () => fx.ring(at.clone().setY(1.2 + i * 0.5), 2, 17, 0.7, col[0], UP, 0.12)); }
   }, () => g.scene.remove(m));
-  if (HERALDS.has(shape)) rain(g, T - 0.9, 6, (k) => g.after(0.25, () => strikeAt(g, c, spot(at, 7, 3), col, '', false, shape, 3)));      // smaller ones fall first
+  if (HERALDS.has(shape)) rain(g, T - 0.9, 6, (k) => g.after(0.25, () => strikeAt(g, c, spotIn(g, at0, 7, 3, 2.6), col, '', false, shape, 3)));      // smaller ones fall first
   else rain(g, T - 0.5, 14, () => { const q = spot(at, 7, 2); fx.dust(q, 1, 1.2); fx.embers(q, col, 3, 3); });      // the floor feels it coming
   if (shape === 'sun') g.after(T * 0.5, () => ring(at, 9, 5.5).forEach((q, k) => g.after(k * 0.05, () => fx.column(q, 2.6 + (k % 3), 0.8, col[0], T * 0.55, 'cyl'))));
 }
@@ -91,7 +94,7 @@ export function eclipse({ g, c, t, at, col, shape, T }, swarm) {
     const cam = toCam(g, at), a0 = Math.atan2(-cam.z, -cam.x);      // behind them and to both sides, never between them and the lens
     for (let i = 0; i < 7; i++) { const a = a0 + (i - 3) * 0.62, r = 4.6 + (i % 2) * 1.1, out = V(C(a), 0, S(a)), s = 6.4 - Math.abs(i - 3) * 0.7, m = thing(g, 'palm', NIGHT, s, i > 3); m.traverse((o) => { if (o.material && o.material.userData.beast) o.material.color.setRGB(0.4, 0.42, 0.62); }); m.position.copy(at).setY(-20); g.each(T, (time) => { const k = ease(clamp((time - 0.15 - i * 0.1) * 3)), shut = clamp((time - T + 0.5) / 0.4); stand(m, UP.clone().addScaledVector(out, 0.3 - 1.5 * shut * shut).addScaledVector(V(-out.z, 0, out.x), 0.14 * S(time * 3 + i)), out.clone().negate()); m.position.copy(at).addScaledVector(out, r * (1 - 0.35 * shut)).setY(s * (-0.6 + 1.02 * k)); }, () => g.scene.remove(m)); }
   } else if (shape === 'moon') { rain(g, T - 0.6, 7, () => strikeAt(g, c, spot(at, 6), col, '', false, 'needle', 2)); behindDrips(g, at, col, T); }
-  else rain(g, T - 0.3, 9, (k) => { const p = spot(at, 6.5); fx.style = 'void'; fx.column(p, 4 + (k % 3) * 1.6, 0.8, col[0], 0.9, 'cone', 0x17131f); fx.bolt(p.clone().setY(9), p, col[0], 0.3, 0.3, 3); fx.ring(p.clone().setY(0.2), 0.3, 5, 0.4, col[0]); g.blast(p, 4, 26, true); });
+  else rain(g, T - 0.3, 9, (k) => { const p = spotIn(g, at, 6.5, 1.4, 1.8); fx.style = 'void'; fx.column(p, 4 + (k % 3) * 1.6, 0.8, col[0], 0.9, 'cone', 0x17131f); fx.bolt(p.clone().setY(9), p, col[0], 0.3, 0.3, 3); fx.ring(p.clone().setY(0.2), 0.3, 5, 0.4, col[0]); g.blast(p, 4, 26, true); });
 }
 function behindDrips(g, at, col, T) { const m = mesh(GEO.quad(), mat('pool', g.fx.dye(col), { b: 0.6 }), 2); m.rotation.x = -Math.PI / 2; m.position.copy(at).setY(0.055); g.scene.add(m); g.each(T + 0.4, (time, dt, f) => { m.scale.setScalar(0.4 + 7.5 * ease(clamp(time * 0.7))); m.material.userData.age(f > 0.85 ? (f - 0.85) * 5 : 0); }, () => g.scene.remove(m)); }      // a pool of blood spreads under them
 
@@ -99,7 +102,7 @@ function behindDrips(g, at, col, T) { const m = mesh(GEO.quad(), mat('pool', g.f
 export function rubble(g, n, T, at, core, tone, geo, spin = 1) {      // slabs that lift off the floor, wheel round and go in; two draws for all of them
   const M0 = new THREE.MeshStandardMaterial({ color: tone, roughness: 0.7, flatShading: true, vertexColors: !!geo.attributes.color, emissive: tone, emissiveIntensity: 0.1 }), A = new THREE.InstancedMesh(geo, M0, n), B = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ color: 0x0b0b10, side: THREE.BackSide }), n), M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = V(), sc = V();
   A.frustumCulled = B.frustumCulled = false; A.castShadow = true; g.scene.add(A, B); const Q = Array.from({ length: n }, (_, i) => ({ a: i * 2.4, r: 5 + Math.random() * 8, w: 0.32 + Math.random() * 0.7, ph: Math.random(), per: 1.0 + Math.random() * 0.5, sp: 2.2 + Math.random() * 1.6 }));
-  const put = (time) => { Q.forEach((b, i) => { const f = ((time / b.per) + b.ph) % 1, k = f * f, r = b.r * (1 - k) + 0.3, a = b.a + (time * b.sp + k * 5) * spin; p.set(core.x + C(a) * r, 0.2 + (core.y - 0.2) * k ** 0.7, core.z + S(a) * r); e.set(time * 3 + i, time * 2, i); sc.setScalar(b.w * Math.min(1, f * 6) * (f > 0.85 ? (1 - f) / 0.15 : 1) + 0.001); M.compose(p, q.setFromEuler(e), sc); A.setMatrixAt(i, M); M.compose(p, q, sc.multiplyScalar(1.1)); B.setMatrixAt(i, M); }); A.instanceMatrix.needsUpdate = B.instanceMatrix.needsUpdate = true; };
+  const put = (time) => { const eye = g.camPos(); Q.forEach((b, i) => { const f = ((time / b.per) + b.ph) % 1, k = f * f, r = b.r * (1 - k) + 0.3, a = b.a + (time * b.sp + k * 5) * spin; p.set(core.x + C(a) * r, 0.2 + (core.y - 0.2) * k ** 0.7, core.z + S(a) * r); e.set(time * 3 + i, time * 2, i); sc.setScalar(b.w * Math.min(1, f * 6) * (f > 0.85 ? (1 - f) / 0.15 : 1) * clamp((p.distanceTo(eye) - 2.6) / 1.6) + 0.001); M.compose(p, q.setFromEuler(e), sc); A.setMatrixAt(i, M); M.compose(p, q, sc.multiplyScalar(1.1)); B.setMatrixAt(i, M); }); A.instanceMatrix.needsUpdate = B.instanceMatrix.needsUpdate = true; };
   put(0); g.each(T, put, () => { g.scene.remove(A, B); A.dispose(); B.dispose(); });
 }
 export function whirl(g, at, core, col, T, R = 7) { const fx = g.fx; rain(g, T - 0.2, 20, (k) => { const f = k / 20; fx.slash(core.clone().add(V(0, rnd(1.2), 0)), k * 1.9, R * (1.05 - 0.45 * f), rnd(0.45), col[0], 0.34, 3.4); if (k % 4 === 0) fx.ring(at.clone().setY(0.2), 11, 1.5, 0.5, col[0], UP, 0.08); }); }
@@ -121,7 +124,7 @@ export function clocks({ g, t, at, col, T }) {
 // ───────── Mira: seven mirrors, one ray thrown between them, then all of them break ─────────
 // They stand round the far side in an arc: a full ring put one on the lens of the closing shot, between it and her
 export function mirrors({ g, c, t, at, col, T }) {
-  const fx = g.fx, away = Math.atan2(at.z - c.pos.z, at.x - c.pos.x), P = Array.from({ length: 7 }, (_, k) => { const a = away + (k - 3) * 0.7; return at.clone().add(V(C(a) * 6, 2.4, S(a) * 6)); }), M = P.map((p, i) => { const m = thing(g, 'mirror', col, 0.01, i > 2); m.position.copy(p); m.lookAt(at.x, 2.4, at.z); return m; });
+  const e0 = g.cine ? endLens(g.cine).lens : c.pos, fx = g.fx, away = Math.atan2(at.z - e0.z, at.x - e0.x), P = Array.from({ length: 7 }, (_, k) => { const a = away + (k - 3) * 0.52; return at.clone().add(V(C(a) * 6, 2.4, S(a) * 6)); }), M = P.map((p, i) => { const m = thing(g, 'mirror', col, 0.01, i > 2); m.position.copy(p); m.lookAt(at.x, 2.4, at.z); return m; });
   g.each(T, (time) => M.forEach((m, i) => { const k = ease(clamp((time - i * 0.1) * 4)); m.scale.setScalar(Math.max(0.01, 4.3 * k)); m.position.y = -2 + 4.4 * k; }), () => M.forEach((m, i) => { g.scene.remove(m); fx.shards(P[i], 14, 1.9, 0xdaf4ff, col); fx.star(P[i], 4, col, 0.16, 11); }));
   for (let i = 0; i < 7; i++) g.after(0.85 + i * 0.13, () => { const a = P[(i * 3) % 7], b = P[(i * 3 + 3) % 7]; fx.beamLine(a, b, col[0], 0.7, T - 0.85 - i * 0.13, '#ffffff'); fx.star(b.clone(), 2.6, col, 0.16, 9); fx.ring(t.center(), 0.3, 2.4, 0.25, col[0], g.camDir(t.center()), 0.08); });
 }
@@ -137,7 +140,7 @@ export function flood({ g, at, col, T }, wave) {
 }
 // the last blast: a drawn burst, a wall going out over the floor, and no fog over the one who was hit
 export function boom(g, c, p, col, light) {      // light: something great stands there, and the clouds would hide it
-  const fx = g.fx, st = c.hero.style, fire = isFire(st), back = p.clone().sub(g.camPos()).setY(0).normalize(), q = p.clone().addScaledVector(back, 2.2);
-  fx.star(p.clone().setY(1.6), 11, col, 0.24, 19); for (let i = 0; i < (light ? 4 : 9); i++) { const a = i * 2.4, r = 1 + (i % 3) * 1.3; g.after((i % 4) * 0.035, () => fx.puffball(q.clone().add(V(C(a) * r, light ? 0.6 + (i % 2) * 0.4 : 1.0 + (i % 3) * 1.25, S(a) * r)), light ? 1.0 + (i % 2) * 0.3 : 1.5 + (i % 3) * 0.45, col, 0.6 + (i % 3) * 0.12, 2.4, 1, { kind: 'blob', fire })); }
+  const fx = g.fx, st = c.hero.style, fire = isFire(st), back = p.clone().sub(g.cine && g.cine.wide ? endLens(g.cine).lens : g.camPos()).setY(0).normalize(), q = p.clone().addScaledVector(back, 2.8);
+  fx.star(p.clone().setY(1.6), light ? 8.5 : 11, col, light ? 0.18 : 0.24, light ? 13 : 19); for (let i = 0; i < (light ? 0 : 7); i++) { const a = i * 2.4, r = 1 + (i % 3) * 1.3; g.after((i % 4) * 0.035, () => fx.puffball(q.clone().add(V(C(a) * r, 1.0 + (i % 3) * 1.25, S(a) * r)), 1.4 + (i % 3) * 0.4, col, 0.6 + (i % 3) * 0.12, 2.4, 1, { kind: 'blob', fire })); }
   fx.wall(p.clone().setY(0.02), 1.2, 6.5, 1.7, col, fire ? 'flame' : st === 'wind' ? 'twist' : 'strand', 0.6, true);      // only its far side, and it stops short of the lens (at 17 m it rolled over the camera)
 }

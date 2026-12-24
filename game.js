@@ -21,7 +21,7 @@ import { frame as lotFrame } from './stagekit.js';
 import { OpenWorld } from './openworld.js';
 import { Warm } from './warm.js';
 import { SwingTrail, Scuff, strikeLine } from './trail.js';
-import { ultMoves, ultCam } from './ult.js';
+import { ultMoves, ultCam, heightCam } from './ult.js';
 import { fineness } from './paint.js';
 import { pullK, pullBack, cutPoints, chooseSwing, hiddenBy, ROUND, SPIN } from './cutcam.js';
 const camDirWas = new THREE.Vector3(0, 0, 1);
@@ -1030,7 +1030,9 @@ function cameraStep(dt) {
     fx.near = ['low', 'side', 'face', 'blow'].includes(ultShot.id) ? ultShot.want.distanceTo(ultShot.look) + 1.5 : 0; NEAR.value = 1.2; want = ultShot.want; look = ultShot.look; fov = ultShot.fov; hemi.intensity = 1.15; sun.intensity = 2.2; g.lit = true; fx.smoke.mesh.visible = ultShot.id === 'back';      // no smoke between the lens and the hero; the sky goes dark for an ultimate; the hero in the close shots does not
   } else if (g.cine && g.now < g.cine.until) {
     const w = g.cine.who, a = g.now * 0.9;
-    if (g.cine.wide) { const sh = g.cine.shot, R = sh === 'tall' ? 18 : sh === 'mid' ? 12.5 : g.cine.high ? 17 : 11; want = w.pos.clone().add(V(Math.cos(a * 0.5) * R, sh === 'tall' ? 5.6 : sh === 'mid' ? 5.8 : g.cine.high ? 9.5 : 6, Math.sin(a * 0.5) * R)); if (sh === 'line') { const f = V(Math.sin(g.cine.cast.yaw), 0, Math.cos(g.cine.cast.yaw)), m = g.cine.cast.pos.clone().lerp(w.pos, 0.6); want.copy(m).add(V(f.z, 0, -f.x).multiplyScalar(8.5)).addScaledVector(f, 1.5).setY(2.3); }      // a shot across the whole stage is seen from the side
+    if (g.cine.wide) { hemi.intensity = 0.95; sun.intensity = 1.75; g.lit = true; }      // only the sky goes dark: with the lamps down too, twenty ultimates were specks on a black floor
+    if (g.cine.wide && g.cine.t0 !== undefined && g.cine.shot !== 'line' && w !== g.cine.cast) { const q = heightCam(g.cine, g.now - g.cine.t0, (p) => clearOfStage(p, 1.8)); want = q.want; look = q.look; fov = q.fov; NEAR.value = 2.2; }
+    else if (g.cine.wide) { const sh = g.cine.shot, R = sh === 'tall' ? 18 : sh === 'mid' ? 12.5 : g.cine.high ? 17 : 11; want = w.pos.clone().add(V(Math.cos(a * 0.5) * R, sh === 'tall' ? 5.6 : sh === 'mid' ? 5.8 : g.cine.high ? 9.5 : 6, Math.sin(a * 0.5) * R)); if (sh === 'line') { const f = V(Math.sin(g.cine.cast.yaw), 0, Math.cos(g.cine.cast.yaw)), m = g.cine.cast.pos.clone().lerp(w.pos, 0.6); want.copy(m).add(V(f.z, 0, -f.x).multiplyScalar(8.5)).addScaledVector(f, 1.5).setY(2.3); }      // a shot across the whole stage is seen from the side
       for (let k = 0; k < 16 && sh !== 'line' && !clearOfStage(want, 4.2); k++) { const b = a * 0.5 + (k % 2 ? -1 : 1) * Math.ceil((k + 1) / 2) * 0.22; want.set(w.pos.x + Math.cos(b) * R, want.y, w.pos.z + Math.sin(b) * R); } look = (sh === 'line' ? g.cine.cast.pos.clone().lerp(w.pos, 0.6) : w.center()).setY(sh === 'line' ? 2.2 : sh === 'tall' ? 5.3 : sh === 'mid' ? 2.4 : g.cine.high ? 3.4 : w.pos.y + 1); fov = sh === 'tall' ? 58 : sh === 'mid' || sh === 'line' ? 52 : g.cine.high ? 56 : 46; }      // tall: low, with the sky in it, for what comes from above      // the ultimate's wide shot: back far enough that its giants stay off the lens
     else { const fwd = V(Math.sin(w.yaw), 0, Math.cos(w.yaw)); want = w.center().addScaledVector(fwd, 3.4).add(V(fwd.z * 1.2, -0.3, -fwd.x * 1.2)); look = w.center().setY(w.pos.y + 1.35); fov = 36; }
   } else {

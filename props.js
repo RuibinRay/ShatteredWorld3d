@@ -214,6 +214,24 @@ function gemsDef(k, cols, seed) {      // a cluster of six-sided crystals, or lo
   one([0, 0, 0], [0, 0, 0.3], 1.05, ice ? 0.15 : 0.17, cols[0]); const n = ice ? 5 : 6; for (let i = 0; i < n; i++) { const a = i / n * TAU + r(), t = 0.32 + r() * 0.35, q = ice ? 0.1 : 0.12; one([C0(a) * q, S0(a) * q, -0.16 - r() * 0.1], [-S0(a) * t, C0(a) * t, r() * 3], 0.45 + r() * 0.3, (ice ? 0.075 : 0.085) + r() * 0.03, cols[i % cols.length]); }
   return S.done(ice ? (t, B) => { B.o.rotation.z = t * 5; } : (t, B) => { B.o.rotation.z = t * 1.2; });
 }
+// one rib: it stands on the floor, rises along +Y and curls over toward +Z, its point coming down again
+function ribDef() { const S = new Skin(), P = []; S.bone('o', 0, 0, 0); for (let i = 0; i <= 9; i++) { const u = i / 9, a = u * 2.35, r = 0.058 * (1 - u) ** 0.55 + 0.008; P.push([0, S0(a), (1 - C0(a)) * 0.54, r * 1.25, r * 0.9]); } S.tube(P, { n: 10, sub: 2, c: (u) => mixc(BONE, 0xb8a888, 0.5 * (1 - u)), tag: SKIN }); S.ball(0, 0.02, 0, 0.1, 0.07, 0.09, { c: 0xcabb9c, n: 10 }); return S.done(); }
+// a tower of a city under the sand, one high: square with a stepped crown, round with a gallery and a dome, or a gate
+function towerDef(k) {
+  const S = new Skin(), W = 0xe0bd80, D = 0xb98f52, H = 0x2a1c12; S.bone('o', 0, 0, 0); const hole = (x, y, z, ry, w, h) => S.at([x, y, z], [0, ry, 0], 1, () => S.plate([[-w, -h], [w, -h], [w, h * 0.4], [w * 0.6, h], [0, h * 1.25], [-w * 0.6, h], [-w, h * 0.4]], 0.012, { c: H, wall: 0.01, ink: 0.4 }));
+  if (k === 0) { S.lathe([[-0.05, 0.3], [0.6, 0.23], [0.602, 0.28], [0.66, 0.28], [0.662, 0.2], [0.78, 0.18], [0.782, 0.22], [0.82, 0.22], [0.822, 0.13], [0.94, 0.11], [0.942, 0.004]], { n: 4, hard: true, blunt: true, c: (u) => mixc(D, W, Math.min(1, u * 1.5)), tag: SKIN }); for (let q = 0; q < 4; q++) { const a = q * PI / 2 + PI / 4; for (const [y, r] of [[0.2, 0.196], [0.42, 0.178], [0.72, 0.136]]) hole(S0(a) * r, y, C0(a) * r, a, 0.035, 0.06); } }
+  else if (k === 1) { S.lathe([[-0.05, 0.19], [0.55, 0.13], [0.56, 0.2], [0.6, 0.2], [0.61, 0.12], [0.74, 0.12], [0.75, 0.155], [0.8, 0.165], [0.88, 0.12], [0.96, 0.03], [1.04, 0.006]], { n: 14, hard: true, c: (u) => mixc(D, W, Math.min(1, u * 1.6)), tag: SKIN }); for (let q = 0; q < 5; q++) { const a = q * TAU / 5 + 0.3; hole(S0(a) * 0.122, 0.67, C0(a) * 0.122, a, 0.025, 0.04); hole(S0(a) * 0.155, 0.3 + (q % 2) * 0.1, C0(a) * 0.155, a, 0.022, 0.045); } }
+  else { for (const x of [-0.27, 0.27]) S.at([x, 0, 0], [0, PI / 4, 0], 1, () => S.lathe([[-0.05, 0.19], [0.62, 0.15], [0.622, 0.18], [0.68, 0.18], [0.682, 0.004]], { n: 4, hard: true, blunt: true, c: (u) => mixc(D, W, Math.min(1, u * 1.5)), tag: SKIN })); S.plate([[-0.4, 0.6], [0.4, 0.6], [0.4, 0.8], [0.28, 0.8], [0.28, 0.88], [0.14, 0.88], [0.14, 0.8], [-0.02, 0.8], [-0.02, 0.92], [-0.18, 0.86], [-0.18, 0.8], [-0.4, 0.78]], 0.1, { wall: 0.1, c: (q) => (q ? D : W), tag: SKIN }); for (const x of [-0.27, 0.27]) hole(x, 0.36, 0.115, 0, 0.03, 0.055); }
+  return S.done();
+}
+// a brilliant-cut stone standing on its point
+function diamondDef(c) { const S = new Skin(), A = [lt(c, 0.12), lt(c, 0.5), lt(c, 0.72), lt(c, 0.3)]; S.bone('o', 0, 0, 0); const F = (R, ry, cc) => S.at([0, 0, 0], [0, ry, 0], 1, () => S.lathe(R, { n: 8, hard: true, blunt: true, c: cc, tag: GEM })); F([[-0.62, 0.006], [-0.02, 0.5], [0.04, 0.5], [0.24, 0.3], [0.242, 0.004]], 0, (u, d) => A[Math.abs(Math.round((Math.atan2(d.z, d.x) / TAU + 1) * 8 + u * 3)) % 4]); return S.done(); }
+// a brass main bent over like a gate, flanges along it and five valve wheels on its back
+function mainDef() {
+  const S = new Skin(), N = 13, at = (u) => { const a = PI * (1 - u); return [C0(a) * 0.95, S0(a) * 0.82, 0]; }; S.bone('o', 0, 0, 0); S.tube(Array.from({ length: N }, (_, i) => { const p = at(i / (N - 1)); return [p[0], p[1] - (i === 0 || i === N - 1 ? 0.12 : 0), 0, 0.085, 0.085]; }), { n: 14, sub: 2, c: BRASS, tag: METAL });
+  for (let i = 0; i < 5; i++) { const u = (i + 0.5) / 5, p = at(u), a = PI * (1 - u) - PI / 2; S.at(p, [0, 0, a], 1, () => { S.lathe([[-0.05, 0.12], [0.05, 0.12]], { axis: 'x', n: 14, blunt: true, hard: true, c: 0xa8762a, tag: METAL }); S.lathe([[0.06, 0.04], [0.2, 0.03]], { n: 8, c: 0x8a6426, tag: METAL }); S.at([0, 0.2, 0], [0.5, 0, 0], 1, () => { S.ring([0, 0, 0], 0.105, 0.018, 0.018, { axis: 'y', m: 16, c: 0xc8362a, tag: PLAIN }); for (const q of [0, PI / 3, PI / 1.5]) S.tube([[C0(q) * -0.1, 0, S0(q) * -0.1, 0.012, 0.012], [C0(q) * 0.1, 0, S0(q) * 0.1, 0.012, 0.012]], { n: 5, sub: 1, c: 0xc8362a, tag: PLAIN }); }); }); }
+  return S.done();
+}
 function sandspikeDef() { const S = new Skin(), c = (u) => mixc(0xb98f52, 0xf0d59a, u); S.bone('o', 0, 0, 0); const P = Array.from({ length: 13 }, (_, i) => { const u = i / 12, r = 0.21 * (1 - u) ** 0.8 + 0.004; return [S0(u * 9) * 0.03 * (1 - u), C0(u * 9) * 0.03 * (1 - u), -0.55 + u * 1.2, r * (i % 2 ? 1.08 : 0.9), r * (i % 2 ? 1.08 : 0.9)]; }); S.tube(P, { n: 12, sub: 2, c, tag: SKIN }); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; S.spike([C0(a) * 0.17, S0(a) * 0.17, -0.52], [C0(a) * 0.3, S0(a) * 0.3, -0.12 - (i % 2) * 0.12], 0.08, { c: 0xcfa463, tag: SKIN, n: 7 }); } return S.done(); }
 function duneDef() {      // a dune on the move: a long windward back, a sharp crest that leans over a steep face, ripples across it
   const S = new Skin(), pro = (u) => (u < 0.7 ? S0(u / 0.7 * PI / 2) ** 1.5 : Math.max(0, 1 - ((u - 0.7) / 0.3) ** 1.25)); S.bone('o', 0, 0, 0);
@@ -373,6 +391,11 @@ const MAKE = {
   boulder: (c) => { const st = styleOf(c), o = ROCKS[st] || ROCKS.rock, i = nth(4); return body(once('rock' + (ROCKS[st] ? st : 'rock') + i, () => rockDef(i, o)), P0(Object.assign({ kind: 7, rim: c[0], rimk: 0.18, pale: 0x8a7a66 }, o.paint))); },
   crystal: (c) => { const st = styleOf(c), cols = st === 'crystal' ? [c[0], 0x8fe8c0, 0x8fc8f8] : st === 'prism' ? [0x4cc9f0, 0xf72585, 0xffca3a, 0x7ae060] : st === 'salt' ? [0xf4f0e6, 0xe6dcc6] : st === 'ice' ? [0x9fdcfa, 0xd8f4ff] : [c[0], c[2]], i = nth(3); return body(once('gem' + st + cols.join() + i, () => gemsDef('gem', cols, i)), P0({ rim: lt(c[0], 0.5), rimk: 0.5 })); },
   iceshard: (c) => { const i = nth(3); return body(once('ice' + i, () => gemsDef('ice', [0x9fdcfa, 0xdff6ff, 0x74c4ee], i)), P0({ rim: 0xffffff, rimk: 0.5 })); },
+  rib: () => body(once('rib', ribDef), P0({ kind: 7, pale: 0xc8b898, rim: 0xffffff, rimk: 0.2 })),
+  tower: () => { const i = nth(3); return body(once('tower' + i, () => towerDef(i)), P0({ kind: 7, pale: 0xb98f52, rim: 0xfff0c8, rimk: 0.2 })); },
+  diamond: (c) => body(once('diamond' + c[0], () => diamondDef(c[0])), P0({ rim: 0xffffff, rimk: 0.5 })),
+  steammain: () => body(once('steammain', mainDef), P0({ rim: 0xfff0c8, rimk: 0.3 })),
+  nighthand: (c) => body(once('nighthand', () => palmDef({ key: 'night', c: 0x39449e, claw: 0xaab4ff, paint: {} }, true)), P0({ rim: 0xa9b4ff, rimk: 0.8 })),
   sandspike: () => body(once('sandspike', sandspikeDef), P0({ kind: 7, pale: 0xb98f52, rim: 0xfff0c8, rimk: 0.2 })),
   dune: () => body(once('dune', duneDef), P0({ kind: 12, rim: 0xfff0c8, rimk: 0.25 })),
   bell: (c) => body(once('bell', bellDef), P0({ rim: c[0], rimk: 0.4 })),
