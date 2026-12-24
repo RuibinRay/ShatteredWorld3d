@@ -325,14 +325,14 @@ export class OpenWorld {
       if (!ch.seen && Math.hypot(me.pos.x - ch.x, me.pos.z - ch.z) < 30) ch.seen = true;
       if (!ch.got && !ch.cell.alive) { ch.got = true; this.stat.relics++; this.stat.gold += 40; me.hpMax += 20; me.en = Math.min(me.enMax, me.en + 100); if (me.alive) g.heal(me, 70); fx.burst(V(ch.x, 1, ch.z), GOLDS, 40, 8, [0.9, 0.06], 0.8, 3); this.c.toast(`Relic ${this.stat.relics} of ${this.O.chests.length}: +20 health for good, +40 gold`); }
     }
-    // what falls gives gold; smoke stands over a fallen building for a while
+    // what falls gives gold, and smoke stands over a fallen building for a moment. It builds itself again (stages.js), and may be broken and looted again
     if ((this.smokeT -= dt) <= 0) {
       this.smokeT = 0.3; let n = 0;
       for (const b of S.buildings) {
         if (b.prop) { const gone = !b.cells[0].alive; if (gone && !b.owLoot) { b.owLoot = true; if (!this.O.chests.some((c) => c.cell === b.cells[0]) && Math.random() < 0.4) this.coin(b.x, b.z, 2 + ((Math.random() * 3) | 0)); } else if (!gone) b.owLoot = false; continue; }
         if (!b.down) { b.owSmoke = 0; b.owLoot = false; continue; }
         if (!b.owLoot) { b.owLoot = true; const k = 3 + Math.min(5, b.cols.length); for (let j = 0; j < k; j++) this.coin(b.x + (Math.random() - 0.5) * b.nx * 2.6, b.z + (Math.random() - 0.5) * b.nz * 2.6, j ? 5 : 15); if (Math.random() < 0.35) this.coin(b.x, b.z, 30, true); }
-        if (!b.owSmoke) b.owSmoke = t + 18;
+        if (!b.owSmoke) b.owSmoke = t + 3;
         if (t < b.owSmoke && n < 5 && Math.hypot(me.pos.x - b.x, me.pos.z - b.z) < 75) { n++; fx.smoke.emit(V(b.x + (Math.random() - 0.5) * b.nx * 2.4, 0.6 + Math.random() * 1.5, b.z + (Math.random() - 0.5) * b.nz * 2.4), V((Math.random() - 0.5) * 0.8 + 0.5, 1.5 + Math.random() * 1.3, (Math.random() - 0.5) * 0.8), 2.4 + Math.random() * 1.4, [1.1, 3.0], [0.15, 0.14, 0.14, 0.42], [0.34, 0.33, 0.32, 0], 0.5, Math.random() - 0.5); }
       }
     }
@@ -354,6 +354,8 @@ export class OpenWorld {
 
   // what the camera must be able to see: you, and the one you are fighting
   seen() { return this.tgt ? [this.me, this.tgt] : [this.me]; }
+  // everybody with a body: no house builds itself on top of one of them
+  bodies() { return [this.me, ...this.foes, ...this.folk.map((n) => (n.pos ||= new THREE.Vector3(n.x, 0, n.z), n))].filter(Boolean); }
   // the sun's shadow follows you (its map covers 72 m; the vale is 212 m across)
   light(sun) {
     const p = this.me.pos, sp = this.S.sky.sunPos, x = Math.round(p.x), z = Math.round(p.z);

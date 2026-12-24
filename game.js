@@ -16,6 +16,7 @@ import { loadKit, ModelFigure, kitParts } from './model.js';
 import { castSkill as castSkillRaw } from './skills.js';
 import { Sound } from './sound.js';
 import { STAGES, ROSTER12, StageWorld, tagFor } from './stages.js';
+import { frame as lotFrame } from './stagekit.js';
 import { OpenWorld } from './openworld.js';
 import { SwingTrail, strikeLine } from './trail.js';
 import { ultMoves, ultCam } from './ult.js';
@@ -178,7 +179,7 @@ function stageBuild() {
   floor.visible = curb.visible = court; for (const o of TEMPLES) o.visible = stageId !== 'city' && !STAGES[stageId].open; for (const o of scene.children) if (o.geometry && o.geometry.type === 'ConeGeometry') o.visible = court;
   if (stage && stage.id !== stageId) { stage.unload(); stage = null; }
   ARENA = STAGES[stageId].arena || 27; if (ow && !STAGES[stageId].open) { ow.clear(); ow = null; }
-  const sk = court ? null : (stageCache[stageId] ||= new StageWorld({ scene, RAPIER, g, fx, snd, camera, houses, piece, world: () => world }, stageId)).sky;
+  const sk = court ? null : (stageCache[stageId] ||= new StageWorld({ scene, RAPIER, g, fx, snd, camera, houses, piece, world: () => world, bodies }, stageId)).sky;
   SKY0.set(sk ? sk.bg : 0x7d9cc8); FOG0.set(sk ? sk.fog : 0x8fa8cc); sun.color.set(sk ? sk.sun : 0xffe6c4); sun.position.set(...(sk ? sk.sunPos : [-30, 46, 24]));
   if (g.dim < 0.02) { scene.background.copy(SKY0); scene.fog.color.copy(FOG0); }
   grass.material.color.set(sk && sk.far ? sk.far : 0x5c7f3c);
@@ -189,17 +190,18 @@ function stageBuild() {
   syncPieces(true); return true;
 }
 
-let world; const pieces = [], pillars = [], houses = [], batches = new Map();
+let world; const pieces = [], pillars = [], houses = [], groups = [], batches = new Map(), bodies = () => (ow && ow.on ? ow.bodies() : g.P);
 const stoneMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 });
 const tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpP = V(), ONE = V(1, 1, 1);
-function piece(size, pos, rotY, tint, owner, drum) {
+function piece(size, pos, rotY, tint, owner, drum, grp) {
   const key = size.join('x') + (drum ? 'd' : '');
   if (!batches.has(key)) { const m = new THREE.InstancedMesh(drum ? new THREE.CylinderGeometry(size[0] / 2, size[0] / 2, size[1], 12) : new THREE.BoxGeometry(...size), stoneMat, 400); m.count = 0; m.castShadow = m.receiveShadow = true; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; scene.add(m); batches.set(key, m); }
   const mesh = batches.get(key), index = mesh.count++;
-  const body = world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(pos.x, pos.y, pos.z).setRotation(rotY.isQuaternion ? rotY : new THREE.Quaternion().setFromAxisAngle(UP, rotY)).setCanSleep(true));
+  const q = rotY.isQuaternion ? rotY : new THREE.Quaternion().setFromAxisAngle(UP, rotY), body = world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(pos.x, pos.y, pos.z).setRotation(q).setCanSleep(true));
   world.createCollider(RAPIER.ColliderDesc.cuboid(size[0] / 2, size[1] / 2, size[2] / 2).setDensity(2.2).setFriction(0.8), body);
   body.sleep(); mesh.setColorAt(index, new THREE.Color(tint));
-  const p = { body, mesh, index, owner, r: Math.max(size[0], size[1], size[2]) / 2 }; pieces.push(p); return p;
+  const G = grp || (owner ? owner.grp ||= { owner } : {}); if (!G.parts) { G.parts = []; G.fixAt = G.hitT = 0; groups.push(G); }
+  const p = { body, mesh, index, owner, r: Math.max(size[0], size[1], size[2]) / 2, home: pos.clone(), q0: q.clone(), G, st: 0, t: 0, low: 0 }; G.parts.push(p); pieces.push(p); return p;
 }
 // a two-storey shrine of loose blocks: plinth, red columns, cream walls with a door, red beams, green eaves and roof.
 // Every block is a physics piece, so a skill that reaches it knocks it down. Its front (+z) faces the middle.
@@ -238,7 +240,7 @@ const toHouse = (hs, p) => { const dx = p.x - hs.x, dz = p.z - hs.z, c = Math.co
 const fromHouse = (hs, L) => { const c = Math.cos(hs.yaw), s = Math.sin(hs.yaw); return { x: hs.x + L.x * c + L.z * s, z: hs.z - L.x * s + L.z * c }; };
 function buildStage() {
   for (const m of batches.values()) { scene.remove(m); m.geometry.dispose(); }
-  batches.clear(); pieces.length = 0; pillars.length = 0; houses.length = 0;
+  batches.clear(); pieces.length = 0; pillars.length = 0; houses.length = 0; groups.length = 0;
   world = new RAPIER.World({ x: 0, y: -9.81, z: 0 }); world.integrationParameters.numSolverIterations = 4;
   world.createCollider(RAPIER.ColliderDesc.cuboid(300, 0.5, 300).setTranslation(0, -0.5, 0).setFriction(0.9));
   if (stageBuild()) return;
@@ -248,8 +250,8 @@ function buildStage() {
     piece([1.7, 0.4, 1.7], V(x, 5.8, z), -a, new THREE.Color(0.62, 0.2, 0.16), pl); pillars.push(pl);
   }
   for (let w = 0; w < 4; w++) {                                     // four low walls of brick, to be thrown through
-    const a = w / 4 * 6.283 + 0.9, cx = Math.cos(a) * 23, cz = Math.sin(a) * 23, tx = -Math.sin(a), tz = Math.cos(a);
-    for (let c = 0; c < 4; c++) for (let s = 0; s < 6; s++) { const o = (s - 2.5 + (c % 2) * 0.5) * 1.22, g = 0.5 + Math.random() * 0.12; piece([1.2, 0.5, 0.5], V(cx + tx * o, 0.25 + c * 0.5, cz + tz * o), -a, new THREE.Color(g * 1.35, g * 0.72, g * 0.55), null); }
+    const a = w / 4 * 6.283 + 0.9, cx = Math.cos(a) * 23, cz = Math.sin(a) * 23, tx = -Math.sin(a), tz = Math.cos(a), grp = {};
+    for (let c = 0; c < 4; c++) for (let s = 0; s < 6; s++) { const o = (s - 2.5 + (c % 2) * 0.5) * 1.22, g = 0.5 + Math.random() * 0.12; piece([1.2, 0.5, 0.5], V(cx + tx * o, 0.25 + c * 0.5, cz + tz * o), -a, new THREE.Color(g * 1.35, g * 0.72, g * 0.55), null, false, grp); }
   }
   for (let k = 0; k < 4; k++) house(k * Math.PI / 2, 24.5);        // four shrines at the edge, between the walls: skills knock them down
   for (const m of batches.values()) { m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }
@@ -257,9 +259,51 @@ function buildStage() {
 }
 function syncPieces(all) {
   const dirty = new Set();
-  for (const p of pieces) { if (!all && p.body.isSleeping()) continue; const t = p.body.translation(), r = p.body.rotation(); p.mesh.setMatrixAt(p.index, tmpM.compose(tmpP.set(t.x, t.y, t.z), tmpQ.set(r.x, r.y, r.z, r.w), ONE)); dirty.add(p.mesh); }
+  for (const p of pieces) { if (p.st > 1 || (!all && p.body.isSleeping())) continue; const t = p.body.translation(), r = p.body.rotation(); p.mesh.setMatrixAt(p.index, tmpM.compose(tmpP.set(t.x, t.y, t.z), tmpQ.set(r.x, r.y, r.z, r.w), ONE)); dirty.add(p.mesh); }
   dirty.forEach((m) => { m.instanceMatrix.needsUpdate = true; });
 }
+// Loose blocks (the courtyard's pillars, shrines and walls; crates, barrels and rails in the towns) are cleared away and come back as the
+// houses do (stages.js; Ray, 2026-12-23). A block knocked out of its place shrinks away a moment after it comes to rest; half a
+// minute after the first one went they fly back, the lowest first. st: 0 in place, 1 loose, 2 going, 3 gone, 4 flying back
+const BACK = { after: 30, calm: 4, low: 0.2, go: 0.2, fly: 0.45 }, bM = new THREE.Matrix4(), bS = V();
+function stepPieces(dt) {
+  const dirty = new Set(), put = (p, at, q, k) => { p.mesh.setMatrixAt(p.index, bM.compose(at, q, bS.setScalar(Math.max(1e-4, k)))); dirty.add(p.mesh); };
+  for (const p of pieces) {
+    if (p.st === 0) {
+      if (p.body.isSleeping()) continue; const t = p.body.translation(); if ((t.x - p.home.x) ** 2 + (t.y - p.home.y) ** 2 + (t.z - p.home.z) ** 2 < 0.09) continue;
+      p.st = 1; p.t = p.low = 0; const G = p.G; if (!G.fixAt) G.fixAt = g.now + BACK.after; G.hitT = g.now;
+      if (G.owner && !G.all && G.parts.reduce((n, q) => n + (q.st > 0), 0) > G.parts.length * 0.35) { G.all = true; for (const q of G.parts) if (q.st === 0) { q.st = 1; q.t = q.low = 0; q.body.wakeUp(); } }      // a third of it is loose: the rest comes down with it, not one block after another
+    } else if (p.st === 1) {
+      p.t += dt; const v = p.body.linvel(), t = p.body.translation(); if (p.t > 0.4 && (p.body.isSleeping() || v.x * v.x + v.y * v.y + v.z * v.z < 5 || t.y < p.r + 0.35)) p.low += dt;
+      if (p.low > BACK.low || p.t > 3) { const r = p.body.rotation(); p.st = 2; p.t = 0; p.at = V(t.x, t.y, t.z); p.q = new THREE.Quaternion(r.x, r.y, r.z, r.w); p.body.setEnabled(false); }
+    } else if (p.st === 2) { p.t += dt; put(p, p.at, p.q, 1 - p.t / BACK.go); if (p.t >= BACK.go) p.st = 3; }
+    else if (p.st === 4) {
+      p.t += dt; const u = p.t / BACK.fly; if (u < 0) continue; if (u >= 1) { p.st = 5; put(p, p.home, p.q0, 1); if (Math.random() < 0.25) fx.dust(p.home, 1, 0.8); continue; }
+      const e = u * u * (3 - 2 * u), at = p.at.clone().lerp(p.home, e); at.y += Math.sin(u * Math.PI) * 0.8; put(p, at, p.q.clone().slerp(p.q0, e), p.whole ? 1 : Math.min(1, u * 4));
+    }
+  }
+  for (const G of groups) {
+    if (!G.fixAt || g.now < G.fixAt - 1.4) continue;
+    if (G.back) {                                                      // all of them are home: they become solid again in one step, or the first would fall through the gap the next has not filled
+      if (G.parts.some((p) => p.st === 4)) continue;
+      for (const p of G.parts) if (p.st === 5) { p.st = 0; p.body.setEnabled(true); p.body.setTranslation(p.home, false); p.body.setRotation(p.q0, false); p.body.setLinvel(ZERO3, false); p.body.setAngvel(ZERO3, false); }
+      for (const p of G.parts) p.body.sleep();
+      G.back = G.all = false; G.fixAt = 0; if (G.owner) { G.owner.alive = true; snd.play('thud', { gap: 0.1, p: 1.1, g: 0.7 }); } continue;
+    }
+    const lit = G.owner && g.now < G.fixAt; if (lit) { if (!G.lit) { G.lit = true; const o = G.owner, m = lotFrame(o.x, o.z, o.yaw || 0, [[0, 0, o.hw || 0.9, o.hd || 0.9, [1, 1, 1, 1]]]); m.visible = true; scene.add(m); g.each(1.6, (time) => { m.material.opacity = (0.35 + 0.35 * Math.sin(time * 9)) * Math.min(1, time * 3); }, () => scene.remove(m)); } continue; }
+    if (g.now < G.fixAt || g.now - G.hitT < BACK.calm || (g.cine && g.now < g.cine.until) || G.parts.some((p) => p.st === 1 || p.st === 2)) continue;
+    if (bodies().some((f) => G.parts.some((p) => p.st === 3 && Math.hypot(f.pos.x - p.home.x, f.pos.z - p.home.z) < p.r + 0.8))) continue;      // somebody stands where it goes
+    G.back = true; G.lit = false; const top = Math.max(...G.parts.map((p) => p.home.y)), c = G.owner || G.parts[0].home;
+    for (const p of G.parts) {
+      const b = p.body, t = b.translation(), r = b.rotation(); p.whole = p.st === 0; if (p.whole && Math.hypot(t.x - p.home.x, t.y - p.home.y, t.z - p.home.z) < 0.004) continue;
+      if (p.whole) { p.at = V(t.x, t.y, t.z); p.q = new THREE.Quaternion(r.x, r.y, r.z, r.w); b.setEnabled(false); } else { const o = V(p.home.x - c.x, 0, p.home.z - c.z); if (o.lengthSq() < 0.05) o.set(Math.random() - 0.5, 0, Math.random() - 0.5); o.normalize(); p.at = p.home.clone().addScaledVector(o, 1.2 + Math.random() * 3).setY(0.15); p.q = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.random() * 6, Math.random() * 6, Math.random() * 6)); }
+      p.st = 4; p.t = -(p.home.y / Math.max(1, top)) * Math.min(1.1, top * 0.16) - Math.random() * 0.1;
+    }
+    if (G.owner) { snd.play('build', { gap: 0.15, p: 0.95 + Math.random() * 0.2, g: 0.8 }); fx.embers(V(c.x, 0.4, c.z), ['#fff6d8', '#ffdf9a', '#ffb648'], 24, 6); fx.dust(V(c.x, 0.3, c.z), 8, 2); }
+  }
+  dirty.forEach((m) => { m.instanceMatrix.needsUpdate = true; });
+}
+const ZERO3 = { x: 0, y: 0, z: 0 };
 
 // ───────── the game: time, timers, hits ─────────
 const g = {
@@ -347,12 +391,12 @@ const g = {
   blast(at, r, power, quiet) {                                     // wake and throw the stage's pieces; a pillar that loses pieces stops being a wall
     if (stage) stage.blast(at, r, power, this.tag);
     for (const p of pieces) {
-      const t = p.body.translation(), d = V(t.x - at.x, t.y - at.y, t.z - at.z), L = d.length();
+      if (p.st > 1) continue; const t = p.body.translation(), d = V(t.x - at.x, t.y - at.y, t.z - at.z), L = d.length();
       if (L > r + 0.8) continue;
       const k = power * (1 - L / (r + 0.8)) * p.body.mass() / Math.max(L, 0.6) * 0.5;
       d.normalize(); d.y += 0.5; p.body.wakeUp(); p.body.applyImpulse({ x: d.x * k, y: d.y * k, z: d.z * k }, true);
       p.body.applyTorqueImpulse({ x: (Math.random() - 0.5) * k * 0.3, y: (Math.random() - 0.5) * k * 0.3, z: (Math.random() - 0.5) * k * 0.3 }, true);
-      if (p.owner && p.owner.alive) { p.owner.alive = false; snd.play('crumble', { gap: 0.3, p: 0.8 + Math.random() * 0.4 }); fx.dust(V(p.owner.x, 1.5, p.owner.z), 14, 2.4); fx.shake = Math.max(fx.shake, 0.25); }
+      if (p.owner && p.owner.alive) { p.owner.alive = false; p.G.fixAt = this.now + BACK.after; p.G.hitT = this.now; snd.play('crumble', { gap: 0.3, p: 0.8 + Math.random() * 0.4 }); fx.dust(V(p.owner.x, 1.5, p.owner.z), 14, 2.4); fx.shake = Math.max(fx.shake, 0.25); }
     }
     if (!quiet) fx.explosion(at, r / 6);
   },
@@ -809,7 +853,7 @@ function tick(dt) {
   const dx = B.pos.x - A.pos.x, dz = B.pos.z - A.pos.z, d = Math.hypot(dx, dz);          // two bodies do not share a spot
   if (!open && d < 0.8 && Math.abs(A.pos.y - B.pos.y) < 1.5 && A.state !== 'cast' && B.state !== 'cast' && A.state !== 'dash' && B.state !== 'dash') { const k = (0.8 - d) / 2 / (d || 1); A.pos.x -= dx * k; A.pos.z -= dz * k; B.pos.x += dx * k; B.pos.z += dz * k; }
   g.runTimers(dt);
-  { const t0 = performance.now(); world.timestep = dt; world.step(); syncPieces(false); g.physMs = performance.now() - t0; }      // g.physMs: the last physics step, for tests
+  { const t0 = performance.now(); world.timestep = dt; world.step(); syncPieces(false); stepPieces(dt); g.physMs = performance.now() - t0; }      // g.physMs: the last physics step, for tests
   if (stage) { const t0 = performance.now(); stage.step(dt); g.stageMs = performance.now() - t0; }
   fx.update(dt); g.skyStep(dt);
   if (fighting) {
@@ -857,7 +901,7 @@ function draw() {
   if (g.phase !== 'select' && g.P.length) {
     const cp = camera.position, ab = clrC.copy(g.P[0].center()).sub(cp), L2 = ab.lengthSq();
     for (const p of pieces) {
-      const t = p.body.translation(), dx = t.x - cp.x, dy = t.y - cp.y, dz = t.z - cp.z;
+      if (p.st > 1) continue; const t = p.body.translation(), dx = t.x - cp.x, dy = t.y - cp.y, dz = t.z - cp.z;
       let cut = false;
       if (wideCut && p.owner && !p.owner.hw && Math.hypot(dx, dz) <= 10) cut = true;
       else if (!(p.owner && p.owner.alive)) {
@@ -892,7 +936,7 @@ function clearOfStage(p, r) {
 }
 const camPos = V(0, 5, 17), camLook = V(0, 1.2, 0), camDir = V(-1, 0, 0);
 const CUTCAM = new URLSearchParams(location.search).get('cutcam') !== '0', ghost = { on: false, pos: V(), look: V(), w: V(), l: V() };      // ghost: where the camera would be without the pull; W goes by it
-let runK = 0, castK = 0;      // while a skill is cast the camera swings out to the side, so what crosses between the fighters is seen across the picture
+let leapK = 0, runK = 0, castK = 0;      // while a skill is cast the camera swings out to the side, so what crosses between the fighters is seen across the picture
 function cameraStep(dt) {
   if (g.phase === 'select') {                                         // the hero under the cursor stands in the right half, a shrine behind
     const dist = 6.2, wide = 2 * Math.tan(15 * Math.PI / 180) * dist * camera.aspect, sh = wide * 0.295;
@@ -914,7 +958,8 @@ function cameraStep(dt) {
     fx.near = ['low', 'side', 'face', 'blow'].includes(ultShot.id) ? ultShot.want.distanceTo(ultShot.look) + 1.5 : 0; want = ultShot.want; look = ultShot.look; fov = ultShot.fov; hemi.intensity = 1.15; sun.intensity = 2.2; g.lit = true; fx.smoke.mesh.visible = ultShot.id === 'back';      // no smoke between the lens and the hero; the sky goes dark for an ultimate; the hero in the close shots does not
   } else if (g.cine && g.now < g.cine.until) {
     const w = g.cine.who, a = g.now * 0.9;
-    if (g.cine.wide) { const R = g.cine.high ? 17 : 11; want = w.pos.clone().add(V(Math.cos(a * 0.5) * R, g.cine.high ? 9.5 : 6, Math.sin(a * 0.5) * R)); for (let k = 0; k < 16 && !clearOfStage(want, 4.2); k++) { const b = a * 0.5 + (k % 2 ? -1 : 1) * Math.ceil((k + 1) / 2) * 0.22; want.set(w.pos.x + Math.cos(b) * R, want.y, w.pos.z + Math.sin(b) * R); } look = w.center().setY(g.cine.high ? 3.4 : w.pos.y + 1); fov = g.cine.high ? 56 : 46; }      // the ultimate's wide shot: back far enough that its giants stay off the lens
+    if (g.cine.wide) { const sh = g.cine.shot, R = sh === 'tall' ? 18 : sh === 'mid' ? 12.5 : g.cine.high ? 17 : 11; want = w.pos.clone().add(V(Math.cos(a * 0.5) * R, sh === 'tall' ? 5.6 : sh === 'mid' ? 5.8 : g.cine.high ? 9.5 : 6, Math.sin(a * 0.5) * R)); if (sh === 'line') { const f = V(Math.sin(g.cine.cast.yaw), 0, Math.cos(g.cine.cast.yaw)), m = g.cine.cast.pos.clone().lerp(w.pos, 0.6); want.copy(m).add(V(f.z, 0, -f.x).multiplyScalar(8.5)).addScaledVector(f, 1.5).setY(2.3); }      // a shot across the whole stage is seen from the side
+      for (let k = 0; k < 16 && sh !== 'line' && !clearOfStage(want, 4.2); k++) { const b = a * 0.5 + (k % 2 ? -1 : 1) * Math.ceil((k + 1) / 2) * 0.22; want.set(w.pos.x + Math.cos(b) * R, want.y, w.pos.z + Math.sin(b) * R); } look = (sh === 'line' ? g.cine.cast.pos.clone().lerp(w.pos, 0.6) : w.center()).setY(sh === 'line' ? 2.2 : sh === 'tall' ? 5.3 : sh === 'mid' ? 2.4 : g.cine.high ? 3.4 : w.pos.y + 1); fov = sh === 'tall' ? 58 : sh === 'mid' || sh === 'line' ? 52 : g.cine.high ? 56 : 46; }      // tall: low, with the sky in it, for what comes from above      // the ultimate's wide shot: back far enough that its giants stay off the lens
     else { const fwd = V(Math.sin(w.yaw), 0, Math.cos(w.yaw)); want = w.center().addScaledVector(fwd, 3.4).add(V(fwd.z * 1.2, -0.3, -fwd.x * 1.2)); look = w.center().setY(w.pos.y + 1.35); fov = 36; }
   } else {
     castK += ((A.state === 'cast' || B.state === 'cast' ? 1 : 0) - castK) * Math.min(1, dt * (A.state === 'cast' || B.state === 'cast' ? 9 : 2.2));
@@ -927,8 +972,8 @@ function cameraStep(dt) {
     // them fill the picture. Past 18 m apart it stays out wide
     const k = castK * (sep < 18 ? 1 : Math.max(0, 1 - (sep - 18) / 6));
     if (k > 0.001) {
-      const mid = p.clone().lerp(q, 0.5), cw = mid.clone().addScaledVector(camDir, sep * 0.5 + 1.2).addScaledVector(side, 2.2 + sep * 0.35).setY(2.2 + sep * 0.05 + p.y * 0.6);
-      want.lerp(cw, k); look.lerp(mid.setY(1.35 + (p.y + q.y) * 0.3), k); fov = 50 - 3 * k;
+      const up = Math.min(5, Math.max(p.y, q.y)), mid = p.clone().lerp(q, 0.5), cw = mid.clone().addScaledVector(camDir, sep * 0.5 + 1.2 + up * 0.45).addScaledVector(side, 2.2 + sep * 0.35 + up * 0.45).setY(2.2 + sep * 0.05 + p.y * 0.6);
+      want.lerp(cw, k); look.lerp(mid.setY(1.35 + (p.y + q.y) * 0.3 + Math.max(0, up - 0.4) * 0.24), k); fov = 50 - 3 * k; leapK = Math.min(1, up);
     }
     // a finisher or a clash: for half a second the camera steps in to the side of the two of them, so the blow is seen across the picture
     { const e = g.now - (g.punch ?? -9), h = e < 0 || e > 0.75 || k > 0.3 || window.__manual === 'still' ? 0 : Math.min(1, e / 0.08) * Math.min(1, (0.75 - e) / 0.35); if (h > 0) { const mid = p.clone().lerp(q, 0.5), D = 3.9 + sep * 0.35; want.lerp(mid.clone().addScaledVector(side, D * 0.86).addScaledVector(camDir, D * 0.5).setY(1.35 + p.y * 0.6), h * 0.8); look.lerp(mid.setY(1.15 + (p.y + q.y) * 0.35), h * 0.8); fov -= 6 * h; g.punchK = h; } else g.punchK = 0; }
@@ -969,7 +1014,7 @@ function cameraStep(dt) {
   if (ow && ow.on && !ow.tgt && runK > 0.01) { const q = Math.min(1, runK) * 0.8 * dt; camPos.x += A.vel.x * q; camPos.z += A.vel.z * q; camLook.x += A.vel.x * q; camLook.z += A.vel.z * q; }      // carried along at speed, or a sprint would leave the camera metres behind
   { const k = Math.min(1, dt * (6 + 5 * runK + 6 * (g.punchK || 0) + 6 * pull)), m = camPos.distanceTo(want) * k; camPos.lerp(want, pull > 0 && m > 40 * dt ? k * 40 * dt / m : k); }      // toward a cut no faster than 40 m/s, or it is a jump
   if (pull > 0) { const dx = camPos.x - p.x, dz = camPos.z - p.z, d = Math.hypot(dx, dz); if (d < 3 && camPos.y < p.y + 4) { camPos.x = p.x + (d > 0.01 ? dx / d : camDir.x) * 3; camPos.z = p.z + (d > 0.01 ? dz / d : camDir.z) * 3; } }      // round the player, not through them
-  camLook.lerp(look, Math.min(1, dt * (9 + 5 * runK + 2 * pull)));
+  camLook.lerp(look, Math.min(1, dt * (9 + 5 * runK + 2 * pull + 9 * leapK))); leapK = 0;
   // while the camera shows a cut, and on its way back, the view turns no faster than an eye can follow: a second cut or a dash through the other fighter whipped it round at up to 2000 degrees a second. Twice as fast while you are at the edge of the picture or out of it
   if (ghost.on && !(g.cine && g.now < g.cine.until)) { const d = camLook.clone().sub(camPos), L = d.length(), an = d.divideScalar(L || 1).angleTo(camDirWas), off = p.clone().setY(p.y + 1).sub(camPos).normalize().angleTo(camDirWas), most = SPIN * (off > 0.6 ? 2 : 1) * Math.PI / 180 * dt; if (an > most && an > 1e-4) { d.sub(camDirWas).multiplyScalar(most / an).add(camDirWas).normalize(); camLook.copy(camPos).addScaledVector(d, L); } }
   camDirWas.copy(camLook).sub(camPos).normalize();
@@ -1217,12 +1262,12 @@ const PERF = Q.has('perf') ? document.body.appendChild(Object.assign(document.cr
 const perfLog = { n: 0, sum: 0, worst: 0, phys: 0, physMax: 0, stageMax: 0, awakeMax: 0, calls: 0, tris: 0, all: { frames: 0, sum: 0, worst: 0, physMax: 0, stageMax: 0, awakeMax: 0, over16: 0, over33: 0 } };
 if (PERF) renderer.info.autoReset = false;
 function perf(real) {
-  const L = perfLog, ms = real * 1000, st = stage ? stage.stats() : null, awake = (st ? st.awake : 0) + pieces.reduce((n, p) => n + (p.body.isSleeping() ? 0 : 1), 0), A = L.all;
+  const L = perfLog, ms = real * 1000, st = stage ? stage.stats() : null, awake = (st ? st.awake : 0) + pieces.reduce((n, p) => n + (p.st > 1 || p.body.isSleeping() ? 0 : 1), 0), A = L.all;
   L.n++; L.sum += ms; L.worst = Math.max(L.worst, ms); L.phys += g.physMs || 0; L.physMax = Math.max(L.physMax, g.physMs || 0); L.stageMax = Math.max(L.stageMax, g.stageMs || 0); L.awakeMax = Math.max(L.awakeMax, awake);
   L.calls = renderer.info.render.calls; L.tris = renderer.info.render.triangles; renderer.info.reset();
   A.frames++; A.sum += ms; A.worst = Math.max(A.worst, ms); A.physMax = Math.max(A.physMax, g.physMs || 0); A.stageMax = Math.max(A.stageMax, g.stageMs || 0); A.awakeMax = Math.max(A.awakeMax, awake); if (ms > 16.9) A.over16++; if (ms > 33.5) A.over33++;
   if (L.n < 30) return;
-  PERF.textContent = `${(1000 * L.n / L.sum).toFixed(0)} fps   worst frame ${L.worst.toFixed(1)} ms\nphysics ${(L.phys / L.n).toFixed(1)} ms (max ${L.physMax.toFixed(1)})   debris step max ${L.stageMax.toFixed(1)} ms\nawake ${awake} (max ${L.awakeMax})` + (st ? `   bodies ${st.phys}  flying ${st.fly}  rubble ${st.rest}\ncells ${st.standing}/${st.cells}  buildings ${st.buildings}` : '') + `\ndraw calls ${L.calls}   triangles ${(L.tris / 1000).toFixed(0)}k`;
+  PERF.textContent = `${(1000 * L.n / L.sum).toFixed(0)} fps   worst frame ${L.worst.toFixed(1)} ms\nphysics ${(L.phys / L.n).toFixed(1)} ms (max ${L.physMax.toFixed(1)})   debris step max ${L.stageMax.toFixed(1)} ms\nawake ${awake} (max ${L.awakeMax})` + (st ? `   bodies ${st.phys}  flying ${st.fly}  going ${st.going}\ncells ${st.standing}/${st.cells}  buildings ${st.buildings}` : '') + `\ndraw calls ${L.calls}   triangles ${(L.tris / 1000).toFixed(0)}k`;
   L.n = 0; L.sum = 0; L.worst = 0; L.phys = 0; L.physMax = 0; L.stageMax = 0; L.awakeMax = 0;
 }
 
@@ -1273,7 +1318,7 @@ window.__sw = {
   },
   key(code, down = true) { if (down) { held.add(code); pressed.add(code); } else held.delete(code); },
   tap(code) { pressed.add(code); },
-  state() { return { phase: g.phase, round: g.round, wins: g.wins, clock: +g.clock?.toFixed(1), P: g.P.map((f) => ({ hero: f.hero.id, hp: +f.hp.toFixed(1), en: +f.en.toFixed(0), state: f.state, pos: f.pos.toArray().map((v) => +v.toFixed(2)), combo: f.combo })), awake: pieces.filter((p) => !p.body.isSleeping()).length, pillars: pillars.filter((p) => p.alive).length, houses: houses.filter((h) => h.alive).length, pieces: pieces.length, live: fx.live.length, timers: g.timers.length, stage: stage ? stage.stats() : null }; },
+  state() { return { phase: g.phase, round: g.round, wins: g.wins, clock: +g.clock?.toFixed(1), P: g.P.map((f) => ({ hero: f.hero.id, hp: +f.hp.toFixed(1), en: +f.en.toFixed(0), state: f.state, pos: f.pos.toArray().map((v) => +v.toFixed(2)), combo: f.combo })), awake: pieces.filter((p) => p.st < 2 && !p.body.isSleeping()).length, gone: pieces.filter((p) => p.st > 1).length, pillars: pillars.filter((p) => p.alive).length, houses: houses.filter((h) => h.alive).length, pieces: pieces.length, live: fx.live.length, timers: g.timers.length, stage: stage ? stage.stats() : null }; },
   save(name) { const bin = atob(renderer.domElement.toDataURL('image/jpeg', 0.86).split(',')[1]), arr = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i); return fetch('http://127.0.0.1:' + (+Q.get('shots') || 4193) + '/' + name + '.jpg', { method: 'POST', body: arr }).then((r) => r.status).catch((e) => String(e)); },      // toDataURL is immediate; toBlob waits on a hidden page (2 s a still)
   // every skill cast at a target standing in front of a shrine: did any block of a shrine move? (Ray: every skill must damage buildings)
   wreckTest(ids, slots = ['u', 'su', 'i', 'si', 'wo', 'mode', 'ult', 'ju', 'ji', 'wu']) {

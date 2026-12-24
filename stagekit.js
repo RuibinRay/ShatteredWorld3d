@@ -157,6 +157,25 @@ void main() {
   });
 }
 
+// a surface that can go away and come back: uGone, 0 to 1, eats it by noise; above the height uLine it is not there yet. Both edges glow in uHue.
+// Three materials that share those numbers: the toon skin, its ink shell and its shadow
+const BITE = `varying vec3 vAt; uniform float uGone; uniform float uLine; uniform vec3 uHue;
+float h31(vec3 p) { p = fract(p * 0.3183099 + vec3(0.71, 0.113, 0.419)); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float n3(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(h31(i), h31(i + vec3(1, 0, 0)), f.x), mix(h31(i + vec3(0, 1, 0)), h31(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(h31(i + vec3(0, 0, 1)), h31(i + vec3(1, 0, 1)), f.x), mix(h31(i + vec3(0, 1, 1)), h31(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
+float bite() { float n = n3(vAt * 2.1) * 0.62 + n3(vAt * 5.7) * 0.38, a = uGone > 0.0 ? n - uGone * 1.05 : 1.0, b = uLine + (n - 0.5) * 0.5 - vAt.y; if (a < 0.0 || b < 0.0) discard; return max(1.0 - smoothstep(0.0, 0.07, a), 1.0 - smoothstep(0.0, 0.17, b)); }
+vec3 heat(float h) { return mix(uHue, vec3(1.0, 0.93, 0.72), smoothstep(0.55, 1.0, h)); }
+`;
+export function biteMats() {
+  const u = { uGone: { value: 0 }, uLine: { value: 1e6 }, uHue: { value: new THREE.Color('#ffdf9a') } };
+  const patch = (key, glow) => (sh) => { Object.assign(sh.uniforms, u); sh.vertexShader = 'varying vec3 vAt;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vAt = position;'); sh.fragmentShader = BITE + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n  float hot = bite();'); if (glow) sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', '  outgoingLight = mix(outgoingLight, heat(hot), smoothstep(0.0, 0.35, hot));\n#include <opaque_fragment>'); };
+  const skin = toonMat(); skin.onBeforeCompile = patch('skin', true); skin.customProgramCacheKey = () => 'biteSkin';
+  const shade = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); shade.onBeforeCompile = patch('shade', false); shade.customProgramCacheKey = () => 'biteShade';
+  const ink = inkMat(); Object.assign(ink.uniforms, u);
+  ink.vertexShader = 'varying vec3 vAt;\n' + ink.vertexShader.replace('void main() {', 'void main() {\n  vAt = position;'); ink.fragmentShader = BITE + ink.fragmentShader.replace('void main() {', 'void main() {\n  float hot = bite();').replace('vec4(uCol, 1.0)', 'vec4(mix(uCol, heat(hot), smoothstep(0.0, 0.35, hot)), 1.0)');
+  return { u, skin, ink, shade };
+}
+
 // ───────── palettes ─────────
 export const PAL = {
   timber: lin('#4a3324'), timberDk: lin('#33231a'), plaster: lin('#efe3c6'), plasterWarm: lin('#e8d3a8'), plasterRose: lin('#e6c4b0'), plasterBlue: lin('#cfd8dc'),
@@ -376,38 +395,31 @@ export function stall(k, col, r) {
   for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) { const c = [PAL.red, PAL.gold, PAL.leaf, lin('#e07b28'), lin('#7a3e7d')][(r() * 5) | 0]; k.blob(-0.85 + i * 0.57, 1.08, 0.25 + j * 0.42, 0.2, c, { ink: false }); }
   k.box(-0.9, 0.2, -0.5, 0.5, 0.4, 0.5, PAL.wood); k.box(0.9, 0.3, -0.45, 0.45, 0.6, 0.45, PAL.woodLt);
 }
-// a ruin left where a column stood: broken wall stumps on its outer sides and a low heap. sides[4]: -x, +x, -z, +z are outer
-export function ruin(k, x, z, P, sides, r, tall = 0) {
-  const wall = P.wall, stone = P.stone || PAL.stone, wood = P.piers !== undefined ? mul(stone, 0.8) : P.timber || P.trim || PAL.timberDk;
-  // a broken wall along one outer side: bits of footing, and ragged pieces of wall no higher than a knee. Nothing stands
-  // tall enough to hide a fighter (round 1's ruins had posts and read as fences)
-  const side = (sx, sz) => {
-    k.pushAt(x + sx * 1.36, 0, z + sz * 1.36, sx ? Math.PI / 2 : 0);
-    let u = -1.45;
-    while (u < 1.3) {
-      const w = 0.45 + r() * 0.8, a = 0.08 + r() * r() * 0.5, b = Math.max(0.06, a + (r() - 0.5) * 0.4), u1 = Math.min(1.45, u + w), t = r();
-      if (t < 0.7) k.box((u + u1) / 2, 0.13, 0, u1 - u, 0.26, 0.3, mul(stone, 0.8 + r() * 0.2), { rz: (r() - 0.5) * 0.06 });
-      if (t < 0.42) k.prism([[u, 0.26], [u1, 0.26], [u1, 0.26 + b], [u, 0.26 + a]], -0.1, 0.1, mul(wall, 0.7 + r() * 0.22), 'z');
-      u = u1;
-    }
-    k.pop();
-  };
-  if (sides[0]) side(-1, 0); if (sides[1]) side(1, 0); if (sides[2]) side(0, -1); if (sides[3]) side(0, 1);
-  // the heap: tipped slabs and fallen beams, spilling past where the walls stood
-  const cols = [wall, mul(wall, 0.85), wood, stone, P.tile || PAL.tileRust, mul(wall, 0.7), P.tile || PAL.tileRust];
-  for (let i = 0; i < 11; i++) { const a = r() * 6.28, d = r() * 1.9, s = 0.3 + r() * 0.5; k.box(x + Math.cos(a) * d, 0.06 + s * 0.2 + r() * 0.1, z + Math.sin(a) * d, s * 1.5, s * 0.3, s, mul(cols[(r() * cols.length) | 0], 0.8 + r() * 0.25), { ry: r() * 3, rz: (r() - 0.5) * 0.7, rx: (r() - 0.5) * 0.5, ink: i > 5 ? false : undefined }); }
-  for (let i = 0; i < 3; i++) k.box(x + (r() - 0.5) * 2.4, 0.12 + r() * 0.12, z + (r() - 0.5) * 2.4, 0.17, 0.17, 1.4 + r() * 1.1, wood, { ry: r() * 3, rx: (r() - 0.5) * 0.16 });
-  // the open world only (tall = the chance): a jagged piece of wall and a post left standing on one outer side, so wrecked
-  // places are not all flat mats. The arenas keep their ruins knee-high: there a standing piece hid the fighters
-  if (tall && r() < tall) {
-    const outer = [0, 1, 2, 3].filter((i) => sides[i]); if (!outer.length) return;
-    const d = outer[(r() * outer.length) | 0], sx = d === 0 ? -1 : d === 1 ? 1 : 0, sz = d === 2 ? -1 : d === 3 ? 1 : 0;
-    k.pushAt(x + sx * 1.36, 0, z + sz * 1.36, sx ? Math.PI / 2 : 0);
-    const u = -1.45 + r() * 1.1, w = 1.0 + r() * 0.8, h = 1.6 + r() * 1.5;
-    k.prism([[u, 0.2], [u + w, 0.2], [u + w, h * (0.35 + r() * 0.3)], [u + w * (0.35 + r() * 0.3), h], [u, h * (0.45 + r() * 0.35)]], -0.11, 0.11, mul(wall, 0.8), 'z');
-    k.box(u + w * 0.5, h * 0.42, 0.15, 0.17, h * 0.84, 0.17, wood, { rz: (r() - 0.5) * 0.3 });
-    k.pop();
-  }
+// where a column stood: its stone footing, clean, so it is plain that a house belongs here (it builds itself again: stages.js)
+export function footing(k, x, z, P, sides) {
+  const stone = P.stone || PAL.stone;
+  k.box(x, 0.0, z, 3.0, 0.05, 3.0, mul(stone, 0.8), { ink: false, shadow: false });
+  [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([sx, sz], d) => { if (sides[d]) k.box(x + sx * 1.4, 0.05, z + sz * 1.4, sx ? 0.2 : 3.0, 0.1, sz ? 0.2 : 3.0, stone, { shadow: false }); });
+}
+// The heap of rubble that used to lie there drew from the town's own random numbers. The same draws are still taken, or every window, tree
+// and barrel built after the first house would change
+export function spend(k, sides, r, tall = 0) {
+  const n = (c) => { while (c-- > 0) r(); }; let parts = 14 - 1 - sides.filter((s) => s).length;      // the kit's own numbers (a shade for every part) as well, less those the footing took
+  for (const on of sides) if (on) for (let u = -1.45; u < 1.3;) { const w = 0.45 + r() * 0.8; n(3); const t = r(); n((t < 0.7 ? 2 : 0) + (t < 0.42 ? 1 : 0)); parts += (t < 0.7) + (t < 0.42); u = Math.min(1.45, u + w); }
+  n(11 * 9 + 3 * 6);
+  if (tall && r() < tall && sides.some((s) => s)) { n(8); parts += 2; }
+  while (parts-- > 0) k.rand();
+}
+// a thin frame on the ground round the lots [x, z, half width, half depth, which sides] of a building at (bx, bz): it will stand here again in a moment
+export function frame(bx, bz, yaw, lots) {
+  const P = [], I = [], cs = Math.cos(yaw), sn = Math.sin(yaw), at = (x, z) => P.push(bx + x * cs + z * sn, 0.1, bz - x * sn + z * cs);
+  for (const [x, z, hw, hd, sides] of lots) [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([sx, sz], d) => {
+    if (!sides[d]) return; const n = P.length / 3, w = 0.16;
+    if (sx) { at(x + sx * hw, z - hd - w); at(x + sx * hw, z + hd + w); at(x + sx * (hw + w), z + hd + w); at(x + sx * (hw + w), z - hd - w); } else { at(x - hw - w, z + sz * hd); at(x + hw + w, z + sz * hd); at(x + hw + w, z + sz * (hd + w)); at(x - hw - w, z + sz * (hd + w)); }
+    I.push(n, n + 1, n + 2, n, n + 2, n + 3);
+  });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I);
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: '#ffdf9a', transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })); m.renderOrder = 2; m.visible = false; return m;
 }
 
 // clouds: a few flat-bottomed heaps, far off and high

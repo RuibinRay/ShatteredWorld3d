@@ -176,6 +176,8 @@ const SFX = {
   heal: (s, p, g) => { for (const [f, at] of [[523, 0], [659, 0.07], [784, 0.14], [1046, 0.21]]) s.tone({ type: 'triangle', f: f * p, dur: 0.35, gain: 0.14 * g, at, rev: 0.4 }); },
   // the stage
   crumble: (s, p, g) => { s.noise({ dur: 0.9, gain: 0.5 * g, type: 'lowpass', f: 1100 * p, to: 140, rev: 0.3 }); for (let k = 0; k < 5; k++) s.tone({ f: (70 + Math.random() * 60) * p, to: 35, dur: 0.16, gain: 0.35 * g, at: 0.05 + Math.random() * 0.6 }); },
+  // a house builds itself: knocks of wood that climb and quicken, under a shimmer
+  build: (s, p, g) => { for (let k = 0; k < 9; k++) { const at = 1.15 * (1 - (1 - k / 9) ** 1.5); s.tone({ type: 'triangle', f: (170 + k * 26) * p, to: (120 + k * 20) * p, dur: 0.09, gain: 0.34 * g, at, rev: 0.25 }); s.noise({ dur: 0.04, gain: 0.22 * g, f: 1500 + k * 130, q: 2.5, at }); } s.tone({ type: 'triangle', f: 392 * p, to: 784 * p, dur: 1.3, gain: 0.07 * g, a: 0.7, rev: 0.5 }); },
   boom: (s, p, g) => { s.tone({ f: 75 * p, to: 27, dur: 0.75, gain: 0.9 * g }); s.noise({ dur: 0.6, gain: 0.6 * g, type: 'lowpass', f: 2000 * p, to: 90, rev: 0.5 }); },
   bigboom: (s, p, g) => { s.tone({ f: 62 * p, to: 22, dur: 1.7, gain: 1.0 * g }); s.tone({ f: 124 * p, to: 30, dur: 0.9, gain: 0.5 * g }); s.noise({ dur: 1.6, gain: 0.8 * g, type: 'lowpass', f: 3200, to: 70, rev: 0.7 }); s.noise({ dur: 0.08, gain: 0.7 * g, type: 'highpass', f: 2000 }); },
   // the match
@@ -217,6 +219,6 @@ const TRIM = {
   hit: 2.7, heavy: 2.6, cut: 2, block: 2.5, perfect: 1.3, break: 3, swing: 7, blade: 5, gun: 2.2, dash: 4, jump: 2.7, step: 36, thud: 2.7,
   charge: 1.3, heal: 1.3, crumble: 0.9, boom: 1.4, gong: 1.2, fight: 0.7, ko: 1.2, win: 0.6, lose: 1.2, tick: 6, pick: 2.8, back: 3.3, deny: 3.3,
   pause: 1.3, ready: 5, full: 1.2, c_shot: 5, c_rush: 3, c_strike: 2.5, c_wave: 2.5, c_area: 1.1, c_field: 1.8, c_summon: 1.5, c_rise: 3,
-  c_blink: 1.7, c_hold: 1.5, c_counter: 3, ult: 1.1,
+  build: 1.5, c_blink: 1.7, c_hold: 1.5, c_counter: 3, ult: 1.1,
 };
 export const SOUND_NAMES = Object.keys(SFX);

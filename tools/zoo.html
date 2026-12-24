@@ -1,0 +1,39 @@
+<!doctype html>
+<!-- zoo.html: every animal and object a skill throws, on one page, without the game (it loads in a second, the game in forty).
+     Open it to look: ?list=shark:nami,bell:oda  or nothing for all of them. Scripts call window.__zoo(list, options), see the end. -->
+<html lang="en"><head><meta charset="utf-8"><title>Shattered Worlds 3D: animals and objects</title>
+<style>body { margin: 0; background: #9fb6c8; font: 13px system-ui, sans-serif; } canvas { display: block; }</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+</head><body><script type="module">
+import * as THREE from 'three';
+import { make, SHAPES } from '../shapes.js';
+import { TIME } from '../energy.js';
+const DATA = await (await fetch('../heroes.json', { cache: 'no-store' })).json(), HEROES = Object.fromEntries(DATA.heroes.map((h) => [h.id, h]));
+for (const h of DATA.heroes) { if (h.aura) { h.fx = h.aura; continue; } const a = new THREE.Color(h.fx[0]).lerp(new THREE.Color(h.color), 0.55); h.fx = ['#' + a.getHexString(), h.fx[1], h.color]; }      // as game.js does
+const W = 1600, H = 900, R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' }); R.setSize(W, H); R.setPixelRatio(1); R.toneMapping = THREE.ACESFilmicToneMapping; document.body.append(R.domElement);
+// list: [[shape, hero, time, slot], ...]. o: cols, rows, views [[yaw, up, zoom], ...], bg, name (saves shots/<name>.jpg through the receiver at o.port)
+window.__zoo = async (list, o = {}) => {
+  const V = o.views || [[0.75, 0.3, 0.85]], n = list.length * V.length, cols = o.cols || Math.ceil(Math.sqrt(n * 1.6)), rows = o.rows || Math.ceil(n / cols), cw = W / cols, ch = H / rows, sc = new THREE.Scene(), out = [], tags = [];
+  sc.background = new THREE.Color(o.bg ?? 0x9fb6c8); sc.add(new THREE.HemisphereLight(0xdfe8ff, 0x55604a, 1.3)); const dl = new THREE.DirectionalLight(0xffe6c4, 2.4); dl.position.set(-3, 5, 4); sc.add(dl);
+  const cam = new THREE.PerspectiveCamera(24, cw / ch, 0.05, 60); R.setScissorTest(false); R.setClearColor(sc.background, 1); R.clear(); R.autoClear = false; R.setScissorTest(true); let i = 0;
+  for (const [shape, id = 'kael', tt = 0.35, slot = 'u'] of list) {
+    const h = HEROES[id] || HEROES.kael, s = Object.values(h.skills).find((q) => q.shape === shape) || h.skills[slot] || {}, k = h.skills[slot] || s, col = [...(k.col || s.col || h.fx)]; col.hero = h; col.slot = slot; col.name = k.name || ''; if (['shadow', 'void', 'ink'].includes(h.style)) col.dark = true;
+    const t0 = performance.now(), g = make(shape, col), ms = performance.now() - t0; for (let q = 0; q <= 12; q++) if (g.userData.tick) g.userData.tick(tt * q / 12);
+    sc.add(g); g.updateMatrixWorld(true); let tri = 0, draws = 0; g.traverse((m) => { if (m.isMesh) { draws++; tri += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3; } });
+    const b = new THREE.Box3().setFromObject(g), c = b.getCenter(new THREE.Vector3()), r = Math.max(0.2, b.getSize(new THREE.Vector3()).length() / 2);
+    for (const [yaw, up, zoom] of V) {
+      const d = r / Math.sin(12 * Math.PI / 180) * (zoom || 0.85) * Math.max(1, ch / cw); cam.position.set(c.x + Math.sin(yaw) * d, c.y + d * up, c.z + Math.cos(yaw) * d); cam.lookAt(c); const x = (i % cols) * cw, y = Math.floor(i / cols) * ch;
+      R.setViewport(x, H - y - ch, cw, ch); R.setScissor(x, H - y - ch, cw, ch); TIME.value = 0.7; R.render(sc, cam); tags.push([x + 6, y + 16, `${shape} · ${id}`]); i++;
+    }
+    out.push(`${shape}/${id} ${Math.round(tri)} tris, ${draws} draws, ${ms.toFixed(0)} ms, ${b.getSize(new THREE.Vector3()).toArray().map((v) => v.toFixed(2)).join(' x ')}`); sc.remove(g);
+  }
+  R.setScissorTest(false); R.autoClear = true;
+  if (o.name) {
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d'); x.drawImage(R.domElement, 0, 0); x.font = '13px system-ui, sans-serif'; x.fillStyle = '#15212c'; for (const [a, b, s] of tags) x.fillText(s, a, b);
+    const bin = atob(cv.toDataURL('image/jpeg', 0.9).split(',')[1]), arr = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) arr[k] = bin.charCodeAt(k); out.push('saved ' + await fetch(`http://127.0.0.1:${o.port || 4196}/${o.name}.jpg`, { method: 'POST', body: arr }).then((r) => r.status).catch(String));
+  }
+  return out.join('\n');
+};
+const q = new URLSearchParams(location.search).get('list'); if (!new URLSearchParams(location.search).has('quiet')) await window.__zoo(q ? q.split(',').map((e) => e.split(':')) : SHAPES.map((s) => [s, (DATA.heroes.find((h) => Object.values(h.skills).some((k) => k.shape === s)) || {}).id]));
+window.__sw = { zoo: true };
+</script></body></html>

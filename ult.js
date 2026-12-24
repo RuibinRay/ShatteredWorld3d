@@ -91,6 +91,11 @@ export function ultMoves(hero) {
 // the shot the camera is on, or null for the wide shot. cine: { who, cast, foe, t0, wide }
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const lift = (c) => Math.max(0, (c.fig.cur && c.fig.cur.hy) || 0);
+// where the lens stands when the last blast lands: skills.js keeps big things off the line from here to the one who is hit
+export function hitLens(c, foe, tall, k = 0) {
+  const f = V(Math.sin(c.yaw), 0, Math.cos(c.yaw)), side = [...c.hero.id].reduce((n, q) => n + q.charCodeAt(0), 0) % 2 ? 1 : -1, r = V(f.z * side, 0, -f.x * side), sep = Math.max(3, c.dist(foe)), D = Math.min(12, (tall ? 6.4 : 3.6) + sep * 0.4) + 0.5 * k;
+  return c.pos.clone().lerp(foe.pos, 0.5).addScaledVector(r, D).addScaledVector(f, -sep * 0.2).setY(c.pos.y + 0.8);
+}
 export function ultCam(cine, now) {
   const c = cine.cast || cine.who, t = now - (cine.t0 ?? now), f = V(Math.sin(c.yaw), 0, Math.cos(c.yaw)), side = [...c.hero.id].reduce((n, q) => n + q.charCodeAt(0), 0) % 2 ? 1 : -1, r = V(f.z * side, 0, -f.x * side), at = (a, b, y) => c.pos.clone().addScaledVector(f, a).addScaledVector(r, b).add(V(0, y, 0)), up = lift(c), big = c.hero.look && c.hero.look.build === 'heavy' ? 1.15 : 1;
   // the shots follow the head and the middle of the body as posed: a hero on all fours was out of the picture
@@ -101,10 +106,10 @@ export function ultCam(cine, now) {
     return { id: 'face', want: hd.clone().addScaledVector(f, 1.7 * big).addScaledVector(r, 0.5).add(V(0, 0.1, 0)), look: hd.clone().add(V(0, 0.02, 0)), fov: 27 };
   }
   if (t > 1.45 && t < 1.95) return { id: 'back', want: at(-2.7 * big, 1.25, 1.0 + up), look: c.dist(cine.foe || cine.who) > 4.5 ? (cine.foe || cine.who).pos.clone().add(V(0, 3.1, 0)) : at(7, 0, 2.4), fov: 62 };      // over the shoulder, at what they have made
-  if (t > T2 - 0.52 && t < T2 - 0.02) { const k = (t - T2 + 0.52) / 0.5; const near = c.dist(cine.foe || cine.who) < 3.6; return { id: 'blow', want: at((near ? 0.5 : 2.9) * big, (near ? 3.2 : 1.6) - 0.5 * k, 0.45 + up * 0.35), look: mid.clone().setY(c.pos.y + Math.max(0.75, hy - 0.72)), fov: 37 }; }      // the closing blow, from the floor
+  if (t > T2 - 0.52 && t < T2 - 0.02) { const k = (t - T2 + 0.52) / 0.5; const near = c.dist(cine.foe || cine.who) < 3.6; return { id: 'blow', want: at((near ? 0.5 : 2.9) * big, (near ? 3.2 : 1.6) - 0.5 * k, 0.45 + up * 0.35), look: mid.clone().setY(c.pos.y + Math.max(0.75, hy - 0.52)), fov: 37 }; }      // the closing blow, from the floor
   if (t >= T2 - 0.02 && t < T2 + 0.36) {      // the last blast lands: from the ground, beside the two of them (it was seen from 17 m up, with the hero a speck)
-    const foe = (cine.foe || cine.who).pos, sep = Math.max(3, c.dist(cine.foe || cine.who)), k = (t - T2 + 0.02) / 0.38, m = c.pos.clone().lerp(foe, 0.5), D = Math.min(11, 3.6 + sep * 0.4) + 0.5 * k;
-    return { id: 'hit', want: m.clone().addScaledVector(r, D).addScaledVector(f, -sep * 0.2).setY(c.pos.y + 0.8), look: m.setY(c.pos.y + 1.7), fov: 52 };
+    const foe = cine.foe || cine.who, tall = cine.shot === 'tall', want = hitLens(c, foe, tall, (t - T2 + 0.02) / 0.38);
+    return { id: 'hit', want, look: c.pos.clone().lerp(foe.pos, 0.5).setY(c.pos.y + (tall ? 2.9 : 1.7)), fov: tall ? 60 : 52 };
   }
   if (t > T2 + 0.2) { const k = Math.min(1, (t - T2 - 0.36) / 0.4), foe = (cine.foe || cine.who).pos, far = Math.max(5, c.dist(cine.foe || cine.who)); return { id: 'end', want: at((-2.3 - 0.5 * k) * big, 1.55, 0.65 + up * 0.3), look: far > 5 ? foe.clone().lerp(c.pos, 0.25).add(V(0, 2.0, 0)) : at(6, 0, 2.0), fov: 60 }; }      // what they did, with them in front of it
   return null;

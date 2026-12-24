@@ -80,7 +80,7 @@ export function build(S) {
   const r = S.rand, FOOT = [], OCC = [], TREES = [], FZS = -68, OCC_HOME = [];
   S.sky = { bg: 0x8fb6d9, fog: 0xa9c4dc, sun: 0xffe2b8, sunPos: [-28, 46, 26], far: 0x6a9446 };
   S.testSpot = { a: [17, 0, -4.2], b: [17, 0, -7.4] };
-  S.ultR = 15; S.clearR = 0.01;
+  S.ultR = 15;
   S.open = { R, RV, spawn: [0, 4], places: PLACES, regions: REGIONS, domains: DOMAINS, homes: Object.assign({}, HOMES), lake: LAKE, roads: ROADS, chests: [], spar: [[9.5, 0, 10.5], [3.5, 0, FZS + 5]] };
   for (const id in HOMES) OCC_HOME.push(HOMES[id]);
   const keep = (b, pave) => { FOOT.push({ x: b.x, z: b.z, yaw: b.yaw, nx: b.nx, nz: b.nz, pave }); OCC.push({ x: b.x, z: b.z, r: Math.hypot(b.nx, b.nz) * 1.5 + 1.6 }); return b; };
@@ -315,7 +315,7 @@ export function build(S) {
   // relics: ten chests tucked away. Break one open for what is in it (openworld.js)
   for (const [x, z, yaw] of [[21.5, -16.5, 0.4], [-7.5, FZ - 9, 0.4], [58, -73.5, 0], [-68, 79.5, 0.8], [-79.5, -53, 0.3], [22, 61, 1.2], [CX + 22.5, 13.5, 0.2], [16, -51.5, 2.1], [-22, 86, 0.5], [-39.5, 30, 0.9]]) {
     const b = S.prop({ x, z, yaw, hw: 0.55, hd: 0.4, h: 0.8, hp: 1, solid: false, P: { wall: PAL.wood, timber: PAL.gold, dust: lin('#e9c66a') }, pieces: [['plank', PAL.wood], ['plank', PAL.woodLt], ['bit', PAL.gold], ['bit', PAL.gold], ['bit', PAL.gold], ['plank', PAL.wood]], make: (k) => { k.box(0, 0.26, 0, 1.0, 0.52, 0.66, PAL.wood); k.box(0, 0.62, 0, 1.04, 0.22, 0.7, PAL.woodLt); for (const s of [-0.34, 0.34]) k.box(s, 0.38, 0, 0.1, 0.78, 0.72, PAL.gold); k.box(0, 0.44, 0.35, 0.16, 0.2, 0.05, PAL.gold); } });
-    S.open.chests.push({ x, z, cell: b.cells[0] }); OCC.push({ x, z, r: 1.2 });
+    b.once = true; S.open.chests.push({ x, z, cell: b.cells[0] }); OCC.push({ x, z, r: 1.2 });
   }
   // ───────── round 4 (Ray: "make each hero in unique spot make open world map bigger differnet themed") ─────────
   // Eight themed regions ring the Vale, from 113 m out to 196 m. Each hero who lives out there has a home or a landmark
@@ -388,7 +388,7 @@ export function build(S) {
   home('sable', -146, 172, (x, z) => { tower(x, z, 2, PAL.tileSlate, Object.assign({}, SP, { wall: lin('#8f9498') })); rod(x + 3.5, z, 9); rod(x - 3.5, z + 1, 8); rod(x, z + 4, 7); });
   home('kova', -128, 180, (x, z, yaw) => { tent(x, z, yaw + H, lin('#8a6a4a')); tent(x + 4, z - 2, yaw + 0.6, lin('#6a5238')); rock(x - 4, z + 1, 1.3); });
   // a relic chest in every region, a little way behind somebody's home
-  for (const [deg, rad] of [[-98, 161], [-36, 168], [10, 150], [45, 161], [80, 147], [141, 187], [192, 142], [-146, 181]]) { const [x, z] = PO(deg, rad); const b = S.prop({ x, z, yaw: r() * 3, hw: 0.55, hd: 0.4, h: 0.8, hp: 1, solid: false, P: { wall: PAL.wood, timber: PAL.gold, dust: lin('#e9c66a') }, pieces: [['plank', PAL.wood], ['plank', PAL.woodLt], ['bit', PAL.gold], ['bit', PAL.gold], ['bit', PAL.gold], ['plank', PAL.wood]], make: (k) => { k.box(0, 0.26, 0, 1.0, 0.52, 0.66, PAL.wood); k.box(0, 0.62, 0, 1.04, 0.22, 0.7, PAL.woodLt); for (const s of [-0.34, 0.34]) k.box(s, 0.38, 0, 0.1, 0.78, 0.72, PAL.gold); k.box(0, 0.44, 0.35, 0.16, 0.2, 0.05, PAL.gold); } }); S.open.chests.push({ x, z, cell: b.cells[0] }); OCC.push({ x, z, r: 1.2 }); }
+  for (const [deg, rad] of [[-98, 161], [-36, 168], [10, 150], [45, 161], [80, 147], [141, 187], [192, 142], [-146, 181]]) { const [x, z] = PO(deg, rad); const b = S.prop({ x, z, yaw: r() * 3, hw: 0.55, hd: 0.4, h: 0.8, hp: 1, solid: false, P: { wall: PAL.wood, timber: PAL.gold, dust: lin('#e9c66a') }, pieces: [['plank', PAL.wood], ['plank', PAL.woodLt], ['bit', PAL.gold], ['bit', PAL.gold], ['bit', PAL.gold], ['plank', PAL.wood]], make: (k) => { k.box(0, 0.26, 0, 1.0, 0.52, 0.66, PAL.wood); k.box(0, 0.62, 0, 1.04, 0.22, 0.7, PAL.woodLt); for (const s of [-0.34, 0.34]) k.box(s, 0.38, 0, 0.1, 0.78, 0.72, PAL.gold); k.box(0, 0.44, 0.35, 0.16, 0.2, 0.05, PAL.gold); } }); b.once = true; S.open.chests.push({ x, z, cell: b.cells[0] }); OCC.push({ x, z, r: 1.2 }); }
   // ───────── round 5 (Ray: "improve ... map design"): a landmark and a hamlet in every region ─────────
   // Until now a region was single homes and scattered props. Each now has one big thing to steer by and four houses of
   // its own make round it, all in breakable cells. place() takes the nearest open ground to where a thing is wanted.

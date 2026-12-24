@@ -151,7 +151,7 @@ export class FX {
   // a flash of light. Six lights live in the scene for good and are lent out: adding and removing lights changes the
   // light count, and every lit material then compiles its shader again (a stall of up to a second at an ultimate)
   flash(at, color = 0xffaa55, power = 500, life = 0.4, reach = 60) {
-    { const q = new THREE.Color(color), l = 0.3 * q.r + 0.59 * q.g + 0.11 * q.b; power *= Math.max(0.3, 1 - l * 0.8); }      // a pale colour lights the floor far more than a deep one: Nyra, Lux and Kael turned it white
+    { const q = new THREE.Color(color), l = 0.3 * q.r + 0.59 * q.g + 0.11 * q.b; power *= Math.max(0.3, 1 - l * 0.8); const top = reach > 60 ? 90 : 26; power = top * (1 - Math.exp(-power / (top * 2.2))); }      // a pale colour lights the floor far more than a deep one: Nyra, Lux and Kael turned it white
     if (!this.lights) { this.lights = Array.from({ length: 6 }, () => { const L = new THREE.PointLight(0xffffff, 0, 60, 1.6); L.userData.until = 0; this.scene.add(L); return L; }); this.clock = 0; }
     const L = this.lights.reduce((a, b) => (a.userData.until <= b.userData.until ? a : b)), mine = {};
     L.userData.owner = mine; L.userData.until = this.clock + life; L.color.set(color); L.distance = reach; L.position.copy(at); L.intensity = power;
@@ -204,7 +204,7 @@ export class FX {
   explosion(at, size = 1) {
     this.flash(at.clone().setY(at.y + 2.5), 0xffb060, 220 * size, 0.45, 40 * size);            // physical units: hundreds, not thousands
     this.ring(at.clone().setY(at.y + 0.2), 0.5, 14 * size, 0.7, 0xffd8a0);
-    this.puffball(at.clone().setY(at.y + 0.6 * size), 2.6 * size, ['#ff8a28', '#ffe0a0', '#c02808'], 0.65, 3, 7);
+    this.puffball(at.clone().setY(at.y + 0.6 * size), 2.6 * size, ['#ff8a28', '#ffe0a0', '#c02808'], 0.65, 3, 7, { kind: 'blob', fire: true });
     for (let i = 0; i < 40 * size; i++) {                              // the fireball: hot, fast, slowing hard
       const v = sphere(8 + Math.random() * 14).multiplyScalar(size); v.y = Math.abs(v.y) * 0.8 + 2;
       this.glow.emit(at, v, 0.5 + Math.random() * 0.6, [0.8 * size, 4.5 * size], [1.0, 0.55, 0.18, 0.16], [0.7, 0.12, 0.02, 0.0], 3.5, rnd(2));        // faint each: overlapping adds up
@@ -389,7 +389,7 @@ Object.assign(FX.prototype, {
   trail(at, c, size = 0.5, life = 0.35) { const a = rgb(c[0]), b = rgb(c[2]); this.glow.emit(at.clone().add(sphere(size * 0.3)), sphere(0.6), life, [size, 0.05], [...a, 0.3], [...b, 0], 1, rnd(2)); },
   dust(at, n = 10, size = 1.2) { for (let i = 0; i < n; i++) { const v = sphere(2.5); v.y = Math.abs(v.y) * 0.5 + 0.3; const g = 0.55 + Math.random() * 0.15; this.smoke.emit(at.clone().add(sphere(0.4)), v, 0.9 + Math.random() * 0.6, [size * 0.5, size * 1.8], [g, g * 0.95, g * 0.85, 0.35], [g, g, g, 0], 1.5, rnd(0.6)); } },
   hitSpark(at, c, heavy) {
-    this.burst(at, c, heavy ? 14 : 8, heavy ? 9 : 6, [heavy ? 0.8 : 0.5, 0.05], 0.26, 0.5, 0.28);
+    this.burst(at, c, heavy ? 10 : 6, heavy ? 9 : 6, [heavy ? 0.5 : 0.36, 0.05], 0.24, 0.5, 0.28);
     this.embers(at, c, heavy ? 16 : 6, heavy ? 10 : 7);
     if (heavy) this.ring(at, 0.2, 1.7, 0.18, c[0], this.camera.position.clone().sub(at).normalize(), 0.12);
     this.shake = Math.max(this.shake, heavy ? 0.25 : 0.08);
@@ -397,7 +397,7 @@ Object.assign(FX.prototype, {
     const n = heavy ? 4 : 2, cam = this.camera.position.clone().sub(at).normalize(), a0 = Math.random() * 6.28;
     for (let i = 0; i < n; i++) {                                    // the hit kit's triangles: thin, stretched, gone in a fifth of a second
       const m = new THREE.Mesh(TRI, glowMat(i % 2 ? c[0] : 0xffffff, 1, 1.3)), L = (heavy ? 1.5 : 0.85) * (0.7 + Math.random() * 0.6);
-      m.position.copy(at); m.lookAt(at.clone().add(cam)); m.rotateZ(a0 + i / n * 6.283 + rnd(0.3)); this.scene.add(m);
+      m.position.copy(at).addScaledVector(cam, -0.9); m.lookAt(at.clone().add(cam)); m.rotateZ(a0 + i / n * 6.283 + rnd(0.3)); this.scene.add(m);
       this.add(0.16 + Math.random() * 0.08, (f) => { m.scale.set(0.16 * (1 - f) + 0.02, L * (0.45 + f), 1); m.material.opacity = 1 - f * f; }, () => { this.scene.remove(m); });
     }
   },
@@ -446,10 +446,9 @@ Object.assign(FX.prototype, {
   // a line that follows two moving ends: a chain, a whip, a stretched arm, a tracer, or (jagged) a bolt from the hand
   tether(color, width = 0.14, life = 0.5, jagged = 0) {
     const P = []; for (let i = 0; i <= 10; i++) P.push(new THREE.Vector3());
-    const m = ribbon(P, width, color), dk = ribbon(P, width * 2.2, 0x000000); m.visible = dk.visible = false; m.renderOrder = 3; dk.renderOrder = 2;
-    dk.material.blending = THREE.NormalBlending; dk.material.opacity = 0.4; this.scene.add(dk, m);
-    const o = this.add(life, (f) => { const k = f > 0.7 ? (1 - f) / 0.3 : 1; m.material.opacity = k; dk.material.opacity = 0.4 * k; }, () => this.scene.remove(m, dk));
-    o.set = (a, b) => { m.visible = dk.visible = true; for (let i = 0; i <= 10; i++) { P[i].copy(a).lerp(b, i / 10); if (jagged && i > 0 && i < 10) P[i].add(sphere(jagged)); } };
+    const S = shades(color), layer = (w, c, k) => { const q = ribbon(P, w, c); q.material.blending = THREE.NormalBlending; q.material.toneMapped = true; q.material.color.copy(new THREE.Color(c)); q.renderOrder = k; q.visible = false; this.scene.add(q); return q; }, dk = layer(width * 1.5 + 0.035, 0x0b0a12, 2), m = layer(width, S.light, 3), hot = jagged ? layer(width * 0.42, S.core, 4) : null, all = hot ? [dk, m, hot] : [dk, m];
+    const o = this.add(life, (f) => { const k = f > 0.7 ? (1 - f) / 0.3 : 1; for (const q of all) q.material.opacity = k; }, () => this.scene.remove(...all));
+    o.set = (a, b) => { for (const q of all) q.visible = true; for (let i = 0; i <= 10; i++) { P[i].copy(a).lerp(b, i / 10); if (jagged && i > 0 && i < 10) P[i].add(sphere(jagged)); } };
     return o;
   },
   // cracks left in the floor where something heavy landed: they stay a while
@@ -465,7 +464,7 @@ Object.assign(FX.prototype, {
   },
   // a plain mark on the floor (a ring and a fainter one inside): where a strike will land, the edge of a zone
   mark(at, radius, color, life = 1, normal = new THREE.Vector3(0, 1, 0)) {
-    const g = new THREE.Group(), a = new THREE.Mesh(new THREE.RingGeometry(0.955, 1, 64), glowMat(color, 0.8, 1.1)), b = new THREE.Mesh(new THREE.RingGeometry(0.6, 0.615, 48), glowMat(color, 0.35, 1.0)), d = new THREE.Mesh(new THREE.CircleGeometry(1, 40), glowMat(color, 0.06, 1.0));
+    const g = new THREE.Group(), a = new THREE.Mesh(new THREE.RingGeometry(0.98, 1, 72), glowMat(color, 0.7, 1.0)), b = new THREE.Mesh(new THREE.RingGeometry(0.606, 0.615, 48), glowMat(color, 0.35, 1.0)), d = new THREE.Mesh(new THREE.CircleGeometry(1, 40), glowMat(color, 0.06, 1.0));
     g.add(a, b, d); g.position.copy(at); g.lookAt(at.clone().add(normal)); g.scale.setScalar(radius); this.scene.add(g);
     const o = this.add(life, (f) => { const k = Math.min(1, f * 8) * (f > 0.85 ? (1 - f) / 0.15 : 1); a.material.opacity = 0.8 * k; b.material.opacity = 0.35 * k * (0.7 + 0.3 * Math.sin(f * 50)); d.material.opacity = 0.06 * k; b.scale.setScalar(0.8 + 0.5 * ((f * 3) % 1)); }, () => { this.scene.remove(g); });
     o.mesh = g; return o;
