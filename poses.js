@@ -167,6 +167,7 @@ export const POSES = {
   sws: { hy: -0.44, up: 'R', bend: 22, twist: -20, hip: 40, aL: [20, 50, 50], aR: [-36, 46, 30], lL: [84, 134, 6], lR: [84, 4, 4] },
   heel: { hy: 0.08, bend: -10, twist: 10, aL: [44, 60, 30], aR: [20, 66, 24], lR: [156, 2, 4], lL: [-10, 14, 9] },                        // a heel raised over the head, to come down (Ivo's Meteor Heel)
   dvw: { bend: -10, aL: [-10, 50, 40], aR: [-30, 50, 30], lL: [50, 110, 6], lR: [50, 110, 6] },                                          // a diving kick
+  belly: { pitch: 58, bend: -30, nod: -34, aL: [24, 92, 16], aR: [24, 92, 16], lL: [-18, 34, 26], lR: [-18, 34, 26] },      // a wrestler in the air: arms and legs wide, belly first
   dvs: { bend: -22, pitch: 24, aL: [-20, 44, 40], aR: [-50, 40, 10], lL: [40, 120, 6], lR: [64, 2, 0] },
   fkick: { hy: 0.34, pitch: -16, mid: 1, bend: -2, twist: -20, hip: 20, aL: [60, 24, 80], aR: [-34, 46, 50], lR: [92, 4, 0], lL: [40, 124, 0] },    // a flying kick
   rhw: { yaw: -58, twist: -24, hy: -0.08, aL: [58, 14, 96], aR: [40, 26, 98], lL: [12, 26, 10], lR: [-30, 78, 8] },                       // a roundhouse to throw a wave: turned away

@@ -144,3 +144,29 @@ export function boom(g, c, p, col, light) {      // light: something great stand
   fx.star(p.clone().setY(1.6), light ? 8.5 : 11, col, light ? 0.18 : 0.24, light ? 13 : 19); for (let i = 0; i < (light ? 0 : 7); i++) { const a = i * 2.4, r = 1 + (i % 3) * 1.3; g.after((i % 4) * 0.035, () => fx.puffball(q.clone().add(V(C(a) * r, 1.0 + (i % 3) * 1.25, S(a) * r)), 1.4 + (i % 3) * 0.4, col, 0.6 + (i % 3) * 0.12, 2.4, 1, { kind: 'blob', fire })); }
   fx.wall(p.clone().setY(0.02), 1.2, 6.5, 1.7, col, fire ? 'flame' : st === 'wind' ? 'twist' : 'strand', 0.6, true);      // only its far side, and it stops short of the lens (at 17 m it rolled over the camera)
 }
+
+// ───────── Lux: a road of six colours ─────────
+// laid along a curve, six bands and a kerb of ink on each side, with a broken white line down the middle; it is rolled out from
+// its far end. wide(u, along) gives the direction across it, so that it can lie flat or lean toward the lens
+const BANDS = [0xff3a3a, 0xff9a26, 0xffe23c, 0x3fe06c, 0x3a98ff, 0x9a4cff];
+let ROADM = null;      // the same two materials for every road: thrown away with it, their shaders were built anew in the middle of the ultimate
+export function road(g, pts, w, T, { wide, out = 0.5, keep = 0.3 } = {}) {
+  const line = new THREE.CatmullRomCurve3(pts), N = 90, pos = [], cols = [], idx = [], dash = [], edges = [-0.045, 0, 1 / 6, 2 / 6, 3 / 6, 4 / 6, 5 / 6, 1, 1.045], c0 = new THREE.Color(), a = V(0, 0, 0), up = V(0, 1, 0);
+  for (let i = 0; i <= N; i++) { const u = i / N, p = line.getPointAt(u), tn = line.getTangentAt(u), x = wide ? wide(u, tn) : tn.clone().cross(up).normalize(), lift = x.clone().cross(tn).normalize().multiplyScalar(0.05); if (lift.y < 0) lift.negate();
+    for (let b = 0; b < 8; b++) for (const e of [edges[b], edges[b + 1]]) { a.copy(p).addScaledVector(x, (e - 0.5) * w); if (b === 0 || b === 7) a.sub(lift); pos.push(a.x, a.y, a.z); c0.setHex(b === 0 || b === 7 ? 0x0b0b10 : BANDS[b - 1]); cols.push(c0.r, c0.g, c0.b); }
+    if (i < N) for (let b = 0; b < 8; b++) { const o = i * 16 + b * 2, n = o + 16; idx.push(o, n, o + 1, o + 1, n, n + 1); }
+    if (i < N && i % 4 < 2) { const p1 = line.getPointAt((i + 1) / N); for (const [q, s] of [[p, -1], [p1, -1], [p, 1], [p, 1], [p1, -1], [p1, 1]]) { a.copy(q).add(lift).addScaledVector(x, s * w * 0.022); dash.push(a.x, a.y, a.z); } } }
+  const G = new THREE.Group(), geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3)); geo.setIndex(idx); const dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.Float32BufferAttribute(dash, 3));
+  const M = (ROADM ||= [new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: false }), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, fog: false })]), m = new THREE.Mesh(geo, M[0]), d = new THREE.Mesh(dg, M[1]); m.frustumCulled = d.frustumCulled = false; G.add(m, d); G.userData.fx = 1; G.userData.whole = true; g.scene.add(G);
+  const show = (f0, f1) => { const s0 = Math.floor(N * f0), s1 = Math.ceil(N * f1); geo.setDrawRange(s0 * 48, Math.max(0, s1 - s0) * 48); const n = dash.length / 3 / N; dg.setDrawRange(Math.floor(s0 * n / 6) * 6, Math.max(0, Math.floor((s1 - s0) * n / 6)) * 6); };
+  show(0, out ? 0.02 : 1); g.each(T, (time) => { show(clamp((time - T + keep) / keep), out ? ease(clamp(time / out)) : 1); }, () => { g.scene.remove(G); geo.dispose(); dg.dispose(); });
+  return { line, group: G };
+}
+// the ultimate: it comes down out of the far sky in one bend and ends under the one who is hit. Cut stones of each colour race down it, and beams of every colour cross the picture from both sides
+export function rainbow({ g, t, at, T }) {
+  const L = endLens(g.cine).lens, away = at.clone().sub(L).setY(0).normalize(), sd = V(-away.z, 0, away.x), P = (a, b, y) => at.clone().addScaledVector(away, a).addScaledVector(sd, b).setY(y);
+  const R = road(g, [P(58, 34, 34), P(40, 4, 25), P(27, -9, 15.5), P(15, -2, 7), P(7.5, 2.2, 2.4), P(2.6, 0.9, 0.3), P(-1.0, -0.6, 0.06), P(-4.6, -3.4, 0.05)], 5.2, T + 0.1, { out: 0.55 }), hex = (h) => '#' + h.toString(16).padStart(6, '0');
+  for (let i = 0; i < 14; i++) g.after(0.4 + i * 0.14, () => { if (0.4 + i * 0.14 > T - 0.45) return; const b = i % 6, h = hex(BANDS[b]), m = thing(g, 'crystal', [h, '#ffffff', h], 1.25, i > 2), off = (b - 2.5) / 6 * 5.2; let was = R.line.getPointAt(0.12); m.userData.fx = 1;
+    g.each(0.42, (time, dt, f) => { const u = 0.12 + 0.72 * f, p = R.line.getPointAt(u), tn = R.line.getTangentAt(u), x = tn.clone().cross(V(0, 1, 0)).normalize(); p.addScaledVector(x, off * (1 - f)).add(V(0, 0.75, 0)); m.position.copy(p); aim(m, tn, V(0, 1, 0)); m.rotateZ(time * 14); m.scale.setScalar(1.25); g.fx.trail(p, [h, '#ffffff', h], 1, 0.3); was = p; }, () => { g.scene.remove(m); g.fx.star(t.center(), 2.6, [h, '#ffffff', h], 0.16, 11); g.fx.burst(t.center(), [h, '#ffffff', h], 12, 9, [0.4, 0.05], 0.4, 2); }); });
+  for (let i = 0; i < 9; i++) g.after(0.55 + i * 0.2, () => { if (0.55 + i * 0.2 > T - 0.5) return; const h = hex(BANDS[(i * 5) % 6]), e = toCam(g, t.pos), x = V(-e.z, 0, e.x), d = x.multiplyScalar(i % 2 ? 1 : -1).add(V(0, (i % 3 - 1) * 0.32, 0)).normalize(), q = t.center().addScaledVector(e, -0.6); g.fx.beamLine(q.clone().addScaledVector(d, -24), q.clone().addScaledVector(d, 24), h, 0.75, 0.3, h, { bare: true }); });
+}

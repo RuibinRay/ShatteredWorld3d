@@ -9,6 +9,7 @@ import { thing, V, UP, rnd, ease } from './skills.js';      // (skills.js loads 
 import { aim, stand, scatter } from './staging.js';
 import { hitLens } from './ult.js';
 import { mat, mesh, GEO } from './energy.js';
+import { road } from './disaster.js';
 
 const S = Math.sin, C = Math.cos, TAU = Math.PI * 2, clamp = (x) => Math.max(0, Math.min(1, x)), GOLD = ['#ffc83a', '#fff0b0', '#c87a10'];
 
@@ -318,6 +319,12 @@ export const ENDS = {
     const { fwd, cam } = scene(c, t, p), mid = p.clone().setY(1.55), PINK = ['#ff9ac0', '#ffffff', '#d8306a'];
     for (let i = 0; i < 8; i++) cut(g, mid.clone().addScaledVector(cam, -0.45 - 0.08 * i), slant(fwd, 0.12 + i * Math.PI / 8 + rnd(0.05)), 5.2 + (i % 3) * 1.1, i % 3 === 0 ? 0.27 : 0.14, PINK, 0.95);
     scatter(g, mid, 'petal', PINK, 26, 9, 1.0); g.fx.ring(mid, 0.8, 5.5, 0.5, PINK[0], cam, 0.1);
+  },
+  lux(g, c, t, p, col) {      // the road stands over the whole picture like the rainbow it is, and its foot comes down on them
+    const { fwd, cam, turn } = scene(c, t, p), fx = g.fx, P = (a, b, y) => p.clone().addScaledVector(fwd, a).addScaledVector(cam, b).setY(y), mid = p.clone().setY(1.4);
+    const R = road(g, [P(-19, -13, 0.4), P(-14.5, -11, 6.2), P(-8.4, -8.4, 9.4), P(-2.6, -5.6, 8.2), P(0.2, -3.0, 4.2), P(0.75, -0.9, 0.7), P(1.1, 0.9, 0.06)], 4.4, 1.05, { out: 0, keep: 0.3, wide: (u, tn) => tn.clone().cross(cam.clone().multiplyScalar(0.62).addScaledVector(UP, 0.5).normalize()).normalize() });
+    ['#ff3a3a', '#ff9a26', '#ffe23c', '#3fe06c', '#3a98ff', '#9a4cff'].forEach((h, i) => { const w = turn(1.75 + i * 0.56), m = thing(g, 'crystal', [h, '#ffffff', h], 1.5 + (i % 2) * 0.5, i > 1), q = p.clone().addScaledVector(w, 2.0 + (i % 2) * 0.7); stay(g, m, m.scale.x, 0.95, (x) => { m.position.copy(q).addScaledVector(w, 2.2 * x).setY(0.8 + 3.2 * x - 4 * x * x); stand(m, UP.clone().addScaledVector(w, 0.45), cam); }); });
+    fx.star(mid, 5.5, ['#ffffff', '#fff6d0', '#ffe23c'], 0.2, 17);
   },
   nyra(g, c, t, p, col) {      // five frozen lines of music across the picture, and one cut that breaks them
     const { fwd, cam } = scene(c, t, p), fx = g.fx, mid = p.clone().addScaledVector(cam, -0.7).setY(2.3), DEEP = ['#4fb8f0', '#ffffff', '#1f6fb0'];

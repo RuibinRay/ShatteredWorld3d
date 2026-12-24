@@ -32,7 +32,7 @@ export function shades(col, fire) {
   const light = new THREE.Color().setHSL(hs.h, Math.min(1, hs.s * 1.1), Math.min(0.62, hs.l)), deep = new THREE.Color().setHSL(hs.h, Math.min(1, hs.s * 1.1), Math.min(0.32, hs.l * 0.52));
   if (fire && !(Array.isArray(col) && col.dark) && hs.s > 0.3 && (hs.h < 0.17 || hs.h > 0.93)) { const h = hs.h > 0.5 ? hs.h - 1 : hs.h, K = (a, b, c) => new THREE.Color().setHSL(a, b, c); return { core: K(0.135, 1, 0.72), light: K(Math.min(0.1, Math.max(0.055, h + 0.035)), 1, 0.52), deep: K(Math.min(0.045, Math.max(0.005, h - 0.02)), 0.95, 0.4), edge: K(0.99, 0.85, 0.1) }; }
   if (Array.isArray(col) && col.dark) return { core: new THREE.Color(0x15101f).lerp(light, 0.4), light: new THREE.Color(0x15101f).lerp(light, 0.14), deep: new THREE.Color(0x08060d), edge: light.clone().multiplyScalar(0.8) };      // shadow, void and ink: black with a lit edge
-  return { core: light.clone().lerp(new THREE.Color(0xffffff), 0.72), light, deep, edge: deep.clone().multiplyScalar(0.28) };
+  return { core: light.clone().lerp(new THREE.Color(0xffffff), col.soft ? 0.2 : 0.72), light, deep, edge: deep.clone().multiplyScalar(0.28) };
 }
 const cache = new Map();
 export function mat(kind, col, o = {}) {
@@ -49,7 +49,7 @@ const FRAG = {
     float h = n * 0.95 + 0.27 - y * 0.66 - uAge * uAge * 1.1; gl_FragColor = steps(h); }`,
   // water: long falling streaks, foam where it breaks at the top and the foot
   water: `void main(){ float y = vUv.y, n = noise(vec2(vUv.x * 9.0, y * 1.1 * uA - uT * 2.6 + uSeed), 9.0) * 0.7 + noise(vec2(vUv.x * 22.0, y * 2.6 * uA - uT * 4.2), 22.0) * 0.3;
-    float foam = smoothstep(0.78, 1.0, y + n * 0.25) * 0.4 + smoothstep(0.16, 0.0, y) * 0.3; float h = 0.22 + n * 0.62 + foam - smoothstep(0.9, 1.02, y + (0.5 - n) * 0.35) * 0.9 - uAge * uAge * 1.0; gl_FragColor = steps(h); }`,
+    float foam = smoothstep(0.78, 1.0, y + n * 0.25) * 0.4 + smoothstep(0.16, 0.0, y) * 0.3; float h = max(0.41, 0.22 + n * 0.62 + foam) - smoothstep(0.9, 1.02, y + (0.5 - n) * 0.35) * 0.9 - uAge * uAge * 1.0; gl_FragColor = steps(h); }`,
   // energy, wind, light: strands wound round, open between them, so what stands inside is seen
   strand: `void main(){ float y = vUv.y, tw = vUv.x * 15.0 + y * 5.0 * uA - uT * 4.0; float n = noise(vec2(tw, y * 1.3 * uA - uT * 3.0 + uSeed), 15.0) * 0.8 + noise(vec2(vUv.x * 5.0 + y * 1.5 - uT, y * 0.8 * uA - uT * 2.0), 5.0) * 0.4;
     float ends = smoothstep(0.0, 0.08, y) * smoothstep(1.0, 0.55, y); float h = n * 1.15 - 0.34 + (uB - 1.0) * 0.25 + (ends - 1.0) * 0.45 + (1.0 - y) * 0.12 - uAge * uAge * 0.9; gl_FragColor = steps(h); }`,
