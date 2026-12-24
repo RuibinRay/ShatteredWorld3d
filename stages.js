@@ -884,7 +884,8 @@ export class StageWorld {
       const top = col.b.cutT > -9 ? Math.max(...col.b.cols.map((k) => k.h)) + 0.2 : col.b.top, rad = Math.max(col.hw, col.hd) + 0.5 + (col.b.lens || 0);
       const dc = Math.hypot(col.wx - cp.x, col.wz - cp.z);
       let cut = dc < rad + 2.7 && cp.y < top + 0.6;
-      const fresh = this.t - col.b.cutT < 2.6;      // for a moment a building that was just cut is drawn whoever is behind it (at 1.1 s the stump went as the top landed: only small rubble was left to see); before, the house vanished as the blade went through and only its roof was seen, floating
+      const fresh = this.t - col.b.cutT < 2.6 && (!this.shot || this.shot.b === col.b);      // only the one house the camera shows: a second roof cut by the same blow stood on the lens and hid both fighters
+      // for a moment a building that was just cut is drawn whoever is behind it (at 1.1 s the stump went as the top landed: only small rubble was left to see); before, the house vanished as the blade went through and only its roof was seen, floating
       for (const f of fighters) {
         if (cut || fresh) break;
         const ax = f.pos.x - cp.x, az = f.pos.z - cp.z, L2 = ax * ax + az * az; if (L2 < 1) continue;
@@ -898,6 +899,11 @@ export class StageWorld {
     // a building is cut away whole: with only some columns gone, the dark inside faces of the rest filled the picture
     for (const col of [...want]) if (!col.b.prop) for (const k of col.b.cols) { want.add(k); k.cutT = Math.max(k.cutT, col.cutT); }
     for (const col of this.cols) { const on = want.has(col); if (on !== col.cut) { col.cut = on; for (const c of col.cells) this.refresh(c); } }
+    // the falling block of any other house goes the same way when it comes between the lens and a fighter, and stays away until it breaks
+    if (phase !== 'select') for (const s of this.slabs) {
+      if (!s.away && this.shot && this.shot.b !== s.b && s.mesh.visible) { const c = s.ctr.clone().add(s.off), r = Math.min(4, s.b.rad * 0.75); for (const f of fighters) { const ax = f.pos.x - cp.x, az = f.pos.z - cp.z, L2 = ax * ax + az * az, t = L2 < 1 ? -1 : ((c.x - cp.x) * ax + (c.z - cp.z) * az) / L2; if (t > 0.02 && t < 1.02 && Math.hypot(cp.x + ax * t - c.x, cp.z + az * t - c.z) < r && cp.y + (f.pos.y + 1 - cp.y) * t < c.y + 2.5) s.away = true; } }
+      if (s.away) { s.mesh.visible = s.ink.visible = false; if (s.hot) s.hot.visible = false; }
+    }
     for (const h of this.hots) h.m.visible = h.slab ? h.slab.mesh.visible : !(h.b && h.b.cols.some((c) => c.cut));      // a house that is not drawn has no glowing cut either: its faces hung in the air as pale sheets
     for (const h of this.hunks) {
       const dx = h.p.x - cp.x, dy = h.p.y - cp.y, dz = h.p.z - cp.z; let cut = Math.hypot(dx, dy, dz) < h.rad + 1.6;

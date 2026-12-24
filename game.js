@@ -19,7 +19,8 @@ import { STAGES, ROSTER12, StageWorld, tagFor } from './stages.js';
 import { OpenWorld } from './openworld.js';
 import { SwingTrail, strikeLine } from './trail.js';
 import { ultMoves, ultCam } from './ult.js';
-import { pullK, pullBack, cutPoints, chooseSwing, hiddenBy } from './cutcam.js';
+import { pullK, pullBack, cutPoints, chooseSwing, hiddenBy, ROUND, SPIN } from './cutcam.js';
+const camDirWas = new THREE.Vector3(0, 0, 1);
 import { HD, faceArt, fullArt, pixelArt, setFace } from './portraits.js';
 
 await RAPIER.init();
@@ -872,6 +873,8 @@ function draw() {
     }
   }
   if (stage) { const who = ow && ow.on ? ow.seen() : g.P, s = g.pullK > 0 && stage.shot; stage.preDraw(camera, s ? [...who, { pos: s.block ? s.block.clone().setY(s.block.y - 1) : V(s.b.x, 1.5, s.b.z) }] : who, g.phase); }      // nothing between the camera and a cut either
+  // a fighter behind a falling block or a roof is drawn through it in one flat colour, for as long as a cut is shown or blocks are in the air
+  if (stage) { const on = g.phase !== 'select' && !(g.cine && g.now < g.cine.until) && (ghost.on || stage.slabs.length > 0); for (const f of g.P) if (f.fig.xray) f.fig.xray(on); }
   composer.render();
   if (stage) stage.postDraw();
   for (const [m, s] of kept) m.scale.copy(s);
@@ -948,10 +951,10 @@ function cameraStep(dt) {
     const pick = () => { const near = stage.buildings.filter((b) => Math.hypot(b.x - p.x, b.z - p.z) < 45); shot.next = g.now + 0.25; let c = null; for (const two of roam ? [false] : [true, false]) if ((c = chooseSwing(shot, want, look, two ? both : me, fov1, camera.aspect, two ? mid : p, near, shot.cam ? shot.a : null))) { c.two = two; break; } return c; };
     if (shot.cam === undefined) { shot.cam = pick(); if (shot.cam) [shot.a, shot.up] = g.pullK > 0.3 ? g.pullAt : [0, 0]; }      // with both fighters, with the player alone, or (no place shows the cut and the player) no pull; a second cut goes on from where the first one left the camera
     if (shot.cam) {
-      const c = shot.cam, e = Math.min(1, dt * 14); shot.a += (c.a - shot.a) * e; shot.up += (c.up - shot.up) * e;
-      g.pullAt = [shot.a, shot.up]; const seen = c.two ? both : me, r = pullBack(want, look, [...seen, ...cutPoints(shot, want)], fov1, camera.aspect, shot.a, c.two ? mid : p, shot.up);
-      if (g.now >= shot.next) { shot.next = g.now + 0.1; if (hiddenBy(shot, r.pos, seen)) shot.cam = pick(); }      // a rush went through the house: look from another side
-      if (!ghost.on) { ghost.on = true; ghost.pos.copy(camPos); ghost.look.copy(camLook); } ghost.w.copy(want); ghost.l.copy(look); want.lerp(r.pos, base); look.lerp(r.look, base); fov += 5 * base; pull = base;
+      const c = shot.cam, e = Math.min(1, dt * 14), go = ROUND * dt; shot.a += Math.max(-go, Math.min(go, (c.a - shot.a) * e)); shot.up += Math.max(-5 * go, Math.min(5 * go, (c.up - shot.up) * e));
+      g.pullAt = [shot.a * base, shot.up * base]; const seen = c.two ? both : me, r = pullBack(want, look, [...seen, ...cutPoints(shot, want)], fov1, camera.aspect, shot.a * base, c.two ? mid : p, shot.up * base, undefined, base);
+      if (g.now >= shot.next) { shot.next = g.now + 0.1; if (base === 1 && hiddenBy(shot, r.pos, seen)) shot.cam = pick() || c; }      // a rush went through the house: look from another side
+      if (!ghost.on) { ghost.on = true; ghost.pos.copy(camPos); ghost.look.copy(camLook); } ghost.w.copy(want); ghost.l.copy(look); want.copy(r.pos); look.lerp(r.look, base); fov += 5 * base; pull = base;
     }
   }
   if (ghost.on && !pull) { ghost.w.copy(want); ghost.l.copy(look); }
@@ -964,9 +967,12 @@ function cameraStep(dt) {
   { const id = ultShot ? ultShot.id : g.cine && g.cine.wide && g.cine.t0 !== undefined && g.now < g.cine.until ? 'wide' : null; if (id && id !== g.shotId) { camPos.copy(want); camLook.copy(look); camera.fov = fov; } g.shotId = id; }
   { const S = ultShot || (g.cine && g.now < g.cine.until) || g.phase === 'over' ? 0 : A.state === 'dash' ? 1 : A.sprint || 0; runK += (S - runK) * Math.min(1, dt * 5); if (S || runK > 0.01) { const roam = ow && ow.on && !ow.duel; fov += (roam ? 13 : 5) * runK; if (roam) { want.addScaledVector(camDir, 0.8 * runK); want.y -= 0.25 * runK; } } }      // speed: the view widens
   if (ow && ow.on && !ow.tgt && runK > 0.01) { const q = Math.min(1, runK) * 0.8 * dt; camPos.x += A.vel.x * q; camPos.z += A.vel.z * q; camLook.x += A.vel.x * q; camLook.z += A.vel.z * q; }      // carried along at speed, or a sprint would leave the camera metres behind
-  { const k = Math.min(1, dt * (6 + 5 * runK + 6 * (g.punchK || 0) + 6 * pull)), m = camPos.distanceTo(want) * k; camPos.lerp(want, pull > 0 && m > 48 * dt ? k * 48 * dt / m : k); }      // toward a cut no faster than 48 m/s, or it is a jump
+  { const k = Math.min(1, dt * (6 + 5 * runK + 6 * (g.punchK || 0) + 6 * pull)), m = camPos.distanceTo(want) * k; camPos.lerp(want, pull > 0 && m > 40 * dt ? k * 40 * dt / m : k); }      // toward a cut no faster than 40 m/s, or it is a jump
   if (pull > 0) { const dx = camPos.x - p.x, dz = camPos.z - p.z, d = Math.hypot(dx, dz); if (d < 3 && camPos.y < p.y + 4) { camPos.x = p.x + (d > 0.01 ? dx / d : camDir.x) * 3; camPos.z = p.z + (d > 0.01 ? dz / d : camDir.z) * 3; } }      // round the player, not through them
   camLook.lerp(look, Math.min(1, dt * (9 + 5 * runK + 2 * pull)));
+  // while the camera shows a cut, and on its way back, the view turns no faster than an eye can follow: a second cut or a dash through the other fighter whipped it round at up to 2000 degrees a second. Twice as fast while you are at the edge of the picture or out of it
+  if (ghost.on && !(g.cine && g.now < g.cine.until)) { const d = camLook.clone().sub(camPos), L = d.length(), an = d.divideScalar(L || 1).angleTo(camDirWas), off = p.clone().setY(p.y + 1).sub(camPos).normalize().angleTo(camDirWas), most = SPIN * (off > 0.6 ? 2 : 1) * Math.PI / 180 * dt; if (an > most && an > 1e-4) { d.sub(camDirWas).multiplyScalar(most / an).add(camDirWas).normalize(); camLook.copy(camPos).addScaledVector(d, L); } }
+  camDirWas.copy(camLook).sub(camPos).normalize();
   camera.fov += (fov - camera.fov) * Math.min(1, dt * 6); camera.updateProjectionMatrix();
   camera.position.copy(camPos); camera.lookAt(camLook);
   camFwd.copy(flat(camLook).sub(flat(camPos))).normalize();

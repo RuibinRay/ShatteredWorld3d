@@ -153,6 +153,11 @@ export class ModelFigure {
     for (const o of drop) o.parent.remove(o);
     this.expr = null; this.setExpr('calm');
     for (const o of outlines) { const ol = new THREE.SkinnedMesh(o.geometry, ink); ol.bind(o.skeleton, o.bindMatrix); ol.frustumCulled = false; o.parent.add(ol); ol.position.copy(o.position); ol.quaternion.copy(o.quaternion); ol.scale.copy(o.scale); }
+    // the shape seen through a wall (xray): the same parts once more in one flat colour with a dark edge, drawn only where something
+    // stands at least 0.6 m nearer than they do. Drawn after the world and before the fighter, so a body never hides itself
+    { const c = new THREE.Color(hero.color), hsl = c.getHSL({}); c.setHSL(hsl.h, Math.min(1, hsl.s * 1.25), Math.min(0.62, Math.max(0.5, hsl.l))); const mk = (color, grow) => { const m = new THREE.MeshBasicMaterial({ color, depthFunc: THREE.GreaterDepth, depthWrite: false, fog: false }); m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_SKINNING\n  transformed += normalize( objectNormal ) * ' + grow + ';\n#endif').replace('#include <project_vertex>', '#include <project_vertex>\n  vec4 nearer = mvPosition; nearer.xyz *= 1.0 - 0.6 / max( 1.0, length( mvPosition.xyz ) ); nearer = projectionMatrix * nearer; gl_Position.z = nearer.z / nearer.w * gl_Position.w;'); }; m.customProgramCacheKey = () => 'xray' + grow; return m; };
+      const edge = mk(0x14121a, '0.05'), fill = mk(c, '0.004'); this.behind = [];
+      for (const o of outlines) for (const [m, order] of [[edge, 1], [fill, 1.5]]) { const x = new THREE.SkinnedMesh(o.geometry, m); x.bind(o.skeleton, o.bindMatrix); x.frustumCulled = false; x.visible = false; x.renderOrder = order; x.userData.xray = true; o.parent.add(x); x.position.copy(o.position); x.quaternion.copy(o.quaternion); x.scale.copy(o.scale); this.behind.push(x); } }
     for (const k of ['upperarm_l', 'upperarm_r']) if (this.b[k]) this.b[k].rotation.order = 'XZY';
     if (this.b.spine && this.b.chest && this.b.neck && this.b.head) {
       const heavy = L.build === 'heavy', plate = outfit === 'armor';
@@ -244,6 +249,11 @@ export class ModelFigure {
     }
   }
   // the face's expression: calm, angry, shout or hurt (the game sets it from the fighter's state)
+  // show the body through whatever stands before it, or stop
+  xray(on) {
+    if (on === !!this.xr) return; this.xr = on; for (const x of this.behind) x.visible = on;
+    if (on && !this.ordered) { this.ordered = true; this.root.traverse((o) => { if (o.isMesh && !o.userData.xray && !o.material.transparent && o.renderOrder === 0) o.renderOrder = 2; }); }
+  }
   setExpr(e) { if (e === this.expr || !this.faces[e]) return; this.expr = e; for (const [k, list] of Object.entries(this.faces)) for (const o of list) o.visible = k === e; if (this.blinking) this.blink(true, true); }
   // a blink: the whites and irises of the face showing go for a tenth of a second, leaving the lid lines
   blink(on, force) { if (on === this.blinking && !force) return; this.blinking = on; for (const o of this.eyeBits) if (o.userData.expr === this.expr) o.visible = !on; }
