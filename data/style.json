@@ -138,7 +138,7 @@
   "look": {
    "hairStyle": "hood",
    "outfit": "cloak",
-   "cloth": "#1f2440"
+   "cloth": "#2b3056"
   },
   "notes": "Navy cloth head to toe, only eyes showing, long crimson scarf, short straight blade held in reverse grip."
  },
@@ -183,7 +183,9 @@
   "meleeShape": "blade",
   "finisher": "A thin teal line appears on the target, then opens into a black crescent.",
   "stance": "sword",
-  "look": {},
+  "look": {
+   "cloth": "#285a66"
+  },
   "notes": "Featureless black hooded cloak, one glowing teal eye, long blade that is only a teal outline."
  },
  "bando": {
@@ -493,7 +495,9 @@
   "meleeShape": "bird",
   "finisher": "Diving wing-sweep with talon rakes; three crows take off ahead.",
   "stance": "casual",
-  "look": {},
+  "look": {
+   "cloth": "#38285a"
+  },
   "notes": "Beaked black hood, one violet eye, cloak of black feathers, gold clasp, hooked raven-talon dagger, violet aura."
  },
  "thorne": {
@@ -577,7 +581,9 @@
   "meleeShape": "moon",
   "finisher": "Airborne spin; twin silver crescents fly, one high, one low.",
   "stance": "dancer",
-  "look": {},
+  "look": {
+   "skin": "#c78e76"
+  },
   "notes": "Very long silver-white ponytail, indigo bodysuit, two curved crescent blades, pale moons behind her, always mid-leap."
  },
  "oda": {
@@ -601,7 +607,9 @@
   "meleeShape": "wheel",
   "finisher": "Void slash; the Engine wheel flares behind him and violet cracks spread.",
   "stance": "casual",
-  "look": {},
+  "look": {
+   "cloth": "#291f4a"
+  },
   "notes": "Man-shaped black void cracked with violet light, white eyes, the Engine wheel turning slowly behind him."
  },
  "vex": {
@@ -684,7 +692,9 @@
   "meleeShape": "needle",
   "finisher": "Drives a pin in; a ring of ghost pins answers a moment later.",
   "stance": "caster",
-  "look": {},
+  "look": {
+   "cloth": "#2c3864"
+  },
   "notes": "Deep navy hood, grey-green skin, mint ghost-light edging her cloak, long voodoo pins between her fingers."
  },
  "lux": {

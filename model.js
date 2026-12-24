@@ -8,17 +8,19 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { POSES, weapon as boxWeapon, stanceFor, runFor, winFor } from './figure.js';
 import { forge, forgeLeft, shieldFor, bowFor, scabbardFor } from './weapons.js';
-import { dress } from './gear.js';
+import { HELMED, dress } from './gear.js';
 import { Feet, armTo } from './feet.js';
 import { faceMask, faceTexture, showFace } from './face.js';
-import { mend, figure, figureOf, limbs, partOf, depthOf, GIRTH } from './tailor.js';
+import { mend, topOf, recollar, figure, figureOf, limbs, partOf, depthOf, under as trimmed, GIRTH } from './tailor.js';
 import { costume, common, fineness, PAINT_DEF, PAINT_FRAG } from './paint.js';
 import { Hand } from './hands.js';
 import { hairFor } from './hair.js';
+import { clothesFor } from './cloth.js';
 const OLDW = location.search.includes('oldweapons');      // ?oldweapons: the box weapons of rounds 4 to 31, to compare
 const OLDBODY = location.search.includes('oldbody');      // ?oldbody: the kit's one straight body, as it was modelled
 const FLAT = location.search.includes('flat');      // ?flat: clothes in one flat colour each, as they were before the costumes were painted
 const OLDHAIR = location.search.includes('oldhair') || OLDBODY;      // ?oldhair: the kit's eleven heads of hair
+const CLOTH = !OLDBODY && !location.search.includes('oldcloth');      // ?oldcloth: the kit's tights, rubber boots and smooth skirts
 const OLDFACE = location.search.includes('oldface');      // ?oldface: the kit's own few shapes for a face
 
 const D = Math.PI / 180, SKIN = 0xe0b088;
@@ -46,8 +48,8 @@ const HELD = { maren: 0.35 };
 // how far a weapon is laid along the forearm when the pose does not say (LAY); what is worn on the fist rather than held always points along it (WORN)
 const LAY = { katana: 30, blade: 30, greatsword: 26, great: 26, rapier: 60, stinger: 60, bonesword: 30, axe: 20, twin: 50, dagger: 50, sickle: 30, chain: 20, whip: 20, fan: 24, ribbon: 40, umbrella: 20, shuriken: 40, hammer: 26, club: 26 };
 const WORN = { claw: 84, claws: 84, gauntlet: 90, tonfa: 90, mecharm: 90, needles: 74, cards: 50, gun: 0, twinguns: 90, flask: 0, bell: 20, puppet: 0, book: 0, lantern: 0, bow: 90, mirror: 20 };
-const _ea = new THREE.Euler(), _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion(), _qc = new THREE.Quaternion(), _va = new THREE.Vector3(), _vb = new THREE.Vector3(), YUP = new THREE.Vector3(0, 1, 0), XAX = new THREE.Vector3(1, 0, 0), ZAX = new THREE.Vector3(0, 0, 1);
-let KIT = null; const PARTS = new Set();
+const _m4 = new THREE.Matrix4(), _ea = new THREE.Euler(), _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion(), _qc = new THREE.Quaternion(), _va = new THREE.Vector3(), _vb = new THREE.Vector3(), YUP = new THREE.Vector3(0, 1, 0), XAX = new THREE.Vector3(1, 0, 0), ZAX = new THREE.Vector3(0, 0, 1);
+let KIT = null, BONES = null; const PARTS = new Set();
 // a coat's standing collar ended level with the jaw, and in a stance the jaw went down into it: in front it lies lower and open, behind it stands
 function openCollars() {
   KIT.traverse((o) => {
@@ -55,9 +57,21 @@ function openCollars() {
     for (let i = 0; i < P.count; i++) { const y = P.getY(i), z = P.getZ(i); if (y < 1.488 || Math.abs(P.getX(i)) > 0.115) continue; const u = Math.min(1, (y - 1.488) / 0.066), e = Math.max(0, Math.min(1, (z + 0.06) / 0.1)), f = e * e * (3 - 2 * e); P.setXYZ(i, P.getX(i) * (1 + u * (0.05 + 0.2 * f)), 1.488 + (y - 1.488) * (0.75 - 0.5 * f), z * (1 + u * (0.05 + 0.12 * f))); }
     P.needsUpdate = true; o.geometry.computeVertexNormals();
   });
+  // the full mask hid the whole face: it ends under the nose and runs down to the jaw on either side, as in the roster art
+  KIT.traverse((o) => {
+    if (!o.isSkinnedMesh || !/^head_maskfull__/.test(o.name)) return; const P = o.geometry.attributes.position, cut = (x) => 1.588 - 0.075 * Math.pow(Math.min(1, Math.abs(x) / 0.082), 1.4);
+    for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), c = cut(x); if (y < c) P.setXYZ(i, x, c, P.getZ(i) - 0.004); }
+    P.needsUpdate = true; o.geometry.computeVertexNormals();
+  });
+  // the tall collar was a tube up to the eyes, with a bar down each cheek: it stands behind the head to the ears, opens wide and falls to the breast in front
+  KIT.traverse((o) => {
+    if (!o.isSkinnedMesh || !/^ex_highcollar__/.test(o.name)) return; const P = o.geometry.attributes.position;
+    for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), u = Math.max(0, Math.min(1, (y - 1.455) / 0.165)), e = Math.max(0, Math.min(1, (z + 0.09) / 0.15)), f = e * e * (3 - 2 * e), wide = 1 + u * (0.28 + 0.42 * f); P.setXYZ(i, x * wide, 1.455 + (y - 1.455) * (0.74 - 0.42 * f), z * (1 + u * 0.22) + u * f * 0.012); }
+    P.needsUpdate = true; o.geometry.computeVertexNormals();
+  });
 }
 export async function loadKit(url) {
-  try { const g = await new GLTFLoader().loadAsync(url); KIT = g.scene; KIT.traverse((o) => { if (o.isMesh) PARTS.add(o.name.split('__')[0]); }); if (!OLDBODY) KIT.traverse((o) => { if (o.isSkinnedMesh && /^(out_|legs_|ex_(gloves|bandages))/.test(o.name)) mend(o.geometry); }); hangSkirts(); roundFace(); if (!OLDBODY) openCollars(); loosen(); return PARTS.has('body'); } catch (e) { KIT = null; return false; }
+  try { const g = await new GLTFLoader().loadAsync(url); KIT = g.scene; KIT.traverse((o) => { if (o.isMesh) PARTS.add(o.name.split('__')[0]); if (o.isSkinnedMesh && o.name.startsWith('body__')) BONES = o.skeleton.bones.map((b) => b.name); }); if (!OLDBODY) { let skin = null; KIT.traverse((o) => { if (o.isSkinnedMesh && o.name === 'body__skin') skin = o.geometry; }); if (CLOTH) recollar(KIT); KIT.traverse((o) => { if (o.isSkinnedMesh && /^(out_|legs_|ex_(gloves|bandages))/.test(o.name)) mend(o.geometry, 9, /^out_(vest|jacket|gi|suit|kimono|robe|tailcoat|dress|armor)__(cloth|metal|white)/.test(o.name) ? skin : null, /__white/.test(o.name) ? 0.002 : 0.005); }); } hangSkirts(); roundFace(); if (!OLDBODY) openCollars(); loosen(); return PARTS.has('body'); } catch (e) { KIT = null; return false; }
 }
 // ── cloth and hair that follow the body (Ray, 2026-12-24) ──
 // Every free end of the kit (a cape's hem, a coat's tails, a ponytail) carries how loose it is, 0 where it is sewn on to 1 at
@@ -85,18 +99,63 @@ function loosen() {
     for (let i = 0; i < P.count; i++) { if (L) { const w = L[2](P.getX(i), P.getY(i), P.getZ(i)); A[i * 3] = w > 0 ? Math.min(1, w) : 0; A[i * 3 + 1] = L[1]; } if (arm) A[i * 3 + 2] = partOf(o.name, arm[i]); }
     o.geometry.setAttribute('aLoose', new THREE.BufferAttribute(A, 3)); });
 }
-const SWAY_DEF = 'attribute vec3 aLoose;\nuniform vec3 uSw[6];\nuniform float uSwT;\n';
+// what hangs from the hips lies over the legs: each point of it is moved straight out from the middle of the body until it is clear of the
+// thigh and the shin that are in its way, like a tent over them, and as far up as cloth of its length has to rise to get there
+const SWAY_DEF = `attribute vec3 aLoose;
+#ifdef SEWN
+attribute vec3 aCut;
+#endif
+uniform vec3 uSw[6];
+uniform float uSwT;
+uniform vec3 uLg[7];
+uniform vec3 uLr;
+float gPush = 0.0;
+vec3 clearOfLegs( vec3 p, vec3 rest, float az ) {
+  vec2 d2 = p.xz - uLg[0].xz; float q = length( d2 ), need = 0.0; vec3 o = vec3( d2.x, 0.0, d2.y ) / max( q, 1e-4 ), ax = vec3( uLg[0].x, p.y, uLg[0].z );
+  if ( az < 0.95 ) { float sg = rest.x > 0.0 ? 1.0 : -1.0; vec3 h = rest.x > 0.0 ? uLg[1] : uLg[4], k = rest.x > 0.0 ? uLg[2] : uLg[5], ft = rest.x > 0.0 ? uLg[3] : uLg[6]; float up = smoothstep( 0.3, 0.75, max( ( k.z - h.z ) / max( distance( k, h ), 1e-4 ), ( ft.z - h.z ) * 1.35 ) ) * smoothstep( 1.0, 0.8, rest.y ), a = max( 0.0, atan( sg * o.x, o.z ) );
+    if ( up > 0.0 && a < 1.745 ) { a = mix( a, 1.047 + 0.4 * a, up ); o = vec3( sg * sin( a ), 0.0, cos( a ) ); p.xz = uLg[0].xz + o.xz * q; } }
+  for ( int i = 0; i < 4; i ++ ) { vec3 a = i == 0 ? uLg[1] : i == 1 ? uLg[2] : i == 2 ? uLg[4] : uLg[5], b = i == 0 ? uLg[2] : i == 1 ? uLg[3] : i == 2 ? uLg[5] : uLg[6];
+    vec3 u = b - a, w = ax - a; float bb = dot( o, u ), t = clamp( ( dot( u, w ) - bb * dot( o, w ) ) / max( dot( u, u ) - bb * bb, 1e-4 ), 0.0, 1.0 ), r = i == 0 || i == 2 ? mix( uLr.x, uLr.y, t ) : mix( uLr.y, uLr.z, t );
+    vec3 c = a + u * t - ax; float al = dot( c, o ); vec3 l = c - o * al; l.y *= l.y > 0.0 ? 0.4 : 1.0; if ( al > 0.0 ) need = max( need, al + r - dot( l, l ) * 0.45 / r + max( 0.0, az - 1.0 ) * 0.1 ); }
+  float len = max( 0.03, 1.04 - rest.y ), out1 = min( max( 0.0, need - q ), len * 0.84 ) * smoothstep( 1.0, 0.9, rest.y );
+  gPush = smoothstep( 0.004, 0.035, out1 );
+#ifdef SEWN
+  out1 += gPush * ( 1.0 - aCut.z ) * 0.008;
+#endif
+  float rise = len - sqrt( max( 1e-5, len * len - out1 * out1 ) ); if ( az <= 1.0 ) rise = min( rise, max( 0.0, 0.925 - rest.y ) * 0.85 );
+  p += o * out1; p.y += rise + max( 0.0, az - 1.0 ) * 0.14 * smoothstep( 0.02, 0.16, out1 ); return p; }
+vec3 swayed( vec3 p, vec3 rest, vec3 al ) {
+  vec3 s0 = al.y < 0.5 ? uSw[0] : al.y < 1.5 ? uSw[1] : uSw[2], s1 = al.y < 0.5 ? uSw[3] : al.y < 1.5 ? uSw[4] : uSw[5];
+  vec3 s = mix( s0, s1, al.x * 0.85 ); float r = length( s.xz ), side = dot( normalize( rest.xz + vec2( 1e-4 ) ), s.xz / max( r, 1e-4 ) );
+  float q = al.x * mix( 1.0, mix( 0.08, 1.0, smoothstep( -0.3, 0.65, side ) ), smoothstep( 0.02, 0.1, r ) );
+  vec3 off = s * q; float fl = sin( uSwT * 13.0 + rest.y * 9.0 + rest.x * 4.0 ) * 0.09 * min( r, 0.6 ) + sin( uSwT * 1.9 + rest.y * 4.0 + rest.x * 2.0 ) * 0.022;
+  vec2 n = normalize( rest.xz + vec2( 1e-4 ) ); off.xz += n * max( fl, -0.01 ) * al.x; off.y += 0.42 * dot( off.xz, off.xz ) / ( 0.22 + al.x );
+  if ( al.y > 0.2 && al.y < 0.3 ) { float op = ( 0.05 + clamp( - s.z, 0.0, 0.7 ) ) * smoothstep( -0.06, 0.12, rest.z ) * al.x; off.x += sign( rest.x ) * op * 0.6; off.z -= op * 0.95; off.y += op * 0.12; }
+  p += off; if ( uLr.x > 0.0 && al.y < 1.5 && al.z > 0.5 && al.z < 1.5 && rest.y < 1.0 ) p = clearOfLegs( p, rest, al.z ); return p; }
+`;
+// Cloth that has been moved faces another way than it was sewn: where two points a centimetre away along it have gone says which way (sewn cloth only: aCut.y is
+// how fast it gets looser with the height). Without it a flap blown out behind a dash was lit as if it still hung down: pale all over, and its outline drawn beside it
 const SWAY = `#include <skinning_vertex>
 #ifdef USE_SKINNING
+  #ifdef SEWN
+    vec3 sewnN = dot( objectNormal, objectNormal ) > 1e-8 ? normalize( objectNormal ) : vec3( 0.0, 1.0, 0.0 );
+  #endif
   if ( aLoose.x > 0.0 ) {
-    vec3 s0 = aLoose.y < 0.5 ? uSw[0] : aLoose.y < 1.5 ? uSw[1] : uSw[2], s1 = aLoose.y < 0.5 ? uSw[3] : aLoose.y < 1.5 ? uSw[4] : uSw[5];
-    vec3 s = mix( s0, s1, aLoose.x * 0.85 ); float r = length( s.xz ), side = dot( normalize( position.xz + vec2( 1e-4 ) ), s.xz / max( r, 1e-4 ) );
-    float q = aLoose.x * mix( 1.0, mix( 0.08, 1.0, smoothstep( -0.3, 0.65, side ) ), smoothstep( 0.02, 0.1, r ) );
-    vec3 off = s * q; float fl = sin( uSwT * 13.0 + position.y * 9.0 + position.x * 4.0 ) * 0.09 * min( r, 0.6 ) + sin( uSwT * 1.9 + position.y * 4.0 + position.x * 2.0 ) * 0.022;
-    vec2 n = normalize( position.xz + vec2( 1e-4 ) ); off.xz += n * max( fl, -0.01 ) * aLoose.x; off.y += 0.42 * dot( off.xz, off.xz ) / ( 0.22 + aLoose.x );
-    if ( aLoose.y > 0.2 && aLoose.y < 0.3 ) { float op = ( 0.05 + clamp( - s.z, 0.0, 0.7 ) ) * smoothstep( -0.06, 0.12, position.z ) * aLoose.x; off.x += sign( position.x ) * op * 0.6; off.z -= op * 0.95; off.y += op * 0.12; }
-    transformed += off;
+    gPush = 0.0; vec3 p0 = swayed( transformed, position, aLoose ); float push = gPush;
+  #ifdef SEWN
+    vec3 t1 = normalize( vec3( normal.z, 0.0, - normal.x ) + vec3( 1e-4, 0.0, 0.0 ) ), t2 = cross( normal, t1 ); const float e = 0.01;
+    vec3 p1 = swayed( transformed + ( skinMatrix * vec4( t1, 0.0 ) ).xyz * e, position + t1 * e, aLoose ), p2 = swayed( transformed + ( skinMatrix * vec4( t2, 0.0 ) ).xyz * e, position + t2 * e, vec3( clamp( aLoose.x + aCut.y * t2.y * e, 0.0, 1.0 ), aLoose.yz ) );
+    vec3 nn = cross( p1 - p0, p2 - p0 ); float ln = length( nn ); if ( ln > 1e-7 ) sewnN = nn / ln;
+    // a leg pushes the cloth out smooth; the tilt each pleat had where it was sewn is put back, or the folds would vanish there
+    if ( push > 0.0 ) { vec2 e0 = normalize( vec2( position.x * 0.6, position.z ) + vec2( 1e-4 ) ), n0 = normalize( normal.xz + vec2( 1e-4 ) ); float sn = clamp( e0.x * n0.y - e0.y * n0.x, -0.8, 0.8 ) * push, cn = sqrt( 1.0 - sn * sn ); sewnN.xz = vec2( sewnN.x * cn - sewnN.z * sn, sewnN.x * sn + sewnN.z * cn ); }
+  #endif
+    transformed = p0;
   }
+  #if defined( SEWN ) && defined( INK )
+    transformed += sewnN * uInk * ( aCut.x < - 0.5 ? max( 0.0, - 0.5 - aCut.x ) * 0.8 : 1.0 ); vInkN = normalize( normalMatrix * sewnN );
+  #elif defined( SEWN )
+    vNormal = normalize( normalMatrix * sewnN );
+  #endif
 #endif`;
 // Long skirts hang (round 25). With one leg forward and one back, a robe's cloth was stretched between the two thighs
 // into a fan of faces: pale where the rim light caught them, black where the ink shell came through. It showed on 17
@@ -134,9 +193,29 @@ function hangSkirts() {
     SI.needsUpdate = true; SW.needsUpdate = true;
   });
 }
+// ── what cloth.js sews ── vCut: [how near a sewn edge, 1 at it and 0 a hand away; -; how deep in a fold: 1 the valley, -1 the ridge]
+// a border along every hem, whatever way it runs; the lining on the inside; a fold is one hard dark shape, and on black cloth, where no shade shows, a light along its ridge
+const SEWN_FRAG = `
+  { float wz = fwidth( vCut.z ) * 0.7 + 1e-4;
+    if ( uHem.w > 0.0 && vCut.x > 0.002 ) { float d = ( 1.0 - vCut.x ) * 0.1, wd = fwidth( d ) * 0.7 + 1e-5; diffuseColor.rgb = mix( uHem.rgb, diffuseColor.rgb, smoothstep( uHem.w - wd, uHem.w + wd, d ) ); diffuseColor.rgb *= 1.0 - 0.55 * smoothstep( uHem.w - wd, uHem.w + wd, d ) * ( 1.0 - smoothstep( uHem.w + 0.003 - wd, uHem.w + 0.003 + wd, d ) ); }
+    if ( ! gl_FrontFacing ) diffuseColor.rgb = uLine.a > 0.5 ? uLine.rgb : diffuseColor.rgb * 0.5;
+    float l = dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ); vec3 dk = mix( mix( diffuseColor.rgb * 0.34, vec3( 0.007, 0.003, 0.034 ), 0.25 ), mix( diffuseColor.rgb, vec3( 0.144, 0.144, 0.333 ), 0.62 ), smoothstep( 0.32, 0.52, l ) );
+    if ( vCut.x < - 0.5 ) dk = diffuseColor.rgb * mix( vec3( 0.55, 0.5, 0.55 ), vec3( 0.84, 0.81, 0.9 ), smoothstep( 0.2, 0.7, l ) );
+    diffuseColor.rgb = mix( diffuseColor.rgb, dk, smoothstep( 0.5 - wz, 0.5 + wz, vCut.z ) );
+    diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb + vec3( 0.06, 0.067, 0.112 ) + diffuseColor.rgb * 0.5, ( 1.0 - smoothstep( 0.015, 0.09, l ) ) * smoothstep( 0.6 - wz, 0.6 + wz, - vCut.z ) );
+  }`;
+// the open edges of the kit's own clothes (tailor.js mend): a dark line on the edge, and the seam that holds it a finger further in
+const RIM_FRAG = `
+  if ( vRim > 0.002 ) { float d = ( 1.0 - vRim ) * 0.05, wd = fwidth( d ) * 0.7 + 1e-5, l = dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ); vec3 dk = l < 0.04 ? diffuseColor.rgb + vec3( 0.05, 0.055, 0.09 ) : diffuseColor.rgb * 0.5;
+    diffuseColor.rgb = mix( diffuseColor.rgb, dk, 0.8 * smoothstep( 0.0122 - wd, 0.0122 + wd, d ) * ( 1.0 - smoothstep( 0.0142 - wd, 0.0142 + wd, d ) ) * ( 1.0 - smoothstep( 0.0015, 0.004, wd ) ) );
+    diffuseColor.rgb = mix( vec3( 0.006, 0.005, 0.012 ), diffuseColor.rgb, smoothstep( 0.0032 - wd, 0.0032 + wd, d ) ); }`;
 export const kitParts = () => [...PARTS];
 
 // what a look asks for, and the nearest part if the kit does not have it yet
+// whose sleeveless top has which neck and front (tailor.js TOPS)
+// skin that no one sees, arms included: [from, to, 1] in height. It stood in the seam between a sleeve and the coat
+const SLEEVED = { nami: [[1.0, 1.475, 1]] };
+const TOP = { kael: 'high', orin: 'high', ivo: 'high', tarek: 'high', tarn: 'tank', bando: 'vee', tessa: 'waist', gale: 'wrap', slick: 'open', kova: 'open' };
 const HAIR = { short: ['hair_short'], spiky: ['hair_spiky'], long: ['hair_long'], ponytail: ['hair_ponytail'], bun: ['hair_bun'], topknot: ['hair_topknot'], bob: ['hair_bob'], braid: ['hair_braid'], mohawk: ['hair_mohawk'],
   hood: ['head_hood'], helmet: ['head_helmet'], hat: ['hair_short', 'head_hat'], widehat: ['hair_short', 'head_widehat'], mask: ['hair_short', 'head_mask'], horns: ['hair_spiky', 'head_horns'], bald: [] };
 const NEAR = { hair_bun: 'hair_ponytail', hair_topknot: 'hair_ponytail', hair_bob: 'hair_short', hair_braid: 'hair_long', hair_mohawk: 'hair_spiky', hair_ponytail: 'hair_long', hair_spiky: 'hair_short', hair_long: 'hair_short',
@@ -155,19 +234,23 @@ const REDO = { mako: { sig: ['ex_missilepod'], hairStyle: 'short', hair: '#2a243
 const BARE = { brakk: 0.985 };
 // parts of the kit a hero does without: a plume on one helmet of three, a visor where the face is behind glass
 // a kit part in a colour of its own: Fenn's pale wolf, Corvin's beak of horn
-const PARTCOL = { fenn: { head_wolfhood__cloth: '#dedaea', head_wolfhood__dark: '#8f88b4' }, corvin: { head_beakhood__dark: '#c98f62' }, fumi: { ex_pipes__metal: '#b07a3a' }, aldric: { ex_shoulderpads__trim: '#767a88', ex_belt__trim: '#6a4630' } };
+const PARTCOL = { kiri: { out_kimono__lapel: '#c9243f' }, fenn: { head_wolfhood__cloth: '#dedaea', head_wolfhood__dark: '#8f88b4' }, corvin: { head_beakhood__dark: '#c98f62' }, fumi: { ex_pipes__metal: '#b07a3a' }, aldric: { ex_shoulderpads__trim: '#767a88', ex_belt__trim: '#6a4630', body__skin: '#2e2f38' }, garo: { body__skin: '#2a2d36' }, tor: { body__skin: '#22304a' } };
 // a head or a fist out of all proportion: Slick, and Bando's stretching arm
 const BIGHEAD = { slick: 1.36 }, BIGFIST = { bando: { sfx: '_r', arm: 1.6, hand: 2.3 } };
 // a face lost in the shade of its hood or behind a visor: only the eyes are drawn (face.js 'glow')
 const SHADOW = new Set(['fenn', 'vesper', 'noct', 'convergence', 'corvin', 'aldric', 'garo', 'tor']);
 const WITHOUT = { garo: ['head_helmet__trim', 'head_helmet__hair'], tor: ['head_helmet__trim', 'head_helmet__hair'] };
-const tipOf = (id) => { const h = OLDHAIR ? null : hairFor(id); if (!h || !h.tip) return null; const c = new THREE.Color(h.tip[0]); return new THREE.Vector4(c.r, c.g, c.b, h.tip[1]); };
+if (HELMED) for (const id of ['garo', 'tor', 'aldric']) (WITHOUT[id] ||= []).push('head_helmet__metal');      // gear.js makes theirs
+// a hat pulled down over the brows: [part, down, forward, tipped forward (radians)]
+const HAT = { jax: ['head_cowboy', 0.028, 0.006, 0.13] }, LOWERED = new Map();
+const lowered = (geo, [, down, out, tip]) => { if (!LOWERED.has(geo)) { const g = geo.clone(); g.translate(0, -1.72, 0.02); g.rotateX(tip); g.translate(0, 1.72 - down, out - 0.02); g.userData = Object.assign({}, geo.userData, { shared: true }); LOWERED.set(geo, g); } return LOWERED.get(geo); };
+const tipOf = (id, skin) => { const h = OLDHAIR ? null : hairFor(id); if (!h || !h.tip) return null; const c = h.tip[0] === 'skin' ? skin : new THREE.Color(h.tip[0]); return new THREE.Vector4(c.r, c.g, c.b, h.tip[0] === 'skin' ? -h.tip[1] : h.tip[1]); };
 export const EXPRS = ['calm', 'angry', 'shout', 'hurt'];
 
 export class ModelFigure {
 // a body that nobody will show again: what was made for it alone leaves the graphics card (anything shared is simply sent again when next drawn)
   // everything painted for this body, so that it can be sent to the graphics card ahead of the first time it is seen
-  pictures() { const o = this.own || {}; return [o.t, o.a, o.l, o.cape, o.st, o.sa, this.faceTex].filter(Boolean); }
+  pictures() { const o = this.own || {}; return [o.t, o.a, o.l, o.cape, o.st, o.sa, o.sl, this.faceTex].filter(Boolean); }
   dispose() { this.root.traverse((o) => { if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose(); if (o.isMesh && !o.isSkinnedMesh && !o.geometry.userData.shared) o.geometry.dispose(); }); if (this.faceTex) this.faceTex.dispose(); }
   constructor(hero) {
     const L = Object.assign({}, hero.look, REDO[hero.id]), fxc = new THREE.Color(hero.fx[0]), ex = new Set(L.extras || []), outfit = (L.sig || []).includes('ex_poncho') && L.outfit === 'cloak' ? 'jacket' : L.outfit || 'gi';      // under a poncho: a shirt and trousers, not a cloak to the shins
@@ -178,27 +261,38 @@ export class ModelFigure {
     const rimC = new THREE.Color(hero.colorHi || 0xffffff).lerp(new THREE.Color(0xffffff), 0.5).multiplyScalar(0.22);
     // what drags the cloth and the hair: six arrows (chest, hips, head; now, and a moment ago for the tips) and the time, shared by every material of this figure
     const SW = this.sw = { u: { value: [0, 1, 2, 3, 4, 5].map(() => new THREE.Vector3()) }, t: { value: Math.random() * 50 }, k: [[10.5, 0.28, (L.outfit === 'cloak' ? 0.125 : 0.09), 1.0, 0.95, 0.7], [13, 0.36, 0.036, 0.46, 0.7, 0.55], [13.5, 0.32, 0.046, 0.5, 0.45, 0.7]].map(([w, z, drag, max, len, g]) => ({ w, z, drag, max, len, g, p: new THREE.Vector3(), s: new THREE.Vector3(), v: new THREE.Vector3(), late: [], on: false })) };
-    const swaying = (sh) => { sh.uniforms.uSw = SW.u; sh.uniforms.uSwT = SW.t; sh.vertexShader = SWAY_DEF + sh.vertexShader.replace('#include <skinning_vertex>', SWAY); };
+    SW.lg = { value: [0, 1, 2, 3, 4, 5, 6].map(() => new THREE.Vector3()) }; SW.lr = { value: new THREE.Vector3() };
+    const swaying = (sh) => { sh.uniforms.uSw = SW.u; sh.uniforms.uSwT = SW.t; sh.uniforms.uLg = SW.lg; sh.uniforms.uLr = SW.lr; sh.vertexShader = SWAY_DEF + sh.vertexShader.replace('#include <skinning_vertex>', SWAY); };
     const fig = OLDBODY ? null : figureOf(L, outfit), girth = new THREE.Vector2(...GIRTH[fig || 'm']);      // whose body it is (tailor.js)
     // o: { paint: { t, a, l } the painted sheets, mul: 1 when they only shade the colour, body: the bare skin, hair, metal, gloss, warm: the shade of skin }
     const toon = (c, hairBand = false, rim = 1, o = {}) => {
-      const m = new THREE.MeshToonMaterial({ color: c }), k = new THREE.Color(c), l = lum(k), key = 'toon4' + (o.paint ? 'p' : '') + (hairBand ? 'h' : '') + (o.metal ? 'm' : '');
+      const m = new THREE.MeshToonMaterial({ color: c, vertexColors: !!o.dyed }), k = new THREE.Color(c), l = lum(k), key = 'toon7' + (o.paint ? 'p' : '') + (hairBand ? 'h' : '') + (o.metal ? 'm' : '') + (o.cut ? 'c' : '') + (o.dyed ? 'd' : '');
       // the shade of a colour: skin goes to rose, everything else a little to violet, so that no shadow is grey
       const shade = o.warm ? new THREE.Color(0.6, 0.36, 0.33) : new THREE.Color(0.36, 0.34, 0.47).lerp(new THREE.Color(k.r, k.g, k.b).multiplyScalar(0.5 / Math.max(0.12, l)).lerp(new THREE.Color(0.4, 0.4, 0.4), 0.5), 0.3);
       const shine = k.clone().lerp(new THREE.Color(l < 0.1 ? 0x8f9ad0 : 0xffffff), l < 0.1 ? 0.42 : 0.5);
       m.onBeforeCompile = (sh) => {
-        swaying(sh); sh.vertexShader = 'varying vec3 vB;\nvarying float vP;\n' + (hairBand ? 'varying float vU;\n' : '') + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vB = position; vP = aLoose.z;' + (hairBand ? ' vU = normal.y;' : ''));
+        swaying(sh); sh.vertexShader = (o.cut ? '#define SEWN\n' : '') + 'varying vec3 vB;\nvarying float vP;\n' + (hairBand ? 'varying float vX;\n' : o.cut ? '' : 'attribute float aRim;\nvarying float vRim;\n') + (o.cut ? 'varying vec3 vCut;\n' : '') + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vB = position; vP = aLoose.z;' + (hairBand || o.cut ? '' : ' vRim = aRim;') + (hairBand ? ' vX = aLoose.y;' : '') + (o.cut ? ' vCut = aCut;' : ''));
         const U = sh.uniforms; U.uRim = { value: rim === 1 ? rimC : rimC.clone().multiplyScalar(rim) }; U.uShade = { value: shade }; U.uShine = { value: shine }; U.uGloss = { value: o.gloss || 0 }; U.uBody = { value: o.body ? 1 : 0 }; if (hairBand) U.uTip = { value: o.tip || new THREE.Vector4() };
+        if (o.cut) { U.uHem = { value: o.cut.hem || new THREE.Vector4(0, 0, 0, 0) }; U.uLine = { value: o.cut.line ? new THREE.Vector4(o.cut.line.r, o.cut.line.g, o.cut.line.b, 1) : new THREE.Vector4(0, 0, 0, 0) }; }
         if (o.paint) { U.uPT = { value: o.paint.t }; U.uPA = { value: o.paint.a }; U.uPL = { value: o.paint.l }; U.uMul = { value: o.mul ? 1 : 0 }; U.uEl = { value: girth }; }
-        sh.fragmentShader = 'uniform vec3 uRim;\nuniform vec3 uShade;\nuniform vec3 uShine;\nuniform float uGloss;\nuniform float uBody;\nvarying vec3 vB;\nvarying float vP;\n' + (hairBand ? 'uniform vec4 uTip;\nvarying float vU;\n' : '') + (o.paint ? PAINT_DEF : '') + sh.fragmentShader
+        sh.fragmentShader = 'uniform vec3 uRim;\nuniform vec3 uShade;\nuniform vec3 uShine;\nuniform float uGloss;\nuniform float uBody;\nvarying vec3 vB;\nvarying float vP;\n' + (hairBand ? 'uniform vec4 uTip;\nvarying float vX;\n' : o.cut ? '' : 'varying float vRim;\n') + (o.cut ? 'uniform vec4 uHem;\nuniform vec4 uLine;\nvarying vec3 vCut;\n' : '') + (o.paint ? PAINT_DEF : '') + sh.fragmentShader
           // two clean edges between light and shade, a pixel wide at any distance
           .replace('#include <gradientmap_pars_fragment>', `vec3 getGradientIrradiance( vec3 normal, vec3 lightDirection ) {
             float d = dot( normal, lightDirection ), w = fwidth( d ) * 0.8 + 0.004;
             return mix( uShade, mix( mix( uShade, vec3( 1.0 ), 0.56 ), vec3( 1.0 ), smoothstep( 0.3 - w, 0.3 + w, d ) ), smoothstep( -0.24 - w, -0.24 + w, d ) ); }`)
-          .replace('#include <color_fragment>', '#include <color_fragment>\n' + (o.paint ? PAINT_FRAG : '') + (hairBand ? `
-            if ( vP > 0.9 ) { float q = vP - 1.0, id = floor( q * 0.5 ), s = q - 2.0 * id, r = fract( sin( id * 12.9898 + 4.1 ) * 43758.5453 );
-              diffuseColor.rgb = mix( diffuseColor.rgb, uTip.rgb, uTip.a * smoothstep( 0.42, 1.0, s ) ) * ( 0.88 + 0.2 * r ) * mix( 0.7, 1.0, smoothstep( 0.0, 0.34, s ) );
-              float b = vU + ( r - 0.5 ) * 0.07; diffuseColor.rgb = mix( diffuseColor.rgb, uShine, 0.6 * ( smoothstep( 0.55, 0.575, b ) - smoothstep( 0.7, 0.725, b ) ) * step( 0.06, s ) * step( id, 5.5 ) );
+          .replace('#include <color_fragment>', '#include <color_fragment>\n' + (o.paint ? PAINT_FRAG : '') + (o.cut ? SEWN_FRAG : hairBand ? '' : RIM_FRAG) + (hairBand ? `
+            if ( vP > 0.9 ) { float q = vP - 1.0, id = floor( q * 0.5 + 0.004 ), s = clamp( q - 2.0 * id, 0.0, 1.0 ), r = fract( sin( id * 12.9898 + 4.1 ) * 43758.5453 );
+              if ( id > 10.5 ) { float n = fract( sin( dot( floor( vB * 420.0 ), vec3( 12.9898, 78.233, 37.719 ) ) ) * 43758.5453 );
+                diffuseColor.rgb = mix( diffuseColor.rgb, uTip.rgb, abs( uTip.a ) * ( 1.0 - smoothstep( 0.02, 0.5, s + ( n - 0.5 ) * 0.22 ) ) * 0.8 );
+              } else if ( id > 5.5 && id < 6.5 ) { diffuseColor.rgb *= mix( 0.7, 0.92, smoothstep( 0.4, 0.75, dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) ) );
+              } else { float x = clamp( ( vX - 2.0 ) / 0.98, 0.0, 1.0 ) * 2.0 - 1.0, wx = fwidth( x ), e = 1.0 - abs( x ), t = 1.0 - abs( x - 0.3 * ( r - 0.5 ) );
+                diffuseColor.rgb = mix( diffuseColor.rgb, uTip.rgb, max( uTip.a, 0.0 ) * smoothstep( 0.5, 1.0, s ) ) * ( 0.92 + 0.14 * r ) * mix( 0.68, 1.0, smoothstep( 0.0, 0.34, s ) );
+                float fine = ( 1.0 - smoothstep( 0.12, 0.4, wx ) ) * smoothstep( 0.3, 0.42, s ), l1 = abs( x - 0.62 * r + 0.18 - 0.1 * sin( s * 5.0 + id ) ), l2 = abs( x + 0.52 - 0.3 * r + 0.08 * sin( s * 4.0 - id ) );
+                diffuseColor.rgb *= 1.0 - fine * 0.3 * max( 1.0 - smoothstep( 0.02, 0.05 + wx, l1 ), ( 1.0 - smoothstep( 0.015, 0.04 + wx, l2 ) ) * step( s, 0.86 ) );
+                diffuseColor.rgb *= mix( 0.62, 1.0, smoothstep( 0.02, 0.1 + wx, e ) );
+                if ( id > 8.5 ) { float sx = r < 0.5 ? 0.34 : - 0.34, g = 1.0 - smoothstep( 0.0, 0.26, abs( s - 0.42 - 0.12 * r ) ); diffuseColor.rgb = mix( diffuseColor.rgb, uShine, 0.45 * step( abs( x - sx ), 0.11 * g ) * step( 0.02, g ) );
+                } else { float hy = id < 6.0 ? vB.y : s, lo = id < 6.0 ? 1.697 - 0.024 * t * ( 0.6 + 0.8 * r ) : 0.47 - 0.07 * t * ( 0.6 + 0.8 * r ), hi = id < 6.0 ? 1.707 + 0.013 * t * fract( r * 7.31 ) : 0.51 + 0.045 * t * fract( r * 7.31 ), wh = fwidth( hy ) * 0.7 + 0.0004;
+                diffuseColor.rgb = mix( diffuseColor.rgb, uShine, 0.55 * smoothstep( lo - wh, lo + wh, hy ) * ( 1.0 - smoothstep( hi - wh, hi + wh, hy ) ) * smoothstep( 0.04, 0.12, e ) ); } }
             } else { float a = atan( vB.x, vB.z + 0.01 ), s = sin( a * 31.0 + sin( vB.y * 26.0 + a * 3.0 ) * 1.4 ), z = abs( fract( a * 2.4 ) - 0.5 ) * 2.0, y = vB.y - 1.692 - z * 0.017;
               diffuseColor.rgb *= ( 1.0 - 0.2 * smoothstep( 0.5, 0.95, s ) ) * mix( 0.78, 1.0, smoothstep( 1.5, 1.68, vB.y ) );
               diffuseColor.rgb = mix( diffuseColor.rgb, uShine, 0.62 * smoothstep( 0.0, 0.0025, y ) * ( 1.0 - smoothstep( 0.008 + z * 0.012, 0.011 + z * 0.012, y ) ) ); }` : ''))
@@ -216,24 +310,29 @@ export class ModelFigure {
     const irisC = new THREE.Color(L.eye || hero.colorHi); if (lum(irisC) > 0.55) irisC.multiplyScalar(0.62);
     // long cloth: little rim light (between two legs in stride a robe's whole side turned pale with it), and drawn on the inside too (the far side of the skirt was missing, and the black of its outline showed there)
     const longCloth = ['robe', 'kimono', 'coat', 'dress', 'cloak'].includes(outfit) || (L.sig || []).includes('out_tailcoat');
-    const deepOf = (part, poncho) => { let m = null; KIT.traverse((o) => { if (o.isSkinnedMesh && o.name.startsWith((poncho ? 'ex_poncho' : part) + '__') && (!m || o.geometry.attributes.position.count > m.geometry.attributes.position.count)) m = o; }); return m ? depthOf(m, fig || 'm', build[0] / build[1]) : null; }, build = BUILD[L.build] || [1, 1, 1];
+    const deepOf = (part, poncho) => { let m = null; KIT.traverse((o) => { if (o.isSkinnedMesh && o.name.startsWith((poncho ? 'ex_poncho' : part) + '__') && (!m || o.geometry.attributes.position.count > m.geometry.attributes.position.count)) m = o; }); const at = m ? depthOf(m, fig || 'm', build[0] / build[1]) : null, G = GIRTH[fig || 'm']; return at && cl && cl.depth ? (y, side) => { const d = cl.depth(y, side); return d ? clamp(d / G[1] * (build[0] / build[1]) * G[0] / 0.18, 0.7, 3.5) : at(y, side); } : at; }, build = BUILD[L.build] || [1, 1, 1];
     const robed = outfit === 'robe' || outfit === 'kimono', metalC = clothC.clone().lerp(new THREE.Color(0xaeb6c4), 0.22), bootC = trimC.clone().lerp(darkC, 0.5), tail = (L.sig || []).includes('out_tailcoat'), suit = (L.sig || []).includes('out_bodysuit');
+    // this hero's own clothes (cloth.js). A letter or #hex to a colour, as in paint.js; a sparring shade wears the same, drained
+    const fixed = { k: '#17151c', w: '#f4efe6', g: '#dba63c', s: '#c3ccd8', b: '#6a4630', r: '#d0283a' }, dye = (v) => { const q = v === 'c' ? clothC.clone() : v === 't' ? trimC.clone() : v === 'd' ? darkC.clone() : v === 'x' ? fxc.clone() : v === 'h' ? skinC.clone() : new THREE.Color(fixed[v] || v); if (hero.shade) { const g = 0.3 * q.r + 0.59 * q.g + 0.11 * q.b; q.setRGB(g, g, g * 1.1).multiplyScalar(0.5); } return q; };
+    const cl = CLOTH ? clothesFor(hero, fig || 'm', BONES, dye) : null; this.cloth = cl;
     // the painted costume (paint.js): this hero's own sheets, and the plain folds and the lines of muscle that everybody shares
-    const fem = L.gender === 'f', own = FLAT ? null : costume(hero, { cloth: clothC, trim: trimC, dark: darkC, metal: metalC, pants: robed ? clothC : darkC, boots: bootC, skin: skinC, deep: deepOf('out_' + (tail ? 'tailcoat' : suit ? 'bodysuit' : outfit), (L.sig || []).includes('ex_poncho')), deepCape: deepOf('ex_cape'), outfit: tail ? 'tailcoat' : suit ? 'bodysuit' : outfit, fem }), all = FLAT ? null : common(fem);
+    const fem = L.gender === 'f', own = FLAT ? null : costume(hero, { cloth: clothC, trim: trimC, dark: darkC, metal: metalC, pants: robed ? clothC : darkC, boots: bootC, skin: skinC, deep: deepOf('out_' + (tail ? 'tailcoat' : suit ? 'bodysuit' : outfit), (L.sig || []).includes('ex_poncho')), deepCape: deepOf('ex_cape'), outfit: tail ? 'tailcoat' : suit ? 'bodysuit' : outfit, fem, cl, shirt: outfit !== 'cloak' && !tail && !suit && (L.shirt || (fem && ['vest', 'jacket', 'gi'].includes(outfit))) ? (L.shirt ? new THREE.Color(L.shirt) : Math.hypot(darkC.r - skinC.r, darkC.g - skinC.g, darkC.b - skinC.b) < 0.3 ? new THREE.Color(lum(darkC) > 0.2 ? 0x24222a : 0xe8e4da) : darkC) : null }), all = FLAT ? null : common(fem);
     this.own = own;
-    const mine = own ? { paint: own } : {}, folds = all ? { paint: all.plain, mul: 1 } : {}, flesh = all ? { t: own.st || all.skin.t, a: own.sa || all.skin.a, l: all.skin.l } : null;
-    const slot = { skin: toon(skinC, false, 0.8, { warm: 1 }), hair: toon(hairC, true, 0.5, { tip: tipOf(hero.id) }), cloth: toon(clothC, false, longCloth ? 0.3 : 1, mine), trim: toon(trimC, false, 1, folds), dark: toon(darkC, false, 1, folds), metal: toon(metalC, false, 0.8, Object.assign({ metal: 1 }, mine)),
+    const mine = own ? { paint: own } : {}, folds = all ? { paint: all.plain, mul: 1 } : {}, flesh = all ? { t: own.st || all.skin.t, a: own.sa || all.skin.a, l: own.sl || all.skin.l } : null;
+    const slot = { skin: toon(skinC, false, 0.8, { warm: 1 }), hair: toon(hairC, true, 0.5, { tip: tipOf(hero.id, skinC) }), cloth: toon(clothC, false, longCloth ? 0.3 : 1, mine), trim: toon(trimC, false, 1, folds), lapel: toon(clothC.clone().lerp(new THREE.Color(0xffffff), 0.34), false, 1, folds), dark: toon(darkC, false, 1, folds), metal: toon(metalC, false, 0.8, Object.assign({ metal: 1 }, mine)),
       eye: new THREE.MeshBasicMaterial({ color: 0x17141c }), white: new THREE.MeshBasicMaterial({ color: 0xe6e2dc }), iris: new THREE.MeshBasicMaterial({ color: irisC }), mouth: new THREE.MeshBasicMaterial({ color: 0x5a1c24 }) };
+    const sewnM = cl ? toon(clothC, false, longCloth ? 0.3 : 0.8, Object.assign({ cut: { hem: cl.band || (cl.skirted && own && own.hem) || null, line: cl.line } }, cl.cape && own && own.cape ? Object.assign({}, mine, { paint: Object.assign({}, mine.paint, { t: own.cape }) }) : mine)) : null, dyedM = cl ? toon(0xffffff, false, 0.8, { gloss: 0.22, dyed: 1, cut: { hem: cl.bandD, line: null } }) : null; if (cl) sewnM.side = dyedM.side = THREE.DoubleSide;
     if (longCloth) slot.cloth.side = THREE.DoubleSide; if (longCloth || ex.has('cape')) slot.trim.side = THREE.DoubleSide;
-    const boots = toon(bootC, false, 1, Object.assign({ gloss: 0.3 }, mine)), pantsM = toon(darkC, false, 0.8, mine), bodyM = toon(skinC, false, 0.8, flesh ? { warm: 1, paint: flesh, mul: 1, body: 1 } : { warm: 1 }), capeM = toon(trimC, false, 0.3, own && own.cape ? { paint: { t: own.cape, a: own.a, l: own.l } } : folds), shirtM = toon(0xf0ebe2, false, 0.6, folds), faceLine = new THREE.MeshBasicMaterial({ color: 0x1c1820 });
+    const boots = toon(bootC, false, 1, Object.assign({ gloss: 0.3 }, mine)), pantsM = toon(darkC, false, 0.8, mine), bodyM = toon(skinC, false, 0.8, flesh ? { warm: 1, paint: flesh, mul: own.sl ? 0 : 1, body: 1 } : { warm: 1 }), capeM = toon(trimC, false, 0.3, own && own.cape ? { paint: { t: own.cape, a: own.a, l: own.l } } : folds), shirtM = toon(0xf0ebe2, false, 0.6, folds), faceLine = new THREE.MeshBasicMaterial({ color: 0x1c1820 });
     capeM.side = THREE.DoubleSide;
-    this.mats = [...Object.values(slot), boots, pantsM, bodyM, capeM, shirtM].filter((m) => m.emissive); const tintMore = (m) => { this.mats.push(m); return m; };
-    const inked = (w) => { const ink = new THREE.MeshBasicMaterial({ color: 0x14121a, side: THREE.BackSide });
+    this.mats = [...Object.values(slot), boots, pantsM, bodyM, capeM, shirtM, sewnM, dyedM].filter((m) => m && m.emissive); const tintMore = (m) => { this.mats.push(m); return m; };
+    const inked = (w, sewn) => { const ink = new THREE.MeshBasicMaterial({ color: 0x14121a, side: THREE.BackSide });
     // the outline: the back faces of a copy pushed out 11 mm along its normals. Where a skirt is stretched between two legs its triangles lie
     // across their own normals, the copy is not pushed out of the cloth at all, and it showed there as a black patch: a face more than 75 degrees off its normal draws no ink
-    ink.onBeforeCompile = (sh) => { swaying(sh); sh.uniforms.uInk = { value: w }; sh.vertexShader = 'uniform float uInk;\nvarying vec3 vInkN;\nvarying vec3 vInkP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_SKINNING\n  transformed += normalize( objectNormal ) * uInk;\n#endif').replace('#include <project_vertex>', '#include <project_vertex>\n#ifdef USE_SKINNING\n  vInkN = - transformedNormal;\n#else\n  vInkN = vec3( 0.0, 0.0, -1.0 );\n#endif\n  vInkP = mvPosition.xyz;');
+    // (the bones turn the normal: it is pushed out along the one it was modelled with, or a bent arm had its outline all on one side)
+    ink.onBeforeCompile = (sh) => { swaying(sh); sh.uniforms.uInk = { value: w }; sh.vertexShader = (sewn ? '#define SEWN\n#define INK\n' : '') + 'uniform float uInk;\nattribute float aFlat;\nvarying vec3 vInkN;\nvarying vec3 vInkP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_SKINNING\n  vInkN = - transformedNormal;\n#ifndef SEWN\n  transformed += normalize( normal ) * uInk * ( 1.0 - aFlat );\n#endif\n#else\n  vInkN = vec3( 0.0, 0.0, -1.0 );\n#endif').replace('#include <project_vertex>', '#include <project_vertex>\n  vInkP = mvPosition.xyz;');
       sh.fragmentShader = 'varying vec3 vInkN;\nvarying vec3 vInkP;\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n  if ( dot( normalize( vInkN ), normalize( cross( dFdx( vInkP ), dFdy( vInkP ) ) ) ) > -0.25 ) discard;'); };
-    ink.customProgramCacheKey = () => 'inkout'; return ink; }, ink = inked(0.011);
+    ink.customProgramCacheKey = () => (sewn ? 'inksewn' : 'inkout2'); return ink; }, ink = inked(0.0098);
     // the parts this hero wears
     const want = new Set(['body', 'head', 'legs_boots']), only = new Set();
     if ((L.sig || []).includes('ex_mawashi')) want.delete('legs_boots');
@@ -253,7 +352,8 @@ export class ModelFigure {
     if (outPart) want.add(outPart);
     for (const e of ex) { const q = have('ex_' + e); if (q && !(sumo && e === 'belt')) want.add(q); }
     if (outfit === 'gi' || outfit === 'kimono') { const q = have('ex_sash'); if (q) want.add(q); }
-    const hidden = new Set([...want].flatMap((p) => HIDES[p] || []));
+    if (cl) { want.delete('legs_boots'); want.delete('legs_pants'); for (const p of cl.no) want.delete(p); if (cl.cloak && outPart === 'out_cloak') want.delete(outPart); }
+    const hidden = new Set([...want].flatMap((p) => HIDES[p] || [])); if (cl && cl.hood) hidden.add('hair');
     if (hidden.has('hair')) for (const p of [...want]) if (p.startsWith('hair_')) want.delete(p);
     const grown = OLDHAIR || hidden.has('hair') ? null : hairFor(hero.id);      // its own hair, lock by lock (hair.js)
     if (grown) { for (const p of [...want]) if (p.startsWith('hair_')) want.delete(p); if (hero.id !== 'jax') want.delete('ex_beard'); }
@@ -263,7 +363,7 @@ export class ModelFigure {
     this.faces = {}; this.eyeBits = []; this.blinking = false;
     const under = new Set();
     if (outfit === 'cloak' && !sigOut) under.add('out_coat__cloth');
-    if (!sigOut && (outfit === 'cloak' || L.shirt || (fem && ['vest', 'jacket', 'gi'].includes(outfit)))) under.add('out_suit__white');
+    if (!sigOut && !(own && own.sl) && (outfit === 'cloak' || L.shirt || (fem && ['vest', 'jacket', 'gi'].includes(outfit)))) under.add('out_suit__white');      // (a shirt drawn on the body itself, paint.js, needs none)
     const near = Math.hypot(darkC.r - skinC.r, darkC.g - skinC.g, darkC.b - skinC.b) < 0.3, underM = tintMore(toon(L.shirt ? new THREE.Color(L.shirt) : outfit === 'cloak' ? clothC.clone().multiplyScalar(0.55) : near ? (lum(darkC) > 0.2 ? 0x24222a : 0xe8e4da) : darkC, false, 1, folds));
     const paleM = toon(0xeeeae2);     // a white mask or hat band lit like cloth: the unlit white face-paint glows under bloom
     const maskM = toon(Math.max(darkC.r, darkC.g, darkC.b) > 0.3 || Math.max(clothC.r, clothC.g, clothC.b) > 0.4 ? 0xf2efe8 : darkC);
@@ -276,7 +376,10 @@ export class ModelFigure {
       if (!o.isMesh) return;
       const [part, s] = o.name.split('__'), isFace = part.startsWith('face');
       if ((!want.has(part) && !under.has(o.name)) || (WITHOUT[hero.id] || []).includes(o.name) || ([...only].some((q) => q.startsWith(part + '__')) && !only.has(o.name))) { drop.push(o); return; }
+      if (fig && o.isSkinnedMesh && o.name === 'out_vest__cloth' && TOP[hero.id]) o.geometry = topOf(o, KIT.getObjectByName('body__skin'), TOP[hero.id]);
       if (fig && o.isSkinnedMesh) o.geometry = figure(o, fig, part === 'out_armor' ? BARE[hero.id] || 0 : 0);
+      if (CLOTH && HAT[hero.id] && HAT[hero.id][0] === part) o.geometry = lowered(o.geometry, HAT[hero.id]);
+      if (cl && o.isSkinnedMesh) { if (part.startsWith('out_') && cl.cut) o.geometry = trimmed(o, fig, cl.cut); else if (part === 'body') o.geometry = trimmed(o, fig, 0, (suit || outfit === 'coat' || TOP[hero.id] === 'high' ? [[1.0, 1.405]] : []).concat(SLEEVED[hero.id] || []).concat(cl.open ? (cl.bootTop ? [[-1, cl.bootTop - 0.02], [cl.legEnd + 0.03, 1.0]] : [[cl.legEnd + 0.03, 1.0]]) : [[-1, 1.0]])); }
       o.material = under.has(o.name) ? underM : part === 'head' && SHADOW.has(hero.id) && !OLDFACE ? tintMore(toon(0x0b0910, false, 0.15)) : PARTCOL[hero.id] && PARTCOL[hero.id][o.name] ? tintMore(toon(PARTCOL[hero.id][o.name], false, 0.8)) : part === 'ex_headband' && L.band ? tintMore(toon(L.band, false, 1, folds)) : part === 'legs_boots' ? boots : part === 'legs_pants' ? (robed ? slot.cloth : pantsM) : part === 'body' ? bodyM : part === 'ex_cape' ? capeM : s === 'white' && part.startsWith('out_') ? shirtM : part === 'head_mask' ? maskM : s === 'white' && part.startsWith('head_') ? paleM : isFace && s === 'dark' ? faceLine : slot[s] || slot.cloth; o.castShadow = !isFace; o.frustumCulled = false;
       if (isFace && part !== 'face') { const e = part.split('_').pop(); (this.faces[e] ||= []).push(o); if (s === 'white' || s === 'iris') { o.userData.expr = e; this.eyeBits.push(o); } }
       if (o.isSkinnedMesh && !isFace) { if (/^head_veil/.test(o.name)) o.userData.ink = inked(0.004); outlines.push(o); }
@@ -284,7 +387,10 @@ export class ModelFigure {
     for (const o of drop) o.parent.remove(o);
     if (grown) { let bd = null; inst.traverse((o) => { if (o.isSkinnedMesh && o.name.startsWith('body__')) bd = o; });
       const names = bd.skeleton.bones.map((b) => b.name); if (!grown.geo.attributes.skinIndex) grown.geo.userData.bones(names.indexOf('head'), names.indexOf('chest'));
-      const h = new THREE.SkinnedMesh(grown.geo, slot.hair); h.name = 'grown__hair'; h.bind(bd.skeleton, bd.bindMatrix); h.position.copy(bd.position); h.quaternion.copy(bd.quaternion); h.scale.copy(bd.scale); h.castShadow = true; h.frustumCulled = false; h.userData.ink = inked(0.0065); bd.parent.add(h); outlines.push(h); this.hair = h; }
+      const h = new THREE.SkinnedMesh(grown.geo, slot.hair); h.name = 'grown__hair'; h.bind(bd.skeleton, bd.bindMatrix); h.position.copy(bd.position); h.quaternion.copy(bd.quaternion); h.scale.copy(bd.scale); h.castShadow = true; h.frustumCulled = false; const k = h.userData.ink = inked(0.0075); k.color.lerp(hairC.clone().multiplyScalar(Math.min(0.16, 0.022 / Math.max(0.01, lum(hairC)))), 0.75); bd.parent.add(h); outlines.push(h); this.hair = h; }
+    if (cl) { let bd = null; inst.traverse((o) => { if (o.isSkinnedMesh && o.name.startsWith('body__')) bd = o; });
+      for (const [geo, m, name] of [[cl.cloth, sewnM, 'sewn__cloth'], [cl.dyed, dyedM, 'sewn__dyed']]) { if (!geo.index.count) continue; const h = new THREE.SkinnedMesh(geo, m); h.name = name; h.bind(bd.skeleton, bd.bindMatrix); h.position.copy(bd.position); h.quaternion.copy(bd.quaternion); h.scale.copy(bd.scale); h.castShadow = true; h.frustumCulled = false; h.userData.ink = inked(0.0088, true); bd.parent.add(h); outlines.push(h); if (cl.skirted || cl.cloak || cl.dyed === geo) this.hung = h; }
+      if (cl.skirted || cl.cloak) SW.lr.value.fromArray(cl.legs); }
     // the face, drawn (face.js): a thin mask over the front of the head, on the head's bone
     if (drawn && this.b.head) { let hd = null; KIT.traverse((o) => { if (o.name === 'head__skin') hd = o.geometry; });
       const m = toon(0xffffff, false, 0.5, { warm: 1 }); this.faceTex = m.map = faceTexture(hero, fineness() < 1); m.transparent = true; m.depthWrite = false; m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2; this.mats.push(m);
@@ -306,10 +412,10 @@ export class ModelFigure {
     const huge = OLDBODY ? null : BIGFIST[hero.id]; if (huge && this.b['forearm' + huge.sfx]) { this.b['forearm' + huge.sfx].scale.set(huge.arm, 1, huge.arm); this.swell = { ['forearm' + huge.sfx]: huge.arm }; }
     // the few things the kit has no part for, on the head and chest
     const hb = this.b.head, cb = this.b.chest, put = (bone, geo, m, x, y, z, rx = 0, ry = 0, rz = 0) => { if (!bone) return; const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.castShadow = true; bone.add(o); return o; };
-    if (hero.melee === 'claw' && !grown) for (const sd of [-1, 1]) put(hb, new THREE.ConeGeometry(0.05, 0.15, 4), L.hairStyle === 'hood' ? slot.cloth : slot.hair, sd * 0.075, 0.27, -0.005, 0, 0, -sd * 0.3);
+    if (hero.melee === 'claw' && !grown && !want.has('head_wolfhood')) for (const sd of [-1, 1]) put(hb, new THREE.ConeGeometry(0.05, 0.15, 4), L.hairStyle === 'hood' ? slot.cloth : slot.hair, sd * 0.075, 0.27, -0.005, 0, 0, -sd * 0.3);
     if (hero.style === 'feather' && OLDBODY) { put(hb, new THREE.ConeGeometry(0.034, 0.16, 4), toon(0x2a2a30), 0, 0.075, 0.15, Math.PI / 2 + 0.25); for (let k = -2; k <= 2; k++) put(cb, new THREE.BoxGeometry(0.06, 0.32, 0.016), toon(0x16141c), k * 0.07, -0.02, -0.15, -0.3, 0, k * 0.16); }
     if (ex.has('glasses')) for (const sd of [-1, 1]) put(hb, new THREE.TorusGeometry(0.027, 0.005, 4, 12), faceLine, sd * 0.04, 0.088, 0.1);
-    if (ex.has('facepaint')) for (const sd of [-1, 1]) put(hb, new THREE.BoxGeometry(0.009, 0.035, 0.006), slot.trim, sd * 0.058, 0.055, 0.086, 0, sd * 0.5, 0);
+    if (ex.has('facepaint') && OLDFACE) for (const sd of [-1, 1]) put(hb, new THREE.BoxGeometry(0.009, 0.035, 0.006), slot.trim, sd * 0.058, 0.055, 0.086, 0, sd * 0.5, 0);
     // the weapon, in the hand as the code figure holds it
     const hi = new THREE.Color(L.weaponColor || L.trim || hero.colorHi), wp = hero.weapon, off = hero.offhand || 'none', two = ['twin', 'claw', 'claws', 'gauntlet', 'twinguns', 'tonfa', 'needles'].includes(wp);
     const FIST = [1.12, 0.62, 1.3], openStyle = ['palm', 'caster', 'throw', 'claw'].includes(hero.melee);
@@ -360,7 +466,7 @@ export class ModelFigure {
     // the hands: closed round what they hold, open on those who strike or cast with the palm. gloves: all of the hand in one colour; half: the palm only, as a wrap or a fingerless glove
     this.hands = {};
     for (const [sfx, k] of [['_l', 1], ['_r', -1]]) { const bn = this.b['hand' + sfx]; if (!bn) continue; const shut = this.held[sfx] || !openStyle; if (shut) bn.scale.set(...FIST); if (huge && huge.sfx === sfx) { const k = huge.hand / huge.arm; bn.scale.set(bn.scale.x * k, bn.scale.y * huge.hand, bn.scale.z * k); } if (!fig) continue;
-      const w = (own && own.hands && (own.hands[sfx[1]] || own.hands)) || {}, glove = w.glove ? toon(w.glove, false, 0.8, w.metal ? { metal: 1 } : {}) : ex.has('gloves') ? slot.dark : null, half = w.half ? toon(w.half, false, 0.8) : ex.has('bandages') ? slot.trim : null; for (const m of [glove, half]) if (m && !this.mats.includes(m)) this.mats.push(m); if (w.lit && glove) glove.userData.lit = glove.color.clone();
+      const w = (own && own.hands && (own.hands[sfx[1]] || own.hands)) || {}, glove = w.glove ? toon(w.glove, false, 0.8, w.metal ? { metal: 1 } : {}) : ex.has('gloves') ? slot.dark : null, half = w.half ? toon(w.half, false, 0.8) : !w.bare && ex.has('bandages') ? slot.trim : null; for (const m of [glove, half]) if (m && !this.mats.includes(m)) this.mats.push(m); if (w.lit && glove) glove.userData.lit = glove.color.clone();
       if (w.glove && !own.hands.l) inst.traverse((o) => { if (o.name.startsWith('ex_gloves__')) o.material = glove; });
       this.hands[sfx] = new Hand(bn, k, glove || half || slot.skin, glove || slot.skin, { m: 1.06, f: 0.92, heavy: 1.26, plate: 1.26, sumo: 1.2 }[fig], shut ? FIST : [1, 1, 1], shut ? 'fist' : hero.melee === 'claw' ? 'claw' : 'open'); }
     this.cur = {}; this.vel = {}; for (const [id] of CH) { this.cur[id] = 0; this.vel[id] = 0; }
@@ -430,7 +536,8 @@ export class ModelFigure {
   // the cloth and the hair: one lagging point each for the chest, the hips and the head. It is dragged by how that part of the
   // body moves (running, turning, being thrown), falls straight when the body leans, and swings on when the body stops
   _sway(dt) {
-    const S = this.sw, b = this.b; if (!S || !b.chest) return; S.t.value += dt; this.tilt.updateWorldMatrix(true, false); this.tilt.getWorldQuaternion(_qa).invert(); const rs = this.root.scale;
+    const S = this.sw, b = this.b; if (!S || !b.chest) return; if (this.hung && S.lr.value.x > 0) { const M = this.hung; M.updateWorldMatrix(true, false); _m4.copy(M.matrixWorld).invert(); b.foot_l.updateWorldMatrix(true, false); b.foot_r.updateWorldMatrix(true, false); ['pelvis', 'thigh_l', 'shin_l', 'foot_l', 'thigh_r', 'shin_r', 'foot_r'].forEach((n, i) => S.lg.value[i].setFromMatrixPosition(b[n].matrixWorld).applyMatrix4(_m4)); }
+    S.t.value += dt; this.tilt.updateWorldMatrix(true, false); this.tilt.getWorldQuaternion(_qa).invert(); const rs = this.root.scale;
     [[b.chest, 0, 0.1, -0.14], [b.pelvis, 0, -0.1, -0.1], [b.head, 0, 0.06, -0.14]].forEach(([bone, x, y, z], i) => {
       const q = S.k[i]; bone.updateWorldMatrix(true, false); _va.set(x, y, z).applyMatrix4(bone.matrixWorld);
       if (!(dt > 0) || !q.on || q.p.distanceToSquared(_va) > 9) { q.on = true; q.p.copy(_va); if (!(dt > 0)) { q.s.set(0, 0, 0); q.v.set(0, 0, 0); q.late.length = 0; S.u.value[i].set(0, 0, 0); S.u.value[i + 3].set(0, 0, 0); return; } }

@@ -17,13 +17,17 @@ Four Chromes, ports 9333 to 9336, each with its own scratch folder. Use Chrome w
 | `load.sh` | 10 s | Every file parses, the page really starts, six figures and a clone can be built. **After every edit.** `node --check` alone passes a page that cannot start (two imports that need each other) |
 | `smoke.sh` | 1 min | Every skill of all 65 heroes cast once: errors, skills that do nothing, and every damage number against `damage.json`. `smoke.sh save` writes a new `damage.json`: only after a change that was meant to change damage |
 | `late.sh` | 2 min | Shaders the graphics card still builds in the middle of a fight after `warm.js` has run. Should be none |
+| `blackout.sh` (`body` or `skills` for one half) | 2.5 min a half | Black frames. One pixel that is no number (a point of a mesh without a direction, the root of a negative number) is spread over the whole picture by the glow. The guard in the glow is off while this runs: every hero stands, runs, dashes, jumps, strikes, is struck and lies down from four sides, then casts every skill; it counts the pictures that are over a fifth pure black and names the mesh. After any change to clothes, hair or shaders |
 | `rebuild.sh village` (or `city`, `world`) | 1.5 min | Leftovers go, houses come back whole after 30 s, wait while someone stands in them, break again while they rise |
 | `towns.sh` | 3 min | Wreck test in the three towns, blows and where they land, five bot matches, a talk and a duel in the open world |
+| `who.sh <hero> <f\|b\|h> <x,y>...` | 15 s | **Which part draws this place?** For a slit, a sliver or a scrap of the wrong colour: `who.sh nami h 0.588,0.81`. Hides one part of the hero at a time and reads the pixel again. The colour alone misleads: two red-brown slivers were a string of beads on one hero and a shaded armpit on the other |
 | `sheet.sh <name> <what>...` | 10 to 30 s | Pictures of any skill at any moment on one sheet, `shots/<name>.jpg`: `sheet.sh a cols=6 cw=330 nami.i@.4,.62 kiri.ult@1.4,2.4 kind:blink@.27` |
 
 One browser port, one job: a second script on a busy port closes the page under the first.
-**Short of memory? `BROWSERS=2 bash late.sh`** (or any other check) uses ports 9333 and 9334 only and takes about as long: a page needs 1.5 GB, and
+**Short of memory? `BROWSERS=2 bash late.sh`** (or any other check) uses ports 9333 and 9334 only and takes about as long, `BROWSERS=1` only 9333: a page needs 1.5 GB, and
 with four of them and little free memory the pictures came out black and each part took twice its time. Look at the free memory first.
-Start the four Chromes anew every few hours: after some thousand page loads each held 2 to 3 GB, the PC ran out of memory and every
-check took three times as long.
+Start the Chromes anew every few hours: after some thousand page loads each held 2 to 4 GB, the PC ran out of memory and every
+check took three times as long. **Ending the shell that started a Chrome does not end the Chrome.** Its main process lives on and keeps the
+port, and a new one then listens on `[::1]` alone, where `page.mjs` does not look. Find it by its command line (`Win32_Process`, the port
+number in it), end that process and no other, see that `127.0.0.1:9333` is free, then start with a new profile folder.
 `GP=4198 sheet.sh ...` takes the same pictures from another copy of the game served on that port, for a before and after.

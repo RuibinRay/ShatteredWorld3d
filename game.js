@@ -123,6 +123,8 @@ sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -36
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
 const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.42, 0.5, 0.94); composer.addPass(bloom);
+// one pixel that is no number was spread over the whole picture by the glow, and that frame was black. The glow takes such a pixel for black; tools/check/blackout.sh lets it through, to find what makes it
+{ const hp = bloom.materialHighPassFilter; hp.uniforms.uGuard = { value: 1 }; hp.fragmentShader = hp.fragmentShader.replace('void main() {', 'uniform float uGuard;\nvoid main() {').replace(/(vec4 texel = texture2D\( tDiffuse, vUv \);)/, '$1 if ( uGuard > 0.5 ) texel = min( max( texel, vec4( 0.0 ) ), vec4( 400.0 ) );'); }
 composer.addPass(new OutputPass());
 addEventListener('resize', () => { setPicture(PIC.level, true); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
 // ───────── how sharp the picture is (round 27) ─────────
