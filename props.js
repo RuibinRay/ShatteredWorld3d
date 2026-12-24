@@ -239,6 +239,29 @@ function duneDef() {      // a dune on the move: a long windward back, a sharp c
   return S.done((t, B) => { B.o.scale.set(1, 1 + S0(t * 9) * 0.06, 1); });
 }
 
+// a wall of bedrock torn out of the ground, one high and two and a half across: six slabs side by side, layered, moss along the top, rubble at its foot
+function slabDef() {
+  const S = new Skin(), r = seeded(17); S.bone('o', 0, 0, 0);
+  for (let i = 0; i < 6; i++) {
+    const h = 1.04 - Math.abs(i - 2.5) * 0.09 + (r() - 0.5) * 0.14, q = 0.22 + r() * 0.03, O = [[-q, -0.12], [q, -0.12], [q + 0.02, h * 0.36], [q - 0.03, h * 0.7], [q - 0.06, h * 0.95], [0.02, h], [-q + 0.05, h * 0.9], [-q - 0.02, h * 0.5]];
+    S.at([(i - 2.5) * 0.42, 0, (r() - 0.5) * 0.1], [(r() - 0.5) * 0.12, (r() - 0.5) * 0.3, (r() - 0.5) * 0.12], 1, () => S.plate(O, 0.15, { bevel: 0.05, wall: 0.08, tag: SKIN, mix: (k, x, y) => (y > h * 0.86 ? 0.95 : 0), c: (k, x, y) => mixc(0x6b5a46, 0xa8947a, sat(0.25 + y * 0.5 + (Math.floor(y * 7) % 2 ? 0.16 : 0))) }));
+  }
+  for (let i = 0; i < 7; i++) S.at([(i - 3) * 0.38 + (r() - 0.5) * 0.2, 0.02, (r() < 0.5 ? -1 : 1) * (0.2 + r() * 0.1)], [r() * 3, r() * 3, 0], 1, () => S.rock(0.1 + r() * 0.07, r, { c: (h) => mixc(0x5e4e3c, 0x9a876c, sat(0.5 + h * 0.6)) }));
+  return S.done();
+}
+// a straw hive: rolls of straw one on another, a dark door, honey running down from it
+function hiveDef() {
+  const S = new Skin(), W = [0.1, 0.24, 0.34, 0.4, 0.43, 0.42, 0.37, 0.28], rows = []; S.bone('o', 0, 0, 0); W.forEach((q, i) => { const y = 0.42 - i * 0.115; rows.push([y + 0.05, q * 0.9], [y + 0.02, q], [y - 0.02, q], [y - 0.05, q * 0.9]); });
+  S.lathe(rows, { n: 20, tag: SKIN, c: (u) => mixc(0xb9761a, 0xf6c654, 0.5 + 0.5 * C0(u * 8 * TAU)) }); S.ball(0, -0.06, 0.4, 0.1, 0.12, 0.05, { c: 0x1a0f08, n: 12 });
+  for (const [x, h] of [[0.02, 0.24], [-0.07, 0.15], [0.09, 0.12]]) S.tube([[x, -0.14, 0.42, 0.03, 0.02], [x, -0.14 - h * 0.6, 0.41, 0.022, 0.016], [x, -0.14 - h, 0.37, 0.032, 0.022]], { n: 8, sub: 2, c: 0xffa81c, tag: GLOSS }); return S.done(tumble(7, 2, 0));
+}
+// a lance grown out of bone: a long cone with two ridges winding round it to the point. It leads along +Z
+function drillDef() {
+  const S = new Skin(), R = (u) => 0.115 * (1 - u) ** 0.8 + 0.004; S.bone('o', 0, 0, 0); S.tube(Array.from({ length: 9 }, (_, i) => { const u = i / 8; return [0, 0, -0.5 + u * 1.05, R(u) * 0.86, R(u) * 0.86]; }), { n: 12, sub: 2, c: (u) => mixc(0xcabb9c, 0xf6f0e0, u), tag: SKIN });
+  for (const k of [0, PI]) S.tube(Array.from({ length: 25 }, (_, i) => { const u = i / 24, a = k + u * TAU * 2.6; return [C0(a) * R(u) * 0.95, S0(a) * R(u) * 0.95, -0.48 + u * 0.98, 0.03 * (1 - u) + 0.006, 0.026 * (1 - u) + 0.005]; }), { n: 6, sub: 1, c: 0xfffaf0, tag: SKIN });
+  S.ring([0, 0, -0.47], 0.105, 0.035, 0.03, { c: 0xb8a686, n: 8, m: 16 }); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; S.spike([C0(a) * 0.1, S0(a) * 0.1, -0.46], [C0(a) * 0.24, S0(a) * 0.24, -0.6], 0.035, { c: 0xe8dfc8 }); } return S.done();
+}
+
 // ───────── bells, clocks, wheels, shields ─────────
 function combDef() {      // a piece of honeycomb: seven cells, some of them full
   const S = new Skin(), R = 0.27; S.bone('o', 0, 0, 0);
@@ -396,6 +419,9 @@ const MAKE = {
   diamond: (c) => body(once('diamond' + c[0], () => diamondDef(c[0])), P0({ rim: 0xffffff, rimk: 0.5 })),
   steammain: () => body(once('steammain', mainDef), P0({ rim: 0xfff0c8, rimk: 0.3 })),
   nighthand: (c) => body(once('nighthand', () => palmDef({ key: 'night', c: 0x39449e, claw: 0xaab4ff, paint: {} }, true)), P0({ rim: 0xa9b4ff, rimk: 0.8 })),
+  slab: () => body(once('slab', slabDef), P0({ kind: 7, pale: 0x7f9a4a, rim: 0xffe8c0, rimk: 0.18 })),
+  hive: () => body(once('hive', hiveDef), P0({ rim: 0xfff0b0, rimk: 0.35 })),
+  drill: () => body(once('drill', drillDef), P0({ kind: 7, pale: 0xc8b898, rim: 0xffffff, rimk: 0.3 })),
   sandspike: () => body(once('sandspike', sandspikeDef), P0({ kind: 7, pale: 0xb98f52, rim: 0xfff0c8, rimk: 0.2 })),
   dune: () => body(once('dune', duneDef), P0({ kind: 12, rim: 0xfff0c8, rimk: 0.25 })),
   bell: (c) => body(once('bell', bellDef), P0({ rim: c[0], rimk: 0.4 })),

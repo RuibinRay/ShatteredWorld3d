@@ -159,7 +159,7 @@ export class ModelFigure {
 // a body that nobody will show again: what was made for it alone leaves the graphics card (anything shared is simply sent again when next drawn)
   // everything painted for this body, so that it can be sent to the graphics card ahead of the first time it is seen
   pictures() { const o = this.own || {}; return [o.t, o.a, o.l, o.cape, o.st, o.sa, this.faceTex].filter(Boolean); }
-  dispose() { this.root.traverse((o) => { if (o.isMesh && !o.isSkinnedMesh && !o.geometry.userData.shared) o.geometry.dispose(); }); if (this.faceTex) this.faceTex.dispose(); }
+  dispose() { this.root.traverse((o) => { if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose(); if (o.isMesh && !o.isSkinnedMesh && !o.geometry.userData.shared) o.geometry.dispose(); }); if (this.faceTex) this.faceTex.dispose(); }
   constructor(hero) {
     const L = Object.assign({}, hero.look, REDO[hero.id]), fxc = new THREE.Color(hero.fx[0]), ex = new Set(L.extras || []), outfit = (L.sig || []).includes('ex_poncho') && L.outfit === 'cloak' ? 'jacket' : L.outfit || 'gi';      // under a poncho: a shirt and trousers, not a cloak to the shins
     const skinC = new THREE.Color(L.skin || SKIN), hairC = new THREE.Color(L.hair || new THREE.Color(hero.color).multiplyScalar(0.3)), lum = (c) => 0.3 * c.r + 0.6 * c.g + 0.1 * c.b;

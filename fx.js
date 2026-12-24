@@ -412,7 +412,6 @@ Object.assign(FX.prototype, {
   hitSpark(at, c, heavy, close) {
     this.burst(at, c, heavy ? 10 : 6, heavy ? 9 : 6, [heavy && !close ? 0.5 : 0.32, 0.05], 0.24, 0.5, 0.28);
     this.embers(at, c, heavy ? 16 : 6, heavy ? 10 : 7);
-    if (heavy && !close) this.ring(at, 0.2, 1.7, 0.18, c[0], this.camera.position.clone().sub(at).normalize(), 0.12);
     this.shake = Math.max(this.shake, heavy ? 0.25 : 0.08);
     this.star(at, close ? (heavy ? 2.9 : 1.9) : heavy ? 3.6 : 2.0, c, heavy ? 0.22 : 0.14, heavy ? 15 : 9, close);
     const n = heavy ? (close ? 3 : 4) : 2, cam = this.camera.position.clone().sub(at).normalize(), a0 = Math.random() * 6.28;

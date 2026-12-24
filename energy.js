@@ -22,7 +22,8 @@ const STEPS = `
 const VERT = 'varying vec2 vUv; varying vec3 vN, vE; varying float vD; void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vE = normalize(-mv.xyz); vD = length(mv.xyz); gl_Position = projectionMatrix * mv; }';
 
 const LUMPY = VERT.replace('void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position, 1.0);', 'uniform float uSeed, uT; void main(){ vUv = uv; float q = sin(position.x * 5.0 + uSeed) * sin(position.y * 6.0 + uSeed * 2.0) * sin(position.z * 5.0 + uSeed * 3.0 + uT * 3.0); vec4 mv = modelViewMatrix * vec4(position * (1.0 + 0.32 * q), 1.0);');      // a burst is a lump, not a ball
-const PUFFY = LUMPY.replace('0.32 * q', '0.13 * q');
+const PUFFY = LUMPY.replace('0.32 * q', '0.18 * q');
+const RIMV = PUFFY.replace('uniform float uSeed, uT;', 'uniform float uSeed, uT, uAge;').replace('gl_Position = projectionMatrix * mv; }', 'gl_Position = projectionMatrix * mv; if (uAge > 0.27 || distance(cameraPosition, (modelMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz) < length(modelMatrix[0].xyz) * 1.15 + 2.9) gl_Position = vec4(2.0, 2.0, 2.0, 1.0); }');      // the outline ball shows its inside: once the lens has torn the front of a cloud away, that inside was a dark dome over the whole picture; the same once age has eaten holes in it
 // the four colours from one or three: the deep one is darker and richer, the core is pale but keeps the hue
 // fire: warm fire runs from red through orange to a yellow heart, whatever single hue the hero has (a blue flame stays blue)
 export function shades(col, fire) {
@@ -35,7 +36,7 @@ export function shades(col, fire) {
 }
 const cache = new Map();
 export function mat(kind, col, o = {}) {
-  const s = shades(col, o.fire), m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: o.side ?? THREE.DoubleSide, vertexShader: kind === 'blob' ? LUMPY : kind === 'puff' ? PUFFY : VERT, fragmentShader: `varying vec2 vUv; varying vec3 vN, vE;${NOISE}${STEPS}${FRAG[kind]}`,
+  const s = shades(col, o.fire), m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: o.side ?? THREE.DoubleSide, vertexShader: kind === 'blob' ? LUMPY : kind === 'rim' ? RIMV : kind === 'puff' ? PUFFY : VERT, fragmentShader: `varying vec2 vUv; varying vec3 vN, vE;${NOISE}${STEPS}${FRAG[kind]}`,
     uniforms: { cCore: { value: s.core }, cLight: { value: s.light }, cDeep: { value: s.deep }, cEdge: { value: s.edge }, uOp: { value: o.op ?? 1 }, uAge: { value: 0 }, uT: TIME, uSeed: { value: Math.random() * 60 }, uA: { value: o.a ?? 1 }, uB: { value: o.b ?? 1 }, uN: o.near || NEAR } });
   Object.defineProperty(m, 'opacity', { get: () => m.uniforms.uOp.value, set: (v) => { m.uniforms.uOp.value = v; } });      // so the game's own fades work on it
   m.userData.energy = true; m.userData.fire = o.fire; m.userData.age = (f) => { m.uniforms.uAge.value = f; };
@@ -67,9 +68,11 @@ const FRAG = {
     float h = 0.20 + y * y * 0.78 + (s - 0.5) * 0.55 * (1.15 - y); if (y > 0.93 && h > 0.37) h = 0.33; float head = 0.86 + uAge * 1.6, tail = (uAge - 0.3) * 1.5; h -= smoothstep(head - 0.06, head, x) * 2.0 + smoothstep(tail + 0.3, tail, x + (s - 0.5) * 0.4) * 1.4 * step(0.02, uAge); gl_FragColor = steps(h); }`,
   // silk: a trimmed edge, folds that run along it (uv.x along, uv.y across)
   silk: `void main(){ float x = vUv.x, y = abs(vUv.y * 2.0 - 1.0), f = sin(x * 26.0 - uT * 14.0 + uSeed); float h = y > 0.86 ? 0.33 : y > 0.64 ? 0.9 : mix(0.44, 0.62, step(-0.1, f)); h -= smoothstep(0.985, 1.0, x); gl_FragColor = steps(h - uAge * uAge); }`,
-  // smoke, steam and dust: lit from above in two clean tones with a dark rim, and eaten into holes as it ages
-  puff: `void main(){ vec3 n = normalize(vN); float f = abs(dot(n, normalize(vE))); vec2 p = vUv * vec2(6.0, 4.0); float q = noise(p + vec2(0.0, uSeed - uT * 0.5), 6.0) * 0.7 + noise(p * 2.3 + vec2(0.0, uSeed), 13.8) * 0.3;
-    float eat = uAge * 1.2 + lens() * 1.3; if (q < eat - 0.14) discard; float up = n.y * 0.46 - n.x * 0.16 + 0.5 + (q - 0.5) * 0.26; vec3 c = mix(cDeep, cLight, smoothstep(0.40, 0.43, up)); c = mix(c, cCore, smoothstep(0.70, 0.73, up)); if (f < 0.30 || q < eat - 0.09) c = cEdge; gl_FragColor = vec4(c, uOp); }`,
+  // smoke, steam and dust: lit from above in two clean tones, and eaten into holes as it ages. The dark rim is a second, larger
+  // ball drawn before every cloud (cloud, below), so a heap of them has one outline round the lot: each with its own looked like popcorn
+  puff: `void main(){ vec3 n = normalize(vN); vec2 p = vUv * vec2(6.0, 4.0); float q = noise(p + vec2(0.0, uSeed - uT * 0.5), 6.0) * 0.7 + noise(p * 2.3 + vec2(0.0, uSeed), 13.8) * 0.3;
+    float eat = uAge * 1.2 + lens() * 1.3; if (q < eat - 0.14) discard; float up = n.y * 0.46 - n.x * 0.16 + 0.5 + (q - 0.5) * 0.26; vec3 c = mix(cDeep, cLight, smoothstep(0.38, 0.44, up)); c = mix(c, mix(cLight, cCore, 0.7), smoothstep(0.70, 0.77, up)); if (q < eat - 0.09) c = cEdge; gl_FragColor = vec4(c, uOp); }`,
+  rim: `void main(){ vec2 p = vUv * vec2(6.0, 4.0); float q = noise(p + vec2(0.0, uSeed - uT * 0.5), 6.0) * 0.7 + noise(p * 2.3 + vec2(0.0, uSeed), 13.8) * 0.3; if (q < uAge * 1.2 + lens() * 1.3 - 0.14) discard; gl_FragColor = vec4(cEdge, uOp); }`,
   // a beam: x runs along it (0 the hand, 1 the far end), streaks racing outward
   beam: `void main(){ float x = vUv.y * uA; float n = noise(vec2(vUv.x * 5.0, x * 0.35 - uT * 9.0 + uSeed), 5.0) * 0.7 + noise(vec2(vUv.x * 11.0, x * 0.9 - uT * 15.0), 11.0) * 0.3;
     float f = abs(dot(normalize(vN), normalize(vE))); float h = mix(0.18, 0.62, smoothstep(0.0, 0.75, f)) + (n - 0.5) * 0.75 - uAge * uAge * 0.9; gl_FragColor = steps(h); }`,
@@ -133,6 +136,10 @@ function surge() {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); return g;
 }
 export const mesh = (geo, m, order = 3) => { const o = new THREE.Mesh(geo, m); o.renderOrder = order; return o; };
+// one ball of a cloud with its share of the outline, which is drawn before any ball
+export function cloud(col, o = {}) {
+  const m = mesh(GEO.ball(), mat('puff', col, { side: THREE.FrontSide, ...o }), 2), e = mesh(GEO.ball(), mat('rim', col, { side: THREE.BackSide, ...o }), 1.5); e.material.uniforms = m.material.uniforms; e.scale.setScalar(1.075); m.add(e); return m;
+}
 
 // ───────── which way each fighting style's energy moves ─────────
 const FIRE = new Set(['fire', 'magma', 'blast', 'curse', 'spirit']), WET = new Set(['water', 'slime', 'steam', 'blood', 'ink', 'alchemy', 'bubble']);
@@ -213,7 +220,7 @@ export function install(FX, ribbonless) {
     // smoke, steam, dust and spores are clouds with a lit top; everything else is a torn ball of its own light
     puffball(at, size, col, life = 0.5, rise = 1.2, n = 4, o = {}) {
       const c = this.dye(col), kind = o.kind || (CLOUDY.has(this.style) && !c.dark ? 'puff' : 'blob'), fire = o.fire ?? isFire(this.style);
-      for (let i = 0; i < n; i++) { if (i === 0 && size > 2 && this.big) this.bigNext = true; const m = mesh(GEO.ball(), mat(kind, c, { b: 1, side: THREE.FrontSide, fire }), 2), o = V(Math.random() * 2 - 1, Math.random() * 1.2 - 0.3, Math.random() * 2 - 1).multiplyScalar(i ? size * 0.65 : 0), s = size * (i ? 0.45 + Math.random() * 0.3 : 0.8), T = life * (0.75 + Math.random() * 0.4); m.userData.fx = 1; m.position.copy(at).add(o); m.rotation.set(Math.random() * 6, Math.random() * 6, 0); m.scale.setScalar(0.01); this.scene.add(m); if (this.bigNext) { this.bigNext = false; this.big(m); }
+      for (let i = 0; i < n; i++) { if (i === 0 && size > 2 && this.big) this.bigNext = true; const m = kind === 'puff' ? cloud(c) : mesh(GEO.ball(), mat(kind, c, { b: 1, side: THREE.FrontSide, fire }), 2), o = V(Math.random() * 2 - 1, Math.random() * 1.2 - 0.3, Math.random() * 2 - 1).multiplyScalar(i ? size * 0.65 : 0), s = size * (i ? 0.45 + Math.random() * 0.3 : 0.8), T = life * (0.75 + Math.random() * 0.4); m.userData.fx = 1; m.position.copy(at).add(o); m.rotation.set(Math.random() * 6, Math.random() * 6, 0); m.scale.setScalar(0.01); this.scene.add(m); if (this.bigNext) { this.bigNext = false; this.big(m); }
         this.open(T, (f, dt) => { m.visible = this.clear2(m.position, s * 2.2); m.scale.setScalar(s * (0.35 + 0.75 * (1 - (1 - f) ** 3))); m.position.addScaledVector(o, dt * 1.6 * (1 - f)); m.position.y += rise * dt; m.material.userData.age(f); }, () => this.scene.remove(m)); }
     },
     // the tail of something that flies: o.at() gives where it is now, or null when it is gone, and the tail then runs out
@@ -256,8 +263,14 @@ export function install(FX, ribbonless) {
     crescent(color, width = 4, height = 1.6, wet = isWet(this.style) || isFire(this.style)) {
       const g = new THREE.Group(), c = this.dye(color); this.scene.add(g);
       if (wet) { const m = mesh(GEO.surge(), mat(isFire(this.style) ? 'flame' : 'water', c, { a: isFire(this.style) ? 0.7 : 1.6, op: 0.97, fire: isFire(this.style) })); m.scale.set(width * 0.42, height * 0.6, height * 0.62); m.position.y = -1.25; g.add(m); g.userData.age = (f) => m.material.userData.age(Math.max(0, (f - 0.35) / 0.65)); return g; }
-      const R = width * 0.4, lean = (this.crescentSide = -(this.crescentSide || 1)), parts = [[0.95 * lean, 1], [-0.5 * lean, 0.72]].map(([roll, k]) => { const m = mesh(GEO.cut(2.6, 0.3), mat('cut', c), 5); m.material.userData.age(0.24); m.rotation.set(-Math.PI / 2, 0, -Math.PI / 2); m.scale.setScalar(R * k); const h = new THREE.Group(); h.add(m); h.rotation.z = roll; h.position.set(0, 0, -R * 0.75); g.add(h); return m; });
-      g.userData.age = (f) => parts.forEach((m) => { m.material.userData.age(0.24 + 0.05 * f); m.material.opacity = f > 0.7 ? (1 - f) / 0.3 : 1; }); return g;
+      // Three blades abreast, each turned to the eye with its belly leading: the middle one as tall as two men. (They lay in planes that
+      // held the line of flight, so the camera behind the caster saw them from the edge: a hair of light for six heroes)
+      const R = Math.max(1.6, Math.min(2.7, width * 0.27)), parts = [[0, 0, 1], [2.3, -1.2, 0.62], [-2.3, -1.2, 0.62]].map(([x, z, k]) => { const m = mesh(GEO.cut(2.3, 0.4), mat('cut', c), 5); m.material.userData.age(0.24); m.scale.setScalar(R * k); g.add(m); return [m, x, z, k]; }), X = V(), Y = V(), Z = V(), P = V(), D = V(), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), cam = this.camera;
+      g.userData.face = () => {
+        Q.copy(g.quaternion).invert(); D.set(0, 0, 1).applyQuaternion(g.quaternion);
+        for (const [m, x, z, k] of parts) { P.set(x, 0, z).applyQuaternion(g.quaternion).add(g.position); if (x) m.visible = P.distanceTo(cam.position) > 5; Z.copy(cam.position).sub(P).normalize(); X.copy(Z).addScaledVector(D, -Z.dot(D)).normalize(); Z.lerp(X, 0.35).normalize(); X.copy(D).addScaledVector(Z, -D.dot(Z)).normalize(); Y.copy(Z).cross(X); m.quaternion.setFromRotationMatrix(M.makeBasis(X, Y, Z)).premultiply(Q); m.position.set(x, 0, z).add(X.multiplyScalar(-0.72 * R * k).applyQuaternion(Q)); }
+      };
+      g.userData.age = (f) => parts.forEach(([m]) => { m.material.userData.age(0.24 + 0.05 * f); m.material.opacity = f > 0.7 ? (1 - f) / 0.3 : 1; }); g.userData.face(); return g;
     },
     // a swing: a keen crescent, its belly ahead (+Z of yaw). It used to be drawn the wrong way round, behind whoever swung, where it stood on the lens as a pale blot
     slash(at, yaw, radius, tilt, color, life = 0.2, arc = 2.6) {

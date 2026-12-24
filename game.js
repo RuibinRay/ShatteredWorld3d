@@ -872,9 +872,10 @@ function bot(me) {
 
 // ───────── a match ─────────
 // small jobs done one a frame while playing (never in a test, which makes things when it needs them): bodies and copies ahead of need
-const JOBS = [], COPIES = new Map(), COPYN = { rook: 12, rue: 12, vesper: 6 }; g.soon = (fn) => { JOBS.push(fn); };
+const JOBS = [], COPIES = new Map(), COPYN = { rook: 12, rue: 6, vesper: 6, ryo: 3, tarn: 4, kiri: 1, mira: 1 }; g.soon = (fn) => { JOBS.push(fn); };
 function warmCopies() {
   for (const [h, L] of COPIES) if (!g.P.some((f) => f.hero === h)) { for (const f of L) if (f.dispose) f.dispose(); COPIES.delete(h); }      // last match's copies go
+  for (const f of g.P) if (f.hero.id === 'rue') { const h = g.P[1 - f.idx].hero; for (let i = 0; i < 5; i++) g.soon(() => { let L = COPIES.get(h); if (!L) COPIES.set(h, L = []); if (L.length < 5) L.push(g.copy(h)); }); }      // Rue's doubles are of whoever she fights
   for (const f of g.P) { const h = f.hero, n = COPYN[h.id] || (['shadow', 'smoke', 'mimic', 'void'].includes(h.style) ? 1 : 0); for (let i = 0; i < n; i++) g.soon(() => { let L = COPIES.get(h); if (!L) COPIES.set(h, L = []); if (L.length < n) L.push(g.copy(h)); }); }
 }
 const INTRO = 2.0, GUARD = Object.assign({}, NONE, { guard: true });

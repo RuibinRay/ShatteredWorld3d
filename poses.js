@@ -235,6 +235,8 @@ export const POSES = {
   hfw: G({ twist: 0, hy: -0.12, bend: 8, aR: [10, 10, 92], aL: [56, -30, 100], tL: 40 }),                                                // the hammer fanned: the gun at the hip, the left hand slapping across it
   hfs: G({ twist: 2, hy: -0.18, bend: 14, aR: [16, 0, 84], aL: [44, -46, 84], tL: 50, lL: [32, 44, 12], lR: [-26, 40, 14] }),
   bowdraw: { hy: -0.05, twist: -76, bend: 0, aL: [90, -4, 2], aR: [12, 84, 160], lL: [20, 18, 10], lR: [-18, 22, 14] },                   // a bow drawn: side-on, the bow arm straight at them, the string hand at the cheek
+  bowjump: { hy: 1.3, mid: true, pitch: 12, twist: -76, bend: 16, nod: 12, aL: [56, -4, 2], aR: [-6, 84, 152], lL: [74, 98, 10], lR: [28, 112, 14] },      // off the ground, side-on, shooting down
+  hang: { hy: 0.02, pitch: 10, bend: 8, nod: -22, aL: [172, 10, 8], aR: [172, 10, 8], lL: [34, 58, 6], lR: [-16, 62, 6] },      // both hands up to something that carries you
   bowup: { hy: -0.02, twist: -70, bend: -10, nod: -26, aL: [150, -6, 4], aR: [30, 92, 156], lL: [16, 14, 10], lR: [-14, 18, 14] },
   bwl: { hy: -0.05, twist: -80, bend: -2, aL: [90, -4, 2], aR: [-4, 88, 96], tR: -30, lL: [20, 18, 10], lR: [-18, 22, 14] },               // the arrow let go: the string hand flicks back
 
