@@ -78,7 +78,7 @@ export const POSES = {
   tuck: { bend: 40, nod: 20, aL: [40, 30, 100], aR: [50, 30, 100], lL: [80, 120, 8], lR: [70, 110, 8] },
   airB: { mid: 1, pitch: -44, bend: 40, nod: 26, aL: [76, 14, 18], aR: [66, 20, 26], lL: [50, 26, 9], lR: [32, 40, 12] },
   airL: { mid: 1, pitch: -96, bend: -26, nod: -22, twist: 10, aL: [146, 42, 18], aR: [110, 68, 28], lL: [22, 36, 13], lR: [-8, 58, 16] },      // laid out on the air, the arms trailing over the head
-  twirl: { hy: 0.1, mid: 1, pitch: -42, lean: 26, bend: -18, nod: -24, aL: [30, 88, 16], aR: [0, 92, 20], lL: [20, 26, 12], lR: [-2, 52, 14] },
+  twirl: { hy: 0.1, mid: 1, pitch: -46, lean: 30, bend: 14, nod: 20, aL: [30, 88, 16], aR: [0, 92, 20], lL: [20, 26, 12], lR: [-2, 52, 14] },
   crush: { hy: -0.5, bend: 58, nod: 24, aL: [60, 40, 90], aR: [70, 40, 96], lL: [40, 110, 14], lR: [-10, 100, 14] },
   airBack: { lie: 1, pitch: -88, bend: -20, nod: -22, aL: [-16, 62, 14], aR: [-6, 78, 22], lL: [16, 34, 14], lR: [-6, 44, 16] },      // the bounce: the hips lead, the head and the limbs hang
   airFront: { lie: 1, pitch: 86, bend: -16, nod: -20, aL: [120, 40, 30], aR: [100, 50, 24], lL: [-16, 40, 12], lR: [-8, 62, 14] },
@@ -197,7 +197,7 @@ export const POSES = {
   pbs: R(0.5, { twist: 44, bend: 10, aR: [84, -12, 26], wR: -40, aL: [24, 14, 112] }),
   lpw: { hy: 0.34, bend: -16, twist: -22, nod: 8, aR: [164, 8, 60], wR: 6, aL: [90, 10, 70], lL: [44, 84, 8], lR: [-6, 70, 8] },            // a leaping cut: off the floor with the weapon overhead, then down with the whole body
   lps: { hy: 0.24, pitch: 22, bend: 20, twist: 26, aR: [72, -12, 6], wR: 78, aL: [-20, 34, 64], lL: [-20, 56, 8], lR: [-36, 74, 8] },        // still in the air at the hit
-  lpf: { hy: 0.1, pitch: 22, bend: 34, twist: 40, aR: [30, -20, 6], wR: 74, aL: [-30, 38, 60], lL: [-10, 60, 8], lR: [-30, 80, 8] },
+  lpf: { hy: -0.36, pitch: 0, bend: 40, twist: 40, nod: -14, aR: [38, -16, 10], wR: 66, aL: [-34, 38, 56], lL: [74, 88, 14], lR: [-34, 58, 12] },      // down on both feet, the weapon driven to the floor: until 2026-12-24 the leap hung tilted in the air after the hit
   // the quick-draw: right hand on the hilt at the left hip, low; then out from left to right
   iaw: { hy: -0.22, twist: 46, bend: 18, sheath: true, aR: [38, -52, 64], rR: 84, wR: 6, aL: [-4, 12, 84], lR: [36, 50, 10], lL: [-30, 36, 12] },
   lvs: R(0.5, { twist: 0, bend: 4, aR: [70, -2, 18], wR: 58, rR: 74, aL: [-16, 20, 84] }),

@@ -24,8 +24,9 @@ const FIG = {
   plate: { side: [[0.86, 1.05], [0.95, 1.02], [1.05, 0.96], [1.14, 1.0], [1.28, 1.12], [1.38, 1.14], [1.46, 1.03], [1.53, 1]], fz: [[0.86, 1], [1.5, 1]], bz: [[0.86, 1.08], [1.0, 1.0], [1.3, 1.2], [1.42, 1.12], [1.52, 1]],
     arm: [[0.84, 1], [0.91, 1.12], [0.98, 1.28], [1.06, 1.46], [1.14, 1.28], [1.25, 1.5], [1.34, 1.42], [1.41, 1.32], [1.48, 1.06]], leg: [[0.08, 1.05], [0.15, 1.12], [0.24, 1.22], [0.36, 1.4], [0.47, 1.22], [0.55, 1.24], [0.68, 1.34], [0.8, 1.28], [0.92, 1.08]], calf: 0.01, belly: [0.014, 1.02, 0.13], chest: 0.042, hip: 0.014 },
 };
-FIG.sumo = Object.assign({}, FIG.heavy, { belly: [0.2, 1.02, 0.19], chest: 0.06, side: [[0.8, 1.26], [0.9, 1.54], [0.98, 1.66], [1.05, 1.64], [1.15, 1.46], [1.28, 1.22], [1.38, 1.14], [1.46, 1.03], [1.53, 1]], bz: [[0.82, 1.35], [0.92, 1.5], [1.0, 1.52], [1.1, 1.4], [1.3, 1.26], [1.42, 1.13], [1.52, 1]],
-  leg: [[0.08, 1.08], [0.15, 1.16], [0.24, 1.3], [0.36, 1.52], [0.47, 1.3], [0.55, 1.34], [0.68, 1.52], [0.8, 1.52], [0.92, 1.4]] });
+// a wrestler: a barrel of a belly that hangs over the belt, a heavy chest, a neck as wide as the jaw, thighs like trunks
+FIG.sumo = Object.assign({}, FIG.heavy, { belly: [0.27, 1.07, 0.18], chest: 0.1, hip: 0.045, side: [[0.8, 1.5], [0.9, 1.86], [0.98, 2.02], [1.06, 2.02], [1.16, 1.8], [1.28, 1.42], [1.38, 1.26], [1.46, 1.2], [1.5, 1.32], [1.56, 1.22]], bz: [[0.82, 1.6], [0.92, 1.8], [1.0, 1.76], [1.1, 1.6], [1.3, 1.4], [1.42, 1.24], [1.5, 1.24], [1.56, 1.16]], fz: [[0.86, 1], [1.42, 1], [1.5, 1.2], [1.56, 1.16]],
+  arm: [[0.84, 1], [0.91, 1.2], [0.98, 1.5], [1.06, 1.78], [1.14, 1.58], [1.25, 1.9], [1.34, 1.74], [1.41, 1.5], [1.48, 1.12]], leg: [[0.08, 1.12], [0.15, 1.28], [0.24, 1.48], [0.36, 1.76], [0.47, 1.5], [0.55, 1.6], [0.68, 1.9], [0.8, 1.9], [0.92, 1.6]] });
 for (const k in FIG) { const f = FIG[k]; for (const q of ['side', 'fz', 'bz', 'arm', 'leg']) f[q] = table(f[q]); }
 // a skinny or a small body: a share of the man's figure, thinner in the limb (the root's scale makes the rest of the difference)
 export const figureOf = (L, outfit) => ((L.sig || []).includes('ex_mawashi') ? 'sumo' : L.build === 'heavy' ? (outfit === 'armor' ? 'plate' : 'heavy') : L.gender === 'f' ? 'f' : 'm');
@@ -49,8 +50,8 @@ export function figure(o, kind, cut = 0) {
   for (let i = 0; i < P.count; i++) {
     const x = P.getX(i), y = P.getY(i), z = P.getZ(i), k = x < 0 ? -1 : 1, a = A[i]; if (y > 1.56) continue;
     // as the torso
-    let near = 1; if (loose) near = 1 - sst(1.25, 1.75, Math.hypot(x / 0.18, z / 0.1)); const s = belt ? 1.12 : 1 + (F.side(y) - 1) * near, front = z > 0; const wide = F.hip && /^out_/.test(o.name) ? 1 + (/^out_(armor|gi|jacket|suit|vest)__/.test(o.name) ? 0.12 : 0.17) * sst(0.96, 0.8, y) : 1; let tx = x * s * wide, tz = z * wide * (belt ? (front ? 1.02 : 1.1) : 1 + ((front ? F.fz(y) : F.bz(y)) - 1) * near);
-    const fwd = clamp(z / 0.07, 0, 1); if (F.belly) tz += F.belly[0] * bell(y, F.belly[1], F.belly[2]) * Math.sqrt(Math.max(0, 1 - (x / 0.21) ** 2)) * fwd * near; if (F.chest) tz += F.chest * bell(y, 1.29, 0.1) * Math.sqrt(Math.max(0, 1 - (x / 0.21) ** 2)) * fwd * near;
+    let near = 1; if (loose) near = 1 - sst(1.25, 1.75, Math.hypot(x / 0.18, z / 0.1)); const s = belt ? 1.46 : 1 + (F.side(y) - 1) * near, front = z > 0; const wide = F.hip && /^out_/.test(o.name) ? 1 + (/^out_(armor|gi|jacket|suit|vest)__/.test(o.name) ? 0.12 : 0.17) * sst(0.96, 0.8, y) : 1; let tx = x * s * wide, tz = z * wide * (belt ? (front ? 1.05 : 1.02) : 1 + ((front ? F.fz(y) : F.bz(y)) - 1) * near);
+    const fwd = clamp(z / 0.07, 0, 1); if (F.belly) tz += F.belly[0] * bell(y, F.belly[1], F.belly[2]) * Math.sqrt(Math.max(0, 1 - (x / 0.21) ** 2)) * fwd * (belt ? 1 : near); if (F.chest) tz += F.chest * bell(y, 1.29, 0.1) * Math.sqrt(Math.max(0, 1 - (x / 0.21) ** 2)) * fwd * near;
     if (F.bust) tz += F.bust * bell(Math.abs(x), 0.066, 0.052) * bell(y, 1.262, 0.056) * fwd * near;
     // as an arm
     if (a > 0) { const c = k * armX(y), f = F.arm(y); tx += (c + (x - c) * f - tx) * a; tz += (z * f - tz) * a; }
@@ -83,7 +84,7 @@ export function mend(geo, rounds = 9) {
 // 0 not painted, 1 the torso, 2 an arm (between them along the shoulder), 3 a leg. The bare body is told its legs from its arms in the shader
 export const partOf = (name, a) => (/^legs_/.test(name) ? 3 : /^(out_|body|ex_(gloves|bandages|armguards|gauntlet|mawashi|sash|belt|highcollar|cape|poncho|scarf|longscarf|shoulderpads))/.test(name) ? 1 + a : 0);
 // how round a figure is where the costume is painted on it: half its width and half its depth
-export const GIRTH = { m: [0.18, 0.1], f: [0.165, 0.1], heavy: [0.2, 0.15], plate: [0.2, 0.125], sumo: [0.22, 0.17] };
+export const GIRTH = { m: [0.18, 0.1], f: [0.165, 0.1], heavy: [0.2, 0.15], plate: [0.2, 0.125], sumo: [0.29, 0.22] };
 // how much further from the body's middle a part stands than the ellipse its costume is painted round, at a height, in front (1) or behind (-1)
 // wide: how much broader than tall this hero's build draws everything. A print is made narrower by the whole of it, so that a crest is round on every back
 export function depthOf(o, kind, wide = 1) {

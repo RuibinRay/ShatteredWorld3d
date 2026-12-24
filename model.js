@@ -48,8 +48,16 @@ const LAY = { katana: 30, blade: 30, greatsword: 26, great: 26, rapier: 60, stin
 const WORN = { claw: 84, claws: 84, gauntlet: 90, tonfa: 90, mecharm: 90, needles: 74, cards: 50, gun: 0, twinguns: 90, flask: 0, bell: 20, puppet: 0, book: 0, lantern: 0, bow: 90, mirror: 20 };
 const _ea = new THREE.Euler(), _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion(), _qc = new THREE.Quaternion(), _va = new THREE.Vector3(), _vb = new THREE.Vector3(), YUP = new THREE.Vector3(0, 1, 0), XAX = new THREE.Vector3(1, 0, 0), ZAX = new THREE.Vector3(0, 0, 1);
 let KIT = null; const PARTS = new Set();
+// a coat's standing collar ended level with the jaw, and in a stance the jaw went down into it: in front it lies lower and open, behind it stands
+function openCollars() {
+  KIT.traverse((o) => {
+    if (!o.isSkinnedMesh || !/^out_coat__/.test(o.name)) return; const P = o.geometry.attributes.position;
+    for (let i = 0; i < P.count; i++) { const y = P.getY(i), z = P.getZ(i); if (y < 1.488 || Math.abs(P.getX(i)) > 0.115) continue; const u = Math.min(1, (y - 1.488) / 0.066), e = Math.max(0, Math.min(1, (z + 0.06) / 0.1)), f = e * e * (3 - 2 * e); P.setXYZ(i, P.getX(i) * (1 + u * (0.05 + 0.2 * f)), 1.488 + (y - 1.488) * (0.75 - 0.5 * f), z * (1 + u * (0.05 + 0.12 * f))); }
+    P.needsUpdate = true; o.geometry.computeVertexNormals();
+  });
+}
 export async function loadKit(url) {
-  try { const g = await new GLTFLoader().loadAsync(url); KIT = g.scene; KIT.traverse((o) => { if (o.isMesh) PARTS.add(o.name.split('__')[0]); }); if (!OLDBODY) KIT.traverse((o) => { if (o.isSkinnedMesh && /^(out_|legs_|ex_(gloves|bandages))/.test(o.name)) mend(o.geometry); }); hangSkirts(); roundFace(); loosen(); return PARTS.has('body'); } catch (e) { KIT = null; return false; }
+  try { const g = await new GLTFLoader().loadAsync(url); KIT = g.scene; KIT.traverse((o) => { if (o.isMesh) PARTS.add(o.name.split('__')[0]); }); if (!OLDBODY) KIT.traverse((o) => { if (o.isSkinnedMesh && /^(out_|legs_|ex_(gloves|bandages))/.test(o.name)) mend(o.geometry); }); hangSkirts(); roundFace(); if (!OLDBODY) openCollars(); loosen(); return PARTS.has('body'); } catch (e) { KIT = null; return false; }
 }
 // ── cloth and hair that follow the body (Ray, 2026-12-24) ──
 // Every free end of the kit (a cape's hem, a coat's tails, a ponytail) carries how loose it is, 0 where it is sewn on to 1 at
@@ -230,7 +238,7 @@ export class ModelFigure {
     const want = new Set(['body', 'head', 'legs_boots']), only = new Set();
     if ((L.sig || []).includes('ex_mawashi')) want.delete('legs_boots');
     const sumo = (L.sig || []).includes('ex_mawashi');
-    if (outfit !== 'dress' && !sumo) want.add('legs_pants');
+    if (outfit !== 'dress' && !(sumo && OLDBODY)) want.add('legs_pants');      // the wrestler of the roster art: bare chest, black trousers, a thick rope of straw
     let sigOut = false, hairParts = (HAIR[L.hairStyle || 'short'] || HAIR.short).map(have).filter(Boolean), outPart = outfit !== 'bare' ? have('out_' + outfit) : null;
     for (const q of L.sig || []) {
       const [p, objSlot] = q.split('__'); if (!PARTS.has(p)) continue;
@@ -271,7 +279,7 @@ export class ModelFigure {
       if (fig && o.isSkinnedMesh) o.geometry = figure(o, fig, part === 'out_armor' ? BARE[hero.id] || 0 : 0);
       o.material = under.has(o.name) ? underM : part === 'head' && SHADOW.has(hero.id) && !OLDFACE ? tintMore(toon(0x0b0910, false, 0.15)) : PARTCOL[hero.id] && PARTCOL[hero.id][o.name] ? tintMore(toon(PARTCOL[hero.id][o.name], false, 0.8)) : part === 'ex_headband' && L.band ? tintMore(toon(L.band, false, 1, folds)) : part === 'legs_boots' ? boots : part === 'legs_pants' ? (robed ? slot.cloth : pantsM) : part === 'body' ? bodyM : part === 'ex_cape' ? capeM : s === 'white' && part.startsWith('out_') ? shirtM : part === 'head_mask' ? maskM : s === 'white' && part.startsWith('head_') ? paleM : isFace && s === 'dark' ? faceLine : slot[s] || slot.cloth; o.castShadow = !isFace; o.frustumCulled = false;
       if (isFace && part !== 'face') { const e = part.split('_').pop(); (this.faces[e] ||= []).push(o); if (s === 'white' || s === 'iris') { o.userData.expr = e; this.eyeBits.push(o); } }
-      if (o.isSkinnedMesh && !isFace) outlines.push(o);
+      if (o.isSkinnedMesh && !isFace) { if (/^head_veil/.test(o.name)) o.userData.ink = inked(0.004); outlines.push(o); }
     });
     for (const o of drop) o.parent.remove(o);
     if (grown) { let bd = null; inst.traverse((o) => { if (o.isSkinnedMesh && o.name.startsWith('body__')) bd = o; });

@@ -9,7 +9,7 @@ const VERT = `attribute float aAge; attribute float aSide; varying float vA; var
 const FRAG = `uniform vec3 uCol; uniform vec3 uHi; uniform float uGain; uniform float uStreak; varying float vA; varying float vS;
 void main() { float k = 1.0 - vA; float s = uStreak > 0.5 ? 1.0 - abs(2.0 * vS - 1.0) : vS; if (uStreak > 0.5 && s < 0.06 + 0.5 * vA) discard; float inner = 1.0 - k * (0.55 + 0.45 * uGain); if (uStreak < 0.5 && s < inner) discard;            // the stroke narrows to its outer edge as it ages
   if (uStreak > 0.5 && s > 0.2 && s < 0.4) discard;
-  float band = uStreak > 0.5 ? step(0.7, s) : step(1.0 - 0.26 * k, s); vec3 c = mix(uCol, uHi, band); float a = mix(0.42, 0.9, band) * smoothstep(0.0, 0.25, k) * mix(0.45, 1.0, smoothstep(0.0, 0.3, vA)); gl_FragColor = vec4(c, a); #include <colorspace_fragment>
+  float band = uStreak > 0.5 ? step(0.7, s) : step(1.0 - 0.26 * k, s); vec3 c = mix(uCol, uHi, band); float a = mix(0.34, 0.88, band) * smoothstep(0.0, 0.25, k) * mix(0.45, 1.0, smoothstep(0.0, 0.3, vA)); gl_FragColor = vec4(c, a); #include <colorspace_fragment>
 }`;
 const _s = new THREE.Vector3(), _e = new THREE.Vector3(), _p = new THREE.Vector3(), _r = new THREE.Vector3();
 export class SwingTrail {
@@ -46,9 +46,10 @@ export class SwingTrail {
 }
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _d = new THREE.Vector3();
 // the striking part of a figure this frame: r is what strikeReach found for the blow ({ weapon, wi, bone })
-export function strikeLine(fig, r) {
+// span: how much of a long blade counts, from its tip. Aiming looks at 60 cm of it, the stroke is drawn with 44
+export function strikeLine(fig, r, span = 0.6) {
   const w = r && r.weapon ? fig.weapons[r.wi || 0] : null;
-  if (w && w.userData.tip) { fig.root.updateMatrixWorld(true); _a.copy(w.userData.base).lerp(w.userData.tip, Math.max(0.18, 1 - 0.6 / Math.max(0.1, w.userData.base.distanceTo(w.userData.tip)))); _b.copy(w.userData.tip); { const L = _b.distanceTo(w.userData.base); if (L < 0.6) { _d.copy(_b).sub(w.userData.base).normalize(); _b.addScaledVector(_d, 0.14); _a.addScaledVector(_d, -0.12); } } w.localToWorld(_a); w.localToWorld(_b);      // claws, knives and fans are short: their stroke is drawn a little longer than they are; of a blade of two metres only the last 80 cm draw, or the stroke is a sheet that hides whoever it strikes
+  if (w && w.userData.tip) { fig.root.updateMatrixWorld(true); _a.copy(w.userData.base).lerp(w.userData.tip, Math.max(0.18, 1 - span / Math.max(0.1, w.userData.base.distanceTo(w.userData.tip)))); _b.copy(w.userData.tip); { const L = _b.distanceTo(w.userData.base); if (L < 0.6) { _d.copy(_b).sub(w.userData.base).normalize(); _b.addScaledVector(_d, 0.14); _a.addScaledVector(_d, -0.12); } } w.localToWorld(_a); w.localToWorld(_b);      // claws, knives and fans are short: their stroke is drawn a little longer than they are; of a blade of two metres only the last 45 cm draw, or the stroke is a sheet that hides whoever it strikes
     return [_a, _b]; }
   const b = fig.b && r && fig.b[r.bone]; if (!b) return null;
   fig.root.updateMatrixWorld(true); b.getWorldPosition(_b); return [null, _b];

@@ -353,7 +353,7 @@ const g = {
   text(who, str, color = '#fff', big = false) { this.texts.push({ p: who.center().add(V((Math.random() - 0.5) * 0.6, 0.9, 0)), str, color, big, t: 0 }); },
   banner(a, b = '', color = '#fff', art = '', ms = 2400) { const el = $('banner'); el.style.setProperty('--d', ms + 'ms'); el.innerHTML = (art ? `<img src="${art}" onerror="this.remove()">` : '') + `<b style="color:${color}">${a}</b><span>${b}</span>`; el.classList.toggle('art', !!art); el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); },
   damage(att, def, dmg, quiet) { if (!def.alive) return; def.hp -= dmg; def.hurtAt = this.now; this.stats[att.idx].dmg += dmg; if (!quiet) snd.play('hit', { p: att.hero.pitch, g: 0.6 }); att.en = Math.min(att.enMax, att.en + dmg * 0.3); this.text(def, String(Math.max(1, Math.round(dmg))), '#ffd070'); if (!quiet) fx.hitSpark(def.center(), att.hero.fx, false); if (def.hp <= 0) this.ko(def, att); },
-  hit(att, def, dmg, o = {}, at) { this.fx.style = att.hero.style;
+  hit(att, def, dmg, o = {}, at) { this.fx.style = att.hero.style; if (def.sign) def.sign.stow(); if (att.sign) att.sign.stow();
     if (!def.alive || def.invuln > 0 || this.phase !== 'fight') return 'miss';
     at = at || def.center().lerp(att.center(), 0.25);
     if (def.counter && this.now < def.counter.until) {              // a braced counter: the hit meets nothing, the answer comes from behind
@@ -841,7 +841,7 @@ class Fighter {
     this.going = moving; if (this.heldAt === g.now && g.freeze > 0) this.fig.root.position.copy(this.pos); else this.posture(dt); const fig = this.fig; if (this.sign) this.sign.update(dt, !!this.atk || ACTS.has(this.state), Math.hypot(this.vel.x, this.vel.z), camera.position);      // struck in this very tick: the body stays as the blow left it, or it has moved on from the star when the hit-stop holds the picture
     // the stroke of a blow, drawn from what really swings (trail.js): from a little before the hit to a little after it
     { const a = this.state === 'attack' && this.atk, fr = a ? a.t * 60 : 0, r = a ? (a.kind === 'combo' && this.onGround && this.strike ? this.strike[a.i] : { weapon: !!(fig.weapons && fig.weapons.length && fig.bladed), wi: 0, bone: 'hand_r' }) : this.state === 'cast' && this.ultLock && this.anim && this.lockMax - this.lockT > 1.2 ? (this.strike && this.strike[0]) : null;
-      if (r && fig.b && (!a || (fr > a.d.hitAt - 5 && fr < a.d.hitAt + 7 && !a.ex.far))) { const L = strikeLine(fig, r); if (L) (this.trail ||= new SwingTrail(scene, this.hero.meleeCol || this.hero.fx)).push(L[0], L[1], this.center().add(V(0, 0.15, 0)), r.bone && r.bone.startsWith('foot') ? 0.18 : 0.13); }
+      if (r && fig.b && (!a || (fr > a.d.hitAt - 5 && fr < a.d.hitAt + 7 && !a.ex.far))) { const L = strikeLine(fig, r, 0.44); if (L) (this.trail ||= new SwingTrail(scene, this.hero.meleeCol || this.hero.fx)).push(L[0], L[1], this.center().add(V(0, 0.15, 0)), r.bone && r.bone.startsWith('foot') ? 0.18 : 0.13); }
       if (this.scuff) this.scuff.update(dt);
       if (this.trail) this.trail.update(dt, camera.position); }
     if (this.state === 'charge') { fig.root.position.x += (Math.random() - 0.5) * 0.02; fig.root.position.z += (Math.random() - 0.5) * 0.02; }
@@ -973,7 +973,7 @@ function tick(dt) {
   const dx = B.pos.x - A.pos.x, dz = B.pos.z - A.pos.z, d = Math.hypot(dx, dz);          // two bodies do not share a spot
   if (!open && d < 0.8 && Math.abs(A.pos.y - B.pos.y) < 1.5 && A.state !== 'cast' && B.state !== 'cast' && A.state !== 'dash' && B.state !== 'dash') { const k = (0.8 - d) / 2 / (d || 1); A.pos.x -= dx * k; A.pos.z -= dz * k; B.pos.x += dx * k; B.pos.z += dz * k; }
   g.runTimers(dt);
-  { const t0 = performance.now(); world.timestep = dt; world.step(); syncPieces(false); stepPieces(dt); g.physMs = performance.now() - t0; }      // g.physMs: the last physics step, for tests
+  { const t0 = performance.now(); world.timestep = dt; world.step(); const t1 = performance.now(); syncPieces(false); const t2 = performance.now(); stepPieces(dt); const t3 = performance.now(); g.physMs = t3 - t0; g.physCut = [t1 - t0, t2 - t1, t3 - t2]; g.world = world; }      // g.physMs: the last physics step, for tests; physCut: the engine, the pictures of the blocks, clearing them away
   if (stage) { const t0 = performance.now(); stage.step(dt); g.stageMs = performance.now() - t0; }
   fx.update(dt); g.skyStep(dt);
   if (fighting) {
@@ -1435,7 +1435,7 @@ window.__sw = { clearTurn, SEL_AT, warm: WARM,
   // n ticks without drawing, calling fn(i) after each: for measuring a step at a time
   steps(n, fn) { window.__manual = true; fullPicture(); if (g.phase === 'intro') { g.introT = 0; g.phase = 'fight'; } for (let i = 0; i < n; i++) { tick(1 / 60 * g.timeScale); cameraStep(1 / 60); if (fn) fn(i); } },
   // a still from a free camera, for stage pictures: from p, looking at q
-  async view(p, q, fov = 50, name = 'view') { window.__manual = true; fullPicture(); camera.fov = fov; camera.updateProjectionMatrix(); camera.position.set(...p); camera.lookAt(...q); camera.updateMatrixWorld(); for (const P of [fx.glow, fx.flakes, fx.sparks, fx.smoke]) P.update(0, camera); draw(); return name ? this.save(name) : 0; },      // the particles turn to the camera of this picture: they stood edge-on, still facing the game's own
+  async view(p, q, fov = 50, name = 'view') { window.__manual = true; fullPicture(); camera.fov = fov; camera.updateProjectionMatrix(); camera.position.set(...p); camera.lookAt(...q); camera.updateMatrixWorld(); for (const P of [fx.glow, fx.flakes, fx.sparks, fx.smoke]) P.update(0, camera); for (const f of g.P || []) if (f && f.sign) f.sign.place(camera.position); draw(); return name ? this.save(name) : 0; },      // the particles turn to the camera of this picture: they stood edge-on, still facing the game's own
   advance(sec, fight = true) { window.__manual = true; fullPicture(); if (fight && g.phase === 'intro') { g.introT = 0; g.phase = 'fight'; } const n = Math.round(sec * 60); const t0 = performance.now(); for (let i = 0; i < n; i++) { tick(1 / 60 * g.timeScale); cameraStep(1 / 60); } g.tickMs = performance.now() - t0; draw(); g.drawMs = performance.now() - t0 - g.tickMs; hud(); return n; },
   // a still of one skill: the hero casts it at a standing dummy 7 m away and the picture is taken `at` seconds in
   async still(id, slot, at = 0.6, name, close = false) { startMatch(id, id === 'brakk' ? 'kael' : 'brakk', { dummy: true }); this.advance(0.3); const A = g.P[0]; A.en = 300; A.pos.set(-3.5, 0, 0); g.P[1].pos.set(3.5, 0, 0); this.advance(0.1); if (slot === 'j') { for (let k = 0; k < 4; k++) { this.tap('KeyJ'); this.advance(0.16); } } else A.trySkill(slot); this.advance(at); if (close) { const f = V(Math.sin(A.yaw), 0, Math.cos(A.yaw)); camera.fov = 40; camera.updateProjectionMatrix(); camera.position.copy(A.pos).addScaledVector(f, 3.0).add(V(f.z * 2.6, 1.5, -f.x * 2.6)); camera.lookAt(A.pos.clone().setY(A.pos.y + 1.0)); draw(); } return this.save(name || id + '_' + slot); },
