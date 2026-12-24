@@ -422,7 +422,7 @@
   "weaponColor": "#8a9a80",
   "offhand": "none",
   "melee": "palm",
-  "meleeShape": "fist",
+  "meleeShape": "tortoise",
   "finisher": "Slow palm push; a fist of stone bursts from the ground ahead.",
   "stance": "fighter",
   "look": {

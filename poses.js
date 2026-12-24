@@ -66,8 +66,8 @@ export const POSES = {
   // lying down. lie: whatever part of the body is lowest rests on the floor (model.js _lie), however it is turned; the pose only
   // says how it lies: on the back with a knee up, on the side, on the face
   down: { lie: 1, pitch: -90, twist: 10, bend: 4, head: 30, aL: [28, 78, 26], aR: [-8, 52, 40], lL: [40, 78, 10], lR: [2, 8, 16] },
-  downS: { lie: 1, pitch: -92, lean: 0, yaw: 0, twist: 52, hip: 26, bend: 20, head: 20, aL: [60, 20, 60], aR: [84, -10, 30], lL: [30, 62, 4], lR: [46, 74, 2] },
-  downF: { lie: 1, pitch: 90, twist: -14, bend: -4, head: 50, nod: -10, aL: [96, 58, 70], aR: [24, 40, 30], lL: [4, 40, 16], lR: [-4, 8, 14] },
+  downS: { lie: 1, pitch: -92, twist: 38, hip: 30, bend: 24, head: 26, nod: 10, aL: [22, 66, 44], aR: [44, -26, 104], lL: [34, 72, 4], lR: [52, 90, 2] },      // crumpled, an arm over the ribs (both arms stood up like posts)
+  downF: { lie: 1, pitch: 90, twist: -8, bend: -3, head: 64, nod: -6, aL: [166, 36, 44], aR: [4, 48, 30], lL: [8, 30, 18], lR: [0, 3, 12] },      // on the face, an arm by the head: with it straight down the body lay a hand above the floor
   // up again: on the hands with the knees drawn in, from the back and from the face; then over the feet
   rise: { lie: 1, pitch: -46, bend: 34, twist: 16, aL: [-52, 24, 10], aR: [-44, 26, 14], lL: [92, 126, 12], lR: [64, 112, 14] },
   riseF: { lie: 1, pitch: 58, bend: 6, nod: -26, aL: [96, 14, 16], aR: [92, 14, 20], lL: [84, 116, 10], lR: [10, 60, 10] },
@@ -76,10 +76,11 @@ export const POSES = {
   // thrown by a finisher. tuck = turning over backwards, airB = folded and shot back, twirl = spun upright with the arms flung
   // wide, crush = pinned folded under an overhead blow, airBack = flat on the back off the floor (a bounce)
   tuck: { bend: 40, nod: 20, aL: [40, 30, 100], aR: [50, 30, 100], lL: [80, 120, 8], lR: [70, 110, 8] },
-  airB: { pitch: -38, bend: 46, nod: 14, aL: [78, 24, 20], aR: [88, 20, 16], lL: [74, 30, 10], lR: [60, 44, 10] },
+  airB: { mid: 1, pitch: -44, bend: 40, nod: 26, aL: [76, 14, 18], aR: [66, 20, 26], lL: [50, 26, 9], lR: [32, 40, 12] },
+  airL: { mid: 1, pitch: -96, bend: -26, nod: -22, twist: 10, aL: [146, 42, 18], aR: [110, 68, 28], lL: [22, 36, 13], lR: [-8, 58, 16] },      // laid out on the air, the arms trailing over the head
   twirl: { hy: 0.1, pitch: -12, lean: 22, bend: -10, nod: -14, aL: [20, 100, 8], aR: [10, 96, 12], lL: [24, 30, 26], lR: [-34, 56, 20] },
   crush: { hy: -0.5, bend: 58, nod: 24, aL: [60, 40, 90], aR: [70, 40, 96], lL: [40, 110, 14], lR: [-10, 100, 14] },
-  airBack: { lie: 1, pitch: -88, bend: -14, nod: -10, aL: [70, 50, 20], aR: [60, 56, 24], lL: [50, 30, 14], lR: [30, 50, 14] },
+  airBack: { lie: 1, pitch: -88, bend: -20, nod: -22, aL: [-16, 62, 14], aR: [-6, 78, 22], lL: [16, 34, 14], lR: [-6, 44, 16] },      // the bounce: the hips lead, the head and the limbs hang
   airFront: { lie: 1, pitch: 86, bend: -16, nod: -20, aL: [120, 40, 30], aR: [100, 50, 24], lL: [-16, 40, 12], lR: [-8, 62, 14] },
 
   // ── bare hands ──
@@ -91,11 +92,18 @@ export const POSES = {
   a3s: { hy: -0.01, twist: -20, hip: 34, bend: -18, aL: [56, 14, 96], aR: [-26, 32, 66], lR: [97, 3, 0], lL: [-8, 14, 10] },
   // both fists together overhead and down. With a weapon: the cleave
   a4w: { hy: 0.02, bend: -18, nod: -8, twist: -10, aR: [152, -6, 84], aL: [150, -10, 88], wR: 4, lL: [20, 26, 10], lR: [-20, 28, 12] },
-  a4s: R(0.62, { twist: 12, bend: 26, aR: [70, -8, 22], aL: [68, -14, 28], wR: 86 }),
+  a4s: R(0.75, { twist: 12, bend: 38, aR: [62, -10, 24], aL: [60, -14, 28], wR: 86 }),
   a4f: R(0.8, { twist: 20, bend: 44, aR: [44, -14, 14], aL: [42, -16, 20], wR: 88 }),
+  // the same two-handed blow with a blade: bent over it, the edge level across whoever it folded (cl), and from one knee (gc)
+  clw: { hy: 0.02, bend: -18, nod: -8, twist: -10, aR: [152, -6, 84], aL: [150, -10, 88], wR: 4, lL: [20, 26, 10], lR: [-20, 28, 12] },
+  cls: R(0.85, { twist: 18, bend: 40, aR: [60, -12, 22], aL: [58, -16, 28], wR: 68 }),
+  clf: R(0.9, { twist: 24, bend: 50, aR: [38, -16, 12], aL: [36, -18, 18], wR: 84 }),
+  gcw: { hy: 0.06, bend: -12, twist: -32, aR: [166, 10, 56], wR: 10, aL: [66, 2, 84], lL: [76, 108, 6], lR: [0, 12, 10] },
+  gcs: { hy: -0.46, bend: 32, twist: 34, nod: -16, aR: [78, -6, 14], wR: 88, aL: [-40, 48, 60], lL: [88, 126, 10], lR: [-18, 104, 12] },
+  gcf: { hy: -0.46, bend: 48, twist: 38, nod: -20, aR: [50, -8, 8], wR: 78, aL: [-44, 46, 60], lL: [90, 128, 10], lR: [-20, 104, 12] },
   // a hook: the elbow lifted level, the body turns it through
   hkw: G({ twist: -56, bend: 4, aR: [48, 64, 96], tR: 34, aL: [66, 0, 98] }),
-  hks: R(0.55, { twist: 48, pitch: 8, bend: 4, aR: [90, 12, 74], tR: 74, aL: [52, 4, 118] }),
+  hks: R(0.6, { twist: 60, pitch: 8, lean: -9, bend: 6, aR: [92, 20, 88], tR: 78, aL: [44, 10, 122] }),
   hkf: R(0.55, { twist: 82, pitch: 6, bend: 8, aR: [88, -30, 100], tR: 74, aL: [44, 6, 118] }),
   // low, dug in under the ribs
   bdw: G({ hy: -0.22, twist: -50, bend: 22, aR: [-16, 12, 108], aL: [68, 2, 106], lL: [36, 56, 10], lR: [-16, 52, 12] }),
@@ -125,11 +133,11 @@ export const POSES = {
   phs: R(0.45, { hy: -0.05, pitch: 9, twist: 44, bend: -4, nod: -6, aR: [98, -11, 12], ...PALM, aL: [20, 14, 112] }),
   phf: R(0.35, { hy: 0.02, pitch: 5, twist: 54, bend: -14, nod: -12, aR: [132, -10, 16], ...PALM, aL: [6, 18, 108] }),
   chw: G({ twist: -46, bend: -6, aR: [146, 22, 98], aL: [70, -4, 82] }),                                                                // the edge of the hand
-  chs: R(0.55, { twist: 36, pitch: 5, bend: 12, aR: [82, -12, 18], aL: [16, 16, 108] }),
+  chs: R(0.6, { twist: 38, lean: -5, bend: 16, aR: [74, -8, 54], aL: [2, 24, 108] }),
   chf: R(0.6, { twist: 56, bend: 26, aR: [38, -36, 20], aL: [-4, 20, 104] }),
   fnw: G({ hy: -0.14, twist: -50, bend: 6, aR: [8, 6, 130], aL: [76, -8, 22] }),                                                        // the fingers, at a low point
   fns: R(0.65, { twist: 52, bend: 12, aR: [80, -9, 0], rR: 60, aL: [-26, 16, 104] }),
-  rpm: R(0.5, { hy: -0.05, pitch: 9, bend: -2, twist: 4, nod: -6, aL: [92, -11, 14], aR: [96, -11, 12], ...PALMS }),                                       // two palms lifting them under the ribs
+  rpm: R(0.7, { hy: -0.22, pitch: 7, bend: 12, twist: 4, nod: -10, aL: [48, -11, 50], aR: [52, -11, 48], ...PALMS }),                                       // two palms lifting them under the ribs, from low
   rpf: { hy: 0.08, bend: -16, twist: 6, nod: -14, aL: [146, -12, 24], aR: [150, -12, 20], rL: -80, rR: -80, lL: [-8, 12, 8], lR: [30, 52, 8] },
   // the left shoulder first, the arm folded in behind it
   brace: G({ hy: -0.12, twist: 28, bend: 10, aL: [50, 0, 116], aR: [20, 16, 80] }),
@@ -167,23 +175,23 @@ export const POSES = {
 
   // ── a blade in the right hand (the left goes to the hilt by itself where it can reach) ──
   s1w: G({ twist: -50, bend: -2, aR: [146, 30, 70], wR: 6, aL: [74, -10, 70] }),                                                         // down from the right shoulder to the left hip
-  s1s: R(0.55, { twist: 24, bend: 14, aR: [84, -8, 10], wR: 76, rR: -30, aL: [16, 22, 90] }),
+  s1s: R(0.6, { twist: 42, bend: 18, aR: [60, -8, 32], wR: 48, rR: -30, aL: [-14, 34, 80] }),
   s1f: R(0.65, { twist: 62, bend: 26, aR: [34, -48, 12], wR: 82, rR: -34, aL: [-26, 30, 76] }),
   s2w: { hy: -0.18, twist: 54, bend: 16, aR: [28, -52, 40], wR: 62, rR: 60, aL: [14, 16, 98], lL: [-18, 34, 12], lR: [32, 44, 10] },        // back up from the left hip
-  s2s: L(0.5, { twist: -2, bend: 2, aR: [90, -2, 8], wR: 74, rR: 60, aL: [-6, 30, 80] }),
+  s2s: L(0.6, { twist: -8, bend: 20, aR: [46, -10, 14], wR: 34, rR: 60, aL: [-24, 38, 66] }),
   s2f: L(0.3, { hy: -0.02, twist: -48, bend: -10, aR: [142, 46, 18], wR: 66, rR: 50, aL: [-24, 38, 66] }),
   s3w: G({ hy: -0.12, twist: -64, bend: 8, aR: [60, 72, 54], wR: 26, rR: -60, aL: [68, -20, 84] }),                                      // flat across, right to left
-  s3s: R(0.6, { twist: 22, bend: 10, aR: [84, -6, 8], wR: 76, rR: -80, aL: [6, 36, 80] }),
+  s3s: R(0.7, { twist: 44, bend: 8, lean: -5, aR: [84, -6, 8], wR: 78, rR: -80, aL: [-34, 60, 36] }),
   s3f: R(0.6, { twist: 70, bend: 14, aR: [78, -66, 24], wR: 92, rR: -80, aL: [-28, 42, 60] }),
   lcw: G({ hy: -0.32, twist: -58, bend: 22, aR: [24, 62, 34], wR: 40, rR: -60, aL: [56, -4, 92], lL: [48, 80, 12], lR: [-10, 76, 16] }),   // at the shins, from a crouch
   lcs: { hy: -0.42, twist: 28, bend: 34, aR: [56, -10, 6], wR: 80, rR: -80, aL: [-10, 40, 70], lR: [78, 104, 10], lL: [-30, 76, 14] },
   lcf: { hy: -0.42, twist: 70, bend: 34, aR: [48, -64, 18], wR: 92, rR: -80, aL: [-30, 44, 60], lR: [80, 106, 10], lL: [-32, 74, 14] },
   rcw: G({ hy: -0.2, twist: -48, bend: 14, aR: [-18, 38, 24], wR: 66, rR: -90, aL: [62, -4, 90], lL: [34, 50, 10], lR: [-18, 46, 12] }),    // rising, from the right hip to the left shoulder
-  rcs: R(0.4, { twist: 22, bend: 0, aR: [86, -14, 10], wR: 70, rR: -110, aL: [0, 32, 80] }),
+  rcs: R(0.45, { twist: 46, bend: -4, nod: -4, aR: [66, -12, 14], wR: 32, rR: -10, aL: [-18, 40, 66] }),
   rcf: R(0.25, { hy: 0.02, twist: 56, bend: -12, nod: -8, aR: [144, -40, 24], wR: 62, rR: -100, aL: [-26, 36, 66] }),
   tsw: G({ hy: -0.12, twist: -54, bend: 4, aR: [-34, 14, 72], wR: 30, aL: [70, -8, 34] }),                                              // a stab from the hip
-  tss: R(0.75, { twist: 42, bend: 14, aR: [86, -3, 4], wR: 84, aL: [-34, 28, 70] }),
-  lgs: R(1, { twist: 50, bend: 22, aR: [86, -3, 0], wR: 84, aL: [-60, 30, 24] }),                                                      // the same with the whole body thrown after it
+  tss: R(0.55, { twist: 46, bend: 4, aR: [96, -4, 2], wR: 86, aL: [-34, 34, 66] }),
+  lgs: R(1.05, { twist: 52, bend: 30, aR: [76, -4, 0], wR: 88, aL: [-74, 34, 14] }),                                                      // the same with the whole body thrown after it, down at the belly
   pbw: G({ twist: -36, hy: -0.08, aR: [40, 16, 124], wR: -10, aL: [66, 0, 96] }),                                                       // the hilt punched forward, the blade back over the shoulder
   pbs: R(0.5, { twist: 44, bend: 10, aR: [84, -12, 26], wR: -40, aL: [24, 14, 112] }),
   lpw: { hy: 0.34, bend: -16, twist: -22, nod: 8, aR: [164, 8, 60], wR: 6, aL: [90, 10, 70], lL: [44, 84, 8], lR: [-6, 70, 8] },            // a leaping cut: off the floor with the weapon overhead, then down with the whole body
@@ -191,9 +199,9 @@ export const POSES = {
   lpf: { hy: 0.1, pitch: 22, bend: 34, twist: 40, aR: [30, -20, 6], wR: 74, aL: [-30, 38, 60], lL: [-10, 60, 8], lR: [-30, 80, 8] },
   // the quick-draw: right hand on the hilt at the left hip, low; then out from left to right
   iaw: { hy: -0.22, twist: 46, bend: 18, sheath: true, aR: [38, -52, 64], rR: 84, wR: 6, aL: [-4, 12, 84], lR: [36, 50, 10], lL: [-30, 36, 12] },
-  lvs: R(0.75, { twist: -4, bend: 10, aR: [80, 0, 6], wR: 78, rR: 74, aL: [-20, 20, 84] }),
+  lvs: R(0.5, { twist: 0, bend: 4, aR: [70, -2, 18], wR: 58, rR: 74, aL: [-16, 20, 84] }),
   lvf: R(0.75, { twist: -48, bend: 8, aR: [76, 70, 10], wR: 82, rR: 74, aL: [-20, 20, 84] }),
-  ias: R(0.9, { twist: -10, bend: 12, aR: [84, 6, 4], wR: 80, rR: 74, aL: [-24, 22, 80] }),
+  ias: R(1.0, { twist: -12, bend: 24, aR: [78, 8, 4], wR: 82, rR: 74, aL: [-30, 26, 76] }),
   iaf: R(0.9, { twist: -58, bend: 8, aR: [84, 80, 6], wR: 84, rR: 74, aL: [-24, 24, 76] }),
   rsl: { yaw: 360, hy: 0, twist: 4, bend: 0, aR: [88, -4, 10], wR: 72, rR: 50, aL: [0, 40, 66], lL: [30, 40, 8], lR: [-18, 26, 9] },
   rsf: { yaw: 360, hy: 0.1, twist: -30, bend: -8, nod: -10, aR: [146, 38, 10], wR: 70, rR: 50, aL: [0, 40, 66], lL: [34, 64, 8], lR: [-10, 30, 9] },   // a turning cut upward
@@ -204,13 +212,14 @@ export const POSES = {
 
   // ── a great weapon or a pole in two hands ──
   hsw: G({ hy: -0.14, twist: -70, bend: 6, aR: [46, 18, 116], wR: 6, rR: -34, aL: [70, -44, 92], lL: [30, 42, 12], lR: [-24, 40, 14] }),    // flat, from far behind
-  hss: R(0.7, { twist: 20, bend: 12, aR: [72, -6, 34], wR: 90, rR: -80, aL: [76, -24, 44] }),
+  hss: R(0.95, { twist: 44, bend: 12, aR: [66, -14, 30], wR: 86, rR: -80, aL: [62, -32, 48] }),
   hsf: R(0.7, { twist: 78, bend: 14, aR: [68, -50, 44], wR: 88, rR: -80, aL: [50, -14, 70] }),
   spw: G({ hy: -0.14, twist: -52, bend: 4, aR: [-34, 12, 78], wR: 30, aL: [74, -18, 26] }),                                              // a pole thrust level at the chest: the back hand drives, the front hand guides
   sps: L(0.75, { twist: 14, bend: 12, aR: [62, -6, 26], wR: 82, aL: [84, -20, 12] }),
   plw: G({ hy: -0.3, twist: -52, bend: 16, aR: [-34, 12, 66], wR: 34, aL: [64, -18, 30], lL: [46, 78, 12], lR: [-8, 72, 16] }),            // the same at the legs, from a crouch
   pls2: { hy: -0.4, twist: 14, bend: 26, aR: [50, -6, 18], wR: 80, aL: [68, -20, 14], lL: [78, 100, 10], lR: [-34, 66, 14] },
-  spn: { yaw: 360, twist: 16, hy: -0.14, bend: 10, aR: [80, -12, 18], wR: 78, rR: -70, wL: 70, aL: [24, 44, 80], lL: [26, 40, 14], lR: [-22, 36, 14] },   // a full turn, the weapon out
+  spn: { yaw: 360, twist: 24, hy: -0.24, bend: 2, lean: -13, aR: [80, -12, 14], wR: 82, rR: -70, wL: 70, aL: [-24, 66, 28], lL: [46, 62, 16], lR: [-38, 26, 16] },   // a full turn, low and leaning out of it, the weapon out
+  sbs: { yaw: 360, twist: -44, hy: -0.14, bend: -2, lean: 9, aR: [92, 24, 4], rR: 30, aL: [30, 44, 92], lL: [-26, 28, 14], lR: [34, 44, 12] },      // the same with nothing in the hand: the back of the fist, the side of the body to them
 
   // ── thrown, shot ──
   thw: L(0.3, { twist: -62, bend: -8, aR: [30, 74, 104], tR: -40, wR: 50, aL: [88, -8, 14] }),                                            // the arm cocked behind the ear, the other hand at the target
@@ -235,7 +244,7 @@ export const POSES = {
   castUp: { hy: 0.02, bend: -10, nod: -18, twist: 6, aR: [168, 4, 10], ...PALM, aL: [36, 24, 76], lL: [8, 12, 10], lR: [-8, 14, 11] },
   coil: { hy: -0.36, bend: 36, twist: -24, aL: [30, 16, 100], aR: [-36, 18, 98], lL: [60, 104, 10], lR: [-16, 88, 12] },                   // before a rush
   slw: { hy: 0.02, bend: -12, nod: -14, twist: -30, aR: [168, 6, 26], wR: 10, aL: [62, 0, 60], lL: [14, 18, 10], lR: [-14, 20, 12] },       // an arm to the sky
-  sls: R(0.7, { twist: 32, bend: 28, aR: [70, -6, 6], wR: 72, aL: [-16, 28, 76] }),                                                      // and chopped down
+  sls: R(0.85, { twist: 38, bend: 40, aR: [62, -6, 8], wR: 66, aL: [-24, 34, 70] }),                                                      // and chopped down
   slf: R(0.85, { twist: 46, bend: 44, aR: [28, -20, 6], wR: 70, aL: [-34, 34, 66] }),
   gdw: { hy: 0.06, bend: -12, twist: -32, aR: [166, 10, 56], wR: 10, aL: [66, 2, 84], lL: [76, 108, 6], lR: [0, 12, 10] },                   // fist and knee up
   gds: { hy: -0.46, bend: 44, twist: 30, nod: -20, aR: [52, -4, 8], wR: 76, aL: [-34, 38, 74], lL: [88, 126, 10], lR: [-18, 104, 12] },     // the fist to the floor

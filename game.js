@@ -58,6 +58,7 @@ const CD_PER_ENERGY = +(new URLSearchParams(location.search).get('cdper') ?? 0.0
 // first, blow = folded and shot straight back
 // (second pass: the slam pins its target crushed under the blow for `pin` seconds, then they bounce off the floor on their back.
 // Thrown face first at once, they hung as a stiff plank against the attacker)
+const COPYCATS = new Set(['rook', 'rue']), CLOUDY = new Set(['smoke', 'tornado', 'flame', 'fireball', 'boulder', 'bear', 'bell', 'gear', 'palm', 'tortoise']);      // whose finisher is struck again by a copy of themselves; and things so broad they come in smaller
 const FALLS = { flip: { vx: 4.5, vy: 13 }, spin: { vx: 9, vy: 9.5 }, slam: { vx: 2.4, vy: 4.6, pin: 0.16 }, blow: { vx: 11.5, vy: 6.5 } };
 const wrapDeg = (a) => ((a + 180) % 360 + 360) % 360 - 180;
 const unwind = (f) => { if (f.fall && !f.fall.landed) { const c = f.fig.cur; c.yaw = wrapDeg(c.yaw || 0); c.pitch = wrapDeg(c.pitch || 0); } f.fall = null; };      // struck again while turning over in the air: drop the whole turns
@@ -372,7 +373,7 @@ const g = {
     snd.play(o.heavy ? 'heavy' : att.fig.bladed && !o.skill ? 'cut' : 'hit', { p: att.hero.pitch });
     if (!o.noflash) def.flashT = o.heavy ? 0.07 : 0.045;
     att.en = Math.min(att.enMax, att.en + dealt * 0.45); def.en = Math.min(def.enMax, def.en + dealt * 0.2);
-    fx.hitSpark(at, att.hero.fx, !!o.heavy && !o.small); this.wreck(at, o.heavy ? 3 : 1.8, o.heavy ? 42 : 20); this.text(def, String(Math.max(1, Math.round(dealt))), o.heavy ? '#ffb040' : '#ffe9a8', !!o.heavy);      // a blow knocks what stands behind them
+    fx.hitSpark(at, att.hero.fx, !!o.heavy && !o.small, !o.skill); this.wreck(at, o.heavy ? 3 : 1.8, o.heavy ? 42 : 20); this.text(def, String(Math.max(1, Math.round(dealt))), o.heavy ? '#ffb040' : '#ffe9a8', !!o.heavy);      // a blow knocks what stands behind them
     this.freeze = Math.max(this.freeze, o.soft ? 0 : o.stop ?? (o.heavy ? 0.09 : 0.045)); this.shaken = def; def.react = o.react || null; this.stopFx = o.stop !== undefined;
     const armored = def.armor > 0 || (def.buff && def.buff.armor);
     if (!armored) {
@@ -382,7 +383,7 @@ const g = {
       if (o.launch || o.down || ky > 6 || !def.onGround) { const fall = Math.max(0.3, 1 - 0.1 * def.comboTaken); def.state = 'air'; def.vel.copy(dir).multiplyScalar(kx).setY(Math.max(ky, 4.5) * (o.launch ? 1 : fall)); def.onGround = false; def.pos.y = Math.max(def.pos.y, 0.06); def.stunT = 0;
         unwind(def); const kind = o.last && o.down ? (o.react === 'hurtUp' ? 'flip' : o.react === 'hurtDown' ? 'slam' : o.spin || o.react === 'hurtL' || o.react === 'hurtR' ? 'spin' : 'blow') : null;
         if (kind === 'slam') { def.vel.set(0, 0, 0); def.fall = { kind, t: 0, T: 2 * (FALLS.slam.pin + FALLS.slam.vy / GRAV), dir: dir.clone(), bounced: false, landed: true }; fx.crack(def.pos, 1.8, 9); fx.shake = Math.max(fx.shake, 0.2); }
-        else if (kind) { const F = FALLS[kind], up = F.vy * Math.max(0.55, fall); def.vel.copy(dir).multiplyScalar(F.vx).setY(up); def.fall = { kind, t: 0, T: Math.max(0.2, 2 * up / GRAV), side: Math.random() < 0.5 ? 1 : -1, landed: false }; }
+        else if (kind) { const F = FALLS[kind], up = F.vy * Math.max(0.55, fall); def.vel.copy(dir).multiplyScalar(F.vx).setY(up); def.fall = { kind, t: 0, T: Math.max(0.2, 2 * up / GRAV), side: Math.random() < 0.5 ? 1 : -1, landed: false, hold: 0.06, held: blend(def.fig.stance, POSES[kind === 'flip' ? 'hurtUp' : kind === 'spin' ? (o.react === 'hurtR' ? 'hurtR' : 'hurtL') : 'hurt2'], 1.35) }; }      // the blow is seen on the body first: until 2026-12-24 whoever a finisher struck was in the air in the very frame it landed
         else if (o.trip) def.fall = { kind: 'trip', t: 0, T: Math.max(0.25, 2 * def.vel.y / GRAV), landed: false };      // the legs taken from under them
       }
       else { def.state = 'hurt'; unwind(def); def.stunT = Math.max(0.2, (o.stun || 20) / 60); def.vel.copy(dir).multiplyScalar(kx); }
@@ -445,33 +446,42 @@ const g = {
     const real = a.kind === 'combo' && f.fig.b && f.onGround && f.fig.bladed;            // a blow of the combo leaves the stroke of its own weapon or limb (trail.js); the ready-made arc is for the launcher, the sweep and blows in the air
     if (real) { /* drawn by the trail */ }
     else if (f.fig.bladed || a.kind !== 'combo') fx.slash(at, f.yaw, a.reach * 0.95, tilt, col[0]);
-    else if (a.i === 3 || !f.onGround || !f.fig.b) fx.slash(at.addScaledVector(fwd, 0.3), f.yaw, Math.min(1.5, a.reach * 0.7), tilt, col[0], 0.14, 1.7);
-    else { const L = this.strikeAt && this.strikeAt(f, a), e = L || f.center().addScaledVector(fwd, 1), b = f.center().addScaledVector(fwd, 0.15).setY(e.y * 0.6 + f.center().y * 0.4); fx.line(b, e.clone().addScaledVector(fwd, 0.35), col[0], 0.13, 0.16); fx.line(b.clone().add(V(0, 0.12, 0)), e.clone().addScaledVector(fwd, 0.2).add(V(0, 0.1, 0)), '#ffffff', 0.05, 0.12); }      // a fist or a foot: a streak along the way it went, ending where it is
+    else if (!f.onGround || !f.fig.b) fx.slash(at.addScaledVector(fwd, 0.3), f.yaw, Math.min(1.5, a.reach * 0.7), tilt, col[0], 0.14, 1.7);      // a fist or a foot on the ground: its own streak (trail.js) and nothing laid over the arm
     if (a.ex.spin) fx.ring(f.pos.clone().setY(f.pos.y + 1), 0.4, a.reach + 0.6, 0.25, col[0], UP, 0.07);
-    const hitAt = f.center().add(V(fwd.x * (0.8 + a.reach * 0.4), 0.1, fwd.z * (0.8 + a.reach * 0.4)));
-    if (a.kind === 'combo' && !f.fig.bladed) fx.ring(hitAt, 0.1, 1.2 + (a.i === 3 ? 1.2 : 0), 0.18, col[0], fwd, 0.09);      // an unarmed blow pushes a ring of air ahead of the fist
-    if (a.kind === 'combo' && a.i === 3) {                                // the fourth hit: a white inner arc, a ring along the floor, dust
-      if (!real) fx.slash(f.center().add(V(fwd.x * 0.5, 0.1, fwd.z * 0.5)), f.yaw, a.reach * 0.7, tilt, col[1], 0.12, 1.5);
-      fx.ring(f.pos.clone().setY(f.pos.y + 0.12), 0.3, a.reach + 1.8, 0.3, col[0], UP, 0.1); fx.dust(f.pos, 6, 1.4);
+    if (a.kind === 'combo' && a.i === 3) {                                // the fourth hit: once the blow has been seen, a ring along the floor and dust
+      if (!real && !f.onGround) fx.slash(f.center().add(V(fwd.x * 0.5, 0.1, fwd.z * 0.5)), f.yaw, a.reach * 0.7, tilt, col[1], 0.12, 1.5);
+      if (f.onGround) this.after(0.03, () => { fx.ring(f.pos.clone().setY(f.pos.y + 0.12), 0.3, a.reach + 1.4, 0.3, col[0], UP, 0.07); fx.dust(f.pos, 6, 1.4); });
     }
     for (let k = 0; k < 4; k++) fx.trail(at.clone().add(V((Math.random() - 0.5) * a.reach, (Math.random() - 0.5) * 0.8, (Math.random() - 0.5) * a.reach)), col, 0.5, 0.25);
+  },
+  // where a blow touches them: along the part that strikes, the place nearest the upright middle of the body, brought out to
+  // its skin. The star of a hit used to stand a quarter of the way between the two of them, a metre from the blade that landed
+  contact(f, a) {
+    const r = a.kind === 'combo' && f.onGround && !(a.ex.far > 1) && f.strike && f.strike[a.i], d = f.foe; if (!r) return undefined;
+    if (f.fig.vel) for (const k in f.fig.vel) f.fig.vel[k] *= 0.2; f.fig.update(0.001);      // the bones where the blow has put them, now: they were still those of the frame before
+    const L = strikeLine(f.fig, r); if (!L) return undefined;
+    const A = L[0] || L[1], dir = d.dirTo(f.pos), g0 = d.fig.wide ? 0.32 : 0.2; let y = L[1].y, m = 1e9;
+    for (let i = 0; i <= 10; i++) { const p = A.clone().lerp(L[1], i / 10), q = Math.hypot(p.x - d.pos.x, p.z - d.pos.z) + Math.max(0, p.y - d.pos.y - 1.6); if (q < m) { m = q; y = p.y; } }
+    return V(d.pos.x + dir.x * g0, Math.max(d.pos.y + 0.25, Math.min(d.pos.y + 1.6, y)), d.pos.z + dir.z * g0);
   },
   // where the striking hand or foot of a blow is now
   strikeAt(f, a) { const r = f.strike && f.strike[a.i], L = r && strikeLine(f.fig, r); return L ? L[1].clone() : null; },
   // the last hit of the combo is the hero's own: their thing goes through the target (Nami's shark, Fenn's wolf, Corvin's crow)
   finisher(f, t) {
     this.punch = this.now; fx.rays(t.center().lerp(f.center(), 0.3).add(V(0, 0.1, 0)), 3.6, 0.2); if (!window.__manual && this.phase === 'fight') this.slowT = 0.2;
-    const shape = f.hero.meleeShape, col = f.hero.meleeCol || f.hero.fx; if (!shape || shape === 'none') return;
-    // round 26: it comes in from the side away from the camera and crosses through the target. It used to fly from the
-    // hero's own chest along the camera's line, and it was not placed until its timer first ran, so through the
-    // finisher's hit-stop it stood at the middle of the floor: both covered the hero or the target in the still
-    const m = blowThing(f.hero, shape, blowCol(f.hero)), dir = f.dirTo(t.pos), right = V(dir.z, 0, -dir.x), sd = right.dot(camera.position.clone().sub(f.pos)) > 0 ? -1 : 1;
-    const from = f.center().addScaledVector(dir, 0.9).addScaledVector(right, sd * 1.1), to = t.center().addScaledVector(dir, 2.4).addScaledVector(right, -sd * 0.5), way = to.clone().sub(from).normalize();
-    // a disc, a card, a mirror, a mask: turned to the camera, or it is a plank seen from the side
-    const flat = ['taiji', 'disc', 'mirror', 'card', 'paper', 'clock', 'kite', 'moon', 'sun', 'star'].includes(m.userData.shape || shape), face = () => m.lookAt(m.position.clone().add(camera.position.clone().sub(m.position).normalize().multiplyScalar(1.3).add(way)));
-    m.scale.setScalar(1.5); m.position.copy(from); if (flat) face(); else m.lookAt(from.clone().add(way)); scene.add(m);
-    this.each(0.24, (time, dt, k) => { m.position.copy(from).lerp(to, k); m.position.y += Math.sin(k * Math.PI) * 0.5; if (flat) face(); else m.lookAt(m.position.clone().add(way)); if (m.userData.tick) m.userData.tick(time * 2); fx.trail(m.position, col, 1.0, 0.3); fx.trail(m.position.clone().addScaledVector(way, -0.5), col, 0.7, 0.3); }, () => { scene.remove(m); fx.burst(m.position, col, 12, 6, [0.7, 0.05], 0.3); });
-    fx.ring(t.center(), 0.3, 3.2, 0.3, col[0], dir, 0.1);
+    // a timer waits out the hit-stop: until 2026-12-24 the shark, the clock or the ring stood in front of the blow while it landed
+    this.after(0.05, () => {
+      if (!f.fig.root.parent || !t.fig.root.parent) return;
+      const shape = f.hero.meleeShape, col = f.hero.meleeCol || f.hero.fx, dir = f.dirTo(t.pos); fx.ring(t.center(), 0.3, 2.4, 0.3, col[0], dir, 0.07); if (!shape || shape === 'none') return;
+      const right = V(dir.z, 0, -dir.x), sd = right.dot(camera.position.clone().sub(f.pos)) > 0 ? -1 : 1, copy = COPYCATS.has(f.hero.id);
+      // it comes in from the side away from the camera and goes with the body it threw, behind it: never between them and the eye
+      const m = copy ? this.clone(f.hero, f.blows[3] ? f.blows[3][1] : 'a4s', col) : blowThing(f.hero, shape, blowCol(f.hero)), from = f.center().addScaledVector(dir, 0.5).addScaledVector(right, sd * 1.3), low = shape === 'palm' ? -0.35 : 0, to = () => t.center().setY(t.pos.y + 0.78 + low).addScaledVector(dir, copy ? -0.9 : 0.5).addScaledVector(right, sd * (copy ? 0.35 : 0.9)), way = dir.clone();
+      // a disc, a card, a mirror, a mask: turned to the camera, or it is a plank seen from the side
+      const flat = ['taiji', 'disc', 'mirror', 'card', 'paper', 'clock', 'kite', 'moon', 'sun', 'star', 'palm', 'shuriken', 'gear'].includes(m.userData.shape || shape), face = () => m.lookAt(m.position.clone().add(camera.position.clone().sub(m.position).normalize().multiplyScalar(1.3).add(way)));
+      if (copy) { from.y = f.pos.y; m.rotation.y = Math.atan2(dir.x, dir.z); } else m.scale.setScalar(CLOUDY.has(shape) ? 0.9 : 1.35); if (!copy) from.y = f.pos.y + 0.9 + low;
+      m.position.copy(from); if (flat) face(); else if (!copy) m.lookAt(from.clone().add(way)); scene.add(m);
+      this.each(0.26, (time, dt, k) => { const q = to(); if (copy) q.y = t.pos.y * 0.7; m.position.copy(from).lerp(q, 1 - (1 - k) ** 2); if (!copy) m.position.y += Math.sin(k * Math.PI) * 0.2; if (flat) face(); else if (!copy) m.lookAt(m.position.clone().add(way)); if (m.userData.tick) m.userData.tick(time * 2); fx.trail(m.position.clone().setY(m.position.y + (copy ? 1 : 0)), col, 0.8, 0.26); }, () => { scene.remove(m); fx.burst(m.position.clone().setY(m.position.y + (copy ? 1 : 0)), col, 12, 6, [0.7, 0.05], 0.3); });
+    });
   },
   // a copy of a hero in a pose, tinted in a colour: Rook's and Rue's clones, Vesper's afterimages. Its own materials, so it can fade
   // Copies are kept and handed out again once they have left the scene: twelve built at once held a frame for a quarter of a second
@@ -529,13 +539,13 @@ class Fighter {
   // thrown by a finisher: the body's pose in the air. Once it has touched the floor (a bounce) it keeps the way it lies
   // (on that first touch update() takes the whole turns out of the body's angles, or it would turn back on the floor)
   fallPose() {
-    const F = this.fall, k = Math.min(1, F.t / F.T);
+    const F = this.fall, k = Math.max(0, Math.min(1, (F.t - (F.hold || 0)) / F.T));
     if (F.kind === 'slam') return F.bounced ? POSES.airBack : POSES.crush;
     if (F.landed) return F.kind === 'spin' ? POSES.airFront : POSES.airBack;      // a bounce: flat on the back; out of a spin, on the face
     if (F.kind === 'trip') { const e = Math.min(1, k * 1.7), s = e * (2 - e); return { lie: 1, pitch: -90 * s, bend: 26 * (1 - s), nod: 14, aL: [40 + 50 * s, 60, 30], aR: [20 + 50 * s, 66, 24], lL: [64 - 16 * s, 24, 10], lR: [48, 40 - 20 * s, 14] }; }
     if (F.kind === 'flip') { const p = -444 * k, e = Math.max(0, Math.min(1, (k - 0.75) / 0.25)), s = e * e * (3 - 2 * e); return Object.assign({}, POSES.tuck, { pitch: p, hy: 0.95 * (1 - Math.cos(p * Math.PI / 180)) * (1 - s) + 0.12 * s }); }      // the body turns about its feet: lift it by what a turn about the hips would, or the head swings through the floor
     if (F.kind === 'spin') return Object.assign({}, POSES.twirl, { yaw: F.side * 720 * k ** 0.68 });      // upright, arms flung wide, two turns; three quarters of the way round at the half-way point so a still shows the arms
-    return POSES.airB;
+    const e = Math.sin(Math.min(1, k * 1.5) * Math.PI / 2); return blend(POSES.airB, POSES.airL, e);      // folded round the blow, then laid out limp behind it
   }
   launch(v) { this.vel.copy(v); this.onGround = false; this.state = this.alive ? 'air' : 'dead'; }
   free() { return this.state === 'move' || this.state === 'jump' || this.state === 'guard' || this.state === 'charge'; }
@@ -598,7 +608,8 @@ class Fighter {
       const F = this.fall; plant = 'free';
       if (F && st !== 'down') F.t += dt;
       if (F && F.kind === 'slam' && !F.bounced && F.t >= FALLS.slam.pin && st !== 'down') { F.bounced = true; this.bounced = true; this.vel.copy(F.dir).multiplyScalar(FALLS.slam.vx).setY(FALLS.slam.vy); this.onGround = false; this.pos.y = 0.05; fx.crack(this.pos, 1.6, 8); fx.ring(this.pos.clone().setY(0.15), 0.3, 2.6, 0.3, 0xffffff, UP, 0.06); fx.dust(this.pos, 6, 1.1); snd.play('thud', { g: 1 }); }
-      if (F && (!this.onGround || (F.kind === 'slam' && !F.bounced))) { fig.setPose(this.fallPose(), 60); if (F.kind === 'slam' && !F.bounced) plant = 'stand'; }
+      if (F && F.held && F.t <= F.hold) { fig.setPose(F.held, 90); plant = 'stand'; }
+      else if (F && (!this.onGround || (F.kind === 'slam' && !F.bounced))) { fig.setPose(this.fallPose(), 60); if (F.kind === 'slam' && !F.bounced) plant = 'stand'; }
       else if (!this.onGround) { const q = Math.max(0, Math.min(1, (7 - this.vel.y) / 17)); fig.setPose(blend(POSES.airUp, POSES.airDn, q), 22); }      // limp: arched on the way up, on the back on the way down
       else fig.setPose(st === 'air' ? 'airBack' : F && F.kind === 'spin' ? 'downF' : F && F.kind === 'slam' ? 'downS' : 'down', 20);
     }
@@ -722,7 +733,7 @@ class Fighter {
         if (flat(to).length() < a.reach && ahead > -0.3 && dy < 1.9) {
           const last = (a.kind === 'combo' && a.i === a.n - 1) || a.kind === 'sweep' || a.kind === 'dive', lau = a.kind === 'launcher', air = a.kind === 'combo' && !this.onGround, tl = a.tilt ?? 0;
           const r = g.hit(this, f, d.dmg * (this.hero.tune > 1 ? 1 + (this.hero.tune - 1) * 0.5 : 1), { kx: (d.kx || 1) * KX * (last ? 0.8 : 0.45), ky: lau ? 13 : air ? (a.i === a.n - 1 ? -9 : 5.5) : d.ky ? -d.ky * KY : 0, stun: d.stun + 6, heavy: !!d.heavy || lau || a.kind === 'dive', down: !!d.down || a.kind === 'sweep' || a.kind === 'dive', launch: lau,
-            stop: a.kind === 'combo' && this.onGround ? (last ? 0.11 : a.i === a.n - 2 ? 0.06 : 0.04) : undefined, last: last && a.kind === 'combo' && this.onGround, trip: a.kind === 'sweep', spin: !!a.spin, stagger: a.kind === 'combo' && this.onGround && a.i === a.n - 2, react: lau ? 'hurtUp' : a.kind !== 'combo' ? null : a.ex.react ? a.ex.react : Math.abs(tl) > 1.3 ? (HEAVYHIT.has(this.hero.melee) || this.fig.bladed ? 'hurtDown' : 'hurtUp') : tl > 0.45 ? 'hurtL' : tl < -0.45 ? 'hurtR' : a.i % 2 ? 'hurt2' : 'hurt' });
+            stop: a.kind === 'combo' && this.onGround ? (last ? 0.11 : a.i === a.n - 2 ? 0.06 : 0.04) : undefined, last: last && a.kind === 'combo' && this.onGround, trip: a.kind === 'sweep', spin: !!a.spin, stagger: a.kind === 'combo' && this.onGround && a.i === a.n - 2, react: lau ? 'hurtUp' : a.kind !== 'combo' ? null : a.ex.react ? a.ex.react : Math.abs(tl) > 1.3 ? (HEAVYHIT.has(this.hero.melee) || this.fig.bladed ? 'hurtDown' : 'hurtUp') : tl > 0.45 ? 'hurtL' : tl < -0.45 ? 'hurtR' : a.i % 2 ? 'hurt2' : 'hurt' }, g.contact(this, a));
           if (r !== 'miss') { a.hitDone = true; if (this.onGround && a.kind === 'combo' && r === 'hit' && !a.ex.far) { this.vel.x += Math.sin(this.yaw) * 2.6; this.vel.z += Math.cos(this.yaw) * 2.6; } if (r === 'hit' && a.kind === 'combo' && a.i === a.n - 1 && this.onGround) g.finisher(this, f); if (air && a.i < a.n - 1) this.vel.y = Math.max(this.vel.y, 5.5); if (!this.fig.bladed) fx.burst(f.center(), this.hero.fx, 6, 4, [0.5, 0.05], 0.2, 0.2); }
         }
       }
@@ -748,9 +759,10 @@ class Fighter {
       const targetYaw = moving ? Math.atan2(want.x, want.z) : (this.dist(f) < 14 && this.onGround ? Math.atan2(f.pos.x - this.pos.x, f.pos.z - this.pos.z) : this.yaw);
       let dy = targetYaw - this.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); const y0 = this.yaw; this.yaw += dy * Math.min(1, dt * (moving ? 16 - 5 * this.sprint : 7)); this.bank = (this.bank || 0) + ((this.yaw - y0) / dt * this.sprint - (this.bank || 0)) * Math.min(1, dt * 8);      // bank: how hard a sprint is turning, for the lean of the body
     } else if (this.state !== 'dash' && this.onGround) { const k = Math.min(1, dt * (this.state === 'down' ? 3.2 : 9)); this.vel.x *= 1 - k; this.vel.z *= 1 - k; if (this.state === 'down' && Math.hypot(this.vel.x, this.vel.z) > 1.5 && Math.random() < 0.4) fx.dust(this.pos, 1, 1); }
-    if (!this.onGround && this.state !== 'dash') this.vel.y -= GRAV * dt;
+    const held = this.state === 'air' && this.fall && this.fall.held && this.fall.t < this.fall.hold;      // struck by a finisher: still on the blow
+    if (!this.onGround && this.state !== 'dash' && !held) this.vel.y -= GRAV * dt;
     if (this.state === 'dash') this.vel.y = this.dashVy;
-    const px = this.pos.x, pz = this.pos.z; this.pos.addScaledVector(this.vel, dt);
+    const px = this.pos.x, pz = this.pos.z; if (!held) this.pos.addScaledVector(this.vel, dt);
     // the open world's hero can stand on what stands there: roofs, walls, crates (stage.top gives the height of a roof at a point)
     const climb = ow && ow.on && this === g.P[0] && stage && stage.top; let base = 0;
     if (climb) { const y = stage.top(this.pos.x, this.pos.z); if (y > 0.25 && this.pos.y >= y - 0.7 && this.vel.y <= 0.01) base = y; if (this.onGround && this.pos.y > base + 0.02) { if (this.pos.y - base < 0.7) this.pos.y = base; else { this.onGround = false; this.jumps = Math.max(1, this.jumps); if (this.state === 'move' || this.state === 'guard' || this.state === 'charge') this.state = 'jump'; } } }
@@ -783,9 +795,7 @@ class Fighter {
     // the stroke of a blow, drawn from what really swings (trail.js): from a little before the hit to a little after it
     { const a = this.state === 'attack' && this.atk, fr = a ? a.t * 60 : 0, r = a ? (a.kind === 'combo' && this.onGround && this.strike ? this.strike[a.i] : { weapon: !!(fig.weapons && fig.weapons.length && fig.bladed), wi: 0, bone: 'hand_r' }) : this.state === 'cast' && this.ultLock && this.anim && this.lockMax - this.lockT > 1.2 ? (this.strike && this.strike[0]) : null;
       if (r && fig.b && (!a || (fr > a.d.hitAt - 5 && fr < a.d.hitAt + 7 && !a.ex.far))) { const L = strikeLine(fig, r); if (L) (this.trail ||= new SwingTrail(scene, this.hero.meleeCol || this.hero.fx)).push(L[0], L[1], this.center().add(V(0, 0.15, 0)), r.bone && r.bone.startsWith('foot') ? 0.18 : 0.13); }
-      if (a && r && !r.weapon && a.kind === 'combo' && fig.b && fig.bladed && fig.weapons.length && fr > a.d.hitAt - 5 && fr < a.d.hitAt + 7) { const L = strikeLine(fig, { weapon: true, wi: 0 }); if (L && L[0]) (this.trail2 ||= new SwingTrail(scene, this.hero.meleeCol || this.hero.fx)).push(L[0], L[1], this.center().add(V(0, 0.15, 0))); }      // a kick or a shove with a blade in the hand: the blade leaves its own stroke too
       if (this.scuff) this.scuff.update(dt);
-      if (this.trail2) this.trail2.update(dt, camera.position);
       if (this.trail) this.trail.update(dt, camera.position); }
     if (this.state === 'charge') { fig.root.position.x += (Math.random() - 0.5) * 0.02; fig.root.position.z += (Math.random() - 0.5) * 0.02; }
     this.ice.visible = this.frozenT > 0; if (this.ice.visible) this.ice.position.copy(this.pos).setY(this.pos.y + 1);
@@ -868,7 +878,7 @@ function warmCopies() {
   for (const f of g.P) { const h = f.hero, n = COPYN[h.id] || (['shadow', 'smoke', 'mimic', 'void'].includes(h.style) ? 1 : 0); for (let i = 0; i < n; i++) g.soon(() => { let L = COPIES.get(h); if (!L) COPIES.set(h, L = []); if (L.length < n) L.push(g.copy(h)); }); }
 }
 const INTRO = 2.0, GUARD = Object.assign({}, NONE, { guard: true });
-function clearFighters() { for (const f of g.P) { scene.remove(f.fig.root); if (!ow && f.fig.dispose) f.fig.dispose(); scene.remove(f.ice); if (f.trail) f.trail.dispose(); if (f.trail2) f.trail2.dispose(); } if (ow) ow.clear(); g.P = []; }
+function clearFighters() { for (const f of g.P) { scene.remove(f.fig.root); if (!ow && f.fig.dispose) f.fig.dispose(); scene.remove(f.ice); if (f.trail) f.trail.dispose(); } if (ow) ow.clear(); g.P = []; }
 function newRound() {
   const [a, b] = g.heroes; clearFighters(); buildStage();
   for (const t of g.timers) { try { t.done && t.done(); } catch (e) { /* its fighter is gone */ } } fx.clear();

@@ -204,9 +204,9 @@ export function install(FX, ribbonless) {
       this.open(life, (f) => { const e = 1 - (1 - f) ** 3; if (wide) m.material.uniforms.uN.value = this.lensFor(at); m.scale.setScalar(Math.max(0.01, r0 + (r1 - r0) * e)); m.material.userData.age(f); }, () => this.scene.remove(m));
     },
     // the flash of a hit: a torn star that faces the camera and opens from the middle, for a tenth of a second or two
-    star(at, size, col, life = 0.2, points = 13) {
+    star(at, size, col, life = 0.2, points = 13, close = false) {
       size *= 0.7;
-      const m = mesh(GEO.quad(), mat('star', this.dye(col), { a: points }), 5); m.position.copy(at).addScaledVector(V().copy(at).sub(this.camera.position).normalize(), 1.0 + size * 0.12); m.quaternion.copy(this.camera.quaternion); const roll = Math.random() * 6; m.scale.setScalar(size * 0.3); this.scene.add(m);
+      const m = mesh(GEO.quad(), mat('star', this.dye(col), { a: points }), 5); m.position.copy(at).addScaledVector(V().copy(at).sub(this.camera.position).normalize(), close ? 0.3 : 1.0 + size * 0.12); m.quaternion.copy(this.camera.quaternion); const roll = Math.random() * 6; m.scale.setScalar(size * 0.3); this.scene.add(m);
       this.add(life, (f) => { m.quaternion.copy(this.camera.quaternion); m.rotateZ(roll); m.scale.setScalar(size * (0.35 + 0.3 * (1 - (1 - f) ** 3))); m.material.userData.age(Math.max(0, (f - 0.25) / 0.75)); }, () => this.scene.remove(m));
     },
     // a ball of drawn fire, light or dust that swells and opens into holes

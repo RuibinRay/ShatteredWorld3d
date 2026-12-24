@@ -408,17 +408,18 @@ Object.assign(FX.prototype, {
   embers(at, c, n = 20, speed = 9) { const a = rgb(c[1]), b = rgb(c[0]); for (let i = 0; i < n; i++) { const v = sphere(speed * (0.5 + Math.random() * 0.5)); v.y = Math.abs(v.y) + 2; this.sparks.emit(at, v, 0.5 + Math.random() * 0.5, [0.12, 0.02], [...a, 1], [...b, 0], 0.6); } },
   trail(at, c, size = 0.5, life = 0.35) { const a = rgb(c[Math.random() < 0.5 ? 0 : 2] || c[0]); this.flakes.emit(at.clone().add(sphere(size * 0.4)), sphere(0.8), life * 1.3, [0.07 + size * 0.11, 0.02], [...a, 1], [...a, 1], 1); },
   dust(at, n = 10, size = 1.2) { for (let i = 0; i < n; i++) { const v = sphere(2.5); v.y = Math.abs(v.y) * 0.5 + 0.3; const g = 0.55 + Math.random() * 0.15; this.smoke.emit(at.clone().add(sphere(0.4)), v, 0.9 + Math.random() * 0.6, [size * 0.5, size * 1.8], [g, g * 0.95, g * 0.85, 0.35], [g, g, g, 0], 1.5, rnd(0.6)); } },
-  hitSpark(at, c, heavy) {
-    this.burst(at, c, heavy ? 10 : 6, heavy ? 9 : 6, [heavy ? 0.5 : 0.36, 0.05], 0.24, 0.5, 0.28);
+  // close: a blow of the hand or the weapon in it. The star stands on the place it touches, just behind it, and no ring goes round
+  hitSpark(at, c, heavy, close) {
+    this.burst(at, c, heavy ? 10 : 6, heavy ? 9 : 6, [heavy && !close ? 0.5 : 0.32, 0.05], 0.24, 0.5, 0.28);
     this.embers(at, c, heavy ? 16 : 6, heavy ? 10 : 7);
-    if (heavy) this.ring(at, 0.2, 1.7, 0.18, c[0], this.camera.position.clone().sub(at).normalize(), 0.12);
+    if (heavy && !close) this.ring(at, 0.2, 1.7, 0.18, c[0], this.camera.position.clone().sub(at).normalize(), 0.12);
     this.shake = Math.max(this.shake, heavy ? 0.25 : 0.08);
-    this.star(at, heavy ? 3.6 : 2.0, c, heavy ? 0.22 : 0.14, heavy ? 15 : 9);
-    const n = heavy ? 4 : 2, cam = this.camera.position.clone().sub(at).normalize(), a0 = Math.random() * 6.28;
+    this.star(at, close ? (heavy ? 2.9 : 1.9) : heavy ? 3.6 : 2.0, c, heavy ? 0.22 : 0.14, heavy ? 15 : 9, close);
+    const n = heavy ? (close ? 3 : 4) : 2, cam = this.camera.position.clone().sub(at).normalize(), a0 = Math.random() * 6.28;
     for (let i = 0; i < n; i++) {                                    // the hit kit's triangles: thin, stretched, gone in a fifth of a second
-      const m = new THREE.Mesh(TRI, glowMat(i % 2 ? c[0] : 0xffffff, 1, 1.3)), L = (heavy ? 1.5 : 0.85) * (0.7 + Math.random() * 0.6);
-      m.position.copy(at).addScaledVector(cam, -0.9); m.lookAt(at.clone().add(cam)); m.rotateZ(a0 + i / n * 6.283 + rnd(0.3)); this.scene.add(m);
-      this.add(0.16 + Math.random() * 0.08, (f) => { m.scale.set(0.16 * (1 - f) + 0.02, L * (0.45 + f), 1); m.material.opacity = 1 - f * f; }, () => { this.scene.remove(m); });
+      const m = new THREE.Mesh(TRI, glowMat(i % 2 || close ? c[0] : 0xffffff, 1, close ? 1 : 1.3)), L = (close ? (heavy ? 0.85 : 0.5) : heavy ? 1.5 : 0.85) * (0.7 + Math.random() * 0.6);
+      m.position.copy(at).addScaledVector(cam, close ? -0.3 : -0.9); m.lookAt(at.clone().add(cam)); m.rotateZ(a0 + i / n * 6.283 + rnd(0.3)); this.scene.add(m);
+      this.add(0.16 + Math.random() * 0.08, (f) => { m.scale.set((close ? 0.085 : 0.16) * (1 - f) + 0.02, L * (0.45 + f), 1); m.material.opacity = 1 - f * f; }, () => { this.scene.remove(m); });
     }
   },
   // the visible arc of a swing: a crescent in the swing's plane, drawn with the eroding shader (hot leading edge, a tail
