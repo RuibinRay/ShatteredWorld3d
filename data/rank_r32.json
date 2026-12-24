@@ -1,0 +1,4249 @@
+{
+ "round": 32,
+ "bar": 70,
+ "looks": [
+  {
+   "name": "first",
+   "old": "127c6bc",
+   "new": "2f499a2",
+   "averages": {
+    "look": [
+     41.5,
+     58.9
+    ],
+    "skills": [
+     42.8,
+     61.3
+    ],
+    "ultimate": [
+     39.1,
+     62.2
+    ],
+    "melee": [
+     47.2,
+     62.5
+    ],
+    "combo": [
+     50.0,
+     62.1
+    ],
+    "run": [
+     47.0,
+     61.8
+    ]
+   },
+   "scores": {
+    "look": {
+     "kael": {
+      "old": 42,
+      "new": 56,
+      "note": "Hair reads as a white paper crown; fists hide the mouth; headband should be teal."
+     },
+     "nyra": {
+      "old": 38,
+      "new": 63,
+      "note": "Chunky gold shoulder rings float off the slim suit; sword plain, not icy."
+     },
+     "fenn": {
+      "old": 38,
+      "new": 59,
+      "note": "Navy cartoon wolf hood; the roster's pale wolf head and heavy plate are missing."
+     },
+     "isolde": {
+      "old": 45,
+      "new": 64,
+      "note": "Flat ribbon hair, shapeless boots, plain pole; no falcon or high collar."
+     },
+     "brakk": {
+      "old": 40,
+      "new": 53,
+      "note": "Stone gauntlets hide chest and chin; roster's iron helmet and dragon shoulder missing."
+     },
+     "pyra": {
+      "old": 40,
+      "new": 57,
+      "note": "Hair is a tall spiked crown over a huge forehead, not flowing flame."
+     },
+     "gale": {
+      "old": 42,
+      "new": 54,
+      "note": "Crown hair, worried brows, and fangs dangling over a ragged open vest."
+     },
+     "ashka": {
+      "old": 41,
+      "new": 60,
+      "note": "Black bowl cut where the roster is close-cropped; armour thin for volcanic rock."
+     },
+     "dyna": {
+      "old": 40,
+      "new": 57,
+      "note": "Hair black, not blonde; goggle strap curls like horns over the brow."
+     },
+     "vesper": {
+      "old": 37,
+      "new": 57,
+      "note": "No hood or cloak; plain black mop of hair instead."
+     },
+     "orin": {
+      "old": 44,
+      "new": 57,
+      "note": "Crown hair and saw-tooth vest edges; standing pose has no life."
+     },
+     "mira": {
+      "old": 34,
+      "new": 49,
+      "note": "Thick black rings round the eyes read as toy glasses, not a mirror mask."
+     },
+     "noct": {
+      "old": 37,
+      "new": 58,
+      "note": "Face a brown blur with one eye; cloak a featureless black mass in front."
+     },
+     "bando": {
+      "old": 40,
+      "new": 61,
+      "note": "Crown hair; no oversized stretched fist, which is this hero's signature."
+     },
+     "aldric": {
+      "old": 46,
+      "new": 67,
+      "note": "Helmet smooth as a toy; brooch looks pasted on; steel has no wear."
+     },
+     "sen": {
+      "old": 36,
+      "new": 62,
+      "note": "Pink stains on the robe look smeared; sword and scabbard crowd the hip."
+     },
+     "vega": {
+      "old": 45,
+      "new": 62,
+      "note": "Staff crosses the forehead from the front; hair falls as flat ribbons."
+     },
+     "tessa": {
+      "old": 37,
+      "new": 57,
+      "note": "No white sleeves; goggle strap reads as gold horns and hides the red hair."
+     },
+     "jax": {
+      "old": 46,
+      "new": 65,
+      "note": "Poncho close up is a smooth orange balloon, like a bare chest."
+     },
+     "ferra": {
+      "old": 42,
+      "new": 61,
+      "note": "Big gear pauldron blocks neck and chin; mohawk far too small."
+     },
+     "kiri": {
+      "old": 43,
+      "new": 57,
+      "note": "Skirt print smudged and pale; nothing says paper except a back emblem."
+     },
+     "tarn": {
+      "old": 41,
+      "new": 57,
+      "note": "White band and long trousers; roster has blue band, shorts and runner's legs."
+     },
+     "maren": {
+      "old": 46,
+      "new": 60,
+      "note": "Nothing says water except a back emblem; lone shell pauldron, plain pole."
+     },
+     "yara": {
+      "old": 40,
+      "new": 60,
+      "note": "Hair dark brown, not ginger; yellow boots shapeless; body stiff behind the bow."
+     },
+     "brann": {
+      "old": 41,
+      "new": 63,
+      "note": "Open fur coat missing; reads as a brown tunic and red scarf."
+     },
+     "rook": {
+      "old": 43,
+      "new": 51,
+      "note": "Tonfa and fists cover half the face; hair black, not teal; no grin."
+     },
+     "sable": {
+      "old": 40,
+      "new": 57,
+      "note": "No violet face mask; odd coil pack on a plain catsuit."
+     },
+     "dune": {
+      "old": 38,
+      "new": 52,
+      "note": "Broken black edges round the hood opening; straps poke through the cloak's back."
+     },
+     "moro": {
+      "old": 42,
+      "new": 60,
+      "note": "Neat topknot without the loose strands; gloved hands are black blobs."
+     },
+     "pell": {
+      "old": 41,
+      "new": 59,
+      "note": "Full blank mask instead of a half mask; hair a flat cap."
+     },
+     "hollis": {
+      "old": 38,
+      "new": 60,
+      "note": "Beard breaks into loose white shards; knitted cap and full beard missing."
+     },
+     "kestra": {
+      "old": 42,
+      "new": 63,
+      "note": "Shoulder flame is a cluster of flat cones; face lacks the roster's attitude."
+     },
+     "ivo": {
+      "old": 40,
+      "new": 57,
+      "note": "Thin mohawk instead of the roster's full burst of spikes."
+     },
+     "nami": {
+      "old": 42,
+      "new": 48,
+      "note": "Flat blue fin covers half the face from the front."
+     },
+     "lin": {
+      "old": 42,
+      "new": 59,
+      "note": "Tunic tail reads as a nappy over grey tights; roster's long robe missing."
+     },
+     "corvin": {
+      "old": 41,
+      "new": 57,
+      "note": "Face is an empty brown egg with one eye; no beak on the hood."
+     },
+     "thorne": {
+      "old": 41,
+      "new": 63,
+      "note": "Short bowl fringe from the front; the roster's long white braids are lost."
+     },
+     "ume": {
+      "old": 41,
+      "new": 63,
+      "note": "Reads as a jumpsuit; the roster's belted coat shape is lost."
+     },
+     "tarek": {
+      "old": 37,
+      "new": 54,
+      "note": "Bowl hair and thin vest; roster's bandana and studded armour vest missing."
+     },
+     "isa": {
+      "old": 47,
+      "new": 62,
+      "note": "Brush reads as a red pole; ink stains on the robe look like dirt."
+     },
+     "garo": {
+      "old": 45,
+      "new": 64,
+      "note": "One flat grey all over; smooth faceless helmet; gold brooch out of place."
+     },
+     "mika": {
+      "old": 34,
+      "new": 55,
+      "note": "Crescent blade covers the chin; skin pale where the roster is dark."
+     },
+     "oda": {
+      "old": 43,
+      "new": 61,
+      "note": "Bell hardly seen; bare egg-smooth head; skirt a stiff cone."
+     },
+     "convergence": {
+      "old": 38,
+      "new": 55,
+      "note": "Shoulder crystals cover the lower face; body is a shapeless black sack."
+     },
+     "vex": {
+      "old": 40,
+      "new": 44,
+      "note": "Giant magnets on the fists hide the whole face from the front."
+     },
+     "zara": {
+      "old": 41,
+      "new": 68,
+      "note": "Legs plain and coat tails small; hair a ragged black cap."
+     },
+     "coda": {
+      "old": 44,
+      "new": 60,
+      "note": "Ribbon is a short stub; no sweeping loops round the dancer."
+     },
+     "vesna": {
+      "old": 45,
+      "new": 58,
+      "note": "Shoulder spikes cross the chin; scythe blade looks like a cleaver."
+     },
+     "apis": {
+      "old": 42,
+      "new": 64,
+      "note": "Plain black legs; wings blow out to white; no bees."
+     },
+     "hex": {
+      "old": 46,
+      "new": 60,
+      "note": "Cloak hangs as a plain black sack; needle claws too thin to read."
+     },
+     "lux": {
+      "old": 47,
+      "new": 58,
+      "note": "Lance reads as a broom handle, its prism tip out of view."
+     },
+     "fumi": {
+      "old": 42,
+      "new": 60,
+      "note": "Black and gold instead of grey wraps; no steam from the pipes."
+     },
+     "slick": {
+      "old": 40,
+      "new": 53,
+      "note": "A green man, not slime: no blob head, drips only painted on."
+     },
+     "kova": {
+      "old": 40,
+      "new": 56,
+      "note": "Fringe hides the eyes; fur shoulders are ragged lumps."
+     },
+     "hart": {
+      "old": 44,
+      "new": 56,
+      "note": "Red riding helmet instead of a green officer's cap; shoulder pads like shells."
+     },
+     "elixa": {
+      "old": 44,
+      "new": 65,
+      "note": "Flasks are purple eggs, not glass with coloured potions."
+     },
+     "tor": {
+      "old": 36,
+      "new": 61,
+      "note": "Shield hides most of the front; helmet smooth and faceless."
+     },
+     "opal": {
+      "old": 43,
+      "new": 64,
+      "note": "Brooch pasted on; collar edge broken at the neck; flat pink trousers."
+     },
+     "taro": {
+      "old": 44,
+      "new": 53,
+      "note": "Athletic build, not a giant sumo; the belly is missing."
+     },
+     "rue": {
+      "old": 42,
+      "new": 53,
+      "note": "Shoulder mask blows out to white; face mask smeared and lopsided."
+     },
+     "mako": {
+      "old": 35,
+      "new": 70,
+      "note": "Light for a walking tank; cannon a plain box; face dim behind glass."
+     },
+     "sora": {
+      "old": 44,
+      "new": 60,
+      "note": "No kite or hooded raincoat; cloud print reads as camouflage."
+     },
+     "ryo": {
+      "old": 46,
+      "new": 60,
+      "note": "Skin much darker than the roster; tunic tail bunches at the hips."
+     },
+     "itsuki": {
+      "old": 48,
+      "new": 66,
+      "note": "Crown stacked on horns is cluttered; orbs read as beads on a wire."
+     },
+     "itsuki2": {
+      "old": 47,
+      "new": 64,
+      "note": "Same model as Itsuki recoloured; purple chest panel reads as a bib."
+     }
+    },
+    "skills": {
+     "kael": {
+      "old": 43,
+      "new": 62,
+      "note": "Rising Storm's gold crescents cover the target; in Skyfall's last blow the hero is a far speck."
+     },
+     "nyra": {
+      "old": 54,
+      "new": 59,
+      "note": "Pulse Burst: a blank white shard fills the lower right lens; Last Verse's height is dark, empty."
+     },
+     "fenn": {
+      "old": 44,
+      "new": 62,
+      "note": "Pack Howl's wolves float in a dark tangle; in Thunder Wolf the wolf leaps over the target."
+     },
+     "isolde": {
+      "old": 45,
+      "new": 61,
+      "note": "Absolute Zero's last blow is a cropped ice wall that hides the target; Ice Bird overlaps itself."
+     },
+     "brakk": {
+      "old": 38,
+      "new": 61,
+      "note": "World Breaker is plain rock spikes with no visible target; Boulder Toss shows no boulder."
+     },
+     "pyra": {
+      "old": 45,
+      "new": 64,
+      "note": "Supernova never shows a nova and loses Pyra; Sun Flare is fire with no sun."
+     },
+     "gale": {
+      "old": 34,
+      "new": 64,
+      "note": "Wind Blade is two hairlines behind the target; Gale is tiny in Hurricane."
+     },
+     "ashka": {
+      "old": 51,
+      "new": 58,
+      "note": "Lava Geyser and Caldera are the same bonfire; Meltdown's last blow hides the target in flame."
+     },
+     "dyna": {
+      "old": 45,
+      "new": 56,
+      "note": "Grenade and Rocket show only a thin streak; Recoil Blast puts a giant bomb on the lens."
+     },
+     "vesper": {
+      "old": 42,
+      "new": 52,
+      "note": "Star Volley shows no shuriken, only a small grey streak; Vesper vanishes in Smoke Step."
+     },
+     "orin": {
+      "old": 37,
+      "new": 73,
+      "note": "Fold's door stands edge-on, so the portal is hidden; last blow piles doors round a barely visible target."
+     },
+     "mira": {
+      "old": 38,
+      "new": 61,
+      "note": "Seven Years' Luck ends on a plain ice mountain with no mirrors and no target."
+     },
+     "noct": {
+      "old": 36,
+      "new": 57,
+      "note": "Lights Out: a cropped pale crescent slab crowds the eye; Last Light's height is dark and sparse."
+     },
+     "bando": {
+      "old": 43,
+      "new": 58,
+      "note": "Slingshot and Reel In are the same picture; the long arm floats off the hand, not the shoulder."
+     },
+     "aldric": {
+      "old": 47,
+      "new": 60,
+      "note": "Iron Tempest is a tangle of loose swords and a bone-like curve; Earthcleave's wave is a hairline."
+     },
+     "sen": {
+      "old": 42,
+      "new": 57,
+      "note": "Draw's huge white blade slab covers Sen; After the Bell shows no ink."
+     },
+     "vega": {
+      "old": 50,
+      "new": 64,
+      "note": "Event Horizon's black hole is small and dark at its height; Crush barely marks the target."
+     },
+     "tessa": {
+      "old": 41,
+      "new": 68,
+      "note": "Rewind's shards and watch hide a ghosted Tessa; Stopwatch is almost invisible."
+     },
+     "jax": {
+      "old": 47,
+      "new": 59,
+      "note": "Quick Shot and Trick Shot are the same thin line; High Noon's height is dark and small."
+     },
+     "ferra": {
+      "old": 35,
+      "new": 67,
+      "note": "Polarity's gear covers the target and sinks through the floor; Sawback's saw does not read."
+     },
+     "kiri": {
+      "old": 36,
+      "new": 58,
+      "note": "Paper Gale and Fold Step put paper planes over Kiri; Paper Dragon's height reads as a horse."
+     },
+     "tarn": {
+      "old": 45,
+      "new": 56,
+      "note": "End of the Road drops a giant fist for a hero who only kicks, hiding the target."
+     },
+     "maren": {
+      "old": 42,
+      "new": 70,
+      "note": "Undertow's wave has odd oval holes and swallows the target."
+     },
+     "yara": {
+      "old": 43,
+      "new": 61,
+      "note": "Meridian is a flat yellow band with both fighters in murk; Long Arrow and Vault Shot look identical."
+     },
+     "brann": {
+      "old": 39,
+      "new": 60,
+      "note": "Roar crops the bear's head off; Landslide and Bear Hug are the same picture."
+     },
+     "rook": {
+      "old": 43,
+      "new": 47,
+      "note": "Twin Rush, Pile-On and Wheel Toss are one picture with a cloud blob on the target's head."
+     },
+     "sable": {
+      "old": 46,
+      "new": 54,
+      "note": "Flash Step is a giant striped slab off the lens with no Sable in shot."
+     },
+     "dune": {
+      "old": 34,
+      "new": 57,
+      "note": "Buried City's last blow is a cropped rock mass with glossy metal patches and no target."
+     },
+     "moro": {
+      "old": 38,
+      "new": 64,
+      "note": "Long Night's last blow is dark on dark: neither the target nor Moro reads."
+     },
+     "pell": {
+      "old": 41,
+      "new": 57,
+      "note": "Iron Cradle shows grey smoke, not a puppet; Venom Mist is jelly blobs."
+     },
+     "hollis": {
+      "old": 39,
+      "new": 65,
+      "note": "Elder Mountain's last blow crops the tortoise's head off and hides the target."
+     },
+     "kestra": {
+      "old": 46,
+      "new": 63,
+      "note": "Sunfall's sun is a flat sticker with the target's rocks poking through its face."
+     },
+     "ivo": {
+      "old": 38,
+      "new": 61,
+      "note": "Fist Storm's giant black cuff swallows Ivo's head; Seventh Breath's height is dark and small."
+     },
+     "nami": {
+      "old": 41,
+      "new": 72,
+      "note": "Mist Veil is a blue blade with no mist, hiding Nami; Water Bullet's shark is tiny."
+     },
+     "lin": {
+      "old": 42,
+      "new": 59,
+      "note": "Turning Wall is slanted ribbon slabs across the whole frame, not a tornado, and hides the target."
+     },
+     "corvin": {
+      "old": 38,
+      "new": 66,
+      "note": "Crow's Due: one big crow covers Corvin; Crow Eclipse's height is dark red clutter."
+     },
+     "thorne": {
+      "old": 56,
+      "new": 58,
+      "note": "Ossuary is plain spikes, not bones, with a grey-green goo cloud; Marrow Lance shows no lance."
+     },
+     "ume": {
+      "old": 34,
+      "new": 65,
+      "note": "Last Spring's height is three small grey flowers in the dark; Spore Puff is green jelly."
+     },
+     "tarek": {
+      "old": 49,
+      "new": 68,
+      "note": "Iron Cyclone: a giant cropped sickle on the lens and cloth-like crescents cover the fight."
+     },
+     "isa": {
+      "old": 41,
+      "new": 69,
+      "note": "The Final Word is a glossy black ball that hides the target; no word is readable."
+     },
+     "garo": {
+      "old": 49,
+      "new": 64,
+      "note": "Iron Guard shows the shuriken edge-on, so it reads as a bundle of swords."
+     },
+     "mika": {
+      "old": 40,
+      "new": 60,
+      "note": "Moonfall's last blow is a knot of white loops; Mika is half cut off at the left."
+     },
+     "oda": {
+      "old": 45,
+      "new": 72,
+      "note": "The Last Toll: a stray brown slab arcs over the whole frame and the bell hides the target."
+     },
+     "convergence": {
+      "old": 46,
+      "new": 58,
+      "note": "World's End is small, dark purple on purple at its height; Engine Light gives no light."
+     },
+     "vex": {
+      "old": 41,
+      "new": 63,
+      "note": "Iron Storm's gears and grey shards crowd the frame; Magnetar's height is a small dark magnet."
+     },
+     "zara": {
+      "old": 39,
+      "new": 73,
+      "note": "Card Toss is small and lacks impact; All In's cards hide the target."
+     },
+     "coda": {
+      "old": 41,
+      "new": 63,
+      "note": "Pirouette's thick pink tubes bury Coda; Finale's height is a dark ribbon with nobody readable."
+     },
+     "vesna": {
+      "old": 46,
+      "new": 65,
+      "note": "Crimson Eclipse's last blow is black on dark red: Vesna and the target vanish."
+     },
+     "apis": {
+      "old": 39,
+      "new": 72,
+      "note": "Hive Burst and Royal Jelly are the same swarm; Killer Swarm's height is lost in the dark."
+     },
+     "hex": {
+      "old": 41,
+      "new": 63,
+      "note": "Hex Bolt shows no skull, just a green streak; Soul Swap hides Hex behind the target."
+     },
+     "lux": {
+      "old": 47,
+      "new": 61,
+      "note": "Spectrum Lance starts in a blotchy paint blob; Rainbow Road is bare coloured pillars."
+     },
+     "fumi": {
+      "old": 43,
+      "new": 50,
+      "note": "Steam Jet and Meltdown are strings of low-poly popcorn balls; Boiler Burst is only a thin ring."
+     },
+     "slick": {
+      "old": 45,
+      "new": 61,
+      "note": "Slide and Engulf are the same drop; Tidal Goo's last blow has a slime column on the lens."
+     },
+     "kova": {
+      "old": 39,
+      "new": 68,
+      "note": "Three Beasts shows one tiger, same as Tiger Pounce; Eagle Dive's eagle is tangled at the hero's feet."
+     },
+     "hart": {
+      "old": 45,
+      "new": 60,
+      "note": "Long Thrust's giant spear covers both fighters; Hart is not visible in the last blow."
+     },
+     "elixa": {
+      "old": 44,
+      "new": 56,
+      "note": "Red, Blue and Grand Experiment show no flask; Green Cauldron hides the target completely."
+     },
+     "tor": {
+      "old": 43,
+      "new": 66,
+      "note": "Last Stand's height is small and dark; in the last blow shields hide the target, Tor is tiny."
+     },
+     "opal": {
+      "old": 51,
+      "new": 57,
+      "note": "Diamond Dust's last blow is a cropped crystal slab with no target; Geode Wall and Crystal Bloom match."
+     },
+     "taro": {
+      "old": 45,
+      "new": 58,
+      "note": "Grand Champion's hand covers the target and leaves Taro tiny; Palm Push and Grab look alike."
+     },
+     "rue": {
+      "old": 34,
+      "new": 44,
+      "note": "Copy and Perfect Copy are the same empty moment: clones crowd the corner, nothing is hit."
+     },
+     "mako": {
+      "old": 42,
+      "new": 65,
+      "note": "Full Barrage's last blow: the target clips through the missile body; Thruster Dash is a smear."
+     },
+     "sora": {
+      "old": 45,
+      "new": 56,
+      "note": "String Cut, Kite Lift and Dive Bomb crop the kite off the top; the last two match."
+     },
+     "ryo": {
+      "old": 47,
+      "new": 52,
+      "note": "Light Step is a giant white blade slab that covers Ryo entirely."
+     },
+     "itsuki": {
+      "old": 52,
+      "new": 62,
+      "note": "Five Calamities is one red pillar and small fires; a bare white pole stands by the lens."
+     },
+     "itsuki2": {
+      "old": 45,
+      "new": 65,
+      "note": "Thunder Phoenix is a pile of overlapping birds; Event Horizon's black hole is Vega's again."
+     }
+    },
+    "ultimate": {
+     "kael": {
+      "old": 45,
+      "new": 62,
+      "note": "Rising Storm's gold crescents cover the target; in Skyfall's last blow the hero is a far speck."
+     },
+     "nyra": {
+      "old": 43,
+      "new": 62,
+      "note": "Pulse Burst: a blank white shard fills the lower right lens; Last Verse's height is dark, empty."
+     },
+     "fenn": {
+      "old": 40,
+      "new": 66,
+      "note": "Pack Howl's wolves float in a dark tangle; in Thunder Wolf the wolf leaps over the target."
+     },
+     "isolde": {
+      "old": 50,
+      "new": 57,
+      "note": "Absolute Zero's last blow is a cropped ice wall that hides the target; Ice Bird overlaps itself."
+     },
+     "brakk": {
+      "old": 42,
+      "new": 54,
+      "note": "World Breaker is plain rock spikes with no visible target; Boulder Toss shows no boulder."
+     },
+     "pyra": {
+      "old": 42,
+      "new": 58,
+      "note": "Supernova never shows a nova and loses Pyra; Sun Flare is fire with no sun."
+     },
+     "gale": {
+      "old": 31,
+      "new": 68,
+      "note": "Wind Blade is two hairlines behind the target; Gale is tiny in Hurricane."
+     },
+     "ashka": {
+      "old": 45,
+      "new": 58,
+      "note": "Lava Geyser and Caldera are the same bonfire; Meltdown's last blow hides the target in flame."
+     },
+     "dyna": {
+      "old": 43,
+      "new": 57,
+      "note": "Grenade and Rocket show only a thin streak; Recoil Blast puts a giant bomb on the lens."
+     },
+     "vesper": {
+      "old": 38,
+      "new": 62,
+      "note": "Star Volley shows no shuriken, only a small grey streak; Vesper vanishes in Smoke Step."
+     },
+     "orin": {
+      "old": 39,
+      "new": 72,
+      "note": "Fold's door stands edge-on, so the portal is hidden; last blow piles doors round a barely visible target."
+     },
+     "mira": {
+      "old": 42,
+      "new": 57,
+      "note": "Seven Years' Luck ends on a plain ice mountain with no mirrors and no target."
+     },
+     "noct": {
+      "old": 38,
+      "new": 59,
+      "note": "Lights Out: a cropped pale crescent slab crowds the eye; Last Light's height is dark and sparse."
+     },
+     "bando": {
+      "old": 37,
+      "new": 65,
+      "note": "Slingshot and Reel In are the same picture; the long arm floats off the hand, not the shoulder."
+     },
+     "aldric": {
+      "old": 36,
+      "new": 64,
+      "note": "Iron Tempest is a tangle of loose swords and a bone-like curve; Earthcleave's wave is a hairline."
+     },
+     "sen": {
+      "old": 34,
+      "new": 66,
+      "note": "Draw's huge white blade slab covers Sen; After the Bell shows no ink."
+     },
+     "vega": {
+      "old": 50,
+      "new": 68,
+      "note": "Event Horizon's black hole is small and dark at its height; Crush barely marks the target."
+     },
+     "tessa": {
+      "old": 34,
+      "new": 71,
+      "note": "Rewind's shards and watch hide a ghosted Tessa; Stopwatch is almost invisible."
+     },
+     "jax": {
+      "old": 44,
+      "new": 66,
+      "note": "Quick Shot and Trick Shot are the same thin line; High Noon's height is dark and small."
+     },
+     "ferra": {
+      "old": 31,
+      "new": 69,
+      "note": "Polarity's gear covers the target and sinks through the floor; Sawback's saw does not read."
+     },
+     "kiri": {
+      "old": 25,
+      "new": 59,
+      "note": "Paper Gale and Fold Step put paper planes over Kiri; Paper Dragon's height reads as a horse."
+     },
+     "tarn": {
+      "old": 35,
+      "new": 53,
+      "note": "End of the Road drops a giant fist for a hero who only kicks, hiding the target."
+     },
+     "maren": {
+      "old": 38,
+      "new": 74,
+      "note": "Undertow's wave has odd oval holes and swallows the target."
+     },
+     "yara": {
+      "old": 38,
+      "new": 53,
+      "note": "Meridian is a flat yellow band with both fighters in murk; Long Arrow and Vault Shot look identical."
+     },
+     "brann": {
+      "old": 31,
+      "new": 69,
+      "note": "Roar crops the bear's head off; Landslide and Bear Hug are the same picture."
+     },
+     "rook": {
+      "old": 42,
+      "new": 62,
+      "note": "Twin Rush, Pile-On and Wheel Toss are one picture with a cloud blob on the target's head."
+     },
+     "sable": {
+      "old": 46,
+      "new": 67,
+      "note": "Flash Step is a giant striped slab off the lens with no Sable in shot."
+     },
+     "dune": {
+      "old": 44,
+      "new": 49,
+      "note": "Buried City's last blow is a cropped rock mass with glossy metal patches and no target."
+     },
+     "moro": {
+      "old": 27,
+      "new": 64,
+      "note": "Long Night's last blow is dark on dark: neither the target nor Moro reads."
+     },
+     "pell": {
+      "old": 41,
+      "new": 68,
+      "note": "Iron Cradle shows grey smoke, not a puppet; Venom Mist is jelly blobs."
+     },
+     "hollis": {
+      "old": 40,
+      "new": 58,
+      "note": "Elder Mountain's last blow crops the tortoise's head off and hides the target."
+     },
+     "kestra": {
+      "old": 44,
+      "new": 59,
+      "note": "Sunfall's sun is a flat sticker with the target's rocks poking through its face."
+     },
+     "ivo": {
+      "old": 35,
+      "new": 65,
+      "note": "Fist Storm's giant black cuff swallows Ivo's head; Seventh Breath's height is dark and small."
+     },
+     "nami": {
+      "old": 42,
+      "new": 80,
+      "note": "Mist Veil is a blue blade with no mist, hiding Nami; Water Bullet's shark is tiny."
+     },
+     "lin": {
+      "old": 34,
+      "new": 61,
+      "note": "Turning Wall is slanted ribbon slabs across the whole frame, not a tornado, and hides the target."
+     },
+     "corvin": {
+      "old": 32,
+      "new": 61,
+      "note": "Crow's Due: one big crow covers Corvin; Crow Eclipse's height is dark red clutter."
+     },
+     "thorne": {
+      "old": 46,
+      "new": 52,
+      "note": "Ossuary is plain spikes, not bones, with a grey-green goo cloud; Marrow Lance shows no lance."
+     },
+     "ume": {
+      "old": 36,
+      "new": 59,
+      "note": "Last Spring's height is three small grey flowers in the dark; Spore Puff is green jelly."
+     },
+     "tarek": {
+      "old": 50,
+      "new": 66,
+      "note": "Iron Cyclone: a giant cropped sickle on the lens and cloth-like crescents cover the fight."
+     },
+     "isa": {
+      "old": 36,
+      "new": 60,
+      "note": "The Final Word is a glossy black ball that hides the target; no word is readable."
+     },
+     "garo": {
+      "old": 36,
+      "new": 70,
+      "note": "Iron Guard shows the shuriken edge-on, so it reads as a bundle of swords."
+     },
+     "mika": {
+      "old": 35,
+      "new": 58,
+      "note": "Moonfall's last blow is a knot of white loops; Mika is half cut off at the left."
+     },
+     "oda": {
+      "old": 39,
+      "new": 67,
+      "note": "The Last Toll: a stray brown slab arcs over the whole frame and the bell hides the target."
+     },
+     "convergence": {
+      "old": 33,
+      "new": 59,
+      "note": "World's End is small, dark purple on purple at its height; Engine Light gives no light."
+     },
+     "vex": {
+      "old": 37,
+      "new": 63,
+      "note": "Iron Storm's gears and grey shards crowd the frame; Magnetar's height is a small dark magnet."
+     },
+     "zara": {
+      "old": 33,
+      "new": 68,
+      "note": "Card Toss is small and lacks impact; All In's cards hide the target."
+     },
+     "coda": {
+      "old": 34,
+      "new": 60,
+      "note": "Pirouette's thick pink tubes bury Coda; Finale's height is a dark ribbon with nobody readable."
+     },
+     "vesna": {
+      "old": 32,
+      "new": 60,
+      "note": "Crimson Eclipse's last blow is black on dark red: Vesna and the target vanish."
+     },
+     "apis": {
+      "old": 41,
+      "new": 71,
+      "note": "Hive Burst and Royal Jelly are the same swarm; Killer Swarm's height is lost in the dark."
+     },
+     "hex": {
+      "old": 36,
+      "new": 76,
+      "note": "Hex Bolt shows no skull, just a green streak; Soul Swap hides Hex behind the target."
+     },
+     "lux": {
+      "old": 48,
+      "new": 57,
+      "note": "Spectrum Lance starts in a blotchy paint blob; Rainbow Road is bare coloured pillars."
+     },
+     "fumi": {
+      "old": 45,
+      "new": 48,
+      "note": "Steam Jet and Meltdown are strings of low-poly popcorn balls; Boiler Burst is only a thin ring."
+     },
+     "slick": {
+      "old": 43,
+      "new": 62,
+      "note": "Slide and Engulf are the same drop; Tidal Goo's last blow has a slime column on the lens."
+     },
+     "kova": {
+      "old": 38,
+      "new": 73,
+      "note": "Three Beasts shows one tiger, same as Tiger Pounce; Eagle Dive's eagle is tangled at the hero's feet."
+     },
+     "hart": {
+      "old": 45,
+      "new": 61,
+      "note": "Long Thrust's giant spear covers both fighters; Hart is not visible in the last blow."
+     },
+     "elixa": {
+      "old": 44,
+      "new": 64,
+      "note": "Red, Blue and Grand Experiment show no flask; Green Cauldron hides the target completely."
+     },
+     "tor": {
+      "old": 32,
+      "new": 61,
+      "note": "Last Stand's height is small and dark; in the last blow shields hide the target, Tor is tiny."
+     },
+     "opal": {
+      "old": 50,
+      "new": 48,
+      "note": "Diamond Dust's last blow is a cropped crystal slab with no target; Geode Wall and Crystal Bloom match."
+     },
+     "taro": {
+      "old": 36,
+      "new": 57,
+      "note": "Grand Champion's hand covers the target and leaves Taro tiny; Palm Push and Grab look alike."
+     },
+     "rue": {
+      "old": 38,
+      "new": 59,
+      "note": "Copy and Perfect Copy are the same empty moment: clones crowd the corner, nothing is hit."
+     },
+     "mako": {
+      "old": 34,
+      "new": 72,
+      "note": "Full Barrage's last blow: the target clips through the missile body; Thruster Dash is a smear."
+     },
+     "sora": {
+      "old": 39,
+      "new": 61,
+      "note": "String Cut, Kite Lift and Dive Bomb crop the kite off the top; the last two match."
+     },
+     "ryo": {
+      "old": 39,
+      "new": 57,
+      "note": "Light Step is a giant white blade slab that covers Ryo entirely."
+     },
+     "itsuki": {
+      "old": 40,
+      "new": 51,
+      "note": "Five Calamities is one red pillar and small fires; a bare white pole stands by the lens."
+     },
+     "itsuki2": {
+      "old": 49,
+      "new": 63,
+      "note": "Thunder Phoenix is a pile of overlapping birds; Event Horizon's black hole is Vega's again."
+     }
+    },
+    "melee": {
+     "kael": {
+      "old": 44,
+      "new": 64,
+      "note": "Blows 1 and 3 are the same upright straight arm; flash hides the fist; launch leaves the frame."
+     },
+     "nyra": {
+      "old": 45,
+      "new": 65,
+      "note": "One-armed, pole-stiff cuts, torso never turns; blows 1 and 3 share a pose."
+     },
+     "fenn": {
+      "old": 48,
+      "new": 64,
+      "note": "Final claw closes on air, opponent already gone; thrown body sits upright as if on a chair."
+     },
+     "brakk": {
+      "old": 47,
+      "new": 68,
+      "note": "Gold curtain and disc cover the slam; punches come from a locked straight arm, little hip turn."
+     },
+     "vesper": {
+      "old": 52,
+      "new": 62,
+      "note": "Blow 3 passes over the head; throwing star covers the finisher; hero stays upright throughout."
+     },
+     "aldric": {
+      "old": 40,
+      "new": 55,
+      "note": "Three identical lunging thrusts at one height; finisher sword goes into the floor, opponent cropped at the edge."
+     },
+     "sen": {
+      "old": 50,
+      "new": 66,
+      "note": "Low cut at the shins answered by hands over the face; finisher repeats blow 1's level arm."
+     },
+     "vega": {
+      "old": 44,
+      "new": 57,
+      "note": "Blow 2 touches nobody and a black hole swallows the head; blows 1 and 3 are one pose."
+     },
+     "tessa": {
+      "old": 46,
+      "new": 62,
+      "note": "Opaque ribbon hides the arms in blow 2 and the kicking foot in blow 3."
+     },
+     "jax": {
+      "old": 52,
+      "new": 67,
+      "note": "Yellow slab covers the pistol-whip; poncho hides the shoulder turn; finisher shot has almost no recoil."
+     },
+     "ferra": {
+      "old": 48,
+      "new": 64,
+      "note": "Blows 1 and 3 are the same one-armed pole; slam lands at the feet, behind a gear."
+     },
+     "maren": {
+      "old": 47,
+      "new": 64,
+      "note": "Blows 1 and 3 are nearly the same thrust; wide white crescents cross the point of contact."
+     },
+     "yara": {
+      "old": 49,
+      "new": 61,
+      "note": "Blow 3 tangles the two bodies, nothing readable hits; the flying kick crops the hero's head."
+     },
+     "brann": {
+      "old": 45,
+      "new": 69,
+      "note": "Blow 3's star sits above the fist; red curtain covers part of the slam."
+     },
+     "rook": {
+      "old": 45,
+      "new": 58,
+      "note": "Cloud hides the whole throw; blow 3 is a tangle; opponent lands prone, gliding above the floor."
+     },
+     "hollis": {
+      "old": 51,
+      "new": 61,
+      "note": "Three blows are the same straight-arm palm from the same stance; no hip or height change."
+     },
+     "ivo": {
+      "old": 47,
+      "new": 65,
+      "note": "Blow 3's fist stays by the hero's own face; heel drop is lost against the sun disc."
+     },
+     "nami": {
+      "old": 47,
+      "new": 55,
+      "note": "Four blows, one pose: sword held out like a pole, passing above the opponent's head."
+     },
+     "corvin": {
+      "old": 42,
+      "new": 57,
+      "note": "Cloak is a black column hiding arms, hips and often the scythe; finisher floats over the opponent."
+     },
+     "tarek": {
+      "old": 51,
+      "new": 64,
+      "note": "Blows 1 to 3 get the same ducking reaction; sickle lost in the arc; prone landing hovers."
+     },
+     "garo": {
+      "old": 43,
+      "new": 61,
+      "note": "Blows 1 and 2 are the same arm-out thrust, blade edge-on; finisher washed out by glare."
+     },
+     "coda": {
+      "old": 46,
+      "new": 59,
+      "note": "Ribbon never clearly touches; star hangs in the gap; white band covers the body in blow 2."
+     },
+     "apis": {
+      "old": 50,
+      "new": 62,
+      "note": "Three of four blows are one level thrust; orange crescent covers blow 3's hit."
+     },
+     "taro": {
+      "old": 48,
+      "new": 66,
+      "note": "Palms of blows 1 and 2 stop short inside glare; giant hand and ring crowd the slam."
+     },
+     "ryo": {
+      "old": 54,
+      "new": 67,
+      "note": "Blows 1 and 2 are nearly the same palm; yin-yang disc draws the eye off the finisher."
+     },
+     "mako": {
+      "old": 49,
+      "new": 63,
+      "note": "Blows 1 and 2 identical, hammer hides the struck head; slam lands beside the opponent under orange sheets."
+     },
+     "sora": {
+      "old": 45,
+      "new": 62,
+      "note": "Blow 3 overlaps the bodies, star off the fist; finisher is blow 1's punch again; prone hover."
+     }
+    },
+    "combo": {
+     "kael": {
+      "old": 48,
+      "new": 63,
+      "note": "Clear coil, hit, retract; but feet stay nailed and hips hardly turn between blows."
+     },
+     "fenn": {
+      "old": 51,
+      "new": 65,
+      "note": "Best chain of heights; landing out of the pounce hangs on one toe before the last claw."
+     },
+     "brakk": {
+      "old": 48,
+      "new": 66,
+      "note": "Punch, hook, uppercut, overhead, slam link well; legs keep one stance, weight hardly shifts."
+     },
+     "sen": {
+      "old": 49,
+      "new": 63,
+      "note": "Level, rising, kneeling, level reads; blade jumps between cuts, little travel through the hips."
+     },
+     "hollis": {
+      "old": 52,
+      "new": 59,
+      "note": "Arm-out palm held for half the strip; only one real wind-up."
+     },
+     "jax": {
+      "old": 54,
+      "new": 66,
+      "note": "Shot, rush, whip, kick, hip shot chain well; little recoil and no settle after the last."
+     },
+     "garo": {
+      "old": 48,
+      "new": 58,
+      "note": "First five frames are one frozen thrust; body only comes alive at the spin."
+     },
+     "nami": {
+      "old": 50,
+      "new": 57,
+      "note": "Only the sword arm moves; legs and torso are a statue for the whole combo."
+     }
+    },
+    "run": {
+     "kova": {
+      "old": 44,
+      "new": 60,
+      "note": "Beast lope reads, but the back knee scrapes the floor and there is no airborne beat."
+     },
+     "tor": {
+      "old": 49,
+      "new": 62,
+      "note": "Good heavy lean; shield arm and torso frozen, front knee never lifts."
+     },
+     "mika": {
+      "old": 46,
+      "new": 63,
+      "note": "Good lean and bent passing leg; arms and torso locked, front knee low."
+     },
+     "taro": {
+      "old": 50,
+      "new": 61,
+      "note": "Characterful pushing charge; feet shuffle, belly and shoulders do not react to the steps."
+     },
+     "vesper": {
+      "old": 46,
+      "new": 62,
+      "note": "Good lean, scarf and stride; sword stands bolt upright and both arms are frozen."
+     },
+     "yara": {
+      "old": 47,
+      "new": 63,
+      "note": "Springy stride and lean; bow arm frozen, head down, no shoulder counter-turn."
+     }
+    }
+   }
+  },
+  {
+   "name": "second",
+   "old": "2f499a2",
+   "new": "c314930",
+   "averages": {
+    "look": [
+     59.0,
+     65.1
+    ],
+    "skills": [
+     60.7,
+     67.3
+    ],
+    "ultimate": [
+     61.5,
+     72.1
+    ],
+    "melee": [
+     58.1,
+     66.9
+    ],
+    "combo": [
+     60.1,
+     65.5
+    ],
+    "run": [
+     59.2,
+     59.8
+    ]
+   },
+   "scores": {
+    "look": {
+     "kael": {
+      "old": 56,
+      "new": 65,
+      "note": "Scarf a plain red ring in front; no lightning round the fists."
+     },
+     "nyra": {
+      "old": 63,
+      "new": 67,
+      "note": "Chunky gold shoulder rings; sword a plain grey blade, not ice."
+     },
+     "fenn": {
+      "old": 60,
+      "new": 67,
+      "note": "Stray navy ear behind the white one; armour thin, not heavy plate."
+     },
+     "isolde": {
+      "old": 64,
+      "new": 67,
+      "note": "Hair falls in rope-like locks; plain pole; no falcon or high collar."
+     },
+     "brakk": {
+      "old": 53,
+      "new": 62,
+      "note": "Stone gauntlets still hide chest and chin; no iron helmet."
+     },
+     "pyra": {
+      "old": 57,
+      "new": 67,
+      "note": "High forehead; hands and legs plain; pose stands rather than burns."
+     },
+     "gale": {
+      "old": 54,
+      "new": 62,
+      "note": "Worried brows; fangs dangle over a ragged open vest."
+     },
+     "ashka": {
+      "old": 60,
+      "new": 67,
+      "note": "Armour thin and blocky for volcanic rock; plain red boots."
+     },
+     "dyna": {
+      "old": 57,
+      "new": 68,
+      "note": "Bombs barely read; lower body plain; crossed arms muddle the gear."
+     },
+     "vesper": {
+      "old": 59,
+      "new": 62,
+      "note": "Face an empty void with a red scrap at the chin; scarf hidden in front."
+     },
+     "orin": {
+      "old": 57,
+      "new": 60,
+      "note": "Hair a tall stiff brush; saw-tooth vest edges; lifeless standing pose."
+     },
+     "mira": {
+      "old": 49,
+      "new": 67,
+      "note": "Hair in flat grey ropes; sword held stiffly; coat plain from the front."
+     },
+     "noct": {
+      "old": 58,
+      "new": 61,
+      "note": "Only one eye glows in the void; body a featureless black mass in front."
+     },
+     "bando": {
+      "old": 61,
+      "new": 67,
+      "note": "Hair lumpy above the headband; big fist hangs low and is easy to miss."
+     },
+     "aldric": {
+      "old": 67,
+      "new": 70,
+      "note": "Helmet smooth and toy-like; sword plain; knees and boots blocky."
+     },
+     "sen": {
+      "old": 62,
+      "new": 66,
+      "note": "Pink stains on the robe look smeared; sword and scabbard crowd the hip."
+     },
+     "vega": {
+      "old": 62,
+      "new": 63,
+      "note": "Staff crosses the forehead; hair in heavy rope locks, not smooth and long."
+     },
+     "tessa": {
+      "old": 57,
+      "new": 70,
+      "note": "Ragged white collar edge; puffed sleeves; no pocket watch in hand."
+     },
+     "jax": {
+      "old": 65,
+      "new": 59,
+      "note": "Poncho close up is a smooth orange balloon, like a bare chest."
+     },
+     "ferra": {
+      "old": 61,
+      "new": 69,
+      "note": "Mohawk a row of thin blades; red-blue striping busy; boots plain."
+     },
+     "kiri": {
+      "old": 57,
+      "new": 65,
+      "note": "Skirt print smudged and pale; nothing says paper but a back emblem."
+     },
+     "tarn": {
+      "old": 57,
+      "new": 64,
+      "note": "Long trousers and shin pads instead of a runner's bare legs."
+     },
+     "maren": {
+      "old": 60,
+      "new": 62,
+      "note": "Hair in heavy rope locks; dark blots on the coat front; no water."
+     },
+     "yara": {
+      "old": 60,
+      "new": 68,
+      "note": "Yellow boots shapeless; stance stiff; bow a plain brown slab across half the body."
+     },
+     "brann": {
+      "old": 61,
+      "new": 67,
+      "note": "Fur coat still missing; beard a stiff slab that hides the mouth."
+     },
+     "rook": {
+      "old": 51,
+      "new": 67,
+      "note": "Hair fans out like a palm tree; cord across the chest; hands small."
+     },
+     "sable": {
+      "old": 55,
+      "new": 63,
+      "note": "Own blade crosses the face; coil pack odd; no lightning on the hand."
+     },
+     "dune": {
+      "old": 52,
+      "new": 52,
+      "note": "Broken black edges round the hood; leg and strap poke through the cloak."
+     },
+     "moro": {
+      "old": 60,
+      "new": 67,
+      "note": "Gloved hands are black blobs; coat plain; crossed arms stiff."
+     },
+     "pell": {
+      "old": 59,
+      "new": 64,
+      "note": "Full blank mask instead of the half mask; hair fans out like a palm tree."
+     },
+     "hollis": {
+      "old": 60,
+      "new": 67,
+      "note": "Bald top with a headband instead of the knitted cap."
+     },
+     "kestra": {
+      "old": 63,
+      "new": 67,
+      "note": "Ponytail reads as red cables; shoulder flame a cluster of flat cones."
+     },
+     "ivo": {
+      "old": 57,
+      "new": 67,
+      "note": "Hair an oversized flat fan; ragged vest edges; no golden aura."
+     },
+     "nami": {
+      "old": 48,
+      "new": 66,
+      "note": "Odd heart-shaped lump on the fringe; sword shows no water."
+     },
+     "lin": {
+      "old": 59,
+      "new": 62,
+      "note": "Tunic tail reads as a nappy over grey tights; long robe missing."
+     },
+     "corvin": {
+      "old": 57,
+      "new": 62,
+      "note": "Only one eye glows; beak a flat tan strip; legs a plain tube of cloak."
+     },
+     "thorne": {
+      "old": 63,
+      "new": 68,
+      "note": "Braids read as strings of beads; forehead high; no skeletal hand."
+     },
+     "ume": {
+      "old": 63,
+      "new": 67,
+      "note": "Reads as a jumpsuit; the roster's belted coat shape is lost."
+     },
+     "tarek": {
+      "old": 54,
+      "new": 60,
+      "note": "Own sickle blade crosses the face; studded armour vest is only an open waistcoat."
+     },
+     "isa": {
+      "old": 62,
+      "new": 67,
+      "note": "Brush staff reads as a red pole; ink stains look like dirt."
+     },
+     "garo": {
+      "old": 64,
+      "new": 68,
+      "note": "Smooth faceless helmet; boots and thighs simple tubes."
+     },
+     "mika": {
+      "old": 55,
+      "new": 63,
+      "note": "Ponytail spreads like white tentacles; skin pale where the roster is dark."
+     },
+     "oda": {
+      "old": 61,
+      "new": 61,
+      "note": "Bell hardly seen; bare egg-smooth head; skirt a stiff cone."
+     },
+     "convergence": {
+      "old": 55,
+      "new": 62,
+      "note": "Crystals still clip the chin; body a shapeless black sack."
+     },
+     "vex": {
+      "old": 44,
+      "new": 64,
+      "note": "Hair sits like a laurel wreath on a high bare forehead."
+     },
+     "zara": {
+      "old": 68,
+      "new": 70,
+      "note": "Legs plain and coat tails small; hair puffs out like a wig under the hat."
+     },
+     "coda": {
+      "old": 60,
+      "new": 64,
+      "note": "Ribbon is a short stub; no sweeping loops round the dancer."
+     },
+     "vesna": {
+      "old": 58,
+      "new": 68,
+      "note": "Hair in heavy rope locks; stray sliver at the shoulder; coat plain in front."
+     },
+     "apis": {
+      "old": 64,
+      "new": 70,
+      "note": "Plain black legs; wings blow out to white; no bees."
+     },
+     "hex": {
+      "old": 60,
+      "new": 63,
+      "note": "Cloak hangs as a plain black sack; needle claws too thin to read."
+     },
+     "lux": {
+      "old": 59,
+      "new": 63,
+      "note": "Lance reads as a broom handle, its prism tip out of view."
+     },
+     "fumi": {
+      "old": 60,
+      "new": 66,
+      "note": "No steam from the pipes; wrapped head a plain drum with a slit."
+     },
+     "slick": {
+      "old": 53,
+      "new": 62,
+      "note": "Drips hang under the chin like a beard; body still an ordinary man."
+     },
+     "kova": {
+      "old": 58,
+      "new": 67,
+      "note": "Hair fans out like a palm tree; feathers stuck on beside the head."
+     },
+     "hart": {
+      "old": 56,
+      "new": 68,
+      "note": "Spear tip never seen; red collar tab pokes across the jaw."
+     },
+     "elixa": {
+      "old": 65,
+      "new": 69,
+      "note": "Flasks are still opaque eggs, not glass with liquid."
+     },
+     "tor": {
+      "old": 61,
+      "new": 65,
+      "note": "Shield hides most of the front; helmet smooth and faceless."
+     },
+     "opal": {
+      "old": 64,
+      "new": 66,
+      "note": "Grey slivers at the jaw; brooch pasted on; flat pink trousers."
+     },
+     "taro": {
+      "old": 54,
+      "new": 57,
+      "note": "Athletic build, not a giant sumo; the belly is missing."
+     },
+     "rue": {
+      "old": 53,
+      "new": 60,
+      "note": "Pink trousers read as bare legs; painted mask smile is lopsided."
+     },
+     "mako": {
+      "old": 70,
+      "new": 68,
+      "note": "Light for a walking tank; cannon a plain box; face dim behind glass."
+     },
+     "sora": {
+      "old": 60,
+      "new": 69,
+      "note": "Kite is a flat board on the back; hair in stiff blades; no hood."
+     },
+     "ryo": {
+      "old": 60,
+      "new": 66,
+      "note": "Tunic tail bunches at the hips; no glow on the palm."
+     },
+     "itsuki": {
+      "old": 66,
+      "new": 68,
+      "note": "Hair in rope locks over a bare forehead; orbs read as beads on a wire."
+     },
+     "itsuki2": {
+      "old": 64,
+      "new": 66,
+      "note": "Same model as Itsuki recoloured; purple chest panel reads as a bib."
+     }
+    },
+    "skills": {
+     "kael": {
+      "old": 60,
+      "new": 65,
+      "note": "Rising Storm's gold crescents and pale strips cover the fight; Thunder Totem crowds Kael."
+     },
+     "nyra": {
+      "old": 56,
+      "new": 64,
+      "note": "Last Verse's height has no Nyra in shot and a white crescent blade cropped on the right."
+     },
+     "fenn": {
+      "old": 60,
+      "new": 66,
+      "note": "Pack Howl's height: wolves hang upright in the air, cropped at the top; Thunder Wolf overleaps the target."
+     },
+     "isolde": {
+      "old": 60,
+      "new": 63,
+      "note": "Ice Bird is several white birds tangled into one; Eyrie Spire hides the target."
+     },
+     "brakk": {
+      "old": 52,
+      "new": 66,
+      "note": "World Breaker's height is plain rocks with no target in shot; Boulder Toss's boulder is tiny."
+     },
+     "pyra": {
+      "old": 64,
+      "new": 65,
+      "note": "Sun Flare is fire with no sun; Pyra is missing from both Supernova pictures."
+     },
+     "gale": {
+      "old": 62,
+      "new": 66,
+      "note": "Hurricane's nearest tornado fills and leaves the top of the frame; Updraft and Cyclone look alike."
+     },
+     "ashka": {
+      "old": 57,
+      "new": 65,
+      "note": "Caldera puts a burning crater on the lens and leaves the target almost untouched behind it."
+     },
+     "dyna": {
+      "old": 53,
+      "new": 62,
+      "note": "Rocket is only a thin striped line; Recoil Blast's fire hides the target."
+     },
+     "vesper": {
+      "old": 53,
+      "new": 61,
+      "note": "Smoke Step has no smoke and no Vesper in shot; Pinned Shadow shows a flame, not a dart."
+     },
+     "orin": {
+      "old": 72,
+      "new": 72,
+      "note": "Fold's door stands edge-on to the camera; Thousand Doors' height has no Orin in shot."
+     },
+     "mira": {
+      "old": 60,
+      "new": 69,
+      "note": "Prism is a lumpy ice log that hides the target, not a beam of light."
+     },
+     "noct": {
+      "old": 57,
+      "new": 62,
+      "note": "Lights Out: a pale slab cuts beside the eye; Last Light's height has no Noct in shot."
+     },
+     "bando": {
+      "old": 54,
+      "new": 64,
+      "note": "Slingshot's arm doubles back on itself, so the punch is unclear; Wind-Up's cuff swallows Bando's head."
+     },
+     "aldric": {
+      "old": 59,
+      "new": 66,
+      "note": "Iron Tempest is loose swords and a bone-like curve round Aldric, with no clear blow."
+     },
+     "sen": {
+      "old": 56,
+      "new": 64,
+      "note": "After the Bell is thin white streaks with no ink; Three Breaths' crescent covers the target."
+     },
+     "vega": {
+      "old": 63,
+      "new": 70,
+      "note": "Heavy Star is small; Event Horizon's last black hole has an odd purple bite in it."
+     },
+     "tessa": {
+      "old": 66,
+      "new": 71,
+      "note": "Rewind's gold shards cover Tessa; a clock hand is cropped on the lens in the ultimate's height."
+     },
+     "jax": {
+      "old": 59,
+      "new": 66,
+      "note": "Quick Shot is only a thin line; Jax is not visible at High Noon's height."
+     },
+     "ferra": {
+      "old": 64,
+      "new": 71,
+      "note": "Polarity's gear crowds Ferra and hides the target; Sawback's saw covers the target too."
+     },
+     "kiri": {
+      "old": 57,
+      "new": 68,
+      "note": "Paper Dragon is small and stumpy at its height; Crane Flock's first crane overlaps Kiri."
+     },
+     "tarn": {
+      "old": 60,
+      "new": 64,
+      "note": "End of the Road's giant white feet read as mittens; Step Kick's white blob covers Tarn."
+     },
+     "maren": {
+      "old": 69,
+      "new": 72,
+      "note": "Undertow's wave has odd oval holes and swallows the target."
+     },
+     "yara": {
+      "old": 57,
+      "new": 67,
+      "note": "Meridian is a flat yellow band across the frame; Long Arrow is small in flight."
+     },
+     "brann": {
+      "old": 60,
+      "new": 71,
+      "note": "Landslide piles bear, rocks and fighters into one knot; Bear Hug's bear stands behind, not hugging."
+     },
+     "rook": {
+      "old": 46,
+      "new": 67,
+      "note": "Swap Out hides Rook behind a plain smoke blob; the clones are flat, pale and small."
+     },
+     "sable": {
+      "old": 54,
+      "new": 64,
+      "note": "Spark Kunai shows no kunai, only a bolt; Thunderhead's cloud is a flat, torn shape."
+     },
+     "dune": {
+      "old": 58,
+      "new": 67,
+      "note": "Sand Lance is two small spikes, not a lance; glossy white patches make the sand funnel look metallic."
+     },
+     "moro": {
+      "old": 64,
+      "new": 67,
+      "note": "Sink Step hides Moro behind the target and shows a smear, not smoke."
+     },
+     "pell": {
+      "old": 57,
+      "new": 70,
+      "note": "Grand Theatre's height crops blank-faced puppets on the left edge; Venom Mist is lumpy jelly over the target."
+     },
+     "hollis": {
+      "old": 65,
+      "new": 68,
+      "note": "Mountain Palm's stone hand is small and thin; Mudslick is a flat pool with no wave."
+     },
+     "kestra": {
+      "old": 63,
+      "new": 68,
+      "note": "Phoenix Dive's bird is tangled in flame under Kestra's feet; Sunfall's sun is a flat sticker."
+     },
+     "ivo": {
+      "old": 61,
+      "new": 65,
+      "note": "Fist Storm's fists read as yellow balls; Seventh Breath's height crops a giant arm on the lens."
+     },
+     "nami": {
+      "old": 71,
+      "new": 73,
+      "note": "Mist Veil is two white puffs and a blue blade, with Nami hidden behind the target."
+     },
+     "lin": {
+      "old": 58,
+      "new": 70,
+      "note": "Hundred Palms shows only two palms at its height; Palm Rain hides the target."
+     },
+     "corvin": {
+      "old": 65,
+      "new": 69,
+      "note": "Crow's Due puts a big crow over Corvin; Crow Eclipse's height has dark crows cluttered on the left."
+     },
+     "thorne": {
+      "old": 57,
+      "new": 67,
+      "note": "Marrow Lance is a smear of shards over Thorne, with no lance to see."
+     },
+     "ume": {
+      "old": 66,
+      "new": 67,
+      "note": "Last Spring's height is a few small flowers under an empty sky; Spore Puff reads as cabbages."
+     },
+     "tarek": {
+      "old": 66,
+      "new": 69,
+      "note": "Chain Lash and Hook Pull are the same picture; Iron Cyclone's pale crescents look like torn cloth."
+     },
+     "isa": {
+      "old": 69,
+      "new": 72,
+      "note": "Brush Stroke's second wave is a dark purple slab behind the target; the ultimate's height is sparse."
+     },
+     "garo": {
+      "old": 64,
+      "new": 72,
+      "note": "Grind Wheel's shuriken hides the target; Wheel Throw's three wheels overlap into one clump."
+     },
+     "mika": {
+      "old": 60,
+      "new": 66,
+      "note": "Moonfall's last blow is a knot of white loops; Lunar Dive tangles moon, water and fighters."
+     },
+     "oda": {
+      "old": 71,
+      "new": 76,
+      "note": "The Last Toll's last blow cuts the bell off at the top and buries the target."
+     },
+     "convergence": {
+      "old": 59,
+      "new": 63,
+      "note": "Engine Light's giant wheel crowds the lens and gives no light; Convergence is black on dark purple."
+     },
+     "vex": {
+      "old": 63,
+      "new": 64,
+      "note": "Lodestar's magnet and gears are small and scattered; Iron Storm's gears and grey shards crowd the frame."
+     },
+     "zara": {
+      "old": 70,
+      "new": 70,
+      "note": "Card Toss and Royal Flush are the same small row of cards; All In's height hides the target."
+     },
+     "coda": {
+      "old": 62,
+      "new": 70,
+      "note": "Finale's height is abstract pink bars and discs; Pirouette's streaks cover Coda."
+     },
+     "vesna": {
+      "old": 64,
+      "new": 69,
+      "note": "Crimson Eclipse is red on dark red, so Vesna sinks into the background in both pictures."
+     },
+     "apis": {
+      "old": 71,
+      "new": 75,
+      "note": "Sting's bees are few and tiny; Killer Swarm's giant bee is cropped at the top."
+     },
+     "hex": {
+      "old": 62,
+      "new": 65,
+      "note": "Hex Bolt shows no skull, only a green streak; Soul Swap hides Hex behind the target."
+     },
+     "lux": {
+      "old": 60,
+      "new": 66,
+      "note": "Rainbow Road is bare coloured pillars, not a road, with the target lost between them."
+     },
+     "fumi": {
+      "old": 50,
+      "new": 62,
+      "note": "Geyser Field and Scald Step look like torn ice or cloth, not steam; Boiler Burst's puffs are cropped."
+     },
+     "slick": {
+      "old": 61,
+      "new": 71,
+      "note": "Slime Ball is a small drop on the target's head; Split is two small drops with little impact."
+     },
+     "kova": {
+      "old": 67,
+      "new": 71,
+      "note": "Eagle Dive's eagle is tangled at Kova's feet; Primal Parade's tigers float and are cropped at the edges."
+     },
+     "hart": {
+      "old": 61,
+      "new": 66,
+      "note": "Long Thrust and Skewer Rush run a giant spear over both fighters; Hart is hidden in the ultimate."
+     },
+     "elixa": {
+      "old": 57,
+      "new": 67,
+      "note": "Red and Blue Flask are the same shot with a tiny flask; only the colour differs."
+     },
+     "tor": {
+      "old": 64,
+      "new": 67,
+      "note": "Bulwark Slam's shield has the target's stone fingers poking through; Last Stand crops a giant shield at left."
+     },
+     "opal": {
+      "old": 57,
+      "new": 75,
+      "note": "Diamond Dust's height scatters loose crystals, one cropped at the right, with Opal small behind."
+     },
+     "taro": {
+      "old": 57,
+      "new": 66,
+      "note": "Belly Slam shows a push with the hands, not the belly; Palm Push's hand covers Taro's blow."
+     },
+     "rue": {
+      "old": 48,
+      "new": 56,
+      "note": "Copy and Perfect Copy are nearly the same: pale ghosts run, nothing is hit."
+     },
+     "mako": {
+      "old": 66,
+      "new": 66,
+      "note": "Ground Pound's giant fist lands between the fighters, cropped at the top; Thruster Dash is a smear."
+     },
+     "sora": {
+      "old": 58,
+      "new": 69,
+      "note": "A Thousand Kites ends on a small knot of kites that hides the target; Dive Bomb is thin."
+     },
+     "ryo": {
+      "old": 53,
+      "new": 67,
+      "note": "Harmony's height is sparse: a light orb covers Ryo and the yin-yang floor is seen edge-on."
+     },
+     "itsuki": {
+      "old": 63,
+      "new": 64,
+      "note": "Five Calamities ends on five small elements in a row, toy-like, hiding the target."
+     },
+     "itsuki2": {
+      "old": 66,
+      "new": 68,
+      "note": "Thunder Phoenix is several birds tangled together; a loose rock covers Event Horizon's black hole at its height."
+     }
+    },
+    "ultimate": {
+     "kael": {
+      "old": 60,
+      "new": 68,
+      "note": "Rising Storm's gold crescents and pale strips cover the fight; Thunder Totem crowds Kael."
+     },
+     "nyra": {
+      "old": 57,
+      "new": 58,
+      "note": "Last Verse's height has no Nyra in shot and a white crescent blade cropped on the right."
+     },
+     "fenn": {
+      "old": 64,
+      "new": 68,
+      "note": "Pack Howl's height: wolves hang upright in the air, cropped at the top; Thunder Wolf overleaps the target."
+     },
+     "isolde": {
+      "old": 52,
+      "new": 74,
+      "note": "Ice Bird is several white birds tangled into one; Eyrie Spire hides the target."
+     },
+     "brakk": {
+      "old": 48,
+      "new": 68,
+      "note": "World Breaker's height is plain rocks with no target in shot; Boulder Toss's boulder is tiny."
+     },
+     "pyra": {
+      "old": 58,
+      "new": 65,
+      "note": "Sun Flare is fire with no sun; Pyra is missing from both Supernova pictures."
+     },
+     "gale": {
+      "old": 65,
+      "new": 70,
+      "note": "Hurricane's nearest tornado fills and leaves the top of the frame; Updraft and Cyclone look alike."
+     },
+     "ashka": {
+      "old": 56,
+      "new": 70,
+      "note": "Caldera puts a burning crater on the lens and leaves the target almost untouched behind it."
+     },
+     "dyna": {
+      "old": 57,
+      "new": 69,
+      "note": "Rocket is only a thin striped line; Recoil Blast's fire hides the target."
+     },
+     "vesper": {
+      "old": 58,
+      "new": 67,
+      "note": "Smoke Step has no smoke and no Vesper in shot; Pinned Shadow shows a flame, not a dart."
+     },
+     "orin": {
+      "old": 68,
+      "new": 74,
+      "note": "Fold's door stands edge-on to the camera; Thousand Doors' height has no Orin in shot."
+     },
+     "mira": {
+      "old": 52,
+      "new": 76,
+      "note": "Prism is a lumpy ice log that hides the target, not a beam of light."
+     },
+     "noct": {
+      "old": 60,
+      "new": 65,
+      "note": "Lights Out: a pale slab cuts beside the eye; Last Light's height has no Noct in shot."
+     },
+     "bando": {
+      "old": 62,
+      "new": 71,
+      "note": "Slingshot's arm doubles back on itself, so the punch is unclear; Wind-Up's cuff swallows Bando's head."
+     },
+     "aldric": {
+      "old": 63,
+      "new": 77,
+      "note": "Iron Tempest is loose swords and a bone-like curve round Aldric, with no clear blow."
+     },
+     "sen": {
+      "old": 67,
+      "new": 74,
+      "note": "After the Bell is thin white streaks with no ink; Three Breaths' crescent covers the target."
+     },
+     "vega": {
+      "old": 66,
+      "new": 77,
+      "note": "Heavy Star is small; Event Horizon's last black hole has an odd purple bite in it."
+     },
+     "tessa": {
+      "old": 71,
+      "new": 73,
+      "note": "Rewind's gold shards cover Tessa; a clock hand is cropped on the lens in the ultimate's height."
+     },
+     "jax": {
+      "old": 66,
+      "new": 72,
+      "note": "Quick Shot is only a thin line; Jax is not visible at High Noon's height."
+     },
+     "ferra": {
+      "old": 67,
+      "new": 75,
+      "note": "Polarity's gear crowds Ferra and hides the target; Sawback's saw covers the target too."
+     },
+     "kiri": {
+      "old": 57,
+      "new": 72,
+      "note": "Paper Dragon is small and stumpy at its height; Crane Flock's first crane overlaps Kiri."
+     },
+     "tarn": {
+      "old": 54,
+      "new": 64,
+      "note": "End of the Road's giant white feet read as mittens; Step Kick's white blob covers Tarn."
+     },
+     "maren": {
+      "old": 75,
+      "new": 71,
+      "note": "Undertow's wave has odd oval holes and swallows the target."
+     },
+     "yara": {
+      "old": 54,
+      "new": 64,
+      "note": "Meridian is a flat yellow band across the frame; Long Arrow is small in flight."
+     },
+     "brann": {
+      "old": 66,
+      "new": 74,
+      "note": "Landslide piles bear, rocks and fighters into one knot; Bear Hug's bear stands behind, not hugging."
+     },
+     "rook": {
+      "old": 63,
+      "new": 72,
+      "note": "Swap Out hides Rook behind a plain smoke blob; the clones are flat, pale and small."
+     },
+     "sable": {
+      "old": 65,
+      "new": 71,
+      "note": "Spark Kunai shows no kunai, only a bolt; Thunderhead's cloud is a flat, torn shape."
+     },
+     "dune": {
+      "old": 49,
+      "new": 75,
+      "note": "Sand Lance is two small spikes, not a lance; glossy white patches make the sand funnel look metallic."
+     },
+     "moro": {
+      "old": 64,
+      "new": 77,
+      "note": "Sink Step hides Moro behind the target and shows a smear, not smoke."
+     },
+     "pell": {
+      "old": 68,
+      "new": 76,
+      "note": "Grand Theatre's height crops blank-faced puppets on the left edge; Venom Mist is lumpy jelly over the target."
+     },
+     "hollis": {
+      "old": 58,
+      "new": 75,
+      "note": "Mountain Palm's stone hand is small and thin; Mudslick is a flat pool with no wave."
+     },
+     "kestra": {
+      "old": 59,
+      "new": 71,
+      "note": "Phoenix Dive's bird is tangled in flame under Kestra's feet; Sunfall's sun is a flat sticker."
+     },
+     "ivo": {
+      "old": 64,
+      "new": 69,
+      "note": "Fist Storm's fists read as yellow balls; Seventh Breath's height crops a giant arm on the lens."
+     },
+     "nami": {
+      "old": 79,
+      "new": 81,
+      "note": "Mist Veil is two white puffs and a blue blade, with Nami hidden behind the target."
+     },
+     "lin": {
+      "old": 62,
+      "new": 72,
+      "note": "Hundred Palms shows only two palms at its height; Palm Rain hides the target."
+     },
+     "corvin": {
+      "old": 62,
+      "new": 73,
+      "note": "Crow's Due puts a big crow over Corvin; Crow Eclipse's height has dark crows cluttered on the left."
+     },
+     "thorne": {
+      "old": 50,
+      "new": 76,
+      "note": "Marrow Lance is a smear of shards over Thorne, with no lance to see."
+     },
+     "ume": {
+      "old": 59,
+      "new": 65,
+      "note": "Last Spring's height is a few small flowers under an empty sky; Spore Puff reads as cabbages."
+     },
+     "tarek": {
+      "old": 65,
+      "new": 73,
+      "note": "Chain Lash and Hook Pull are the same picture; Iron Cyclone's pale crescents look like torn cloth."
+     },
+     "isa": {
+      "old": 60,
+      "new": 77,
+      "note": "Brush Stroke's second wave is a dark purple slab behind the target; the ultimate's height is sparse."
+     },
+     "garo": {
+      "old": 70,
+      "new": 76,
+      "note": "Grind Wheel's shuriken hides the target; Wheel Throw's three wheels overlap into one clump."
+     },
+     "mika": {
+      "old": 59,
+      "new": 73,
+      "note": "Moonfall's last blow is a knot of white loops; Lunar Dive tangles moon, water and fighters."
+     },
+     "oda": {
+      "old": 66,
+      "new": 77,
+      "note": "The Last Toll's last blow cuts the bell off at the top and buries the target."
+     },
+     "convergence": {
+      "old": 59,
+      "new": 72,
+      "note": "Engine Light's giant wheel crowds the lens and gives no light; Convergence is black on dark purple."
+     },
+     "vex": {
+      "old": 62,
+      "new": 75,
+      "note": "Lodestar's magnet and gears are small and scattered; Iron Storm's gears and grey shards crowd the frame."
+     },
+     "zara": {
+      "old": 66,
+      "new": 75,
+      "note": "Card Toss and Royal Flush are the same small row of cards; All In's height hides the target."
+     },
+     "coda": {
+      "old": 60,
+      "new": 72,
+      "note": "Finale's height is abstract pink bars and discs; Pirouette's streaks cover Coda."
+     },
+     "vesna": {
+      "old": 60,
+      "new": 71,
+      "note": "Crimson Eclipse is red on dark red, so Vesna sinks into the background in both pictures."
+     },
+     "apis": {
+      "old": 70,
+      "new": 73,
+      "note": "Sting's bees are few and tiny; Killer Swarm's giant bee is cropped at the top."
+     },
+     "hex": {
+      "old": 74,
+      "new": 78,
+      "note": "Hex Bolt shows no skull, only a green streak; Soul Swap hides Hex behind the target."
+     },
+     "lux": {
+      "old": 57,
+      "new": 64,
+      "note": "Rainbow Road is bare coloured pillars, not a road, with the target lost between them."
+     },
+     "fumi": {
+      "old": 49,
+      "new": 69,
+      "note": "Geyser Field and Scald Step look like torn ice or cloth, not steam; Boiler Burst's puffs are cropped."
+     },
+     "slick": {
+      "old": 62,
+      "new": 74,
+      "note": "Slime Ball is a small drop on the target's head; Split is two small drops with little impact."
+     },
+     "kova": {
+      "old": 73,
+      "new": 77,
+      "note": "Eagle Dive's eagle is tangled at Kova's feet; Primal Parade's tigers float and are cropped at the edges."
+     },
+     "hart": {
+      "old": 62,
+      "new": 70,
+      "note": "Long Thrust and Skewer Rush run a giant spear over both fighters; Hart is hidden in the ultimate."
+     },
+     "elixa": {
+      "old": 64,
+      "new": 72,
+      "note": "Red and Blue Flask are the same shot with a tiny flask; only the colour differs."
+     },
+     "tor": {
+      "old": 60,
+      "new": 68,
+      "note": "Bulwark Slam's shield has the target's stone fingers poking through; Last Stand crops a giant shield at left."
+     },
+     "opal": {
+      "old": 48,
+      "new": 78,
+      "note": "Diamond Dust's height scatters loose crystals, one cropped at the right, with Opal small behind."
+     },
+     "taro": {
+      "old": 55,
+      "new": 74,
+      "note": "Belly Slam shows a push with the hands, not the belly; Palm Push's hand covers Taro's blow."
+     },
+     "rue": {
+      "old": 60,
+      "new": 71,
+      "note": "Copy and Perfect Copy are nearly the same: pale ghosts run, nothing is hit."
+     },
+     "mako": {
+      "old": 71,
+      "new": 75,
+      "note": "Ground Pound's giant fist lands between the fighters, cropped at the top; Thruster Dash is a smear."
+     },
+     "sora": {
+      "old": 64,
+      "new": 71,
+      "note": "A Thousand Kites ends on a small knot of kites that hides the target; Dive Bomb is thin."
+     },
+     "ryo": {
+      "old": 58,
+      "new": 74,
+      "note": "Harmony's height is sparse: a light orb covers Ryo and the yin-yang floor is seen edge-on."
+     },
+     "itsuki": {
+      "old": 52,
+      "new": 73,
+      "note": "Five Calamities ends on five small elements in a row, toy-like, hiding the target."
+     },
+     "itsuki2": {
+      "old": 64,
+      "new": 75,
+      "note": "Thunder Phoenix is several birds tangled together; a loose rock covers Event Horizon's black hole at its height."
+     }
+    },
+    "melee": {
+     "kael": {
+      "old": 61,
+      "new": 67,
+      "note": "Blows 1 and 3 are the same upright straight arm; finisher meets a stiff, close-legged opponent."
+     },
+     "nyra": {
+      "old": 60,
+      "new": 68,
+      "note": "Impact stars sit at the blade tip above the head; the final chop's blade vanishes behind the opponent."
+     },
+     "fenn": {
+      "old": 60,
+      "new": 68,
+      "note": "Pounce claws pass above the crouched head; crescent still covers part of the final contact."
+     },
+     "brakk": {
+      "old": 65,
+      "new": 69,
+      "note": "Stone beast head hides the face and clutters the silhouette; punches come from a locked straight arm."
+     },
+     "vesper": {
+      "old": 59,
+      "new": 64,
+      "note": "Cloak is a dark column hiding hips and arms; torso stays upright through all four blows."
+     },
+     "aldric": {
+      "old": 54,
+      "new": 62,
+      "note": "Blows 2 and 3 are the same level thrust; the opponent is pushed to the frame edge."
+     },
+     "sen": {
+      "old": 61,
+      "new": 69,
+      "note": "Blow 2's blade is lost in the stroke; finisher repeats blow 1's level arm."
+     },
+     "vega": {
+      "old": 53,
+      "new": 66,
+      "note": "Blows 1 and 3 are one staff thrust; the long robe hides hips and legs."
+     },
+     "tessa": {
+      "old": 57,
+      "new": 69,
+      "note": "Finisher's blade disappears inside the opponent; its wind-up stands square with no coil."
+     },
+     "jax": {
+      "old": 59,
+      "new": 68,
+      "note": "First shot's star bursts in the air short of the opponent; poncho hides the arms."
+     },
+     "ferra": {
+      "old": 60,
+      "new": 68,
+      "note": "Weapon head vanishes behind the crushed opponent on the slam; its wind-up leaves the frame top."
+     },
+     "maren": {
+      "old": 59,
+      "new": 68,
+      "note": "Blows 1 and 4 share one level thrust; trident head is hidden behind the opponent."
+     },
+     "yara": {
+      "old": 58,
+      "new": 64,
+      "note": "Blows 2 and 3 are the same side kick; the jump kick's foot passes over the opponent's head."
+     },
+     "brann": {
+      "old": 62,
+      "new": 69,
+      "note": "Blow 3's contact is weakly marked; the bear runs past above the body instead of carrying it."
+     },
+     "rook": {
+      "old": 56,
+      "new": 67,
+      "note": "Thrown opponent keeps an upright striding pose; the weapon is hard to read in blows 1 to 3."
+     },
+     "hollis": {
+      "old": 57,
+      "new": 67,
+      "note": "Robe hides hips and feet, so the weight shift behind each palm cannot be read."
+     },
+     "ivo": {
+      "old": 60,
+      "new": 69,
+      "note": "Blows 1 to 3 all come from the same upright, close stance; little drive from the legs."
+     },
+     "nami": {
+      "old": 51,
+      "new": 62,
+      "note": "Blow 2's blade stops well short of the opponent; blow 3 passes above the crouched head."
+     },
+     "corvin": {
+      "old": 56,
+      "new": 65,
+      "note": "Cloak turns the body into one dark column; hips, elbows and footwork are unreadable."
+     },
+     "tarek": {
+      "old": 60,
+      "new": 64,
+      "note": "Sickle blade passes beyond the opponent each time; only the shaft touches."
+     },
+     "garo": {
+      "old": 57,
+      "new": 68,
+      "note": "Same grey on armour and weapon flattens the pose; blow 3 leaves the weapon trailing unused."
+     },
+     "coda": {
+      "old": 53,
+      "new": 65,
+      "note": "The wand never reaches the body; a thin ribbon and a star carry every hit."
+     },
+     "apis": {
+      "old": 57,
+      "new": 67,
+      "note": "Blow 1's stinger passes above the crouched head; blow 3's runs clean through the belly."
+     },
+     "taro": {
+      "old": 61,
+      "new": 69,
+      "note": "Finisher palms press the bent opponent softly; its star lands on the floor, not the contact."
+     },
+     "ryo": {
+      "old": 57,
+      "new": 67,
+      "note": "Blows 1, 2 and 4 are one straight arm at chest height."
+     },
+     "mako": {
+      "old": 58,
+      "new": 68,
+      "note": "Stroke crescent covers the opponent's head and the hammer's contact in blow 2."
+     },
+     "sora": {
+      "old": 58,
+      "new": 68,
+      "note": "Thrown opponent glides upright in a striding pose; the star covers the kicking foot."
+     }
+    },
+    "combo": {
+     "kael": {
+      "old": 59,
+      "new": 64,
+      "note": "Body stays upright at one height; hips and shoulders hardly turn between blows."
+     },
+     "fenn": {
+      "old": 60,
+      "new": 66,
+      "note": "Pounce claws pass over the crouched opponent; the landing before the last claw has no crouch."
+     },
+     "brakk": {
+      "old": 66,
+      "new": 66,
+      "note": "Stance hardly changes through four blows; weight comes from the arms, not from hips or steps."
+     },
+     "sen": {
+      "old": 62,
+      "new": 68,
+      "note": "After blow 1 the lunge freezes for three frames; only the sword arm moves into blow 2."
+     },
+     "hollis": {
+      "old": 60,
+      "new": 66,
+      "note": "Robe hides the legs, so steps between the palms read as sliding."
+     },
+     "jax": {
+      "old": 59,
+      "new": 65,
+      "note": "The gap between the far shot and the close pistol-whip is covered in one jump."
+     },
+     "garo": {
+      "old": 58,
+      "new": 65,
+      "note": "Body resets to a stiff standing pose between the shoulder charge and the final slam."
+     },
+     "nami": {
+      "old": 57,
+      "new": 64,
+      "note": "Sword passes short of or above the opponent in two blows; opponent sits at the frame edge."
+     }
+    },
+    "run": {
+     "kova": {
+      "old": 58,
+      "new": 57,
+      "note": "Trailing knee skims the floor, so the feral run reads as kneeling lunges."
+     },
+     "tor": {
+      "old": 57,
+      "new": 62,
+      "note": "Shield swings nearly flat ahead of the body; steps are short for the armour's weight."
+     },
+     "mika": {
+      "old": 60,
+      "new": 63,
+      "note": "Arms stay pinned behind; torso does not turn with the stride."
+     },
+     "taro": {
+      "old": 58,
+      "new": 58,
+      "note": "Legs shuffle low while the palms push; there is no belly or shoulder weight in the step."
+     },
+     "vesper": {
+      "old": 62,
+      "new": 56,
+      "note": "Sword is held upright before the face; the upper body stays frozen."
+     },
+     "yara": {
+      "old": 60,
+      "new": 63,
+      "note": "Bow arm stays out in front, so the shoulders never counter the legs."
+     }
+    }
+   }
+  },
+  {
+   "name": "third",
+   "old": "c314930",
+   "new": "ffbc964",
+   "averages": {
+    "look": [
+     65.0,
+     66.7
+    ],
+    "skills": [
+     67.4,
+     69.2
+    ],
+    "ultimate": [
+     71.3,
+     72.0
+    ],
+    "melee": [
+     65.9,
+     68.0
+    ],
+    "combo": [
+     64.6,
+     65.4
+    ],
+    "run": [
+     61.5,
+     64.8
+    ]
+   },
+   "scores": {
+    "look": {
+     "kael": {
+      "old": 65,
+      "new": 66,
+      "note": "Lightning is a thick yellow wire cage, not a glow; scarf a plain ring."
+     },
+     "nyra": {
+      "old": 67,
+      "new": 68,
+      "note": "Blade still plain grey; ice only tiny white flakes; chunky gold shoulder rings."
+     },
+     "fenn": {
+      "old": 67,
+      "new": 68,
+      "note": "Purple smudges hang in the air; stray navy ear; armour thin."
+     },
+     "isolde": {
+      "old": 67,
+      "new": 68,
+      "note": "Falcon seen edge-on reads as grey feathers stuck across the chest."
+     },
+     "brakk": {
+      "old": 62,
+      "new": 63,
+      "note": "Gauntlets hide chest and chin; floating mossy rocks read as litter."
+     },
+     "pyra": {
+      "old": 67,
+      "new": 69,
+      "note": "High bare forehead; plain trousers and boots; pose stands rather than burns."
+     },
+     "gale": {
+      "old": 62,
+      "new": 62,
+      "note": "Worried or blank face; fangs over a ragged open vest; wind only tiny leaves."
+     },
+     "ashka": {
+      "old": 67,
+      "new": 67,
+      "note": "Armour thin for volcanic rock; flames are flat diamonds that cross the mouth."
+     },
+     "dyna": {
+      "old": 68,
+      "new": 70,
+      "note": "Bomb floats beside the shoulder, not held; trousers and boots plain."
+     },
+     "vesper": {
+      "old": 62,
+      "new": 65,
+      "note": "Face an empty void with a red scrap; scarf hidden in front."
+     },
+     "orin": {
+      "old": 60,
+      "new": 66,
+      "note": "One rift door hides his chest; hair a tall stiff brush."
+     },
+     "mira": {
+      "old": 67,
+      "new": 69,
+      "note": "Mirrors small and pale; hair in flat grey ropes; coat plain in front."
+     },
+     "noct": {
+      "old": 60,
+      "new": 62,
+      "note": "Only one eye shows; cloak a black mass; teal smoke reads as smudges."
+     },
+     "bando": {
+      "old": 67,
+      "new": 67,
+      "note": "Hair lumpy above the headband; stretched arm and big fist too modest."
+     },
+     "aldric": {
+      "old": 70,
+      "new": 70,
+      "note": "Helmet smooth and toy-like; steel has no wear; boots blocky."
+     },
+     "sen": {
+      "old": 66,
+      "new": 66,
+      "note": "Pink stains on the robe look smeared; sword and scabbard crowd the hip."
+     },
+     "vega": {
+      "old": 63,
+      "new": 69,
+      "note": "Hair in heavy rope locks; robe a plain cone from the front."
+     },
+     "tessa": {
+      "old": 70,
+      "new": 71,
+      "note": "Grey gears drift across chin and chest; ragged white collar edge."
+     },
+     "jax": {
+      "old": 60,
+      "new": 69,
+      "note": "Bare high forehead under the hat; trousers plain; gun smoke faint."
+     },
+     "ferra": {
+      "old": 69,
+      "new": 69,
+      "note": "Mohawk a row of thin blades; magnet bits too small to see; boots plain."
+     },
+     "kiri": {
+      "old": 65,
+      "new": 68,
+      "note": "Cranes thin and hard to read; skirt print smudged and pale."
+     },
+     "tarn": {
+      "old": 64,
+      "new": 64,
+      "note": "Long trousers and shin pads, not a runner's legs; no sense of momentum."
+     },
+     "maren": {
+      "old": 62,
+      "new": 67,
+      "note": "Water ring flat and opaque like tape; hair in heavy rope locks."
+     },
+     "yara": {
+      "old": 68,
+      "new": 69,
+      "note": "Yellow boots shapeless; stance stiff; arrow glow tiny beside the bow."
+     },
+     "brann": {
+      "old": 67,
+      "new": 61,
+      "note": "Fur coat still missing; beard a stiff slab that hides the mouth."
+     },
+     "rook": {
+      "old": 67,
+      "new": 66,
+      "note": "Hair fans out like a palm tree; cord across the chest; no clones."
+     },
+     "sable": {
+      "old": 63,
+      "new": 67,
+      "note": "Lightning is thin hollow wire; purple smudges hang above the head."
+     },
+     "dune": {
+      "old": 52,
+      "new": 60,
+      "note": "Broken black edge round the hood; cloak plain; sand only thin streaks."
+     },
+     "moro": {
+      "old": 67,
+      "new": 67,
+      "note": "Gloved hands are black blobs; coat plain; crossed arms stiff."
+     },
+     "pell": {
+      "old": 64,
+      "new": 68,
+      "note": "Full blank mask instead of the half mask; hair fans out like a palm tree."
+     },
+     "hollis": {
+      "old": 67,
+      "new": 68,
+      "note": "Bald top with a headband instead of the knitted cap; stones tiny."
+     },
+     "kestra": {
+      "old": 67,
+      "new": 69,
+      "note": "Ponytail reads as red cables; shoulder flame a cluster of flat cones."
+     },
+     "ivo": {
+      "old": 67,
+      "new": 65,
+      "note": "Hair an oversized flat fan; ragged vest edges; no golden aura."
+     },
+     "nami": {
+      "old": 66,
+      "new": 67,
+      "note": "Odd heart-shaped lump on the fringe; water drops too small to see."
+     },
+     "lin": {
+      "old": 62,
+      "new": 65,
+      "note": "Tunic over pale tights, long robe missing; palm rings very faint."
+     },
+     "corvin": {
+      "old": 62,
+      "new": 65,
+      "note": "Crow above the head reads as a tall hat; only one eye shows."
+     },
+     "thorne": {
+      "old": 68,
+      "new": 69,
+      "note": "Orbiting bones thin and far out; braids read as strings of beads."
+     },
+     "ume": {
+      "old": 67,
+      "new": 68,
+      "note": "Flower bunch a purple lump; spores blurry green smudges; reads as a jumpsuit."
+     },
+     "tarek": {
+      "old": 60,
+      "new": 66,
+      "note": "Studded armour vest is only an open waistcoat; the long chain is short."
+     },
+     "isa": {
+      "old": 67,
+      "new": 71,
+      "note": "Brush staff reads as a red pole; ink stains look like dirt."
+     },
+     "garo": {
+      "old": 68,
+      "new": 68,
+      "note": "Smooth faceless helmet; boots and thighs simple tubes."
+     },
+     "mika": {
+      "old": 63,
+      "new": 64,
+      "note": "Ponytail spreads like white tentacles; skin pale where the roster is dark."
+     },
+     "oda": {
+      "old": 61,
+      "new": 65,
+      "note": "Bare egg-smooth head with shut eyes; skirt a stiff cone."
+     },
+     "convergence": {
+      "old": 62,
+      "new": 65,
+      "note": "Crystals clip the chin; element orbs tiny; body a black sack."
+     },
+     "vex": {
+      "old": 63,
+      "new": 68,
+      "note": "Hair like a painted cap; sparks are flat diamonds; trousers plain."
+     },
+     "zara": {
+      "old": 70,
+      "new": 72,
+      "note": "Legs plain and coat tails small; hair puffs out like a wig."
+     },
+     "coda": {
+      "old": 64,
+      "new": 69,
+      "note": "Ribbon loops have torn flat ends; hair in heavy rope locks."
+     },
+     "vesna": {
+      "old": 66,
+      "new": 69,
+      "note": "Hair in heavy rope locks; coat plain in front; blood drops tiny."
+     },
+     "apis": {
+      "old": 70,
+      "new": 72,
+      "note": "Bees tiny; plain black legs; wings blow out to white."
+     },
+     "hex": {
+      "old": 63,
+      "new": 65,
+      "note": "Green smudges look like stains; cloak plain in front; needle claws too thin."
+     },
+     "lux": {
+      "old": 63,
+      "new": 66,
+      "note": "Lance reads as a broom handle, tip out of view; prisms pale."
+     },
+     "fumi": {
+      "old": 66,
+      "new": 68,
+      "note": "Steam is blurred balls without outline; wrapped head a plain drum."
+     },
+     "slick": {
+      "old": 62,
+      "new": 62,
+      "note": "Drips hang under the chin like a beard; body still an ordinary man."
+     },
+     "kova": {
+      "old": 67,
+      "new": 67,
+      "note": "Hair fans out like a palm tree; feathers stuck on beside the head."
+     },
+     "hart": {
+      "old": 68,
+      "new": 61,
+      "note": "Spear tip never seen; red collar tab pokes across the jaw."
+     },
+     "elixa": {
+      "old": 69,
+      "new": 70,
+      "note": "Held flasks still opaque eggs; legs show as dark blots through the coat."
+     },
+     "tor": {
+      "old": 65,
+      "new": 65,
+      "note": "Shield hides most of the front; helmet smooth and faceless."
+     },
+     "opal": {
+      "old": 66,
+      "new": 67,
+      "note": "Grey slivers at the jaw; crystal sparkle tiny; flat pink trousers."
+     },
+     "taro": {
+      "old": 57,
+      "new": 59,
+      "note": "Still too lean for a giant sumo; rope belt sinks into the belly."
+     },
+     "rue": {
+      "old": 60,
+      "new": 66,
+      "note": "Red smudges behind the head; spare mask a crude flat smiley."
+     },
+     "mako": {
+      "old": 69,
+      "new": 70,
+      "note": "Light for a walking tank; hair tips poke through the helmet at the back."
+     },
+     "sora": {
+      "old": 68,
+      "new": 70,
+      "note": "Big kite sits on the hair like a hat; hair in stiff blades."
+     },
+     "ryo": {
+      "old": 66,
+      "new": 58,
+      "note": "Tunic tail bunches at the hips; no glow on the palm."
+     },
+     "itsuki": {
+      "old": 68,
+      "new": 69,
+      "note": "Hair in rope locks over a bare forehead; smoke only faint smudges."
+     },
+     "itsuki2": {
+      "old": 66,
+      "new": 67,
+      "note": "Same model as Itsuki recoloured; purple chest panel reads as a bib."
+     }
+    },
+    "skills": {
+     "kael": {
+      "old": 65,
+      "new": 68,
+      "note": "Skyfall's giant bolt hides the target at its height; Thunder Totem crowds Kael."
+     },
+     "nyra": {
+      "old": 65,
+      "new": 66,
+      "note": "Stilled Verse is a pale cone that hides the target; the fighters are small at Last Verse's height."
+     },
+     "fenn": {
+      "old": 66,
+      "new": 67,
+      "note": "Pack Howl's wolves hang upright in the air, cropped at the top; Thunder Wolf overleaps the target."
+     },
+     "isolde": {
+      "old": 64,
+      "new": 70,
+      "note": "Eyrie Spire is cropped at the top; Absolute Zero's height nearly buries the target in spires."
+     },
+     "brakk": {
+      "old": 66,
+      "new": 68,
+      "note": "World Breaker's height is plain rocks with no target in shot; Boulder Toss's boulder hides the target."
+     },
+     "pyra": {
+      "old": 64,
+      "new": 69,
+      "note": "Forge Breath's cone hides the target completely; Sun Flare's sun is small and flat."
+     },
+     "gale": {
+      "old": 66,
+      "new": 65,
+      "note": "Updraft and Cyclone look alike; Hurricane's nearest tornado fills and leaves the top of the frame."
+     },
+     "ashka": {
+      "old": 65,
+      "new": 68,
+      "note": "Lava Geyser buries the target and is cropped at the top; Caldera's crater is small."
+     },
+     "dyna": {
+      "old": 62,
+      "new": 67,
+      "note": "Recoil Blast is a muddle of rings and fire over the target; Grenade is tiny."
+     },
+     "vesper": {
+      "old": 61,
+      "new": 69,
+      "note": "Thousand Cuts' height crops a giant crescent at the left, and Vesper is lost among the copies."
+     },
+     "orin": {
+      "old": 72,
+      "new": 71,
+      "note": "Back Door leaves the staff floating beside Orin; Fold's door stands edge-on to the camera."
+     },
+     "mira": {
+      "old": 69,
+      "new": 76,
+      "note": "Glass Fan is a white streak with shards, no fan or mirror; last blow crops the mirror's top."
+     },
+     "noct": {
+      "old": 62,
+      "new": 66,
+      "note": "Afterimage is one black blade with no afterimage; Last Light's height hides Noct behind the crescent."
+     },
+     "bando": {
+      "old": 64,
+      "new": 68,
+      "note": "Hundred Hands' height: the floating fist points away and its round blue end covers the target."
+     },
+     "aldric": {
+      "old": 66,
+      "new": 65,
+      "note": "Iron Tempest is loose swords and a bone-like curve round Aldric, with no clear blow."
+     },
+     "sen": {
+      "old": 64,
+      "new": 64,
+      "note": "After the Bell is thin white streaks with no ink; Draw's petals hide Sen's head."
+     },
+     "vega": {
+      "old": 70,
+      "new": 70,
+      "note": "Heavy Star is small; an arc and rocks clutter the black hole at Event Horizon's height."
+     },
+     "tessa": {
+      "old": 71,
+      "new": 70,
+      "note": "Rewind's gold shards cover Tessa; a clock hand is cropped on the lens in the ultimate's height."
+     },
+     "jax": {
+      "old": 66,
+      "new": 66,
+      "note": "Quick Shot is only a thin line; Jax is not visible at High Noon's height."
+     },
+     "ferra": {
+      "old": 71,
+      "new": 72,
+      "note": "Sawback's overlapping saws hide the target; Polarity's gear hides the target too."
+     },
+     "kiri": {
+      "old": 68,
+      "new": 68,
+      "note": "Paper Dragon is small and stumpy at its height; Crane Flock's first crane overlaps Kiri."
+     },
+     "tarn": {
+      "old": 64,
+      "new": 67,
+      "note": "End of the Road's giant white feet read as mittens; Thousand Miles' wave looks like torn cloth."
+     },
+     "maren": {
+      "old": 72,
+      "new": 72,
+      "note": "Undertow's wave is cropped by the frame and marked with odd dark ovals."
+     },
+     "yara": {
+      "old": 67,
+      "new": 67,
+      "note": "Meridian is a flat yellow band across the frame; Long Arrow is small in flight."
+     },
+     "brann": {
+      "old": 71,
+      "new": 71,
+      "note": "Landslide piles bear, rocks and fighters into one knot; Bear Hug's bear stands behind, not hugging."
+     },
+     "rook": {
+      "old": 67,
+      "new": 70,
+      "note": "Wheel Toss shows a white coil, not a wheel; the clones are flat, pale and small."
+     },
+     "sable": {
+      "old": 64,
+      "new": 69,
+      "note": "Storm Call hides the target inside its burst; Thunderhead's cloud is a flat, torn shape."
+     },
+     "dune": {
+      "old": 66,
+      "new": 69,
+      "note": "Buried City's height is lumpy spires with white scribbles, and Dune is lost in front of one."
+     },
+     "moro": {
+      "old": 69,
+      "new": 72,
+      "note": "Night Spikes are black crystals, not a fist; Long Night's height half hides Moro behind a pillar."
+     },
+     "pell": {
+      "old": 70,
+      "new": 71,
+      "note": "Venom Mist's pink clouds look solid, like foam; Grand Theatre crops a puppet on the lens."
+     },
+     "hollis": {
+      "old": 67,
+      "new": 70,
+      "note": "Old Shell's spiky tortoise and the target merge into one shape; Boulder Fall's boulder hangs behind."
+     },
+     "kestra": {
+      "old": 67,
+      "new": 70,
+      "note": "Fire Wheel's wheels are cropped at the top; Ember Breath's fire hides the target."
+     },
+     "ivo": {
+      "old": 65,
+      "new": 64,
+      "note": "Fist Storm shows round cuff ends like black balls; Seventh Breath's last fist hides the target."
+     },
+     "nami": {
+      "old": 71,
+      "new": 72,
+      "note": "Mist Veil is a small puff with Nami behind the target; Riptide Eel shows sharks, no eel."
+     },
+     "lin": {
+      "old": 69,
+      "new": 68,
+      "note": "Turning Wall looks like ribs, not a tornado; Hundred Palms' height has only two hands."
+     },
+     "corvin": {
+      "old": 71,
+      "new": 72,
+      "note": "Crow Eclipse is black crows on dark purple, hard to read; Crow's Due covers Corvin."
+     },
+     "thorne": {
+      "old": 67,
+      "new": 69,
+      "note": "Marrow Lance's bone hides Thorne; Bone Grove's ribs rise in front of the target, not round it."
+     },
+     "ume": {
+      "old": 66,
+      "new": 74,
+      "note": "Last Spring's height is two small flowers far away; its last blow buries the target in blooms."
+     },
+     "tarek": {
+      "old": 67,
+      "new": 69,
+      "note": "Chain Prison hides the target where the chains cross; Iron Cyclone is loose sickles and pale slabs."
+     },
+     "isa": {
+      "old": 73,
+      "new": 75,
+      "note": "Ink Bolt is a dark red lump over the target; The Final Word's height is a small ball."
+     },
+     "garo": {
+      "old": 70,
+      "new": 70,
+      "note": "Iron Guard's shuriken is edge-on and guards nothing visible; Wheel Throw's wheels overlap into one clump."
+     },
+     "mika": {
+      "old": 67,
+      "new": 67,
+      "note": "Lunar Dive piles moon, blue streaks and both fighters into one knot; Moon Vault hides Mika."
+     },
+     "oda": {
+      "old": 72,
+      "new": 70,
+      "note": "The Last Toll crops the bell's top in both pictures; Resonance's thin rings are weak."
+     },
+     "convergence": {
+      "old": 66,
+      "new": 73,
+      "note": "Void Shard is a small burst, not a crystal; World Rend's crystals stop short of the target."
+     },
+     "vex": {
+      "old": 68,
+      "new": 67,
+      "note": "Lodestar is a small magnet with tiny gears far off, no boulder; Attract is small."
+     },
+     "zara": {
+      "old": 68,
+      "new": 71,
+      "note": "All In's big card backs hide the target; Card Toss's cards are tiny in flight."
+     },
+     "coda": {
+      "old": 69,
+      "new": 69,
+      "note": "Finale's height is crossed beams and pink discs over the target; Pirouette is only streaks."
+     },
+     "vesna": {
+      "old": 71,
+      "new": 70,
+      "note": "Blood Needle is a small streak; Crimson Eclipse's last blow buries the target in black and red shapes."
+     },
+     "apis": {
+      "old": 71,
+      "new": 71,
+      "note": "Sting's bees are tiny; the giant bee of the last blow is cropped at the top."
+     },
+     "hex": {
+      "old": 67,
+      "new": 72,
+      "note": "Voodoo Pins hides the target in green flame with small pins; Requiem's skull covers the target."
+     },
+     "lux": {
+      "old": 69,
+      "new": 70,
+      "note": "Prism Shot, Split Beam and Spectrum Lance look nearly the same, and their beams hide the target."
+     },
+     "fumi": {
+      "old": 58,
+      "new": 66,
+      "note": "Steam Jet is nearly a white-out over the target; Boiler Burst's steam looks like snowballs."
+     },
+     "slick": {
+      "old": 73,
+      "new": 76,
+      "note": "Tidal Goo's height is a jagged green wall that reads as water, with the target tiny."
+     },
+     "kova": {
+      "old": 69,
+      "new": 69,
+      "note": "Eagle Dive's eagle is tangled behind Kova's feet; the tiger and tortoise skills hide the target."
+     },
+     "hart": {
+      "old": 69,
+      "new": 69,
+      "note": "Hundred Thrusts is a fan of shafts that hides the target; the last spear lands beside the target."
+     },
+     "elixa": {
+      "old": 66,
+      "new": 66,
+      "note": "Red Flask, Blue Flask and Grand Experiment are one picture recoloured, with the flask tiny."
+     },
+     "tor": {
+      "old": 65,
+      "new": 63,
+      "note": "Tor's shields show their blank backs and read as gravestones; Last Stand's shields hide the target."
+     },
+     "opal": {
+      "old": 75,
+      "new": 76,
+      "note": "Diamond Dust's height hides the target among crystals, and one is cropped at the right edge."
+     },
+     "taro": {
+      "old": 68,
+      "new": 62,
+      "note": "Palm Push and Grab and Throw hide the target behind giant hands; Shiko Stomp's rocks crowd the lens."
+     },
+     "rue": {
+      "old": 62,
+      "new": 68,
+      "note": "Mirror Step's mirror stands edge-on and hides Rue; Masquerade Ball's dancers are small and flat."
+     },
+     "mako": {
+      "old": 67,
+      "new": 72,
+      "note": "Ground Pound's fist is cropped at the top; Full Barrage's last rocket hides the target."
+     },
+     "sora": {
+      "old": 70,
+      "new": 70,
+      "note": "A Thousand Kites shows only three kites; its last blow is a small, busy clump over the target."
+     },
+     "ryo": {
+      "old": 66,
+      "new": 66,
+      "note": "Light Step's palm is a burnt-out white shape; Harmony's height hides Ryo behind a white glow."
+     },
+     "itsuki": {
+      "old": 69,
+      "new": 67,
+      "note": "Hellfire and Heaven's Thunder bury the target in fire; Five Calamities bunches everything into one clump."
+     },
+     "itsuki2": {
+      "old": 68,
+      "new": 73,
+      "note": "Scalding Steam is a thin grey trail; a rock covers the black hole at Event Horizon's height."
+     }
+    },
+    "ultimate": {
+     "kael": {
+      "old": 68,
+      "new": 69,
+      "note": "Skyfall's giant bolt hides the target at its height; Thunder Totem crowds Kael."
+     },
+     "nyra": {
+      "old": 59,
+      "new": 68,
+      "note": "Stilled Verse is a pale cone that hides the target; the fighters are small at Last Verse's height."
+     },
+     "fenn": {
+      "old": 68,
+      "new": 68,
+      "note": "Pack Howl's wolves hang upright in the air, cropped at the top; Thunder Wolf overleaps the target."
+     },
+     "isolde": {
+      "old": 74,
+      "new": 75,
+      "note": "Eyrie Spire is cropped at the top; Absolute Zero's height nearly buries the target in spires."
+     },
+     "brakk": {
+      "old": 68,
+      "new": 68,
+      "note": "World Breaker's height is plain rocks with no target in shot; Boulder Toss's boulder hides the target."
+     },
+     "pyra": {
+      "old": 65,
+      "new": 73,
+      "note": "Forge Breath's cone hides the target completely; Sun Flare's sun is small and flat."
+     },
+     "gale": {
+      "old": 70,
+      "new": 69,
+      "note": "Updraft and Cyclone look alike; Hurricane's nearest tornado fills and leaves the top of the frame."
+     },
+     "ashka": {
+      "old": 70,
+      "new": 71,
+      "note": "Lava Geyser buries the target and is cropped at the top; Caldera's crater is small."
+     },
+     "dyna": {
+      "old": 69,
+      "new": 72,
+      "note": "Recoil Blast is a muddle of rings and fire over the target; Grenade is tiny."
+     },
+     "vesper": {
+      "old": 67,
+      "new": 68,
+      "note": "Thousand Cuts' height crops a giant crescent at the left, and Vesper is lost among the copies."
+     },
+     "orin": {
+      "old": 74,
+      "new": 77,
+      "note": "Back Door leaves the staff floating beside Orin; Fold's door stands edge-on to the camera."
+     },
+     "mira": {
+      "old": 76,
+      "new": 76,
+      "note": "Glass Fan is a white streak with shards, no fan or mirror; last blow crops the mirror's top."
+     },
+     "noct": {
+      "old": 65,
+      "new": 70,
+      "note": "Afterimage is one black blade with no afterimage; Last Light's height hides Noct behind the crescent."
+     },
+     "bando": {
+      "old": 71,
+      "new": 68,
+      "note": "Hundred Hands' height: the floating fist points away and its round blue end covers the target."
+     },
+     "aldric": {
+      "old": 77,
+      "new": 77,
+      "note": "Iron Tempest is loose swords and a bone-like curve round Aldric, with no clear blow."
+     },
+     "sen": {
+      "old": 74,
+      "new": 75,
+      "note": "After the Bell is thin white streaks with no ink; Draw's petals hide Sen's head."
+     },
+     "vega": {
+      "old": 76,
+      "new": 77,
+      "note": "Heavy Star is small; an arc and rocks clutter the black hole at Event Horizon's height."
+     },
+     "tessa": {
+      "old": 73,
+      "new": 72,
+      "note": "Rewind's gold shards cover Tessa; a clock hand is cropped on the lens in the ultimate's height."
+     },
+     "jax": {
+      "old": 72,
+      "new": 71,
+      "note": "Quick Shot is only a thin line; Jax is not visible at High Noon's height."
+     },
+     "ferra": {
+      "old": 75,
+      "new": 76,
+      "note": "Sawback's overlapping saws hide the target; Polarity's gear hides the target too."
+     },
+     "kiri": {
+      "old": 72,
+      "new": 72,
+      "note": "Paper Dragon is small and stumpy at its height; Crane Flock's first crane overlaps Kiri."
+     },
+     "tarn": {
+      "old": 64,
+      "new": 65,
+      "note": "End of the Road's giant white feet read as mittens; Thousand Miles' wave looks like torn cloth."
+     },
+     "maren": {
+      "old": 71,
+      "new": 70,
+      "note": "Undertow's wave is cropped by the frame and marked with odd dark ovals."
+     },
+     "yara": {
+      "old": 64,
+      "new": 64,
+      "note": "Meridian is a flat yellow band across the frame; Long Arrow is small in flight."
+     },
+     "brann": {
+      "old": 74,
+      "new": 74,
+      "note": "Landslide piles bear, rocks and fighters into one knot; Bear Hug's bear stands behind, not hugging."
+     },
+     "rook": {
+      "old": 72,
+      "new": 73,
+      "note": "Wheel Toss shows a white coil, not a wheel; the clones are flat, pale and small."
+     },
+     "sable": {
+      "old": 71,
+      "new": 72,
+      "note": "Storm Call hides the target inside its burst; Thunderhead's cloud is a flat, torn shape."
+     },
+     "dune": {
+      "old": 71,
+      "new": 71,
+      "note": "Buried City's height is lumpy spires with white scribbles, and Dune is lost in front of one."
+     },
+     "moro": {
+      "old": 76,
+      "new": 75,
+      "note": "Night Spikes are black crystals, not a fist; Long Night's height half hides Moro behind a pillar."
+     },
+     "pell": {
+      "old": 75,
+      "new": 71,
+      "note": "Venom Mist's pink clouds look solid, like foam; Grand Theatre crops a puppet on the lens."
+     },
+     "hollis": {
+      "old": 70,
+      "new": 68,
+      "note": "Old Shell's spiky tortoise and the target merge into one shape; Boulder Fall's boulder hangs behind."
+     },
+     "kestra": {
+      "old": 75,
+      "new": 75,
+      "note": "Fire Wheel's wheels are cropped at the top; Ember Breath's fire hides the target."
+     },
+     "ivo": {
+      "old": 66,
+      "new": 69,
+      "note": "Fist Storm shows round cuff ends like black balls; Seventh Breath's last fist hides the target."
+     },
+     "nami": {
+      "old": 78,
+      "new": 77,
+      "note": "Mist Veil is a small puff with Nami behind the target; Riptide Eel shows sharks, no eel."
+     },
+     "lin": {
+      "old": 70,
+      "new": 69,
+      "note": "Turning Wall looks like ribs, not a tornado; Hundred Palms' height has only two hands."
+     },
+     "corvin": {
+      "old": 70,
+      "new": 71,
+      "note": "Crow Eclipse is black crows on dark purple, hard to read; Crow's Due covers Corvin."
+     },
+     "thorne": {
+      "old": 74,
+      "new": 73,
+      "note": "Marrow Lance's bone hides Thorne; Bone Grove's ribs rise in front of the target, not round it."
+     },
+     "ume": {
+      "old": 65,
+      "new": 66,
+      "note": "Last Spring's height is two small flowers far away; its last blow buries the target in blooms."
+     },
+     "tarek": {
+      "old": 65,
+      "new": 64,
+      "note": "Chain Prison hides the target where the chains cross; Iron Cyclone is loose sickles and pale slabs."
+     },
+     "isa": {
+      "old": 77,
+      "new": 78,
+      "note": "Ink Bolt is a dark red lump over the target; The Final Word's height is a small ball."
+     },
+     "garo": {
+      "old": 75,
+      "new": 74,
+      "note": "Iron Guard's shuriken is edge-on and guards nothing visible; Wheel Throw's wheels overlap into one clump."
+     },
+     "mika": {
+      "old": 73,
+      "new": 68,
+      "note": "Lunar Dive piles moon, blue streaks and both fighters into one knot; Moon Vault hides Mika."
+     },
+     "oda": {
+      "old": 74,
+      "new": 75,
+      "note": "The Last Toll crops the bell's top in both pictures; Resonance's thin rings are weak."
+     },
+     "convergence": {
+      "old": 73,
+      "new": 76,
+      "note": "Void Shard is a small burst, not a crystal; World Rend's crystals stop short of the target."
+     },
+     "vex": {
+      "old": 73,
+      "new": 75,
+      "note": "Lodestar is a small magnet with tiny gears far off, no boulder; Attract is small."
+     },
+     "zara": {
+      "old": 72,
+      "new": 71,
+      "note": "All In's big card backs hide the target; Card Toss's cards are tiny in flight."
+     },
+     "coda": {
+      "old": 70,
+      "new": 69,
+      "note": "Finale's height is crossed beams and pink discs over the target; Pirouette is only streaks."
+     },
+     "vesna": {
+      "old": 73,
+      "new": 72,
+      "note": "Blood Needle is a small streak; Crimson Eclipse's last blow buries the target in black and red shapes."
+     },
+     "apis": {
+      "old": 73,
+      "new": 75,
+      "note": "Sting's bees are tiny; the giant bee of the last blow is cropped at the top."
+     },
+     "hex": {
+      "old": 74,
+      "new": 75,
+      "note": "Voodoo Pins hides the target in green flame with small pins; Requiem's skull covers the target."
+     },
+     "lux": {
+      "old": 60,
+      "new": 77,
+      "note": "Prism Shot, Split Beam and Spectrum Lance look nearly the same, and their beams hide the target."
+     },
+     "fumi": {
+      "old": 69,
+      "new": 71,
+      "note": "Steam Jet is nearly a white-out over the target; Boiler Burst's steam looks like snowballs."
+     },
+     "slick": {
+      "old": 75,
+      "new": 75,
+      "note": "Tidal Goo's height is a jagged green wall that reads as water, with the target tiny."
+     },
+     "kova": {
+      "old": 75,
+      "new": 76,
+      "note": "Eagle Dive's eagle is tangled behind Kova's feet; the tiger and tortoise skills hide the target."
+     },
+     "hart": {
+      "old": 68,
+      "new": 71,
+      "note": "Hundred Thrusts is a fan of shafts that hides the target; the last spear lands beside the target."
+     },
+     "elixa": {
+      "old": 71,
+      "new": 67,
+      "note": "Red Flask, Blue Flask and Grand Experiment are one picture recoloured, with the flask tiny."
+     },
+     "tor": {
+      "old": 69,
+      "new": 70,
+      "note": "Tor's shields show their blank backs and read as gravestones; Last Stand's shields hide the target."
+     },
+     "opal": {
+      "old": 77,
+      "new": 77,
+      "note": "Diamond Dust's height hides the target among crystals, and one is cropped at the right edge."
+     },
+     "taro": {
+      "old": 73,
+      "new": 73,
+      "note": "Palm Push and Grab and Throw hide the target behind giant hands; Shiko Stomp's rocks crowd the lens."
+     },
+     "rue": {
+      "old": 72,
+      "new": 73,
+      "note": "Mirror Step's mirror stands edge-on and hides Rue; Masquerade Ball's dancers are small and flat."
+     },
+     "mako": {
+      "old": 75,
+      "new": 74,
+      "note": "Ground Pound's fist is cropped at the top; Full Barrage's last rocket hides the target."
+     },
+     "sora": {
+      "old": 67,
+      "new": 69,
+      "note": "A Thousand Kites shows only three kites; its last blow is a small, busy clump over the target."
+     },
+     "ryo": {
+      "old": 73,
+      "new": 74,
+      "note": "Light Step's palm is a burnt-out white shape; Harmony's height hides Ryo behind a white glow."
+     },
+     "itsuki": {
+      "old": 71,
+      "new": 71,
+      "note": "Hellfire and Heaven's Thunder bury the target in fire; Five Calamities bunches everything into one clump."
+     },
+     "itsuki2": {
+      "old": 76,
+      "new": 76,
+      "note": "Scalding Steam is a thin grey trail; a rock covers the black hole at Event Horizon's height."
+     }
+    },
+    "melee": {
+     "kael": {
+      "old": 66,
+      "new": 69,
+      "note": "Blow 1's fist is hidden behind the opponent's raised arm; the uppercut rises without much leg drive."
+     },
+     "nyra": {
+      "old": 66,
+      "new": 70,
+      "note": "Final chop's blade is lost behind the opponent's head; blows 1 and 3 share one diagonal."
+     },
+     "fenn": {
+      "old": 68,
+      "new": 69,
+      "note": "Pounce claws still slide past over the ducked head; the kick is hidden by overlapping bodies."
+     },
+     "brakk": {
+      "old": 68,
+      "new": 70,
+      "note": "Blow 2's fist vanishes behind the folded opponent; every punch comes from a locked straight arm."
+     },
+     "vesper": {
+      "old": 63,
+      "new": 66,
+      "note": "Blow 1's sword passes above the ducked head; the cloak hides hips, arms and legs."
+     },
+     "aldric": {
+      "old": 61,
+      "new": 63,
+      "note": "Pale stroke covers the opponent in blows 2 and 3; both fighters stand at the frame edges."
+     },
+     "sen": {
+      "old": 67,
+      "new": 69,
+      "note": "Finisher repeats blow 1's level arm and cut; the robe hides hips and feet."
+     },
+     "vega": {
+      "old": 65,
+      "new": 69,
+      "note": "The finisher's black hole floats before the opponent without touching; the long robe hides the hips."
+     },
+     "tessa": {
+      "old": 67,
+      "new": 70,
+      "note": "Blow 4's wind-up stands upright and square, so the thrust starts without a coil."
+     },
+     "jax": {
+      "old": 67,
+      "new": 68,
+      "note": "The first shot still bursts a star in mid-air; the poncho hides both arms."
+     },
+     "ferra": {
+      "old": 66,
+      "new": 69,
+      "note": "Saw head disappears behind the crushed opponent on the slam; the star sits at the feet."
+     },
+     "maren": {
+      "old": 67,
+      "new": 69,
+      "note": "Trident head is hidden behind the opponent in blows 1 and 4, both level thrusts."
+     },
+     "yara": {
+      "old": 65,
+      "new": 68,
+      "note": "In blow 2 the bodies overlap and hide the kick; the arrow's star bursts in mid-air."
+     },
+     "brann": {
+      "old": 69,
+      "new": 69,
+      "note": "Blow 3's contact is barely marked; the white bear runs above the thrown body without touching it."
+     },
+     "rook": {
+      "old": 68,
+      "new": 64,
+      "note": "Thrown opponent keeps an upright striding pose with the head cropped; blow 3's kick is hidden."
+     },
+     "hollis": {
+      "old": 66,
+      "new": 65,
+      "note": "The robe hides hips and feet, so no weight shift shows behind the three palm strikes."
+     },
+     "ivo": {
+      "old": 69,
+      "new": 67,
+      "note": "The axe-kick finisher stands bolt upright on one leg, so little weight drops with the heel."
+     },
+     "nami": {
+      "old": 60,
+      "new": 69,
+      "note": "Blows 1, 3 and 4 share one level straight-arm swing; the opponent stands at the frame edge."
+     },
+     "corvin": {
+      "old": 65,
+      "new": 64,
+      "note": "Finisher's scythe blade lands behind the opponent, and the hero hangs tilted in the air afterwards."
+     },
+     "tarek": {
+      "old": 65,
+      "new": 66,
+      "note": "Stars of blows 1 and 3 sit at the shins while the sickle is higher up."
+     },
+     "garo": {
+      "old": 66,
+      "new": 69,
+      "note": "Blows 1, 2 and 4 repeat one straight-arm thrust; wind-up 4 crops the helmet."
+     },
+     "coda": {
+      "old": 62,
+      "new": 67,
+      "note": "Blow 3 stands upright with no leg push; the finisher's stroke covers the opponent's head."
+     },
+     "apis": {
+      "old": 66,
+      "new": 68,
+      "note": "Blow 1's stinger skims above the ducked head; the stinger vanishes inside the body on blow 4."
+     },
+     "taro": {
+      "old": 68,
+      "new": 70,
+      "note": "The slam's star bursts at the feet, not under the hands; its wind-up barely lifts them."
+     },
+     "ryo": {
+      "old": 67,
+      "new": 70,
+      "note": "Blow 3's fist disappears behind the opponent's arm; the thrown opponent is cut by the frame top."
+     },
+     "mako": {
+      "old": 67,
+      "new": 70,
+      "note": "Both wind-ups are cropped by the frame, so the big swing starts unseen."
+     },
+     "sora": {
+      "old": 66,
+      "new": 69,
+      "note": "The small hero barely leans into the punches; blow 2's foot is lost in the stroke."
+     }
+    },
+    "combo": {
+     "kael": {
+      "old": 65,
+      "new": 66,
+      "note": ""
+     },
+     "fenn": {
+      "old": 66,
+      "new": 64,
+      "note": ""
+     },
+     "brakk": {
+      "old": 66,
+      "new": 67,
+      "note": ""
+     },
+     "sen": {
+      "old": 66,
+      "new": 67,
+      "note": ""
+     },
+     "hollis": {
+      "old": 65,
+      "new": 65,
+      "note": ""
+     },
+     "jax": {
+      "old": 62,
+      "new": 60,
+      "note": ""
+     },
+     "garo": {
+      "old": 65,
+      "new": 67,
+      "note": ""
+     },
+     "nami": {
+      "old": 62,
+      "new": 67,
+      "note": ""
+     }
+    },
+    "run": {
+     "kova": {
+      "old": 61,
+      "new": 66,
+      "note": ""
+     },
+     "tor": {
+      "old": 62,
+      "new": 64,
+      "note": ""
+     },
+     "mika": {
+      "old": 63,
+      "new": 63,
+      "note": ""
+     },
+     "taro": {
+      "old": 62,
+      "new": 66,
+      "note": ""
+     },
+     "vesper": {
+      "old": 57,
+      "new": 68,
+      "note": ""
+     },
+     "yara": {
+      "old": 64,
+      "new": 62,
+      "note": ""
+     }
+    }
+   }
+  },
+  {
+   "name": "fourth",
+   "old": "ffbc964",
+   "new": "440b998",
+   "averages": {
+    "look": [
+     66.4,
+     68.5
+    ],
+    "skills": [
+     66.8,
+     68.9
+    ],
+    "ultimate": [
+     70.1,
+     71.3
+    ],
+    "melee": [
+     67.2,
+     67.2
+    ]
+   },
+   "scores": {
+    "look": {
+     "kael": {
+      "old": 66,
+      "new": 69,
+      "note": "Scarf a plain red ring in front; thin bolts hide the fists."
+     },
+     "nyra": {
+      "old": 67,
+      "new": 69,
+      "note": "Ice clusters read as white feathers; blade still plain grey."
+     },
+     "fenn": {
+      "old": 67,
+      "new": 68,
+      "note": "A lightning bolt crosses one eye; stray navy ear; armour thin."
+     },
+     "isolde": {
+      "old": 67,
+      "new": 69,
+      "note": "Hair falls in rope-like locks; falcon small and far out; pole plain."
+     },
+     "brakk": {
+      "old": 63,
+      "new": 64,
+      "note": "Gauntlets hide chest and chin; noisy rock texture clashes with the flat style."
+     },
+     "pyra": {
+      "old": 69,
+      "new": 71,
+      "note": "Flames look like glass shards; plain trousers and boots; high bare forehead."
+     },
+     "gale": {
+      "old": 62,
+      "new": 64,
+      "note": "Worried brows; fangs dangle over a ragged open vest; leaves small."
+     },
+     "ashka": {
+      "old": 67,
+      "new": 71,
+      "note": "Lava drips fall as a dotted line to the groin; boots plain."
+     },
+     "dyna": {
+      "old": 70,
+      "new": 70,
+      "note": "Bomb floats free, not held; trousers and boots plain."
+     },
+     "vesper": {
+      "old": 65,
+      "new": 67,
+      "note": "Face an empty void; red shards read as crystals, not a ninja's dusk."
+     },
+     "orin": {
+      "old": 66,
+      "new": 70,
+      "note": "Hair a tall stiff brush; trousers plain black; doors overlap the staff ends."
+     },
+     "mira": {
+      "old": 68,
+      "new": 70,
+      "note": "Mirrors pale; hair in flat grey ropes; coat plain in front."
+     },
+     "noct": {
+      "old": 62,
+      "new": 64,
+      "note": "Spikes at the feet read as crystals; only one eye; cloak a black mass."
+     },
+     "bando": {
+      "old": 67,
+      "new": 67,
+      "note": "Hair lumpy above the headband; stretched arm and big fist too modest."
+     },
+     "aldric": {
+      "old": 70,
+      "new": 70,
+      "note": "Helmet smooth and toy-like; steel has no wear; boots blocky."
+     },
+     "sen": {
+      "old": 66,
+      "new": 67,
+      "note": "Pink stains on the robe look smeared; sword and scabbard crowd the hip."
+     },
+     "vega": {
+      "old": 69,
+      "new": 68,
+      "note": "Hair in heavy rope locks; robe a plain cone from the front."
+     },
+     "tessa": {
+      "old": 69,
+      "new": 73,
+      "note": "Ragged white collar edge; vest and trousers plain close up."
+     },
+     "jax": {
+      "old": 69,
+      "new": 70,
+      "note": "Bare high forehead under the hat; trousers plain; stance stands idle."
+     },
+     "ferra": {
+      "old": 69,
+      "new": 70,
+      "note": "Mohawk a row of thin blades; floating gears small; boots plain."
+     },
+     "kiri": {
+      "old": 67,
+      "new": 69,
+      "note": "Paper darts read as planes, not cranes; skirt print smudged and pale."
+     },
+     "tarn": {
+      "old": 64,
+      "new": 64,
+      "note": "Long trousers and shin pads, not a runner's legs; no sense of momentum."
+     },
+     "maren": {
+      "old": 67,
+      "new": 68,
+      "note": "Water ring flat like tape; hair in heavy rope locks."
+     },
+     "yara": {
+      "old": 68,
+      "new": 68,
+      "note": "Yellow boots shapeless; stance stiff, bow not drawn; bow a plain brown slab."
+     },
+     "brann": {
+      "old": 61,
+      "new": 68,
+      "note": "Fur coat still missing; beard a stiff slab that hides the mouth."
+     },
+     "rook": {
+      "old": 66,
+      "new": 68,
+      "note": "Hair fans out like a palm tree; teal clouds bury the feet; no clones."
+     },
+     "sable": {
+      "old": 67,
+      "new": 69,
+      "note": "Hair in heavy rope locks; bolts thin; coil pack on the back odd."
+     },
+     "dune": {
+      "old": 61,
+      "new": 62,
+      "note": "Broken black edge round the hood; cloak plain; sand only thin streaks."
+     },
+     "moro": {
+      "old": 66,
+      "new": 68,
+      "note": "Shadow reads as blue crystals; gloved hands black blobs; crossed arms stiff."
+     },
+     "pell": {
+      "old": 68,
+      "new": 68,
+      "note": "Full blank mask instead of the half mask; hair fans out like a palm tree."
+     },
+     "hollis": {
+      "old": 68,
+      "new": 69,
+      "note": "Bald top with a headband instead of the knitted cap; pale green smudges."
+     },
+     "kestra": {
+      "old": 69,
+      "new": 71,
+      "note": "Ponytail reads as red cables; shoulder flame a cluster of flat cones."
+     },
+     "ivo": {
+      "old": 65,
+      "new": 70,
+      "note": "Flames read as wings; hair an oversized flat fan; ragged vest edges."
+     },
+     "nami": {
+      "old": 67,
+      "new": 69,
+      "note": "Odd heart-shaped lump on the fringe; grey shark drifts by the knees."
+     },
+     "lin": {
+      "old": 65,
+      "new": 67,
+      "note": "Tunic over pale tights, long robe missing; hair one flat black sheet."
+     },
+     "corvin": {
+      "old": 63,
+      "new": 68,
+      "note": "Only one eye shows; beak a flat tan strip; cloak a plain tube."
+     },
+     "thorne": {
+      "old": 68,
+      "new": 70,
+      "note": "Hair and braids are stiff swept ropes; floating bones cut by the frame."
+     },
+     "ume": {
+      "old": 66,
+      "new": 70,
+      "note": "Green clouds look like broccoli and bury the feet; jumpsuit, not a coat."
+     },
+     "tarek": {
+      "old": 66,
+      "new": 65,
+      "note": "Grey cap instead of a bandana; chain short; face blank."
+     },
+     "isa": {
+      "old": 69,
+      "new": 71,
+      "note": "Ink swirl hides the sash; robe stains look like dirt."
+     },
+     "garo": {
+      "old": 66,
+      "new": 69,
+      "note": "Helmet a smooth grey bucket; giant star half hidden behind the head."
+     },
+     "mika": {
+      "old": 66,
+      "new": 69,
+      "note": "Skin far lighter than the art; hair in flat ropes; blade crowds the chin."
+     },
+     "oda": {
+      "old": 67,
+      "new": 67,
+      "note": "No sound rings round the bell; eyes shut; robe skirt plain."
+     },
+     "convergence": {
+      "old": 66,
+      "new": 69,
+      "note": "Cloak a flat black mass; face only two white eyes."
+     },
+     "vex": {
+      "old": 68,
+      "new": 66,
+      "note": "Blue fist has no glow; hair a smooth painted cap; trousers plain."
+     },
+     "zara": {
+      "old": 69,
+      "new": 71,
+      "note": "Card backs all alike; trousers and yellow boots plain."
+     },
+     "coda": {
+      "old": 69,
+      "new": 68,
+      "note": "Ribbon breaks into loose strips; fringe saw-toothed; boots plain."
+     },
+     "vesna": {
+      "old": 67,
+      "new": 69,
+      "note": "Hair in thick ropes; scythe blade a flat slab cut by the frame."
+     },
+     "apis": {
+      "old": 69,
+      "new": 68,
+      "note": "Bees tiny at fight distance; black trousers plain; glow burns out the wings."
+     },
+     "hex": {
+      "old": 64,
+      "new": 67,
+      "note": "Green spikes read as emeralds, not a curse; cloak a flat dark mass."
+     },
+     "lux": {
+      "old": 68,
+      "new": 70,
+      "note": "Crystals read as feathers; lance a plain white pole; hair thick flat strands."
+     },
+     "fumi": {
+      "old": 66,
+      "new": 70,
+      "note": "Steam looks like a solid rock; face only an eye slit."
+     },
+     "slick": {
+      "old": 66,
+      "new": 66,
+      "note": "Thin human body in a suit, not a melting blob; no puddle."
+     },
+     "kova": {
+      "old": 67,
+      "new": 68,
+      "note": "Hair a palm-tree fan; khaki trousers plain; no hint of a beast form."
+     },
+     "hart": {
+      "old": 64,
+      "new": 69,
+      "note": "Green energy reads as leafy wings; spear tip out of frame, no tassel."
+     },
+     "elixa": {
+      "old": 65,
+      "new": 71,
+      "note": "Red puff looks like a raspberry; hands swollen round the flasks."
+     },
+     "tor": {
+      "old": 67,
+      "new": 67,
+      "note": "Helmet a smooth bucket; shield face plain; steel has no wear."
+     },
+     "opal": {
+      "old": 67,
+      "new": 69,
+      "note": "Pale strip runs down one cheek; crystals pale and low; trousers plain."
+     },
+     "taro": {
+      "old": 62,
+      "new": 72,
+      "note": "Dust looks like popcorn; hands mitten-like; stern face lacks weight."
+     },
+     "rue": {
+      "old": 65,
+      "new": 63,
+      "note": "Red smudges by the head; no ghost copies; mask features faint."
+     },
+     "mako": {
+      "old": 69,
+      "new": 71,
+      "note": "Collar hides mouth and chin; suit slim for a walking tank."
+     },
+     "sora": {
+      "old": 68,
+      "new": 69,
+      "note": "Raincoat has no hood; hair a flat fan of spikes; kite small."
+     },
+     "ryo": {
+      "old": 58,
+      "new": 72,
+      "note": "Black hair merges with the disc's black half; glow burns out the palm."
+     },
+     "itsuki": {
+      "old": 67,
+      "new": 69,
+      "note": "Red spikes read as crystals; hair in thick ropes; orb small."
+     },
+     "itsuki2": {
+      "old": 66,
+      "new": 69,
+      "note": "Red spikes clash with the purple outfit; hair in thick ropes."
+     }
+    },
+    "skills": {
+     "tor": {
+      "old": 62,
+      "new": 71,
+      "note": "Last Stand's closing shields hide the target; at its height Tor is lost in dust."
+     },
+     "fumi": {
+      "old": 64,
+      "new": 69,
+      "note": "Scald Step's steam puffs look like snowballs on the ground; Meltdown's height is one plain column."
+     },
+     "ryo": {
+      "old": 65,
+      "new": 69,
+      "note": "Dark Palm is a spiky black blob, not a hand; Harmony's height hides Ryo behind white glow."
+     },
+     "ivo": {
+      "old": 64,
+      "new": 67,
+      "note": "Fist Storm's fists are small, with gold drop-shaped ends; Seventh Breath's last fist hides the target."
+     },
+     "sen": {
+      "old": 63,
+      "new": 70,
+      "note": "Falling Leaf's leaves are tiny and off to one side; Three Breaths' crescent covers the target."
+     },
+     "elixa": {
+      "old": 66,
+      "new": 66,
+      "note": "Red Flask, Blue Flask and Grand Experiment are one picture recoloured, with the flask tiny."
+     },
+     "taro": {
+      "old": 63,
+      "new": 65,
+      "note": "Belly Slam hides Taro behind the target among loose yellow hoops; Grab and Throw's hand grips Taro's head."
+     },
+     "tarn": {
+      "old": 67,
+      "new": 66,
+      "note": "End of the Road's giant feet read as mittens or fists, and the last one hides Tarn."
+     },
+     "tessa": {
+      "old": 70,
+      "new": 71,
+      "note": "Rewind's gold shards cover Tessa; a clock hand is cropped on the lens at the ultimate's height."
+     },
+     "mika": {
+      "old": 67,
+      "new": 67,
+      "note": "Lunar Dive piles moon, streaks and both fighters into one knot; Moon Vault's streaks cover Mika."
+     },
+     "pell": {
+      "old": 71,
+      "new": 71,
+      "note": "Grand Theatre crops a puppet on the lens; its last blow hides the target among puppets."
+     },
+     "bando": {
+      "old": 68,
+      "new": 68,
+      "note": "Wind-Up's fist and sleeve hide both fighters; Hundred Hands' arms end in loose, floating stumps."
+     },
+     "ume": {
+      "old": 74,
+      "new": 74,
+      "note": "Last Spring's height is a few small, distant flowers; its last blow buries the target in blooms."
+     },
+     "lin": {
+      "old": 68,
+      "new": 68,
+      "note": "Turning Wall looks like ribs, not a tornado; Hundred Palms' height has only two hands."
+     },
+     "oda": {
+      "old": 70,
+      "new": 72,
+      "note": "The Last Toll crops the bell's top in both pictures; Resonance's thin rings are weak."
+     }
+    },
+    "ultimate": {
+     "tor": {
+      "old": 70,
+      "new": 72,
+      "note": "Last Stand's closing shields hide the target; at its height Tor is lost in dust."
+     },
+     "fumi": {
+      "old": 71,
+      "new": 72,
+      "note": "Scald Step's steam puffs look like snowballs on the ground; Meltdown's height is one plain column."
+     },
+     "ryo": {
+      "old": 73,
+      "new": 73,
+      "note": "Dark Palm is a spiky black blob, not a hand; Harmony's height hides Ryo behind white glow."
+     },
+     "ivo": {
+      "old": 69,
+      "new": 70,
+      "note": "Fist Storm's fists are small, with gold drop-shaped ends; Seventh Breath's last fist hides the target."
+     },
+     "sen": {
+      "old": 74,
+      "new": 74,
+      "note": "Falling Leaf's leaves are tiny and off to one side; Three Breaths' crescent covers the target."
+     },
+     "elixa": {
+      "old": 67,
+      "new": 70,
+      "note": "Red Flask, Blue Flask and Grand Experiment are one picture recoloured, with the flask tiny."
+     },
+     "taro": {
+      "old": 73,
+      "new": 73,
+      "note": "Belly Slam hides Taro behind the target among loose yellow hoops; Grab and Throw's hand grips Taro's head."
+     },
+     "tarn": {
+      "old": 65,
+      "new": 65,
+      "note": "End of the Road's giant feet read as mittens or fists, and the last one hides Tarn."
+     },
+     "tessa": {
+      "old": 71,
+      "new": 73,
+      "note": "Rewind's gold shards cover Tessa; a clock hand is cropped on the lens at the ultimate's height."
+     },
+     "mika": {
+      "old": 68,
+      "new": 72,
+      "note": "Lunar Dive piles moon, streaks and both fighters into one knot; Moon Vault's streaks cover Mika."
+     },
+     "pell": {
+      "old": 72,
+      "new": 71,
+      "note": "Grand Theatre crops a puppet on the lens; its last blow hides the target among puppets."
+     },
+     "bando": {
+      "old": 68,
+      "new": 72,
+      "note": "Wind-Up's fist and sleeve hide both fighters; Hundred Hands' arms end in loose, floating stumps."
+     },
+     "ume": {
+      "old": 66,
+      "new": 67,
+      "note": "Last Spring's height is a few small, distant flowers; its last blow buries the target in blooms."
+     },
+     "lin": {
+      "old": 70,
+      "new": 70,
+      "note": "Turning Wall looks like ribs, not a tornado; Hundred Palms' height has only two hands."
+     },
+     "oda": {
+      "old": 74,
+      "new": 75,
+      "note": "The Last Toll crops the bell's top in both pictures; Resonance's thin rings are weak."
+     }
+    },
+    "melee": {
+     "rook": {
+      "old": 64,
+      "new": 65,
+      "note": "Kicks of blows 3 and 4 are hidden behind the opponent while the hero faces the camera."
+     },
+     "aldric": {
+      "old": 63,
+      "new": 63,
+      "note": "Pale stroke covers the opponent in blow 2; wind-ups leave the hero half out of the frame."
+     },
+     "garo": {
+      "old": 69,
+      "new": 69,
+      "note": "Blows 1, 2 and 4 repeat one straight-arm thrust; wind-up 4 crops the helmet."
+     },
+     "nyra": {
+      "old": 70,
+      "new": 70,
+      "note": "Final chop's blade is lost behind the opponent's head; blows 1 and 3 share one diagonal."
+     },
+     "sen": {
+      "old": 69,
+      "new": 69,
+      "note": "Finisher repeats blow 1's level arm and cut; the robe hides hips and feet."
+     },
+     "nami": {
+      "old": 69,
+      "new": 70,
+      "note": "Blows 1, 3 and 4 share one level straight-arm swing; the opponent stands at the frame edge."
+     },
+     "corvin": {
+      "old": 63,
+      "new": 64,
+      "note": "Finisher's scythe blade lands behind the opponent; the hero then hangs tilted in the air."
+     },
+     "vesper": {
+      "old": 66,
+      "new": 64,
+      "note": "Blow 1's sword passes above the ducked head; the cloak hides hips, arms and legs."
+     },
+     "tessa": {
+      "old": 70,
+      "new": 70,
+      "note": "Blow 4's wind-up stands upright and square, so the thrust starts without a coil."
+     },
+     "ferra": {
+      "old": 69,
+      "new": 69,
+      "note": "Saw head disappears behind the crushed opponent on the slam; its star sits low at the back."
+     },
+     "jax": {
+      "old": 68,
+      "new": 67,
+      "note": "The first shot still bursts a star in mid-air; the poncho hides both arms."
+     },
+     "coda": {
+      "old": 67,
+      "new": 67,
+      "note": "Blow 3 stands upright with no leg push; the finisher's stroke covers the opponent's head."
+     }
+    }
+   }
+  }
+ ]
+}
