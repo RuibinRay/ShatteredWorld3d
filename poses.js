@@ -254,6 +254,10 @@ export const POSES = {
   // ── ways of rushing, rising and bursting ──
   pnc: { hy: 0.22, pitch: 46, bend: -16, nod: -20, aL: [134, 26, 24], aR: [128, 30, 28], lL: [-34, 64, 12], lR: [-46, 74, 12] },              // a pounce, hands first
   drg: { hy: -0.16, bend: 34, twist: -34, aR: [-62, 20, 14], wR: 90, aL: [54, 6, 84], one: true, lL: [62, 52, 0], lR: [-52, 42, 0] },         // the weapon trailing behind
+  vlt: { hy: 1.5, pitch: 24, mid: true, bend: 26, nod: -16, twist: -10, aL: [118, 0, 26], aR: [104, -4, 34], wR: 30, lL: [104, 70, 10], lR: [86, 92, 12] },         // both hands on the pole, legs swung over it
+  vfl: { hy: 1.55, pitch: 330, mid: true, bend: 40, nod: 14, aL: [70, 30, 60], aR: [80, 30, 50], wL: 40, wR: 40, lL: [96, 112, 8], lR: [88, 116, 8] },      // a somersault, drawn in
+  vls: { hy: 0.95, pitch: 16, bend: 34, nod: -14, twist: 30, aL: [66, 6, 40], aR: [54, -8, 6], wR: 84, wL: 80, lL: [70, 104, 10], lR: [8, 84, 10] },        // and down on them from above
+  vld: { hy: -0.4, bend: 38, nod: -18, twist: 26, aL: [-30, 40, 60], aR: [58, -6, 8], wR: 80, wL: 70, lL: [84, 118, 12], lR: [-20, 96, 12] },                 // landed on one knee behind the blow
   spc: { hy: -0.18, bend: 26, twist: -40, aR: [-14, 12, 44], wR: 20, aL: [70, -18, 28], lL: [62, 52, 0], lR: [-52, 42, 0] },                 // a spear levelled, running
   gld: { hy: 0.24, bend: 12, aL: [-30, 38, 20], aR: [-30, 38, 20], rL: 60, rR: 60, lL: [12, 22, 4], lR: [-16, 44, 4] },                       // a glide a hand above the floor
   sld: { hy: -0.52, pitch: -32, bend: 12, twist: -10, aL: [-24, 44, 40], aR: [70, 4, 30], lR: [74, 6, 0], lL: [44, 112, 10] },                 // a slide, foot first

@@ -2,6 +2,7 @@
 // The heroes, their combos and their skills come from the 2D game's own tables (heroes.json, made by tools/make_heroes.py).
 // Keys: W A S D move, J attack (J J J J), Space or K jump, L dash, Shift guard, E charge, U / I / O skills, Shift+U / Shift+I
 // the alternate and big skills, Shift+J launcher, Shift+O power mode, P ultimate.
+import { NEAR } from './energy.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -947,7 +948,7 @@ function draw() {
       clrBox.setFromObject(m).getBoundingSphere(clrS);                 // its true size and middle: a dragon's head is not where its body is
       const r = Math.max(clrS.radius, 0.01), p = clrS.center, d = camera.position.distanceTo(p);
       let k = Math.min(1, Math.max(0.25, (d - 2.5) / r));
-      for (const f of g.P) {                                        // between the camera and a fighter: shrink it so the fighter shows
+      if (!m.userData.whole) for (const f of g.P) {                 // between the camera and a fighter: shrink it so the fighter shows (whole: it has been placed so that nobody is behind it)
         const c = f.center(), ab = clrC.copy(c).sub(camera.position), L2 = ab.lengthSq(), t = Math.max(0, Math.min(1, p.clone().sub(camera.position).dot(ab) / L2));
         if (t > 0.05 && t < 0.92) { const off = camera.position.clone().addScaledVector(ab, t).distanceTo(p); k = Math.min(k, Math.max(0.45, off / r)); }
       }
@@ -1006,7 +1007,7 @@ function cameraStep(dt) {
   }
   const A = g.P[0], B = ow && ow.on ? ow.look : g.P[1], p = A.pos, q = B.pos;      // the open world looks at the one you are fighting, or ahead of you
   const d = flat(p).sub(flat(q)), sep = d.length(); if (sep > 0.8) camDir.lerp(d.normalize(), Math.min(1, dt * (ow && ow.on && ow.swingT > 0 ? 8 : 2.5))).normalize();      // a new target in the open world: the camera comes round fast
-  fx.smoke.mesh.visible = true; let want, look, fov = 50, ultShot = null; fx.near = 0; if (g.lit) { g.lit = false; hemi.intensity = 1.0 - 0.7 * g.dim; sun.intensity = 2.4 - 1.8 * g.dim; }
+  fx.smoke.mesh.visible = true; let want, look, fov = 50, ultShot = null; fx.near = 0; NEAR.value = 3; if (g.lit) { g.lit = false; hemi.intensity = 1.0 - 0.7 * g.dim; sun.intensity = 2.4 - 1.8 * g.dim; }
   if (g.phase === 'over' && !window.__manual) {                        // the winner, from the front, in the right half; the results are on the left
     const w = g.P.find((f) => f.state === 'win') || A, t = (performance.now() - (g.overAt || 0)) / 1000, dist = 4.6; fov = 40;
     const sh = 2 * Math.tan(20 * Math.PI / 180) * dist * camera.aspect * 0.24;
@@ -1016,7 +1017,7 @@ function cameraStep(dt) {
       if (clearOfStage(want, 1.2)) break;
     }
   } else if (g.cine && g.cine.t0 !== undefined && g.now < g.cine.until && (ultShot = ultCam(g.cine, g.now))) {      // an ultimate's close shots (ult.js); a change of shot is a cut, not a glide
-    fx.near = ['low', 'side', 'face', 'blow'].includes(ultShot.id) ? ultShot.want.distanceTo(ultShot.look) + 1.5 : 0; want = ultShot.want; look = ultShot.look; fov = ultShot.fov; hemi.intensity = 1.15; sun.intensity = 2.2; g.lit = true; fx.smoke.mesh.visible = ultShot.id === 'back';      // no smoke between the lens and the hero; the sky goes dark for an ultimate; the hero in the close shots does not
+    fx.near = ['low', 'side', 'face', 'blow'].includes(ultShot.id) ? ultShot.want.distanceTo(ultShot.look) + 1.5 : 0; NEAR.value = 1.2; want = ultShot.want; look = ultShot.look; fov = ultShot.fov; hemi.intensity = 1.15; sun.intensity = 2.2; g.lit = true; fx.smoke.mesh.visible = ultShot.id === 'back';      // no smoke between the lens and the hero; the sky goes dark for an ultimate; the hero in the close shots does not
   } else if (g.cine && g.now < g.cine.until) {
     const w = g.cine.who, a = g.now * 0.9;
     if (g.cine.wide) { const sh = g.cine.shot, R = sh === 'tall' ? 18 : sh === 'mid' ? 12.5 : g.cine.high ? 17 : 11; want = w.pos.clone().add(V(Math.cos(a * 0.5) * R, sh === 'tall' ? 5.6 : sh === 'mid' ? 5.8 : g.cine.high ? 9.5 : 6, Math.sin(a * 0.5) * R)); if (sh === 'line') { const f = V(Math.sin(g.cine.cast.yaw), 0, Math.cos(g.cine.cast.yaw)), m = g.cine.cast.pos.clone().lerp(w.pos, 0.6); want.copy(m).add(V(f.z, 0, -f.x).multiplyScalar(8.5)).addScaledVector(f, 1.5).setY(2.3); }      // a shot across the whole stage is seen from the side

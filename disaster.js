@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { thing, avatar, strikeAt, V, UP, rnd, ease, flat } from './skills.js';
 import { aim, stand, toCam } from './staging.js';
 import { mat, mesh, GEO, isFire } from './energy.js';
+import { hitLens } from './ult.js';
 
 const S = Math.sin, C = Math.cos, TAU = Math.PI * 2, clamp = (x) => Math.max(0, Math.min(1, x)), DOWN = new THREE.Vector3(0, -1, 0);      // (nothing from skills.js may be used while this file loads: it is loaded first)
 const rain = (g, T, n, fn) => { for (let k = 0; k < n; k++) g.after(k * T / n, () => fn(k)); };
@@ -39,13 +40,13 @@ export function giant({ g, c, t, at, col, shape, T }) {
 }
 // a paper dragon wheels in the sky, dives into the floor and comes up out of it
 function dragon(g, c, t, at, col, T) {
-  const m = thing(g, 'serpent', col, 0.01), s = 5.2, p = V(), last = V(), dive = T - 0.5, from = V(); m.position.copy(at).setY(14);
+  const m = thing(g, 'serpent', col, 0.01), s = 5.2, p = V(), last = V(), dive = T - 0.5, from = V(), d = V(); let lens = toCam(g, at), up = null; m.position.copy(at).setY(14);
   g.each(T + STAYS, (time) => {
     const near = ease(clamp(time / 0.5)), after = time - T; last.copy(m.position);
-    if (time < dive) { const a = 0.6 + time * 2.5, r = 6.8 - 1.2 * time / T; p.set(at.x + C(a) * r, 7.4 + S(time * 2.6) * 1.3, at.z + S(a) * r); from.copy(p); m.userData.bite = 0; }
+    if (time < dive) { const a = 0.6 + time * 2.5, r = 6.4 - 1.0 * time / T, near2 = C(a) * lens.x + S(a) * lens.z; lens.lerp(toCam(g, at), 0.08); p.set(at.x + C(a) * r - lens.x * 4.4, 6.0 + S(time * 2.6) * 0.8 - 1.5 * near2, at.z + S(a) * r - lens.z * 4.4); from.copy(p); m.userData.bite = 0; }      // its ring lies behind the fighters, high at the back and low in front, so the whole dragon stays in the picture
     else if (after < 0) { const k = clamp((time - dive) / 0.5); p.copy(from).lerp(at, k * k).setY(from.y + S(k * 2.2) * 2 * (1 - k) + (-1 - from.y) * k * k * k); m.userData.bite = 0.9; }
-    else { const k = clamp(after / 0.8); p.copy(at).setY(-4 + 15 * ease(k)); m.userData.bite = 0.3 + 0.6 * Math.abs(S(time * 14)); }
-    m.position.copy(p); m.scale.setScalar(Math.max(0.01, s * near * (1 - clamp((after - STAYS + 0.25) / 0.25) ** 2))); if (p.distanceToSquared(last) > 1e-5) m.lookAt(p.clone().multiplyScalar(2).sub(last)); if (m.userData.tick) m.userData.tick(time);
+    else { const k = clamp(after / 0.8), a = 1.12 - 0.75 * k; if (!up) up = [c.dirTo(t.pos).setY(0).normalize(), toCam(g, at)]; d.copy(up[0]).multiplyScalar(C(a)).addScaledVector(UP, S(a)); m.position.copy(at).addScaledVector(up[1], -1.5).setY(0).addScaledVector(d, 2.6 + 6.5 * ease(k)); m.userData.bite = 0.3 + 0.6 * Math.abs(S(time * 14 + 1)); }
+    if (up) aim(m, d, up[0].clone().multiplyScalar(-1).addScaledVector(up[1], 0.25)); else m.position.copy(p); m.scale.setScalar(Math.max(0.01, s * near * (1 - clamp((after - STAYS + 0.25) / 0.25) ** 2))); if (!up && p.distanceToSquared(last) > 1e-5) m.lookAt(p.clone().multiplyScalar(2).sub(last)); if (m.userData.tick) m.userData.tick(time);
   }, () => g.scene.remove(m));
 }
 // a beast as tall as a house gets up behind them, rears and comes down
@@ -111,29 +112,32 @@ export function phalanx({ g, at, col, T }) {
 
 // ───────── Tessa: a clock face under everything, its hands caught in the air ─────────
 export function clocks({ g, t, at, col, T }) {
-  const fx = g.fx, m = lying(thing(g, 'clock', col, 1)), stop = T * 0.5; m.rotation.x = -Math.PI / 2; m.position.copy(at).setY(0.1); m.scale.set(0.01, 0.01, 0.7);
+  const fx = g.fx, m = lying(thing(g, 'clock', col, 1)), stop = T * 0.5; m.rotation.x = -Math.PI / 2; m.traverse((o) => { if (!o.material) return; if (o.material.userData.glass) o.visible = false; else if (o.material.color && o.material.vertexColors) o.material.color.setRGB(0.5, 0.45, 0.37); });      // (its glass, seen from the floor, was a white sheet over half the picture)
+  m.position.copy(at).setY(0.1); m.scale.set(0.01, 0.01, 0.7);
   g.each(T + 0.5, (time, dt, f) => { const k = ease(clamp(time * 2.4)) * (f > 0.93 ? (1 - f) / 0.07 : 1); m.scale.set(21 * k + 0.01, 21 * k + 0.01, 0.7); if (m.userData.tick) m.userData.tick(time < stop ? time * 9 : stop * 9); }, () => g.scene.remove(m));
   g.after(stop, () => { g.impact('#cfd8ff', 90); fx.ring(at.clone().setY(1), 14, 0.5, 0.5, col[0], UP, 0.12); });
   for (let i = 0; i < 12; i++) { const h = thing(g, 'clockhand', col, 0.01, i > 3), a = i / 12 * TAU, out = V(C(a), 0, S(a)), y = 1.6 + (i % 3) * 1.5, go = T - 0.42 + (i % 4) * 0.03; h.position.copy(at).setY(-20); g.each(T + 0.25, (time) => { const k = clamp((time - 0.1 - i * 0.07) * 6), q = clamp((time - go) / 0.13), mid = t.center(), from = at.clone().addScaledVector(out, 6.4).setY(y), d = mid.clone().sub(from).normalize(); h.scale.setScalar(Math.max(0.01, 3.2 * k)); h.position.copy(from).lerp(mid.clone().addScaledVector(d, -1.1), q * q).add(V(0, time < stop ? S(time * 9 + i) * 0.12 : 0, 0)); aim(h, d, UP); if (time < stop) h.rotateZ(time * 6); }, () => g.scene.remove(h)); }      // twelve hands come round them, stop with the clock, and strike together
 }
 // ───────── Mira: seven mirrors, one ray thrown between them, then all of them break ─────────
-export function mirrors({ g, t, at, col, T }) {
-  const fx = g.fx, P = ring(at, 7, 5.6, 2.4, 0.3), M = P.map((p, i) => { const m = thing(g, 'mirror', col, 0.01, i > 2); m.position.copy(p); m.lookAt(at.x, 2.4, at.z); return m; });
+// They stand round the far side in an arc: a full ring put one on the lens of the closing shot, between it and her
+export function mirrors({ g, c, t, at, col, T }) {
+  const fx = g.fx, away = Math.atan2(at.z - c.pos.z, at.x - c.pos.x), P = Array.from({ length: 7 }, (_, k) => { const a = away + (k - 3) * 0.7; return at.clone().add(V(C(a) * 6, 2.4, S(a) * 6)); }), M = P.map((p, i) => { const m = thing(g, 'mirror', col, 0.01, i > 2); m.position.copy(p); m.lookAt(at.x, 2.4, at.z); return m; });
   g.each(T, (time) => M.forEach((m, i) => { const k = ease(clamp((time - i * 0.1) * 4)); m.scale.setScalar(Math.max(0.01, 4.3 * k)); m.position.y = -2 + 4.4 * k; }), () => M.forEach((m, i) => { g.scene.remove(m); fx.shards(P[i], 14, 1.9, 0xdaf4ff, col); fx.star(P[i], 4, col, 0.16, 11); }));
   for (let i = 0; i < 7; i++) g.after(0.85 + i * 0.13, () => { const a = P[(i * 3) % 7], b = P[(i * 3 + 3) % 7]; fx.beamLine(a, b, col[0], 0.7, T - 0.85 - i * 0.13, '#ffffff'); fx.star(b.clone(), 2.6, col, 0.16, 9); fx.ring(t.center(), 0.3, 2.4, 0.25, col[0], g.camDir(t.center()), 0.08); });
 }
 // petals wheel round a still blade: Sen
 export function petals(g, at, shape, col, T, n = 22) { for (let i = 0; i < n; i++) { const m = thing(g, shape, col, 0.01, i > 2), r = 2.5 + (i % 6) * 1.25, y = 0.8 + (i % 5) * 1.0, sp = 2.6 - r * 0.12, ph = i * 2.4; m.position.copy(at).setY(-20); g.each(T, (time, dt, f) => { const a = ph + time * sp; m.scale.setScalar(Math.max(0.01, (0.9 + (i % 3) * 0.3) * Math.min(1, time * 3) * (f > 0.9 ? (1 - f) * 10 : 1))); m.position.set(at.x + C(a) * r, y + S(time * 2 + i) * 0.5, at.z + S(a) * r); m.rotation.set(time * 2 + i, -a, 0.6 * C(time * 3 + i)); if (m.userData.tick) m.userData.tick(time + i); }, () => g.scene.remove(m)); } }
-// water over the whole floor for the sharks
-export function sea(g, at, col, T, R = 13) { const m = mesh(GEO.quad(), mat('pool', g.fx.dye(col), { b: 1, a: 1.6 }), 2); m.rotation.x = -Math.PI / 2; m.position.copy(at).setY(0.055); g.scene.add(m); g.each(T, (time, dt, f) => { m.scale.setScalar(0.5 + R * ease(clamp(time * 1.4))); m.material.userData.age(f > 0.9 ? (f - 0.9) * 8 : 0); if (Math.random() < 0.22) { const p = spot(at, R * 0.7, 2); g.fx.column(p, 1.6 + Math.random(), 0.6, col[0], 0.5, 'cyl', 0, { flow: 'water' }); } }, () => g.scene.remove(m)); }
-// waves that come in from the far side and the two flanks and break on them (they ran under the camera)
+// water over the whole floor for the sharks. No spout comes up where the lens of the last two shots will stand
+export function sea(g, at, col, T, R = 13) { const m = mesh(GEO.quad(), mat('pool', g.fx.dye(col), { b: 1, a: 1.6 }), 2); m.rotation.x = -Math.PI / 2; m.position.copy(at).setY(0.055); g.scene.add(m); const N = g.cine, keep = N && N.cast && N.foe ? [hitLens(N.cast, N.foe, N.shot === 'tall').setY(0), N.cast.pos.clone().setY(0)] : []; g.each(T, (time, dt, f) => { m.scale.setScalar(0.5 + R * ease(clamp(time * 1.4))); m.material.userData.age(f > 0.9 ? (f - 0.9) * 8 : 0); if (Math.random() < 0.22) { const p = spot(at, R * 0.7, 2); if (keep.every((q) => q.distanceTo(p.clone().setY(0)) > 4.2)) g.fx.column(p, 1.6 + Math.random(), 0.6, col[0], 0.5, 'cyl', 0, { flow: 'water' }); } }, () => g.scene.remove(m)); }
+// waves that come in from the far side and the two flanks and break on them (they ran under the camera). The last has broken
+// before the close shot of the caster: thirty metres wide, it rolled over the lens and hid them
 export function flood({ g, at, col, T }, wave) {
   sea(g, at, col, T + 0.6, 12);
-  [[0.9, 0.9], [-1, 0.8], [0.1, 1], [-0.35, 1]].forEach(([x, z], k) => g.after(0.1 + k * (T - 0.9) / 4, () => { const away = at.clone().sub(g.camPos()).setY(0).normalize(), sd = V(-away.z, 0, away.x), big = k === 3, from = at.clone().addScaledVector(sd, x * 20).addScaledVector(away, z * 24), dir = at.clone().sub(from).normalize(), L = from.distanceTo(at) - 1, m = g.fx.crescent(col[0], big ? 30 : 20, big ? 13 : 8); m.position.copy(from); m.rotation.y = Math.atan2(dir.x, dir.z); g.each(0.85, (time, dt, f) => { m.position.copy(from).addScaledVector(dir, L * f).setY(big ? 2.6 : 1.8); m.userData.age(f * 0.4); if (Math.random() < 0.7) g.fx.burst(m.position.clone().add(V(-dir.z, 0, dir.x).multiplyScalar(rnd(big ? 9 : 6))).setY(big ? 5 : 3.4), ['#ffffff', col[0], col[2]], 3, 6, [0.5, 0.06], 0.5, 3); }, () => { g.scene.remove(m); for (const q of ring(at, 5, 2.6, 0, k)) g.fx.column(q, big ? 6 : 3.2, 1.1, col[0], 0.7, 'cyl', 0, { flow: 'water' }); g.fx.shake = Math.max(g.fx.shake, 0.4); }); }));      // measured from where the lens is as each one starts
+  [[0.9, 0.9], [-1, 0.8], [0.1, 1], [-0.35, 1]].forEach(([x, z], k) => g.after(0.1 + k * (T - 1.3) / 4, () => { const away = at.clone().sub(g.camPos()).setY(0).normalize(), sd = V(-away.z, 0, away.x), big = k === 3, from = at.clone().addScaledVector(sd, x * 20).addScaledVector(away, z * 24), dir = at.clone().sub(from).normalize(), L = from.distanceTo(at) - 1, m = g.fx.crescent(col[0], big ? 30 : 20, big ? 13 : 8); m.position.copy(from); m.rotation.y = Math.atan2(dir.x, dir.z); g.each(0.85, (time, dt, f) => { m.position.copy(from).addScaledVector(dir, L * f).setY(big ? 2.6 : 1.8); m.userData.age(f * 0.4); if (Math.random() < 0.7) g.fx.burst(m.position.clone().add(V(-dir.z, 0, dir.x).multiplyScalar(rnd(big ? 9 : 6))).setY(big ? 5 : 3.4), ['#ffffff', col[0], col[2]], 3, 6, [0.5, 0.06], 0.5, 3); }, () => { g.scene.remove(m); for (const q of ring(at, 5, 2.6, 0, k)) g.fx.column(q, big ? 6 : 3.2, 1.1, col[0], 0.7, 'cyl', 0, { flow: 'water' }); g.fx.shake = Math.max(g.fx.shake, 0.4); }); }));      // measured from where the lens is as each one starts
 }
 // the last blast: a drawn burst, a wall going out over the floor, and no fog over the one who was hit
-export function boom(g, c, p, col) {
+export function boom(g, c, p, col, light) {      // light: something great stands there, and the clouds would hide it
   const fx = g.fx, st = c.hero.style, fire = isFire(st), back = p.clone().sub(g.camPos()).setY(0).normalize(), q = p.clone().addScaledVector(back, 2.2);
-  fx.star(p.clone().setY(1.6), 11, col, 0.24, 19); for (let i = 0; i < 9; i++) { const a = i * 2.4, r = 1 + (i % 3) * 1.3; g.after((i % 4) * 0.035, () => fx.puffball(q.clone().add(V(C(a) * r, 1.0 + (i % 3) * 1.25, S(a) * r)), 1.5 + (i % 3) * 0.45, col, 0.6 + (i % 3) * 0.12, 2.4, 1, { kind: 'blob', fire })); }
+  fx.star(p.clone().setY(1.6), 11, col, 0.24, 19); for (let i = 0; i < (light ? 4 : 9); i++) { const a = i * 2.4, r = 1 + (i % 3) * 1.3; g.after((i % 4) * 0.035, () => fx.puffball(q.clone().add(V(C(a) * r, light ? 0.6 + (i % 2) * 0.4 : 1.0 + (i % 3) * 1.25, S(a) * r)), light ? 1.0 + (i % 2) * 0.3 : 1.5 + (i % 3) * 0.45, col, 0.6 + (i % 3) * 0.12, 2.4, 1, { kind: 'blob', fire })); }
   fx.wall(p.clone().setY(0.02), 1.2, 6.5, 1.7, col, fire ? 'flame' : st === 'wind' ? 'twist' : 'strand', 0.6, true);      // only its far side, and it stops short of the lens (at 17 m it rolled over the camera)
 }

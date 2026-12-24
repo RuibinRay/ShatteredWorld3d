@@ -5,7 +5,7 @@
 // quivers, a flask breaks, a saw grinds, a sword stands in the floor point down, vines and hands come up out of it.
 // Nothing here deals damage or moves a fighter: the kinds in skills.js do that, at the times they always did.
 import * as THREE from 'three';
-import { thing, avatar, links, V, UP, rnd, ease, flat } from './skills.js';      // (skills.js imports this file too: these are only used once a skill is cast)
+import { thing, avatar, links, through, V, UP, rnd, ease, flat } from './skills.js';      // (skills.js imports this file too: these are only used once a skill is cast)
 import { CREATURES } from './shapes.js';
 import { mat, mesh, GEO, isFire, isWet } from './energy.js';
 
@@ -145,7 +145,7 @@ export function ringOut(g, c, at, col, R, k, shape) {
   else if (st === 'bolt' || shape === 'bolt') for (let i = 0; i < 12; i++) g.after((i % 4) * 0.045, () => { const a = i / 12 * TAU + k, r = 3 + (i % 3) * 2.6, p = q.clone().add(V(C(a) * r, 0, S(a) * r)); if (p.distanceTo(g.camPos()) < 5) return; fx.bolt(p.clone().add(V(rnd(1.5), 11, rnd(1.5))), p, col[0], 0.34, 0.26, 1); fx.ring(p, 0.2, 1.8, 0.3, col[0]); });
   else if (shape === 'boulder') { for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; fx.dust(q.clone().add(V(C(a) * 3, 0, S(a) * 3)), 2, 2.2); } fx.wall(q, 1, R * 0.6, 1.1, col, 'strand', 0.4); }      // a stamp: dust and stones, no clouds
   else if (CLOUD.has(st) || shape === 'smoke') for (let i = 0; i < 18; i++) { const a = i / 18 * TAU + rnd(0.15), d = V(C(a), 0, S(a)), m = mesh(GEO.ball(), mat('puff', fx.dye(col), { side: THREE.FrontSide }), 2), w = 0.42 + Math.random() * 0.34; m.rotation.set(Math.random() * 6, Math.random() * 6, 0); m.scale.setScalar(0.01); m.position.copy(q); g.scene.add(m); g.each(0.85, (time, dt, f) => { m.position.copy(q).addScaledVector(d, 1 + (R * 0.72) * ease(f)).setY(q.y + 0.5 + f * 1.2); m.visible = m.position.distanceTo(g.camPos()) > 5.5; m.scale.setScalar(w * (0.5 + 1.5 * ease(f))); m.material.userData.age(f); }, () => g.scene.remove(m)); }
-  else if (st === 'sound' || st === 'chi' || shape === 'note') for (let i = 0; i < 4; i++) g.after(i * 0.055, () => fx.ring(at.clone().setY(at.y + 0.5 + i * 0.75), 0.6, R * (0.8 - i * 0.12), 0.5, col[0], UP, 0.12));
+  else if (st === 'sound' || st === 'chi' || shape === 'note') for (let i = 0; i < 4; i++) { const go = () => fx.ring(at.clone().setY(at.y + 0.35 + i * 0.6), 0.6, R * (0.66 - i * 0.12), 0.5, col[0], UP, 0.12); if (i) g.after(i * 0.055, go); else go(); }
   else if (st === 'gravity' || st === 'void' || st === 'singularity') {      // everything is pressed flat: a dark dish in the floor, lines of force straight down, hoops closing in (it was a dome that filled the picture)
     const m = mesh(GEO.quad(), mat('pool', Object.assign([...fx.dye(col)], { dark: true }), { b: 1.6 }), 2); m.rotation.x = -Math.PI / 2; m.position.copy(q).setY(q.y + 0.05); g.scene.add(m); g.each(0.75, (time, dt, f) => { m.scale.setScalar(0.5 + 8.5 * ease(Math.min(1, f * 2.2))); m.material.userData.age(Math.max(0, (f - 0.6) / 0.4)); }, () => g.scene.remove(m));
     for (let i = 0; i < 12; i++) g.after((i % 4) * 0.05, () => { const a = i / 12 * TAU, r = 2.6 + (i % 3) * 2, p = q.clone().add(V(C(a) * r, 0, S(a) * r)); if (p.distanceTo(g.camPos()) < 5) return; fx.slash(p.clone().setY(3.2), a, 3, 1.57, col[0], 0.22, 1.1); fx.ring(p.setY(q.y + 0.12), 1.2, 0.1, 0.3, col[0]); }); for (let i = 0; i < 3; i++) g.after(i * 0.09, () => fx.ring(q.clone().setY(q.y + 0.25), 9 - i, 0.5, 0.35, col[0], UP, 0.1));
@@ -157,7 +157,7 @@ export function ringOut(g, c, at, col, R, k, shape) {
 const LOOSE = SET('petal', 'leaf', 'feather', 'card', 'paper', 'note', 'coin'), GROWS = { petal: 1.5, crystal: 1.7, iceshard: 1.6 };
 // returns a list of { m, put(time, at) }, or null when the plain staging does
 export function fill(g, c, shape, col, R, follow) {
-  if (shape === 'clock' && !follow) { const s = R * 1.75, m = thing(g, 'clock', col, 1); m.scale.set(s, s, 1.6); m.rotation.x = -Math.PI / 2; return [{ m, put: (time, at) => { const k = 1 - (1 - clamp(time * 4)) ** 3; m.scale.set(s * k + 0.01, s * k + 0.01, 1.6); m.position.copy(at).setY(0.16); if (m.userData.tick) m.userData.tick(time * 2.2); } }]; }      // a clock face lies on the floor and everything on it slows
+  if (shape === 'clock' && !follow) { const s = R * 1.75, m = thing(g, 'clock', col, 1); m.scale.set(s, s, 1.6); m.rotation.x = -Math.PI / 2; m.traverse((o) => { if (!o.material) return; if (o.material.userData.glass) o.visible = false; else if (o.material.color && o.material.vertexColors) o.material.color.setRGB(0.6, 0.54, 0.44); }); return [{ m, put: (time, at) => { const k = 1 - (1 - clamp(time * 4)) ** 3; m.scale.set(s * k + 0.01, s * k + 0.01, 1.6); m.position.copy(at).setY(0.16); if (m.userData.tick) m.userData.tick(0.6 + time * 0.3); } }]; }      // a clock face lies on the floor and everything on it slows
   if (c.hero.style === 'bolt' && (shape === 'bolt' || shape === 'orb') && !follow) { const m = mesh(GEO.ball(), mat('strand', g.fx.dye(col), { b: 1.4 }), 3), k = mesh(GEO.ball(), mat('blob', g.fx.dye(col), { b: 1.5, side: THREE.FrontSide }), 3); m.add(k); k.scale.setScalar(0.62); g.scene.add(m); let next = 0; return [{ m, put: (time, at) => { const w = 1.7 * (1 - (1 - clamp(time * 5)) ** 3) * (1 + 0.07 * S(time * 31)); m.scale.setScalar(Math.max(0.01, w)); m.position.copy(at).setY(2.1 + S(time * 2.4) * 0.3); m.rotation.y = time * 3; if (time > next) { next = time + 0.09; for (let i = 0; i < 2; i++) { const a = Math.random() * TAU, r = R * (0.4 + Math.random() * 0.6), q = at.clone().add(V(C(a) * r, 0.05, S(a) * r)); g.fx.bolt(m.position.clone(), q, col[0], 0.14, 0.13, 1); } } } }]; }      // a ball of lightning that keeps striking the ground round it
   if (shape === 'palm' && follow) { const n = 9; return Array.from({ length: n }, (_, i) => { const a = i * 2.4, r = 2.2 + (i % 3) * 2.1, s = 1.7 + (i % 3) * 0.45, m = thing(g, 'palm', col, s, i > 2), per = 1.7, ph = i * 0.37; return { m, put: (time, at) => { const f = ((time + ph) % per) / per, up = f < 0.15 ? f / 0.15 : f > 0.8 ? (1 - f) / 0.2 : 1; stand(m, UP.clone().add(V(-C(a) * 0.35, 0, -S(a) * 0.35)), V(-C(a), 0, -S(a))); m.position.copy(at).add(V(C(a) * r, s * (-0.62 + 1.04 * Math.max(0, up)) + 0.06 * S(time * 9 + i), S(a) * r)); } }; }); }      // hands of shadow reach up out of the floor
   if (shape === 'ink' && !follow) { const m = new THREE.Mesh(STRIP(), new THREE.MeshBasicMaterial({ map: script(), side: THREE.DoubleSide, color: 0xe8e2d4 })), q = mesh(GEO.quad(), mat('pool', Object.assign(['#5a3a7a', '#2c2140', '#0a0710'], { dark: true }), { b: 0.4 }), 2); q.rotation.x = -Math.PI / 2; const G = new THREE.Group(); G.add(m, q); g.scene.add(G); return [{ m: G, put: (time, at) => { const k = 1 - (1 - clamp(time * 4)) ** 3; m.scale.set(R * 0.92 * k + 0.01, 2.2, R * 0.92 * k + 0.01); m.position.y = 0.45 + 0.1 * S(time * 3); m.rotation.y = time * 0.9; q.scale.setScalar(R * 1.0 * k + 0.01); q.position.y = 0.05; G.position.copy(at); } }]; }      // the seal: a pool of ink with the binding written round it
@@ -266,29 +266,101 @@ export function jab(g, t, shape, col, dir, k) {
   const side = V(dir.z, 0, -dir.x), o = side.clone().multiplyScalar([0, 0.75, -0.7, 0.35, -0.4, 0.8][k % 6]).add(V(0, [0.1, 0.55, 0.35, -0.45, -0.3, 0][k % 6], 0)), m = thing(g, shape, col, shape === 'spear' ? 2.2 : 1.55), at = t.center().add(o), from = at.clone().addScaledVector(dir, -1.15); m.position.copy(from); m.lookAt(at);
   g.each(0.2, (time, dt, f) => { const q = f < 0.4 ? ease(f / 0.4) : 1 - 0.35 * (f - 0.4); m.position.lerpVectors(from, at.clone().addScaledVector(dir, 0.3), q); m.scale.setScalar(Math.max(0.01, (shape === 'spear' ? 2.2 : 1.55) * Math.min(1, 0.35 + f * 3) * (f > 0.7 ? (1 - f) / 0.3 : 1))); }, () => g.scene.remove(m));
 }
+// a thing that moves by itself for a while, in place in the very frame it is made (`lead` seconds into its movement): the timers
+// wait out the pause of a hit, and the frame drawn meanwhile is the one that is seen longest
+const play = (g, m, T, put, lead = 0.05) => { put(lead, 0, lead / T); g.each(T - lead, (time, dt) => put(time + lead, dt, (time + lead) / T), () => g.scene.remove(m)); return m; };
 // ───────── what a blast round the caster shows. Called once, on the first blast ─────────
 const THROWN = SET('iceshard', 'crystal', 'boulder', 'bomb', 'note', 'star', 'bone', 'spear', 'petal', 'leaf', 'shuriken', 'card', 'feather', 'needle', 'dart', 'arrow', 'mirror', 'sword', 'gear');
 export function burstOf(g, c, shape, col, R, life, once) {
-  const fx = g.fx, st = c.hero.style, fwd = V(S(c.yaw), 0, C(c.yaw)), at = c.pos.clone(), wheel = shape === 'gear' && !once;
-  if (shape === 'taiji') { const m = thing(g, 'taiji', col, 0.01); m.position.copy(at).setY(at.y + 0.14); m.rotation.x = -Math.PI / 2; g.each(life + 0.5, (time, dt, f) => { m.scale.setScalar(Math.max(0.01, 13 * (1 - (1 - clamp(time * 5)) ** 3) * (f > 0.85 ? (1 - f) / 0.15 : 1))); m.rotation.z = -time * 5; m.position.copy(c.pos).setY(c.pos.y + 0.14); }, () => g.scene.remove(m)); return; }      // the great disc turns under everyone
+  const fx = g.fx, fwd = V(S(c.yaw), 0, C(c.yaw)), at = c.pos.clone(), wheel = shape === 'gear' && !once, away = at.clone().sub(g.camPos()).setY(0).normalize();
+  if (shape === 'taiji') { const m = thing(g, 'taiji', col, 0.01); m.rotation.x = -Math.PI / 2; play(g, m, life + 0.5, (time, dt, f) => { m.scale.setScalar(Math.max(0.01, 13 * (1 - (1 - clamp(time * 5)) ** 3) * (f > 0.85 ? (1 - f) / 0.15 : 1))); m.rotation.z = -time * 5; m.position.copy(c.pos).setY(c.pos.y + 0.14); }, 0.09); return; }      // the great disc turns under everyone
   if (SLAM.has(shape) && !wheel) { if (shape === 'bell') ringOut(g, c, at, col, R, 0, 'note'); return; }      // it came down with the blast (slam, started with the cast)
-  if (THROWN.has(shape) || wheel) { const n = wheel ? 10 : shape === 'boulder' ? 9 : 10, solid = shape === 'boulder' || wheel; for (let k = 0; k < n; k++) { const a = k / n * TAU, d = V(C(a), 0, S(a)), s = solid ? 1.7 : 1.5, m = thing(g, shape, col, s, k % 2 === 1), T = wheel ? life + 0.35 : 0.6; m.position.copy(at).setY(-9); g.each(T, (time, dt, f) => { if (wheel) { const b = a + time * 7, r = 3 + 3.5 * Math.abs(S(time * 3)); m.position.copy(c.pos).add(V(C(b) * r, 1.2 + 0.7 * S(b * 2), S(b) * r)); if (m.userData.tick) m.userData.tick(time * 2); m.rotation.y = -b; } else { m.position.copy(at).addScaledVector(d, 1.8 + (R - 4) * ease(f)).setY(at.y + (solid ? 0.6 + S(f * 3.1) * 2.6 : 1.1 + S(f * 3.1) * 0.7)); m.lookAt(m.position.clone().add(d).add(V(0, solid ? 0 : 0.25 - 0.5 * f, 0))); if (solid) m.rotateX(time * 9); } m.scale.setScalar(Math.max(0.01, s * (f > 0.8 ? (1 - f) * 5 : 1))); }, () => g.scene.remove(m)); } }
-  if (shape === 'blade') { for (let k = 0; k < 2; k++) g.after(k * 0.12, () => fx.slash(c.center(), c.yaw + k * 2.4, 6.5 - k, k ? -0.16 : 0.12, col[0], 0.5, 3.7)); return; }      // one great sweep of the scythe
-  if (shape === 'bear' || CREATURES.has(shape)) { const m = thing(g, shape, col, 3.6); m.userData.bite = 0; m.position.copy(at).setY(-9); g.each(life + 0.45, (time, dt, f) => { const k = 1 - (1 - clamp(time * 7)) ** 3, e = f > 0.85 ? (1 - f) / 0.15 : 1; m.position.copy(c.pos).addScaledVector(fwd, -1.6).setY(c.pos.y + 1.4 + 0.9 * k); m.lookAt(m.position.clone().add(fwd).add(V(0, 0.35, 0))); m.scale.setScalar(Math.max(0.01, 3.6 * k * e)); m.userData.bite = 0.5 + 0.5 * Math.abs(S(time * 16)); if (m.userData.tick) m.userData.tick(time * 0.5); }, () => g.scene.remove(m)); for (let i = 0; i < 4; i++) g.after(i * 0.07, () => fx.ring(c.center().addScaledVector(fwd, 1.5 + i * 0.6), 0.5, 4 + i * 1.4, 0.45, col[0], fwd, 0.1)); return; }      // the beast stands up behind them and roars
-  if (shape === 'tornado') { for (let k = 0; k < 2; k++) g.after(k * 0.13, () => fx.wall(at.clone().setY(at.y + 0.02), 1.4 + k, R * (0.62 - k * 0.14), 3.6 - k, col, 'twist', 0.75)); return; }      // a wall of wind turning outward
+  if (THROWN.has(shape) || wheel) {
+    const n = 10, solid = shape === 'boulder' || wheel;
+    for (let k = 0; k < n; k++) {
+      const a = k / n * TAU, d = V(C(a), 0, S(a)), s = solid ? 1.7 : 1.5, m = thing(g, shape, col, s, k % 2 === 1), T = wheel ? life + 0.35 : 0.6;
+      play(g, m, T, (time, dt, f) => {
+        if (wheel) { const b = a + time * 7, r = 3 + 3.5 * Math.abs(S(time * 3)); m.position.copy(c.pos).add(V(C(b) * r, 1.2 + 0.7 * S(b * 2), S(b) * r)); if (m.userData.tick) m.userData.tick(time * 2); m.rotation.y = -b; }
+        else { m.position.copy(at).addScaledVector(d, 1.8 + (R - 4) * ease(f)).setY(at.y + (solid ? 0.6 + S(f * 3.1) * 2.6 : 1.1 + S(f * 3.1) * 0.7)); m.lookAt(m.position.clone().add(d).add(V(0, solid ? 0 : 0.25 - 0.5 * f, 0))); if (solid) m.rotateX(time * 9); }
+        m.scale.setScalar(Math.max(0.01, s * (f > 0.8 ? (1 - f) * 5 : 1)));
+      }, 0.02);
+    }
+  }
+  if (shape === 'blade') {      // two great sweeps of a scythe of blood: the haft points out from her hands, the blade goes first, and the stroke stands in the air after it
+    const s = 4.2, sweep = (turn, y, T) => { const m = thing(g, 'blade', col, s); play(g, m, T, (time, dt, f) => { const a = c.yaw + turn * (-1.9 + 3.8 * ease(f)), d = V(S(a), 0, C(a)); stand(m, d.clone().setY(0.1 + 0.16 * turn), V(C(a) * turn, 0, -S(a) * turn)); m.position.copy(c.pos).addScaledVector(d, 0.6 * s).setY(c.pos.y + y); m.scale.setScalar(s * (f > 0.85 ? (1 - f) / 0.15 : 1) + 0.01); }, 0.07); };
+    sweep(1, 1.5, 0.4); fx.slash(c.center(), c.yaw, 5.2, 0.4, col[0], 0.45, 3.6); g.after(0.24, () => { sweep(-1, 1.1, 0.42); fx.slash(c.center(), c.yaw + Math.PI, 5.2, -0.4, col[0], 0.45, 3.6); });
+    return;
+  }
+  if (CREATURES.has(shape)) {      // the beast stands up a little ahead of them, on the far side (behind them it stood on the lens), and roars
+    const sd = V(fwd.z, 0, -fwd.x), side = sd.dot(away) < 0 ? sd.negate() : sd, s = 3.7, m = thing(g, shape, col, s), base = c.pos.clone().addScaledVector(side, 1.9).addScaledVector(fwd, 2.0); m.userData.bite = 0;
+    play(g, m, life + 0.65, (time, dt, f) => { const k = 1 - (1 - clamp(time * 7)) ** 3, e = f > 0.85 ? (1 - f) / 0.15 : 1; m.position.copy(base).addScaledVector(fwd, -0.55 * k).setY(c.pos.y + s * (0.36 + 0.13 * k)); m.lookAt(m.position.clone().addScaledVector(fwd, 1).add(V(0, 1.15 * k, 0))); m.scale.setScalar(Math.max(0.01, s * (0.55 + 0.45 * k) * e)); m.userData.bite = 0.45 + 0.55 * Math.abs(S(time * 13)); if (m.userData.tick) m.userData.tick(time * 0.6); }, 0.07);
+    for (let i = 0; i < 4; i++) { const go = () => fx.ring(base.clone().addScaledVector(fwd, 1.6 + i * 1.1).setY(c.pos.y + 3), 0.6, 2.2 + i * 0.9, 0.45, col[0], fwd, 0.1); if (i) g.after(i * 0.07, go); else go(); }
+    return;
+  }
+  if (shape === 'tornado') {      // a wall of wind that turns round whoever stands in it, tall from the first moment, then flies apart
+    const q = at.clone().setY(at.y + 0.02); const m = fx.wall(q, 2.1, 4.3, 4.2, col, 'twist', 1.0); m.material.uniforms.uB.value = 0.74; fx.wall(q, 2.6, R * 0.55, 1.2, col, 'twist', 0.6); for (let k = 0; k < 14; k++) { const a = k / 14 * TAU; fx.dust(q.clone().add(V(C(a) * 2.6, 0, S(a) * 2.6)), 1, 1.8); }
+    return;
+  }
+  if (shape === 'wave' && c.hero.style === 'sound') {      // each blow on the floor sends rings of sound out both ways
+    const n = once ? 1 : 3; for (let b = 0; b < n; b++) for (let i = 0; i < 5; i++) for (const way of [1, -1]) { const go = () => fx.ring(c.center().addScaledVector(fwd, way * (1.3 + i * 1.5)), 0.5 + i * 0.3, 1.5 + i * 0.55, 0.42, col[0], fwd, 0.12); if (b + i) g.after(b * 0.22 + i * 0.045, go); else go(); }
+  }
   ringOut(g, c, at, col, R, 0, shape);
 }
 // the line a body leaves when it charges: a streak in its own element, where everyone had the same thin beam
+// Energy flows behind whoever is made of it. Someone who runs with a blade, a spear or bare fists leaves thin lines in the
+// air and dust on the floor: the thick tail looked like a tongue of raw meat behind a spearman
+const FLOWS = SET('fire', 'magma', 'blast', 'curse', 'water', 'slime', 'ink', 'blood', 'bubble', 'alchemy', 'shadow', 'void', 'gravity', 'singularity', 'bolt'), LIT = SET('light', 'chi', 'sound', 'moon', 'prism', 'taiji', 'time', 'crystal', 'glass', 'ice');      // the second keep their colour, everyone else's lines are pale: moved air
+const LINES = [[0.02, 1.08, 0.5, 0.17], [0.42, 1.5, 0.15, 0.13], [-0.44, 1.3, 0.19, 0.18], [0.5, 0.78, 0.14, 0.15], [-0.38, 0.5, 0.18, 0.12], [0.2, 0.3, 0.14, 0.1]];      // to the side, height, width, seconds
 export function streak(g, c, col, dur, id) {
-  const fx = g.fx, st = c.hero.style; let over = false, next = 0; const last = c.center(); g.after(dur, () => { over = true; });
-  fx.comet(() => (over ? null : c.center().setY(c.pos.y + 0.95)), 1.25, col, 0.2, dur + 0.5);
+  const fx = g.fx, st = c.hero.style, glow = FLOWS.has(st), pale = LIT.has(st) ? col : [new THREE.Color(col[0]).lerp(new THREE.Color('#ffffff'), 0.72).getStyle(), '#ffffff', '#6f7480']; let over = false, next = 0; const last = c.center(); g.after(dur, () => { over = true; });
+  if (glow) fx.comet(() => (over ? null : c.center().setY(c.pos.y + 0.95)), 1.25, col, 0.2, dur + 0.5);
+  else for (const [x, y, w, len] of LINES) fx.comet(() => (over ? null : c.pos.clone().add(V(C(c.yaw) * x, y, -S(c.yaw) * x))), w, pale, len, dur + 0.4);
   g.each(dur, (time) => { if (!c.casting(id)) { over = true; return false; } if (time < next) return; next = time + 0.045; const p = c.center();
     if (st === 'bolt') { fx.bolt(last.clone(), p.clone(), col[0], 0.22, 0.2, 2); last.copy(p); }
     else if (st === 'ice') fx.column(p.clone().setY(0), 0.7 + Math.random() * 0.9, 0.24, col[0], 0.7, 'cone', 0xcfefff);
     else if (isFire(st)) fx.column(p.clone().setY(0), 0.9 + Math.random() * 0.6, 0.32, col[0], 0.45, 'cyl');
     else if (isWet(st)) fx.burst(p, ['#dff6ff', col[0], col[2]], 5, 4, [0.35, 0.05], 0.4, 1.5);
+    else if (st === 'salt') { fx.burst(p.clone().setY(1.5), ['#ffffff', '#fff6d5', '#ffffff'], 10, 6, [0.13, 0.05], 0.5, 1.5); fx.dust(c.pos, 2, 1.2); }      // a handful of salt thrown up, as before a bout
     else if (CLOUD.has(st)) fx.puffball(p, 0.6, col, 0.4, 0.4, 1, { kind: 'puff' });
-    else fx.embers(p, col, 3, 3); });
+    else { fx.embers(p, col, 2, 3); fx.dust(c.pos, 1, 1.1); } });
+}
+export const airOf = (c, col) => (LIT.has(c.hero.style) ? col : [new THREE.Color(col[0]).lerp(new THREE.Color('#ffffff'), 0.72).getStyle(), '#ffffff', '#6f7480']);
+// a handful of a thing thrown apart: scraps of paper, petals
+export function scatter(g, at, shape, col, n, speed, sc) {
+  for (let i = 0; i < n; i++) { const m = thing(g, shape, col, sc * (0.7 + Math.random() * 0.6), true), v = V(rnd(1), 0.35 + Math.random() * 0.9, rnd(1)).normalize().multiplyScalar(speed * (0.6 + Math.random() * 0.7)), w = V(rnd(9), rnd(9), rnd(9)), s0 = m.scale.x; m.position.copy(at); m.rotation.set(rnd(3), rnd(3), rnd(3));
+    g.each(0.55 + Math.random() * 0.35, (time, dt, f) => { v.y -= 5 * dt; v.multiplyScalar(1 - 1.8 * dt); m.position.addScaledVector(v, dt); if (m.position.y < 0.08) m.position.y = 0.08; m.rotation.x += w.x * dt; m.rotation.y += w.y * dt; m.rotation.z += w.z * dt; m.scale.setScalar(Math.max(0.01, s0 * (f > 0.7 ? (1 - f) / 0.3 : 1))); }, () => g.scene.remove(m)); }
+}
+// ───────── what goes with a charge that has no beast or shield running ahead of it (these showed a streak and nothing else) ─────────
+// A chain, a ribbon or a great sword goes round whoever swings it; a kick drives rings of air ahead; a double bursts into scraps
+export function charge(g, c, t, s, shape, col, dir, start, go, dur, life, id) {
+  const fx = g.fx, t0 = g.now, ang = () => (g.now - t0) * 19, on = () => c.casting(id), air = airOf(c, col);
+  if (shape === 'chain') { const tip = () => (on() ? c.center().add(V(C(ang()) * 3.1, 0.15, S(ang()) * 3.1)) : null); links(g, life, () => { const p = tip(); return p ? [c.fig.hand(), p] : [null]; }, 'chain', col, 1.15); fx.comet(tip, 0.55, air, 0.2, life); return true; }
+  if (shape === 'ribbon') { for (let k = 0; k < 3; k++) fx.comet(() => { if (!on()) return null; const a = -ang() * 0.9 + k * TAU / 3, r = 1.3 + 0.35 * k; return c.pos.clone().add(V(C(a) * r, 0.45 + k * 0.6 + 0.2 * S(a * 1.3), S(a) * r)); }, 0.42, [col[0], '#ffffff', col[2]], 0.3, life + 0.3); return true; }
+  if (shape === 'paper') { scatter(g, start.clone().setY(start.y + 1.1).addScaledVector(dir, 0.5), 'paper', col, 18, 5, 0.5); return false; }
+  if (shape === 'wave' || shape === 'beam' || shape === null) { for (let i = 0; i < 4; i++) g.after(dur * (0.1 + i * 0.22), () => { if (on()) fx.ring(c.center().addScaledVector(dir, 0.9), 0.3, 0.95 + 0.18 * i, 0.26, air, dir, 0.1); }); return false; }
+  return false;
+}
+// and the mark it leaves on whoever it meets: a blade one long clean line, the bell's stroke first nothing and then everything
+export function cutPast(g, c, t, s, shape, col, dir, start) {
+  const fx = g.fx, name = s.name || '', at = t.center(), side = V(dir.z, 0, -dir.x), line = (p, d, L, life, w, o) => fx.cutLine(p.clone().addScaledVector(d, -L), p.clone().addScaledVector(d, L), life, col, w, o);
+  if (/after the bell/i.test(name)) { line(at, dir.clone().setY(0.05), 4.5, 0.3, 0.14, { hold: true }); for (let i = 0; i < 3; i++) g.after(0.32 + i * 0.05, () => { const p = t.center(); line(p, dir.clone().multiplyScalar([1, 0.45, 0.35][i]).add(V(0, [0.12, 0.8, -0.75][i], 0)).addScaledVector(side, [0, 0.5, 0.5][i]).normalize(), 3.6, 0.5, 0.42); if (i === 0) { fx.star(p, 4, col, 0.2, 11); scatter(g, p, 'petal', col, 16, 7, 1.1); } }); return; }
+  if (shape === 'beam') { fx.cutLine(start.clone().setY(start.y + 0.95).addScaledVector(dir, 0.8), at.clone().setY(start.y + 0.95).addScaledVector(dir, 7), 0.45, ['#ffffff', '#ffffff', '#9fb0cc'], 0.5); fx.star(at, 4, ['#ffffff', '#ffffff', '#cfd8ea'], 0.22, 13); return; }
+  if (shape === 'blade' || shape === 'paper') { line(at.clone().addScaledVector(dir, 0.6), dir.clone().setY(0.16).normalize(), 5, 0.42, shape === 'paper' ? 0.36 : 0.5); if (c.hero.style === 'petal') scatter(g, at, 'petal', col, 12, 6, 1.0); }
+}
+// ───────── the blow of someone who was elsewhere a moment ago. Returns whether it was drawn (else: the stroke of a blade) ─────────
+export function ambush(g, c, t, s, shape, col, k, m, from) {
+  const fx = g.fx, name = s.name || '', at = t.center(), last = k === m - 1, d = c.dirTo(t.pos), side = V(d.z, 0, -d.x), air = airOf(c, col);
+  if (shape === 'eye') { const e = thing(g, 'eye', col, 1.7), p = at.clone().add(V(0, 1.75, 0)).addScaledVector(side, 0.9); play(g, e, 0.62, (time, dt, f) => { const shut = f < 0.45 ? 1 : Math.max(0.02, 1 - (f - 0.45) / 0.3); e.position.copy(p); e.lookAt(g.camPos()); e.scale.set(1.7, 1.7 * shut, 1.7); if (f > 0.76) e.visible = false; }, 0.02); fx.cutLine(at.clone().add(V(0, 5, 0)).addScaledVector(d, -0.7), at.clone().add(V(0, -1.05, 0)).addScaledVector(d, 0.2), 0.45, col, 0.6); return true; }      // the lights go out over them, and the blade comes down
+  if (/flash step/i.test(name)) { const a = from.clone().setY(from.y + 0.2), b = c.center(); fx.cutLine(a, b.clone().addScaledVector(b.clone().sub(a).normalize(), 1.6), 0.45, col, 0.55); fx.cutLine(at.clone().addScaledVector(side, -2).add(V(0, 1.3, 0)), at.clone().addScaledVector(side, 2).add(V(0, -0.9, 0)), 0.36, col, 0.36); return true; }      // the whole way they came is one cut
+  if (/sink step/i.test(name)) { raise(g, t.pos.clone().setY(0), col, 5.4, 1, 'palm'); fx.star(at, 2.6, col, 0.16, 9); return true; }      // a hand of shadow comes up out of the floor with the elbow and lifts them
+  if (/soul swap/i.test(name)) { for (const w of [0, 1]) { const A = w ? from.clone() : at.clone(), B = w ? at.clone() : from.clone(), t0 = g.now, T = 0.42; fx.comet(() => { const f = (g.now - t0) / T; return f > 1 ? null : A.clone().lerp(B, f).add(V(0, 1.5 * S(f * Math.PI), 0)).addScaledVector(side, (w ? 1 : -1) * 1.1 * S(f * Math.PI)); }, 0.75, col, 0.24, 1); const sk = thing(g, 'skull', col, 1.5); play(g, sk, T, (time, dt, f) => { sk.position.copy(A).lerp(B, f).add(V(0, 1.5 * S(f * Math.PI), 0)).addScaledVector(side, (w ? 1 : -1) * 1.1 * S(f * Math.PI)); sk.lookAt(B); sk.scale.setScalar(Math.max(0.01, 1.5 * (f > 0.8 ? (1 - f) * 5 : 1))); }, 0.03); } fx.star(at, 2.6, col, 0.16, 9); return true; }      // two souls pass each other in the air
+  if (shape === 'mirror') { const gl = thing(g, 'mirror', col, 2.7), p = at.clone().addScaledVector(d, -0.9); play(g, gl, 0.3, (time) => { gl.position.copy(p).setY(1.45); gl.lookAt(p.clone().add(d).setY(1.45)); }, 0.02); g.after(0.27, () => { fx.shards(p, 26, 1.1, 0xdaf4ff, col); fx.star(p, 3, ['#ffffff', '#ffffff', col[0]], 0.16, 11); }); return true; }      // out of a glass that stands behind them, and it breaks
+  if (/kick/i.test(s.desc || '') || !c.fig.bladed) {      // a kick or an elbow has no edge: the air bursts where it lands, now on one side, now on the other
+    const way = d.clone().multiplyScalar(k % 2 ? -1 : 1), p = at.clone().add(V(0, k % 2 ? 0.25 : -0.05, 0)); fx.star(p, last ? 4 : 3, col, 0.18, 11); fx.ring(p, 0.3, last ? 2.6 : 1.8, 0.3, air, way, 0.12);
+    for (let i = 0; i < 3; i++) { const o = side.clone().multiplyScalar((i - 1) * 0.35).add(V(0, (i - 1) * 0.3, 0)); fx.cutLine(p.clone().add(o).addScaledVector(way, -1.6), p.clone().add(o).addScaledVector(way, 1.5 + 0.5 * i), 0.24, air, 0.15); }
+    if (last && m > 1) fx.column(t.pos.clone().setY(0), 4.4, 0.9, col[0], 0.6, 'cyl', 0, { flow: 'wind' }); return true;
+  }
+  return false;
 }
 // a magnet pulls: hoops of the field close along the line from them to the hand
 export function attract(g, c, t, col, dur) {

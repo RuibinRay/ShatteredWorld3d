@@ -133,7 +133,7 @@ export class Skin {
 }
 
 // ───────── how it is painted ─────────
-// uKind: 0 plain, 1 smooth hide (a shark), 2 fur, 3 fur with stripes, 4 scales, 5 small feathers, 6 scutes, 7 rock, 8 paper, 9 a butterfly's wing, 10 jelly, 11 a mirror's glass
+// uKind: 0 plain, 1 smooth hide (a shark), 2 fur, 3 fur with stripes, 4 scales, 5 small feathers, 6 scutes, 7 rock, 8 paper, 9 a butterfly's wing, 10 jelly, 11 a mirror's glass, 12 sand
 const N3 = `
 float h31(vec3 p) { p = fract(p * 0.3183099 + vec3(0.71, 0.113, 0.419)); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float n3(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
@@ -158,6 +158,7 @@ vec3 paint(vec3 c) {
   if (uKind < 5.5) { vec3 q = mix(c, uPale, edge(0.5, m + (n3(vAt * 22.0) - 0.5) * 0.3)); vec2 p = plates(vec2(ang * 2.228 + 0.5, -vQ.x * uFreq), 1.7); return q * (p.x > 0.88 ? 0.66 : 0.95 + 0.1 * p.y); }
   if (uKind < 6.5) { if (m > 0.5) return uPale; vec2 g = vAt.xz * uFreq; const vec2 H = vec2(1.0, 1.7320508); vec2 a = mod(g, H) - H * 0.5, b = mod(g - H * 0.5, H) - H * 0.5, q = dot(a, a) < dot(b, b) ? a : b; q = abs(q); float d = max(dot(q, normalize(H)), q.x); return d > 0.445 ? c * 0.34 : c * (0.86 + 0.16 * step(0.5, fract(d * 7.0)) + 0.22 * edge(0.72, 1.0 - d)); }
   if (uKind < 7.5) { float f = n3(vAt * 5.0), k = n3(vAt * 13.0 + 4.0); c = mix(c, uPale, edge(0.5, m + (f - 0.5) * 0.6)); return c * (0.74 + 0.2 * edge(0.45, f) + 0.2 * edge(0.6, k)); }
+  if (uKind > 11.5) { float r = n3(vec3(vAt.x * 2.4, 1.0, vAt.z * 2.4)), w = fract((vAt.z - vAt.y * 0.5) * 9.0 + sin(vAt.x * 4.0 + r * 5.0) * 0.45 + r * 1.4), g = n3(vAt * 60.0); return c * (0.94 + 0.12 * edge(0.55, w) - 0.16 * edge(0.86, w) + 0.10 * edge(0.72, g)); }      // sand: ripples the wind drew, a glint of grains
   if (uKind > 10.5) { float d = vAt.x * 0.9 + vAt.y * 0.55 + sin(uT * 0.9) * 0.22, k = edge(0.06, d) - edge(0.17, d) + edge(0.21, d) - edge(0.25, d); vec3 q = mix(c, uPale, 0.35 * edge(-0.12, vAt.y - vAt.x * 0.4)); return mix(q * (0.86 + 0.14 * edge(0.1, vAt.y)), uPale, clamp(k, 0.0, 1.0) * 0.85); }      // a mirror: sky above, two bars of light crossing it
   if (uKind > 9.5) { float b = n3(vAt * 7.0 + vec3(0.0, -uT * 0.5, 0.0)), d = n3(vAt * 15.0 + vec3(3.0, -uT * 0.8, 0.0)); return mix(c, uPale, edge(0.5, m)) * (0.9 + 0.12 * edge(0.6, b)) + uPale * 0.45 * (edge(0.80, d) - edge(0.86, d)); }
   if (uKind < 8.5) return mix(c, uPale, edge(0.5, m)) * (0.97 + 0.06 * n3(vAt * 40.0));

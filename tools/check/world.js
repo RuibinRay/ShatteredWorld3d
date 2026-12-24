@@ -1,0 +1,7 @@
+const sw = window.__sw, out = {}; window.__manual = true; sw.setStage('world'); const g = sw.g; sw.start('isolde'); sw.steps(10); const ow = sw.ow, me = g.P[0];
+const n = ow.folk.find(q => q.hero.id === 'jax'); me.pos.set(n.x, 0, n.z - 1.8); sw.steps(5); sw.tap('KeyE'); sw.steps(3); out.line = ow.sayText.textContent.slice(0, 40); sw.tap('KeyC'); sw.steps(3); g.botP1 = true; let k = 0; for (; k < 5400 && ow.duel; k += 30) sw.steps(30); g.botP1 = false; sw.steps(150); out.duel = [k / 60, ow.state().wins, ow.state().losses, ow.state().gold]; out.folk = ow.folk.length;
+// a cross-map sprint: W held with L for 20 s from the Crossroads, steering round what blocks it
+me.pos.set(0, 0, 4); me.state = 'move'; let far = 0, stuck = 0; ow.yaw = 0.35; sw.key('KeyW'); sw.key('KeyL'); const w0 = ow.state().wrecked; sw.steps(1200, (i) => { if (i % 10 === 0 && me.sprint < 0.2 && i > 60) { stuck++; ow.yaw += 0.5; } far = Math.max(far, Math.hypot(me.pos.x, me.pos.z)); }); sw.key('KeyW', false); sw.key('KeyL', false); out.cross = [+far.toFixed(0), stuck, me.pos.toArray().map(v => +v.toFixed(1)), g.phase];
+// ten skills thrown with nobody to aim at: cells broken
+const st = sw.stage; me.pos.set(0, 0, 4); ow.yaw = Math.PI / 2; me.yaw = ow.yaw; sw.steps(20); const b0 = st.stat.broken; out.aim = +ow.ahead(Math.sin(me.yaw), Math.cos(me.yaw)).toFixed(1); for (const s of ['u', 'i', 'si', 'wo', 'su']) { me.trySkill(s); sw.steps(150); } out.broke = st.stat.broken - b0;
+out.errs = window.__errs.slice(0, 3); return JSON.stringify(out);

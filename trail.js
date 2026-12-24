@@ -1,9 +1,10 @@
 // trail.js: the stroke a blow leaves behind it. It follows what really swings: the edge of the weapon in the hand, or the
 // fist or foot that strikes. (Until now a blow drew a ready-made arc in front of the chest, whatever the arm did.)
 // The body moves in 60 poses a second and a swing takes three or four of them, so the path between two poses is filled
-// in on a curve. Drawn as a cel: a bright band at the outer edge, the hero's colour inside, cut off hard as it ages.
+// in on a curve, and the whole stroke is then smoothed: each curve was right by itself, and where two met there was a corner.
+// Drawn as a cel: a bright band at the outer edge, the hero's colour inside, cut off hard as it ages.
 import * as THREE from 'three';
-const MAX = 120, SUB = 8, LIFE = 0.17;
+const MAX = 120, SUB = 8, LIFE = 0.17, SOFT = 10;
 const VERT = `attribute float aAge; attribute float aSide; varying float vA; varying float vS; void main() { vA = aAge; vS = aSide; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 const FRAG = `uniform vec3 uCol; uniform vec3 uHi; uniform float uGain; uniform float uStreak; varying float vA; varying float vS;
 void main() { float k = 1.0 - vA; float s = uStreak > 0.5 ? 1.0 - abs(2.0 * vS - 1.0) : vS; if (uStreak > 0.5 && s < 0.06 + 0.5 * vA) discard; float inner = 1.0 - k * (0.55 + 0.45 * uGain); if (uStreak < 0.5 && s < inner) discard;            // the stroke narrows to its outer edge as it ages
@@ -37,6 +38,7 @@ export class SwingTrail {
     const n = this.pts.length; if (!n) { this.m.visible = false; return; } if (n < 2) { this.g.setDrawRange(0, 0); return; }      // one point alone waits for the next
     this.pts.forEach((p, i) => { let A = p.a, B = p.b; if (!A) { const u = this.pts[Math.max(0, i - 1)].b, v = this.pts[Math.min(n - 1, i + 1)].b; _s.copy(v).sub(u).cross(_e.copy(eye).sub(p.b)); if (_s.lengthSq() < 1e-8) _s.set(0, 1, 0); { const far = Math.hypot(p.b.x - p.m.x, p.b.z - p.m.z), near = this.half > 0.15 ? 1 : Math.min(1, Math.max(0, (far - 0.24) / 0.26)); _s.setLength(Math.max(1e-4, this.half * near * Math.min(1, i / (n - 1) * 1.5))); } A = _p.copy(p.b).sub(_s); B = _r.copy(p.b).add(_s); }
       else { const q = Math.min(1, i / (n - 1) / 0.6); A = _p.copy(B).lerp(A, q * (2 - q)); } this.P.set([A.x, A.y, A.z, B.x, B.y, B.z], i * 6); this.A[i * 2] = this.A[i * 2 + 1] = (this.t - p.t) / LIFE; });
+    const P = this.P; for (let k = 0; k < SOFT; k++) for (let c = 0; c < 6; c++) { let was = P[c]; for (let i = 1; i < n - 1; i++) { const o = i * 6 + c, here = P[o]; P[o] = 0.25 * was + 0.5 * here + 0.25 * P[o + 6]; was = here; } }      // its two ends stay where they are: on the weapon, and where it began
     this.g.setDrawRange(0, (n - 1) * 6); this.g.attributes.position.needsUpdate = this.g.attributes.aAge.needsUpdate = true;
   }
   dispose() { this.scene.remove(this.m); this.g.dispose(); this.m.material.dispose(); }

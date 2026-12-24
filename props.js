@@ -217,7 +217,7 @@ function gemsDef(k, cols, seed) {      // a cluster of six-sided crystals, or lo
 function sandspikeDef() { const S = new Skin(), c = (u) => mixc(0xb98f52, 0xf0d59a, u); S.bone('o', 0, 0, 0); const P = Array.from({ length: 13 }, (_, i) => { const u = i / 12, r = 0.21 * (1 - u) ** 0.8 + 0.004; return [S0(u * 9) * 0.03 * (1 - u), C0(u * 9) * 0.03 * (1 - u), -0.55 + u * 1.2, r * (i % 2 ? 1.08 : 0.9), r * (i % 2 ? 1.08 : 0.9)]; }); S.tube(P, { n: 12, sub: 2, c, tag: SKIN }); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; S.spike([C0(a) * 0.17, S0(a) * 0.17, -0.52], [C0(a) * 0.3, S0(a) * 0.3, -0.12 - (i % 2) * 0.12], 0.08, { c: 0xcfa463, tag: SKIN, n: 7 }); } return S.done(); }
 function duneDef() {      // a dune on the move: a long windward back, a sharp crest that leans over a steep face, ripples across it
   const S = new Skin(), pro = (u) => (u < 0.7 ? S0(u / 0.7 * PI / 2) ** 1.5 : Math.max(0, 1 - ((u - 0.7) / 0.3) ** 1.25)); S.bone('o', 0, 0, 0);
-  S.sheet(22, 22, (u, v) => { const x = (v - 0.5) * 2, w = Math.cos(x * PI / 2) ** 0.8 * (1 + 0.08 * S0(x * 7)), h = pro(u) * w * 0.66; return [x * 0.95, h - 0.05, -0.78 + u * 1.16 + h * h * 0.62 - x * x * 0.32]; }, { c: (u, v) => mixc(u > 0.7 ? 0x9a7238 : 0xc89c58, 0xf6e0ac, u > 0.7 ? (1 - u) * 1.4 : pro(u)), tag: SKIN, mix: (u, v) => (u < 0.68 && S0(u * 42 + S0(v * 11) * 1.9) > 0.72 ? 0.75 : 0), thick: 0.03 });
+  S.sheet(22, 22, (u, v) => { const x = (v - 0.5) * 2, w = Math.cos(x * PI / 2) ** 0.8 * (1 + 0.08 * S0(x * 7)), h = pro(u) * w * 0.66; return [x * 0.95, h - 0.05, -0.78 + u * 1.16 + h * h * 0.62 - x * x * 0.32]; }, { c: (u, v) => mixc(u > 0.7 ? 0x9a7238 : 0xc89c58, 0xf6e0ac, u > 0.7 ? (1 - u) * 1.4 : pro(u)), tag: SKIN, thick: 0.03 });
   return S.done((t, B) => { B.o.scale.set(1, 1 + S0(t * 9) * 0.06, 1); });
 }
 
@@ -374,7 +374,7 @@ const MAKE = {
   crystal: (c) => { const st = styleOf(c), cols = st === 'crystal' ? [c[0], 0x8fe8c0, 0x8fc8f8] : st === 'prism' ? [0x4cc9f0, 0xf72585, 0xffca3a, 0x7ae060] : st === 'salt' ? [0xf4f0e6, 0xe6dcc6] : st === 'ice' ? [0x9fdcfa, 0xd8f4ff] : [c[0], c[2]], i = nth(3); return body(once('gem' + st + cols.join() + i, () => gemsDef('gem', cols, i)), P0({ rim: lt(c[0], 0.5), rimk: 0.5 })); },
   iceshard: (c) => { const i = nth(3); return body(once('ice' + i, () => gemsDef('ice', [0x9fdcfa, 0xdff6ff, 0x74c4ee], i)), P0({ rim: 0xffffff, rimk: 0.5 })); },
   sandspike: () => body(once('sandspike', sandspikeDef), P0({ kind: 7, pale: 0xb98f52, rim: 0xfff0c8, rimk: 0.2 })),
-  dune: () => body(once('dune', duneDef), P0({ kind: 7, pale: 0xb58a4c, rim: 0xfff0c8, rimk: 0.2 })),
+  dune: () => body(once('dune', duneDef), P0({ kind: 12, rim: 0xfff0c8, rimk: 0.25 })),
   bell: (c) => body(once('bell', bellDef), P0({ rim: c[0], rimk: 0.4 })),
   comb: (c) => body(once('comb', combDef), P0({ rim: 0xffe6a0, rimk: 0.4 })),
   clock: (c) => body(once('clock' + c[0], () => clockDef(c[0])), P0({ rim: c[0] })),

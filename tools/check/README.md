@@ -1,0 +1,27 @@
+# Checks for Shattered Worlds 3D
+
+Run them from Git Bash after an edit. They drive headless Chromes through `../page.mjs`, never the browser Ray plays in.
+
+Start once, and leave running (each in its own window or as a background job):
+
+```
+py -3 bon3d/sw3d/tools/serve.py                                                   # the game, port 4197
+py -3 bon3d/practice/wizard/tools/shot_receiver.py bon3d/sw3d/shots 4196          # takes the pictures
+"/c/Program Files/Google/Chrome/Application/chrome.exe" --headless=new --remote-debugging-port=9333 --user-data-dir=<a scratch folder> --window-size=1280,720 --no-first-run about:blank
+```
+
+Four Chromes, ports 9333 to 9336, each with its own scratch folder. Use Chrome with an empty profile, never Edge.
+
+| Check | Time | What it says |
+|---|---|---|
+| `load.sh` | 10 s | Every file parses, the page really starts, six figures and a clone can be built. **After every edit.** `node --check` alone passes a page that cannot start (two imports that need each other) |
+| `smoke.sh` | 1 min | Every skill of all 65 heroes cast once: errors, skills that do nothing, and every damage number against `damage.json`. `smoke.sh save` writes a new `damage.json`: only after a change that was meant to change damage |
+| `late.sh` | 2 min | Shaders the graphics card still builds in the middle of a fight after `warm.js` has run. Should be none |
+| `rebuild.sh village` (or `city`, `world`) | 1.5 min | Leftovers go, houses come back whole after 30 s, wait while someone stands in them, break again while they rise |
+| `towns.sh` | 3 min | Wreck test in the three towns, blows and where they land, five bot matches, a talk and a duel in the open world |
+| `sheet.sh <name> <what>...` | 10 to 30 s | Pictures of any skill at any moment on one sheet, `shots/<name>.jpg`: `sheet.sh a cols=6 cw=330 nami.i@.4,.62 kiri.ult@1.4,2.4 kind:blink@.27` |
+
+One browser port, one job: a second script on a busy port closes the page under the first.
+Start the four Chromes anew every few hours: after some thousand page loads each held 2 to 3 GB, the PC ran out of memory and every
+check took three times as long.
+`GP=4198 sheet.sh ...` takes the same pictures from another copy of the game served on that port, for a before and after.

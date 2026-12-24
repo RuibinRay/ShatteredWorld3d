@@ -12,11 +12,14 @@ const NOISE = `
   float noise(vec2 p, float w){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); float a = mod(i.x, w), b = mod(i.x + 1.0, w);
     return mix(mix(hash(vec2(a, i.y)), hash(vec2(b, i.y)), f.x), mix(hash(vec2(a, i.y + 1.0)), hash(vec2(b, i.y + 1.0)), f.x), f.y); }`;
 // the steps: h is how hot this point is. Under 0.3 nothing, then the dark edge, the deep colour, the colour, the core
+// what comes near the lens is torn away (uN: how near, metres): a ring or a wall that ran past the camera covered the whole picture
+export const NEAR = { value: 3 };
 const STEPS = `
-  uniform vec3 cCore, cLight, cDeep, cEdge; uniform float uOp, uAge, uT, uSeed, uA, uB;
-  vec4 steps(float h){ if (h < 0.30) discard;
+  uniform vec3 cCore, cLight, cDeep, cEdge; uniform float uOp, uAge, uT, uSeed, uA, uB, uN; varying float vD;
+  float lens(){ return 1.0 - smoothstep(uN * 0.72, uN, vD); }
+  vec4 steps(float h){ h -= lens() * 1.1; if (h < 0.30) discard;
     vec3 c = h < 0.37 ? cEdge : mix(cDeep, cLight, smoothstep(0.50, 0.53, h)); c = mix(c, cCore, smoothstep(0.78, 0.82, h)); return vec4(c, uOp); }`;
-const VERT = 'varying vec2 vUv; varying vec3 vN, vE; void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vE = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }';
+const VERT = 'varying vec2 vUv; varying vec3 vN, vE; varying float vD; void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vE = normalize(-mv.xyz); vD = length(mv.xyz); gl_Position = projectionMatrix * mv; }';
 
 const LUMPY = VERT.replace('void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position, 1.0);', 'uniform float uSeed, uT; void main(){ vUv = uv; float q = sin(position.x * 5.0 + uSeed) * sin(position.y * 6.0 + uSeed * 2.0) * sin(position.z * 5.0 + uSeed * 3.0 + uT * 3.0); vec4 mv = modelViewMatrix * vec4(position * (1.0 + 0.32 * q), 1.0);');      // a burst is a lump, not a ball
 const PUFFY = LUMPY.replace('0.32 * q', '0.13 * q');
@@ -33,7 +36,7 @@ export function shades(col, fire) {
 const cache = new Map();
 export function mat(kind, col, o = {}) {
   const s = shades(col, o.fire), m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: o.side ?? THREE.DoubleSide, vertexShader: kind === 'blob' ? LUMPY : kind === 'puff' ? PUFFY : VERT, fragmentShader: `varying vec2 vUv; varying vec3 vN, vE;${NOISE}${STEPS}${FRAG[kind]}`,
-    uniforms: { cCore: { value: s.core }, cLight: { value: s.light }, cDeep: { value: s.deep }, cEdge: { value: s.edge }, uOp: { value: o.op ?? 1 }, uAge: { value: 0 }, uT: TIME, uSeed: { value: Math.random() * 60 }, uA: { value: o.a ?? 1 }, uB: { value: o.b ?? 1 } } });
+    uniforms: { cCore: { value: s.core }, cLight: { value: s.light }, cDeep: { value: s.deep }, cEdge: { value: s.edge }, uOp: { value: o.op ?? 1 }, uAge: { value: 0 }, uT: TIME, uSeed: { value: Math.random() * 60 }, uA: { value: o.a ?? 1 }, uB: { value: o.b ?? 1 }, uN: o.near || NEAR } });
   Object.defineProperty(m, 'opacity', { get: () => m.uniforms.uOp.value, set: (v) => { m.uniforms.uOp.value = v; } });      // so the game's own fades work on it
   m.userData.energy = true; m.userData.fire = o.fire; m.userData.age = (f) => { m.uniforms.uAge.value = f; };
   return m;
@@ -55,18 +58,18 @@ const FRAG = {
   // a pool lying on the floor (on a square): a wandering bank with foam on it, veins of light that drift, ripples going out. uB: how runny it is (mud 0.3, water 1)
   pool: `void main(){ vec2 p = vUv * 2.0 - 1.0; float r = length(p), a = atan(p.y, p.x); float e = 0.90 + 0.05 * sin(a * 4.0 + uSeed) + 0.035 * sin(a * 7.0 + uSeed * 2.0 + uT * 1.2 * uB) - uAge * 0.9, d = e - r; if (d < 0.0) discard;
     vec2 q = p * 5.0 * uA; float n = noise(q + vec2(uT * 0.5 * uB, uSeed), 999.0), k = noise(q * 1.9 - vec2(uT * 0.7 * uB, uSeed), 999.0), vein = 1.0 - abs(n + k - 1.0) * 2.2, rip = sin(r * 26.0 * uA - uT * 6.0 * uB) * 0.5 + 0.5;
-    float h = 0.42 + smoothstep(0.80, 0.98, vein) * 0.30 + rip * 0.09 + r * 0.05; if (d < 0.07) h = 0.86; if (d < 0.02) h = 0.33; gl_FragColor = steps(h); }`,
+    float h = 0.42 + smoothstep(0.80, 0.98, vein) * 0.30 + rip * 0.09 + r * 0.05; if (d < 0.07) h = 0.86; if (d < 0.02) h = 0.33; gl_FragColor = steps(h + lens() * 1.1); }`,
   // one stroke of wind on a band (uv.x: 0 its tail, 1 its head): a point at each end, a bright upper edge, streaks inside
   gust: `void main(){ float x = vUv.x, y = vUv.y, w = pow(sin(clamp(x, 0.0, 1.0) * 3.14159), 0.55) * (0.35 + 0.65 * x), n = noise(vec2(x * 9.0 + uSeed, y * 5.0), 999.0), d = abs(y - 0.5) * 2.0; float e = w - d + (n - 0.5) * 0.3;
     float h = e < 0.02 ? 0.0 : min(0.46 + e * 0.5 + (y - 0.5) * 0.6 + (noise(vec2(x * 3.0 - uT * 5.0 + uSeed, y * 9.0), 999.0) - 0.5) * 0.35, 1.0); if (e >= 0.02 && e < 0.10) h = 0.33; gl_FragColor = steps(h - uAge * uAge); }`,
   // the stroke of a blade on a crescent (uv.x along it, uv.y 0 the belly's inside, 1 the keen edge): drawn from one end to the other, streaks torn off behind it, then eaten from where it began
   cut: `void main(){ float x = vUv.x, y = vUv.y, s = noise(vec2(x * 5.0 - uT * 2.0 + uSeed, y * 9.0), 999.0) * 0.7 + noise(vec2(x * 12.0 + uSeed, y * 22.0), 999.0) * 0.3;
-    float h = 0.20 + y * y * 0.78 + (s - 0.5) * 0.55 * (1.15 - y); if (y > 0.93 && h > 0.37) h = 0.33; float head = 0.34 + uAge * 2.8, tail = (uAge - 0.3) * 1.5; h -= smoothstep(head - 0.06, head, x) * 2.0 + smoothstep(tail + 0.3, tail, x + (s - 0.5) * 0.4) * 1.4 * step(0.02, uAge); gl_FragColor = steps(h); }`,
+    float h = 0.20 + y * y * 0.78 + (s - 0.5) * 0.55 * (1.15 - y); if (y > 0.93 && h > 0.37) h = 0.33; float head = 0.86 + uAge * 1.6, tail = (uAge - 0.3) * 1.5; h -= smoothstep(head - 0.06, head, x) * 2.0 + smoothstep(tail + 0.3, tail, x + (s - 0.5) * 0.4) * 1.4 * step(0.02, uAge); gl_FragColor = steps(h); }`,
   // silk: a trimmed edge, folds that run along it (uv.x along, uv.y across)
   silk: `void main(){ float x = vUv.x, y = abs(vUv.y * 2.0 - 1.0), f = sin(x * 26.0 - uT * 14.0 + uSeed); float h = y > 0.86 ? 0.33 : y > 0.64 ? 0.9 : mix(0.44, 0.62, step(-0.1, f)); h -= smoothstep(0.985, 1.0, x); gl_FragColor = steps(h - uAge * uAge); }`,
   // smoke, steam and dust: lit from above in two clean tones with a dark rim, and eaten into holes as it ages
   puff: `void main(){ vec3 n = normalize(vN); float f = abs(dot(n, normalize(vE))); vec2 p = vUv * vec2(6.0, 4.0); float q = noise(p + vec2(0.0, uSeed - uT * 0.5), 6.0) * 0.7 + noise(p * 2.3 + vec2(0.0, uSeed), 13.8) * 0.3;
-    if (q < uAge * 1.2 - 0.14) discard; float up = n.y * 0.46 - n.x * 0.16 + 0.5 + (q - 0.5) * 0.26; vec3 c = mix(cDeep, cLight, smoothstep(0.40, 0.43, up)); c = mix(c, cCore, smoothstep(0.70, 0.73, up)); if (f < 0.30 || q < uAge * 1.2 - 0.09) c = cEdge; gl_FragColor = vec4(c, uOp); }`,
+    float eat = uAge * 1.2 + lens() * 1.3; if (q < eat - 0.14) discard; float up = n.y * 0.46 - n.x * 0.16 + 0.5 + (q - 0.5) * 0.26; vec3 c = mix(cDeep, cLight, smoothstep(0.40, 0.43, up)); c = mix(c, cCore, smoothstep(0.70, 0.73, up)); if (f < 0.30 || q < eat - 0.09) c = cEdge; gl_FragColor = vec4(c, uOp); }`,
   // a beam: x runs along it (0 the hand, 1 the far end), streaks racing outward
   beam: `void main(){ float x = vUv.y * uA; float n = noise(vec2(vUv.x * 5.0, x * 0.35 - uT * 9.0 + uSeed), 5.0) * 0.7 + noise(vec2(vUv.x * 11.0, x * 0.9 - uT * 15.0), 11.0) * 0.3;
     float f = abs(dot(normalize(vN), normalize(vE))); float h = mix(0.18, 0.62, smoothstep(0.0, 0.75, f)) + (n - 0.5) * 0.75 - uAge * uAge * 0.9; gl_FragColor = steps(h); }`,
@@ -141,6 +144,11 @@ const DARKSTYLE = new Set(['shadow', 'void', 'ink']), CLOUDY = new Set(['smoke',
 const PALE = Object.assign(['#d3dae4', '#eceff4', '#8592a4'], { pale: true });      // steam is white, whatever the hero's colour
 export function install(FX, ribbonless) {
   Object.assign(FX.prototype, {
+    // an effect that is part-way open in the frame it is made: the timers wait out the pause of a hit, and the frame drawn
+    // meanwhile is the one that is seen longest. It used to show rings a hand wide and nothing else
+    open(life, fn, done, head = 0.08) { fn(head, 0, { t: head * life }); return this.add(life, (f, dt, q) => fn(head + (1 - head) * f, dt, q), done); },
+    // how near the lens a wide ring or wall round a point is torn away: up to whoever stands in the middle of it, so they show
+    lensFor(at) { const d = this.camera.position.distanceTo(at); return d < 9.5 ? Math.max(NEAR.value, d - 0.6) : NEAR.value; },
     // not drawn while it is on the lens, or between it and the hero in an ultimate's close shot (fx.near, set by the game)
     clear2(p, r) { const e = this.camera.position; return Math.hypot(e.x - p.x, e.z - p.z) > Math.max(r + 1.4, this.near || 0); },
     dye(c) { if (this.style === 'steam') return PALE; const out = Array.isArray(c) ? c : [c]; if (DARKSTYLE.has(this.style) && out.dark === undefined) { const q = [...out]; q.dark = true; return q; } return out; },
@@ -156,18 +164,18 @@ export function install(FX, ribbonless) {
         if (flow === 'flame') {      // a fire is several tongues of different heights. Round a hero (open) they stand behind, away from the camera
           const e = this.camera.position, back = Math.atan2(at.z - e.z, at.x - e.x), n = r > 0.5 ? (o.open ? 5 : 4) : 1, M0 = mat('flame', col, { a: Math.max(0.6, h / 5), op: 0.95, side: THREE.FrontSide, fire: isFire(this.style) }), T2 = [];
           for (let k = 0; k < n; k++) { const main = k === 0 && !o.open, a = o.open ? back + (k - 2) * 0.62 : k * 2.1 + Math.random(), d = main ? 0 : r * (o.open ? 0.95 : 0.8), m = mesh(geo, M0); m.position.set(Math.cos(a) * d, 0, Math.sin(a) * d); m.rotation.y = Math.random() * 6; g.add(m); T2.push([m, n === 1 || main ? 0.85 : o.open ? [0.42, 0.66, 0.85, 0.6, 0.46][k] : 0.36 + Math.random() * 0.3, n === 1 ? 1.1 : main ? 0.85 : 0.52, Math.random() * 6]); }
-          this.add(T, (f, dt, q) => { g.visible = this.clear2(at, r * 1.3); const up = 1 - (1 - Math.min(1, f * 4.5)) ** 3; for (const [m, hh, w, ph] of T2) { m.scale.set(r * w, h * hh * up * (1 + 0.14 * Math.sin(q.t * 17 + ph)), r * w); m.rotation.y += dt * 3; } M0.userData.age(Math.max(0, (f - 0.4) / 0.6)); }, () => this.scene.remove(g));
+          this.open(T, (f, dt, q) => { g.visible = this.clear2(at, r * 1.3); const up = 1 - (1 - Math.min(1, f * 4.5)) ** 3; for (const [m, hh, w, ph] of T2) { m.scale.set(r * w, h * hh * up * (1 + 0.14 * Math.sin(q.t * 17 + ph)), r * w); m.rotation.y += dt * 3; } M0.userData.age(Math.max(0, (f - 0.4) / 0.6)); }, () => this.scene.remove(g));
           return g;
         }
-        const out = mesh(geo, mat(flow, col, { a: Math.max(0.6, h / 7), op: 0.92, side: low ? THREE.DoubleSide : side })), inn = mesh(geo, mat(flow, col, { a: Math.max(0.6, h / 7), op: 0.95, side })), w = wind ? 1.9 : 1.25; if (wind) { out.material.uniforms.uA.value = inn.material.uniforms.uA.value = 1; inn.material.uniforms.uB.value = 1.15; } g.add(out); if (low) { this.add(T, (f, dt) => { g.visible = this.clear2(at, r * 1.4); const up = Math.sin(Math.min(1, f * 1.25 + 0.12) * Math.PI) ** 0.6, wide = r * (1.1 + 1.5 * f); out.scale.set(wide, Math.max(0.01, h * 1.15 * up), wide); out.rotation.y += dt * 0.6; out.material.userData.age(Math.max(0, (f - 0.45) / 0.55)); }, () => this.scene.remove(g)); return g; } if (flow === 'strand' || wind || (r > 0.7 && !o.open)) g.add(inn);      // fire and water cover what is behind them, so their back faces and a small one's inner layer are not drawn: the slowest frames went from 38-50 ms back to 20
-        this.add(T, (f, dt) => { g.visible = this.clear2(at, r * w); const up = 1 - (1 - Math.min(1, f * 4.5)) ** 3, wide = 1 + 0.25 * f; out.scale.set(r * w * wide, h * up, r * w * wide); inn.scale.set(r * w * 0.6 * wide, h * up * (flow === 'flame' ? 0.72 : 0.94), r * w * 0.6 * wide); out.rotation.y += dt * 3; inn.rotation.y -= dt * 4; const a = Math.max(0, (f - 0.4) / 0.6); out.material.userData.age(a); inn.material.userData.age(Math.min(1, a * 1.15)); }, () => this.scene.remove(g));
+        const out = mesh(geo, mat(flow, col, { a: Math.max(0.6, h / 7), op: 0.92, side: low ? THREE.DoubleSide : side })), inn = mesh(geo, mat(flow, col, { a: Math.max(0.6, h / 7), op: 0.95, side })), w = wind ? 1.9 : 1.25; if (wind) { out.material.uniforms.uA.value = inn.material.uniforms.uA.value = 1; inn.material.uniforms.uB.value = 1.15; } g.add(out); if (low) { this.open(T, (f, dt) => { g.visible = this.clear2(at, r * 1.4); const up = Math.sin(Math.min(1, f * 1.25 + 0.12) * Math.PI) ** 0.6, wide = r * (1.1 + 1.5 * f); out.scale.set(wide, Math.max(0.01, h * 1.15 * up), wide); out.rotation.y += dt * 0.6; out.material.userData.age(Math.max(0, (f - 0.45) / 0.55)); }, () => this.scene.remove(g)); return g; } if (flow === 'strand' || wind || (r > 0.7 && !o.open)) g.add(inn);      // fire and water cover what is behind them, so their back faces and a small one's inner layer are not drawn: the slowest frames went from 38-50 ms back to 20
+        this.open(T, (f, dt) => { g.visible = this.clear2(at, r * w); const up = 1 - (1 - Math.min(1, f * 4.5)) ** 3, wide = 1 + 0.25 * f; out.scale.set(r * w * wide, h * up, r * w * wide); inn.scale.set(r * w * 0.6 * wide, h * up * (flow === 'flame' ? 0.72 : 0.94), r * w * 0.6 * wide); out.rotation.y += dt * 3; inn.rotation.y -= dt * 4; const a = Math.max(0, (f - 0.4) / 0.6); out.material.userData.age(a); inn.material.userData.age(Math.min(1, a * 1.15)); }, () => this.scene.remove(g));
         return g;
       }
       const spike = shape === 'cone', key = `s${solid}${color}`, m = once(key, () => new THREE.MeshStandardMaterial({ color: solid, roughness: 0.55, emissive: color, emissiveIntensity: 0.22, flatShading: true, vertexColors: true })), inkM = once('ink', () => new THREE.MeshBasicMaterial({ color: 0x0b0b10, side: THREE.BackSide }));
       const bits = [[0, 0, 1, 1]]; for (let k = 0; k < 4; k++) { const a = k * 1.571 + Math.random(); bits.push([Math.cos(a) * r * 0.75, Math.sin(a) * r * 0.75, 0.34 + Math.random() * 0.3, 0.6]); }
       bits.forEach(([x, z, k, wide], i) => { const geo = spike ? GEO.spike(Math.random() * 4 | 0) : GEO.rock(Math.random() * 4 | 0), o = new THREE.Mesh(geo, m), e = new THREE.Mesh(geo, inkM), s = r * (spike ? 1.9 : 1.7) * wide; e.scale.set(1.07, 1.02, 1.07); o.add(e); o.position.set(x, -0.05, z); o.rotation.set(z / r * 0.45, Math.random() * 6, -x / r * 0.45); o.scale.set(s, h * k, s); o.castShadow = i === 0; g.add(o); });
       g.scale.y = 0.01;
-      this.add(life, (f) => { g.visible = this.clear2(at, r); const up = Math.min(1, f * 7), dn = f > 0.78 ? (1 - f) / 0.22 : 1; g.scale.y = Math.max(0.01, up * (1 + 0.14 * Math.sin(Math.min(1, f * 4) * Math.PI)) * dn); }, () => { this.scene.remove(g); });
+      this.open(life, (f) => { g.visible = this.clear2(at, r); const up = Math.min(1, f * 7), dn = f > 0.78 ? (1 - f) / 0.22 : 1; g.scale.y = Math.max(0.01, up * (1 + 0.14 * Math.sin(Math.min(1, f * 4) * Math.PI)) * dn); }, () => { this.scene.remove(g); });
       return g;
     },
     // a beam: a drawn shell of racing streaks round a solid core, two strands wound round it, a torn flash at its mouth
@@ -176,7 +184,7 @@ export function install(FX, ribbonless) {
       const thin = width < 0.8, shell = mesh(GEO.tube(), mat('beam', this.dye(color), { a: L * 0.25, op: 0.95 })), R = width * (thin ? 0.34 : 0.42); g.add(shell);
       const core = mesh(GEO.tube(), once('core' + color, () => new THREE.MeshBasicMaterial({ color: shades(this.dye(color)).core }))); if (!thin) g.add(core); const wound = width >= 1.1 ? mesh(GEO.tube(), mat('strand', this.dye(color), { a: L * 0.12, op: 0.9 }), 4) : null; if (wound) g.add(wound);
       const ball = thin || o.bare ? null : mesh(GEO.ball(), mat('blob', this.dye(color), { b: 1.5, side: THREE.FrontSide }), 4); if (ball) { ball.position.y = -L / 2; g.add(ball); }
-      this.add(life, (f) => { const k = f < 0.12 ? f / 0.12 : 1 - ((f - 0.12) / 0.88) ** 3, p = 1 + 0.1 * Math.sin(TIME.value * 60); shell.scale.set(R * k * p, L, R * k * p); core.scale.set(R * 0.3 * k, L, R * 0.3 * k); if (ball) ball.scale.setScalar(Math.max(0.01, R * 1.08 * k * p)); shell.material.userData.age(Math.max(0, (f - 0.55) / 0.45)); if (wound) { wound.scale.set(R * 1.4 * k, L, R * 1.4 * k); wound.material.userData.age(Math.max(0, (f - 0.3) / 0.7)); } }, () => this.scene.remove(g));
+      this.open(life, (f) => { const k = f < 0.12 ? f / 0.12 : 1 - ((f - 0.12) / 0.88) ** 3, p = 1 + 0.1 * Math.sin(TIME.value * 60); shell.scale.set(R * k * p, L, R * k * p); core.scale.set(R * 0.3 * k, L, R * 0.3 * k); if (ball) ball.scale.setScalar(Math.max(0.01, R * 1.08 * k * p)); shell.material.userData.age(Math.max(0, (f - 0.55) / 0.45)); if (wound) { wound.scale.set(R * 1.4 * k, L, R * 1.4 * k); wound.material.userData.age(Math.max(0, (f - 0.3) / 0.7)); } }, () => this.scene.remove(g));
       return g;
     },
     // the stroke of a cut: a long sliver with an ink edge and a bright heart, there at once and gone from its ends inward.
@@ -185,14 +193,15 @@ export function install(FX, ribbonless) {
       const d = b.clone().sub(a), L = d.length(), g = new THREE.Group(), S = shades(this.dye(color)), key = Array.isArray(color) ? color[0] : new THREE.Color(color).getHexString(), flat = (k, c, side) => once('slv' + k + (k === 'ink' ? '' : key + (this.dye(color).dark ? 'd' : '')), () => new THREE.MeshBasicMaterial({ color: c, side, transparent: true, depthWrite: false }));
       g.position.copy(a).addScaledVector(d, 0.5); g.quaternion.setFromUnitVectors(V(0, 1, 0), d.clone().normalize()); this.scene.add(g);
       const parts = [[flat('ink', new THREE.Color(0x0a0a10), THREE.BackSide), 1, 1.01, 4, 0.055], [flat('l', S.light.clone(), THREE.FrontSide), 1, 1, 5, 0], [flat('c', S.core.clone(), THREE.FrontSide), 0.5, 0.9, 6, 0]].map(([m, w, l, n, e]) => { const p = mesh(GEO.sliver(), m, n); p.userData = { w, l, e }; g.add(p); return p; });
-      this.add(life, (f) => { const open = Math.min(1, f / 0.14), k = o.hold ? 0.5 * open * (f > 0.9 ? (1 - f) * 10 : 1) : (f < 0.14 ? 0.5 + 0.9 * open : 1.4 * (1 - (f - 0.14) / 0.86) ** 1.4), len = L * (0.35 + 0.65 * open) * (o.hold ? 1 : 1 - 0.35 * Math.max(0, f - 0.5)); for (const p of parts) { const r = width * 0.5 * p.userData.w * k + p.userData.e * Math.min(1, k) + 0.0001; p.scale.set(r, len * p.userData.l, r); } }, () => this.scene.remove(g));
+      this.open(life, (f) => { const open = Math.min(1, f / 0.14), k = o.hold ? 0.5 * open * (f > 0.9 ? (1 - f) * 10 : 1) : (f < 0.14 ? 0.5 + 0.9 * open : 1.4 * (1 - (f - 0.14) / 0.86) ** 1.4), len = L * (0.35 + 0.65 * open) * (o.hold ? 1 : 1 - 0.35 * Math.max(0, f - 0.5)); for (const p of parts) { const r = width * 0.5 * p.userData.w * k + p.userData.e * Math.min(1, k) + 0.0001; p.scale.set(r, len * p.userData.l, r); } }, () => this.scene.remove(g));
       if (o.hold) return; const hc = S.light; for (let i = 0; i < 50; i++) { const p = a.clone().lerp(b, 0.2 + 0.6 * Math.random()); this.sparks.emit(p, V(Math.random() * 5 - 2.5, Math.random() * 4, Math.random() * 5 - 2.5), 0.35 + Math.random() * 0.4, [0.1, 0.02], [1, 1, 1, 1], [hc.r, hc.g, hc.b, 0], 1); }
       this.shake = Math.max(this.shake, 0.15);
     },
     // a shockwave with a hard front and torn streaks behind it
     ring(at, r0, r1, life = 0.6, color = 0xffe0b0, normal = V(0, 1, 0), width = 0.08) {
       const m = mesh(width >= 0.1 && r1 < 9 ? GEO.ring() : GEO.thin(), mat('ring', this.dye(color), { op: r1 > 9 ? 0.6 : 0.85, b: 2.2 })); m.position.copy(at); m.lookAt(at.clone().add(normal)); m.rotateZ(Math.random() * 6); m.scale.setScalar(r0); this.scene.add(m);
-      this.add(life, (f) => { const e = 1 - (1 - f) ** 3; m.scale.setScalar(Math.max(0.01, r0 + (r1 - r0) * e)); m.material.userData.age(f); }, () => this.scene.remove(m));
+      const wide = Math.max(r0, r1) > 5; if (wide) m.material.uniforms.uN = { value: 3 };
+      this.open(life, (f) => { const e = 1 - (1 - f) ** 3; if (wide) m.material.uniforms.uN.value = this.lensFor(at); m.scale.setScalar(Math.max(0.01, r0 + (r1 - r0) * e)); m.material.userData.age(f); }, () => this.scene.remove(m));
     },
     // the flash of a hit: a torn star that faces the camera and opens from the middle, for a tenth of a second or two
     star(at, size, col, life = 0.2, points = 13) {
@@ -205,7 +214,7 @@ export function install(FX, ribbonless) {
     puffball(at, size, col, life = 0.5, rise = 1.2, n = 4, o = {}) {
       const c = this.dye(col), kind = o.kind || (CLOUDY.has(this.style) && !c.dark ? 'puff' : 'blob'), fire = o.fire ?? isFire(this.style);
       for (let i = 0; i < n; i++) { if (i === 0 && size > 2 && this.big) this.bigNext = true; const m = mesh(GEO.ball(), mat(kind, c, { b: 1, side: THREE.FrontSide, fire }), 2), o = V(Math.random() * 2 - 1, Math.random() * 1.2 - 0.3, Math.random() * 2 - 1).multiplyScalar(i ? size * 0.65 : 0), s = size * (i ? 0.45 + Math.random() * 0.3 : 0.8), T = life * (0.75 + Math.random() * 0.4); m.position.copy(at).add(o); m.rotation.set(Math.random() * 6, Math.random() * 6, 0); m.scale.setScalar(0.01); this.scene.add(m); if (this.bigNext) { this.bigNext = false; this.big(m); }
-        this.add(T, (f, dt) => { m.visible = this.clear2(m.position, s * 2.2); m.scale.setScalar(s * (0.35 + 0.75 * (1 - (1 - f) ** 3))); m.position.addScaledVector(o, dt * 1.6 * (1 - f)); m.position.y += rise * dt; m.material.userData.age(f); }, () => this.scene.remove(m)); }
+        this.open(T, (f, dt) => { m.visible = this.clear2(m.position, s * 2.2); m.scale.setScalar(s * (0.35 + 0.75 * (1 - (1 - f) ** 3))); m.position.addScaledVector(o, dt * 1.6 * (1 - f)); m.position.y += rise * dt; m.material.userData.age(f); }, () => this.scene.remove(m)); }
     },
     // the tail of something that flies: o.at() gives where it is now, or null when it is gone, and the tail then runs out
     comet(at, width, col, len = 0.3, life = 4) {
@@ -257,8 +266,8 @@ export function install(FX, ribbonless) {
     },
     // a ring that stands up and runs outward: fire, water, wind or strands of light
     wall(at, r0, r1, h, color, kind = 'flame', life = 0.5, back = false) {      // back: only its far side, so it stands behind whoever is in it
-      const c = this.dye(color), m = mesh(GEO.wall(), mat(kind, c, { a: kind === 'flame' ? 0.75 : 1, op: 0.95, fire: kind === 'flame' && isFire(this.style), side: back ? THREE.BackSide : THREE.DoubleSide }), 3); m.position.copy(at); m.rotation.y = Math.random() * 6; this.scene.add(m);
-      this.add(life, (f) => { const e = 1 - (1 - f) ** 2.2, r = r0 + (r1 - r0) * e, k = this.camera.position; m.visible = Math.abs(Math.hypot(k.x - at.x, k.z - at.z) - r) > 1.6; m.scale.set(r, h * Math.min(1, f * 5) * (1 - 0.35 * f), r); m.material.userData.age(Math.max(0, (f - 0.35) / 0.65)); }, () => this.scene.remove(m));
+      const c = this.dye(color), m = mesh(GEO.wall(), mat(kind, c, { a: kind === 'flame' ? 0.75 : 1, op: 0.95, fire: kind === 'flame' && isFire(this.style), side: back ? THREE.BackSide : THREE.DoubleSide, near: { value: 3 } }), 3); m.position.copy(at); m.rotation.y = Math.random() * 6; this.scene.add(m);
+      this.open(life, (f) => { const e = 1 - (1 - f) ** 2.2, r = r0 + (r1 - r0) * e; m.material.uniforms.uN.value = this.lensFor(at); m.scale.set(r, h * Math.min(1, f * 5) * (1 - 0.35 * f), r); m.material.userData.age(Math.max(0, (f - 0.35) / 0.65)); }, () => this.scene.remove(m), 0.14);
       return m;
     },
     arc(col, R) { const m = mesh(GEO.arc(), mat('ring', col, { b: 1.3, op: 0.95 })); m.scale.setScalar(R); return m; },

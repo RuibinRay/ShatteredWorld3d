@@ -4,7 +4,7 @@
 // How: one sample of each thing is made (one a frame), its shaders are sent to be built (the driver does it on threads of
 // its own and the page goes on), and once they are ready the sample is drawn for two frames far under the floor, because
 // the first draw has work of its own. Then it is thrown away. Nothing here is seen, and a test that drives the game by
-// hand never runs it. What is still missing shows in the list that `gall` prints (docs/sw3d.md, "Nothing waits").
+// hand never runs it. What is still missing: tools/check/late.sh lists every shader first used in the middle of a fight.
 import * as THREE from 'three';
 import { KINDS, GEO, mat, mesh } from './energy.js';
 import { SHAPES, make } from './shapes.js';

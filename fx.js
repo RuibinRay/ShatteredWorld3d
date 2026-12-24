@@ -40,8 +40,19 @@ void main(){
   gl_FragColor = vec4(vCol.rgb, vCol.a * a);
 }`;
 
+// flakes: what flies off a blow or trails behind a thing, drawn like the rest of the game (these were soft round lamps of light). A flat
+// lozenge that points along its flight, with a lighter heart: long while it is fast, a small diamond when it has slowed
+const FLAKEV = VERT.replace('float a = spin * age + aP0.x * 7.0;', 'vec2 dv = vec2(dot(aV0, uCamRight), dot(aV0, uCamUp)); float sp = length(dv), el = clamp(sp * 0.13, 0.0, 1.0) * exp(-k * age * 0.5); vec2 u = sp > 0.01 ? dv / sp : vec2(1.0, 0.0);')
+  .replace('vec2 c = position.xy; c = vec2(c.x * cos(a) - c.y * sin(a), c.x * sin(a) + c.y * cos(a));', 'vec2 c = position.xy * vec2(1.05 + 1.7 * el, 0.52 - 0.24 * el); c = u * c.x + vec2(-u.y, u.x) * c.y;');
+const FLAKE = `
+varying vec4 vCol; varying vec2 vUv; varying float vSeed;
+void main(){
+  vec2 q = abs(vUv - 0.5) * 2.0; float r = pow(q.x, 1.25) + pow(q.y, 1.25);
+  if (r > 1.0 || vCol.a < 0.03) discard;
+  gl_FragColor = vec4(mix(vCol.rgb, vec3(0.9), 0.6 * step(r, 0.26)), min(1.0, vCol.a * 3.0));
+}`;
 export class Particles {
-  constructor(scene, { max = 20000, additive = true, gravity = [0, 0, 0] } = {}) {
+  constructor(scene, { max = 20000, additive = true, gravity = [0, 0, 0], drawn = false } = {}) {
     const g = new THREE.InstancedBufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0], 3));
     g.setIndex([0, 1, 2, 0, 2, 3]);
@@ -51,7 +62,7 @@ export class Particles {
     for (let i = 0; i < max; i++) this.attr.aTime.array[i * 4] = -1e9;       // all dead at the start
     g.instanceCount = max;
     this.mat = new THREE.ShaderMaterial({
-      vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false,
+      vertexShader: drawn ? FLAKEV : VERT, fragmentShader: drawn ? FLAKE : FRAG, transparent: true, depthWrite: false,
       blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
       uniforms: { uTime: { value: 0 }, uGravity: { value: new THREE.Vector3(...gravity) }, uCamRight: { value: new THREE.Vector3() }, uCamUp: { value: new THREE.Vector3() } },
     });
@@ -121,7 +132,8 @@ let RAYQ = null;
 export class FX {
   constructor(scene, camera) {
     this.scene = scene; this.camera = camera;
-    this.glow = new Particles(scene, { max: 30000, additive: true, gravity: [0, 0, 0] });
+    this.glow = new Particles(scene, { max: 12000, additive: true, gravity: [0, 0, 0] });
+    this.flakes = new Particles(scene, { max: 9000, additive: false, gravity: [0, -3, 0], drawn: true });
     this.sparks = new Particles(scene, { max: 8000, additive: true, gravity: [0, -9.8, 0] });
     this.smoke = new Particles(scene, { max: 12000, additive: false, gravity: [0, 0.6, 0] });
     this.live = [];                                    // timed things: { t, life, update(f, dt), done() }
@@ -134,7 +146,7 @@ export class FX {
     this.clock = (this.clock || 0) + dt; TIME.value += dt;
     LASTEYE = this.camera.position;
     for (const m of RIBBONS) { let r = m; while (r.parent) r = r.parent; if (r.isScene) { m.userData.seen = true; m.userData.fit(this.camera.position); } else if (m.userData.seen || m.userData.age > 3) RIBBONS.delete(m); else m.userData.age = (m.userData.age || 0) + 1; }      // strips fitted before the frame is drawn; one whose group has left the scene is dropped (a strip inside a removed group still has a parent)
-    for (const p of [this.glow, this.sparks, this.smoke]) p.update(dt, this.camera);
+    for (const p of [this.glow, this.sparks, this.smoke, this.flakes]) p.update(dt, this.camera);
     for (const o of [...this.live]) {
       o.t += dt;
       const f = Math.min(1, o.t / o.life);
@@ -215,7 +227,7 @@ export class FX {
     this.puffball(at.clone().setY(at.y + 0.6 * size), 2.6 * size, ['#ff8a28', '#ffe0a0', '#c02808'], 0.65, 3, 7, { kind: 'blob', fire: true });
     for (let i = 0; i < 40 * size; i++) {                              // the fireball: hot, fast, slowing hard
       const v = sphere(8 + Math.random() * 14).multiplyScalar(size); v.y = Math.abs(v.y) * 0.8 + 2;
-      this.glow.emit(at, v, 0.5 + Math.random() * 0.6, [0.8 * size, 4.5 * size], [1.0, 0.55, 0.18, 0.16], [0.7, 0.12, 0.02, 0.0], 3.5, rnd(2));        // faint each: overlapping adds up
+      this.flakes.emit(at, v, 0.5 + Math.random() * 0.6, [0.34 * Math.sqrt(size) + 0.08, 0.04], i % 3 ? [1.0, 0.42, 0.06, 1] : [1.0, 0.8, 0.35, 1], [0.7, 0.08, 0.01, 1], 2.4);
     }
     for (let i = 0; i < 180 * size; i++) {                              // sparks thrown out under gravity
       const v = sphere(10 + Math.random() * 18).multiplyScalar(size); v.y = Math.abs(v.y) + 4;
@@ -389,12 +401,12 @@ const TRI = new THREE.BufferGeometry(); TRI.setAttribute('position', new THREE.F
 const glowMat = (color, opacity = 1, mul = 1.25) => { const m = new THREE.MeshBasicMaterial({ color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }); m.color.multiplyScalar(mul); return m; };
 Object.assign(FX.prototype, {
   // a puff of light in the hero's colours: c = [light, core, deep] hex strings
-  burst(at, c, n = 30, speed = 8, size = [0.6, 0.05], life = 0.5, up = 1.5, alpha = 0.15) {
-    const a = rgb(c[0]), b = rgb(c[2]);
-    for (let i = 0; i < n; i++) { const v = sphere(speed * (0.4 + Math.random() * 0.6)); v.y = v.y * 0.6 + up; this.glow.emit(at, v, life * (0.6 + Math.random() * 0.7), size, [...a, alpha], [...b, 0], 3, rnd(3)); }
+  burst(at, c, n = 30, speed = 8, size = [0.6, 0.05], life = 0.5, up = 1.5) {
+    const tones = [rgb(c[0]), rgb(c[1] || c[0]), rgb(c[2] || c[0])], s = 0.07 + 0.11 * size[0];
+    for (let i = 0; i < n; i++) { const v = sphere(speed * (0.4 + Math.random() * 0.6)), q = tones[i % 4 === 3 ? 0 : i % 4]; v.y = v.y * 0.6 + up; this.flakes.emit(at.clone().addScaledVector(v, 0.05), v, life * (0.6 + Math.random() * 0.7), [s * (0.6 + Math.random() * 0.8), 0.03], [...q, 1], [...q, 1], 3); }
   },
   embers(at, c, n = 20, speed = 9) { const a = rgb(c[1]), b = rgb(c[0]); for (let i = 0; i < n; i++) { const v = sphere(speed * (0.5 + Math.random() * 0.5)); v.y = Math.abs(v.y) + 2; this.sparks.emit(at, v, 0.5 + Math.random() * 0.5, [0.12, 0.02], [...a, 1], [...b, 0], 0.6); } },
-  trail(at, c, size = 0.5, life = 0.35) { const a = rgb(c[0]), b = rgb(c[2]); this.glow.emit(at.clone().add(sphere(size * 0.3)), sphere(0.6), life, [size, 0.05], [...a, 0.3], [...b, 0], 1, rnd(2)); },
+  trail(at, c, size = 0.5, life = 0.35) { const a = rgb(c[Math.random() < 0.5 ? 0 : 2] || c[0]); this.flakes.emit(at.clone().add(sphere(size * 0.4)), sphere(0.8), life * 1.3, [0.07 + size * 0.11, 0.02], [...a, 1], [...a, 1], 1); },
   dust(at, n = 10, size = 1.2) { for (let i = 0; i < n; i++) { const v = sphere(2.5); v.y = Math.abs(v.y) * 0.5 + 0.3; const g = 0.55 + Math.random() * 0.15; this.smoke.emit(at.clone().add(sphere(0.4)), v, 0.9 + Math.random() * 0.6, [size * 0.5, size * 1.8], [g, g * 0.95, g * 0.85, 0.35], [g, g, g, 0], 1.5, rnd(0.6)); } },
   hitSpark(at, c, heavy) {
     this.burst(at, c, heavy ? 10 : 6, heavy ? 9 : 6, [heavy ? 0.5 : 0.36, 0.05], 0.24, 0.5, 0.28);
@@ -438,7 +450,7 @@ Object.assign(FX.prototype, {
     const core = mk(width * 0.16, 0.9), halo = mk(width * 0.8, 0.2), white = new THREE.Color(coreColor).getHex() === 0xffffff; core.material.color.set(coreColor).multiplyScalar(white ? 1.3 : 1); if (!white) { core.material.blending = THREE.NormalBlending; core.material.toneMapped = true; halo.material.opacity = 0.07; }      // a coloured core is drawn solid, not added: added light blooms to white      // a thick white core washed the whole frame out
     this.add(life, (f) => { const k = f < 0.15 ? f / 0.15 : 1 - (f - 0.15) / 0.85; core.scale.set(k, 1, k); halo.scale.set(0.6 + k * 0.6, 1, 0.6 + k * 0.6); halo.material.opacity = (white ? 0.2 : 0.07) * k; }, () => { this.scene.remove(core, halo); });
   },
-  clear() { for (const o of this.live) { try { o.done && o.done(); } catch (e) { /* already gone */ } } this.live = []; this.shake = 0; for (const p of [this.glow, this.sparks, this.smoke]) p.reset(); },     // between rounds: take every effect off the stage
+  clear() { for (const o of this.live) { try { o.done && o.done(); } catch (e) { /* already gone */ } } this.live = []; this.shake = 0; for (const p of [this.glow, this.sparks, this.smoke, this.flakes]) p.reset(); },     // between rounds: take every effect off the stage
   runeIn(at, radius, color, life = 1.5, spin = 1, normal = new THREE.Vector3(0, 1, 0)) {      // a rune circle in any colour
     const key = String(color);
     if (!runeCache.has(key)) runeCache.set(key, runeTexture(7 + runeCache.size * 13, typeof color === 'string' ? color : '#' + new THREE.Color(color).getHexString()));
