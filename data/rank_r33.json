@@ -1,0 +1,740 @@
+{
+ "round": 33,
+ "bar": 70,
+ "request": "Hair and clothes",
+ "old": "2d7e38d",
+ "new": "d082e8f",
+ "average": {
+  "before": 66.9,
+  "after": 71.7,
+  "now": 72.8
+ },
+ "first": {
+  "kael": {
+   "old": 69,
+   "new": 73,
+   "note": "Hair in big flat petals; lightning thin wire at fight distance."
+  },
+  "nyra": {
+   "old": 69,
+   "new": 71,
+   "note": "Ice clusters read as birds; blade plain grey; black boots break the suit."
+  },
+  "fenn": {
+   "old": 68,
+   "new": 72,
+   "note": "Fur reads as loose white feathers; armour thin; trousers patchy."
+  },
+  "isolde": {
+   "old": 68,
+   "new": 73,
+   "note": "Falcon small and grey; staff a plain pole; face blank."
+  },
+  "brakk": {
+   "old": 64,
+   "new": 66,
+   "note": "Gauntlets hide chest and chin; rock texture too noisy for the flat style."
+  },
+  "pyra": {
+   "old": 70,
+   "new": 72,
+   "note": "Hair tufts read as a tulip; flames jagged like glass; face blank."
+  },
+  "gale": {
+   "old": 64,
+   "new": 71,
+   "note": "Hair a stiff oversized fan; wind lines too thin to read."
+  },
+  "ashka": {
+   "old": 70,
+   "new": 72,
+   "note": "Flames read as wings; armour thin for volcanic rock; drips float loose."
+  },
+  "dyna": {
+   "old": 70,
+   "new": 73,
+   "note": "Bomb floats free, not held; hair in flat shards."
+  },
+  "vesper": {
+   "old": 66,
+   "new": 72,
+   "note": "Red shards read as crystals; face an empty void; robe hides the legs."
+  },
+  "orin": {
+   "old": 69,
+   "new": 73,
+   "note": "Doors overlap the staff ends; hair spikes stiff like leaves."
+  },
+  "mira": {
+   "old": 69,
+   "new": 73,
+   "note": "Mirrors pale against the sky; lower face blank; coat front plain."
+  },
+  "noct": {
+   "old": 63,
+   "new": 70,
+   "note": "Only one eye shows; ground spikes read as crystals; blade broken into dashes."
+  },
+  "bando": {
+   "old": 66,
+   "new": 69,
+   "note": "Stretched arm and fist far too modest; hair tips cut through the headband."
+  },
+  "aldric": {
+   "old": 67,
+   "new": 74,
+   "note": "Cape clean, not torn; grey plates poke out beside it; blade plain."
+  },
+  "sen": {
+   "old": 66,
+   "new": 74,
+   "note": "Hilt and scabbards crowd the hip; petal prints look smeared."
+  },
+  "vega": {
+   "old": 68,
+   "new": 72,
+   "note": "Frilled brown cuffs swallow the hands; planet cut by the frame."
+  },
+  "tessa": {
+   "old": 71,
+   "new": 75,
+   "note": "Watch small; vest and trousers one flat brown; straight-legged stance."
+  },
+  "jax": {
+   "old": 68,
+   "new": 72,
+   "note": "Trousers one dark block; stance idle; gun arm stiff."
+  },
+  "ferra": {
+   "old": 68,
+   "new": 71,
+   "note": "Armour thin and smooth for a scrap queen; floating gears small and grey."
+  },
+  "kiri": {
+   "old": 67,
+   "new": 73,
+   "note": "Paper darts read as planes, not cranes; skirt print smudged."
+  },
+  "tarn": {
+   "old": 63,
+   "new": 70,
+   "note": "No sense of momentum; a plain boxer's guard."
+  },
+  "maren": {
+   "old": 66,
+   "new": 73,
+   "note": "Water ring flat like tape; coat tail prints smudged."
+  },
+  "yara": {
+   "old": 67,
+   "new": 71,
+   "note": "Bow a plain brown slab, not drawn; stance stiff."
+  },
+  "brann": {
+   "old": 66,
+   "new": 73,
+   "note": "Fur collar reads as paper feathers; smoke a solid lump by the chin."
+  },
+  "rook": {
+   "old": 66,
+   "new": 70,
+   "note": "No clones in sight; teal clouds look like popcorn; hair reads as leaves."
+  },
+  "sable": {
+   "old": 68,
+   "new": 72,
+   "note": "Hair lock covers one eye; bolts thin; coil pack on the back odd."
+  },
+  "dune": {
+   "old": 60,
+   "new": 71,
+   "note": "Sand only thin streaks; dust looks like popcorn; fists do nothing."
+  },
+  "moro": {
+   "old": 67,
+   "new": 72,
+   "note": "Shadow reads as blue crystals; gloved hands black blobs; arms stiff."
+  },
+  "pell": {
+   "old": 66,
+   "new": 72,
+   "note": "Full blank mask instead of the half mask hides all expression."
+  },
+  "hollis": {
+   "old": 68,
+   "new": 72,
+   "note": "Eyes shut; beard thin at the sides; rocks small and grey-brown."
+  },
+  "kestra": {
+   "old": 68,
+   "new": 72,
+   "note": "Shoulder flame a cluster of flat cones; black trousers plain."
+  },
+  "ivo": {
+   "old": 67,
+   "new": 71,
+   "note": "Flames read as wings; trousers puffed like quilted padding."
+  },
+  "nami": {
+   "old": 67,
+   "new": 73,
+   "note": "Shark cut off by the frame; blade barely wet; coat front plain."
+  },
+  "lin": {
+   "old": 66,
+   "new": 71,
+   "note": "Short jacket instead of the long robe; rings faint."
+  },
+  "corvin": {
+   "old": 66,
+   "new": 70,
+   "note": "Only one eye shows; beak a flat tan strip."
+  },
+  "thorne": {
+   "old": 69,
+   "new": 74,
+   "note": "Braids look like strings of beads; bones cut by the frame."
+  },
+  "ume": {
+   "old": 69,
+   "new": 72,
+   "note": "Green clouds look like broccoli and bury the feet; satchel missing."
+  },
+  "tarek": {
+   "old": 63,
+   "new": 67,
+   "note": "Bandana reads as a grey cap; chain short; face blank."
+  },
+  "isa": {
+   "old": 68,
+   "new": 72,
+   "note": "Ink swirls hide the sash; robe stains look like dirt."
+  },
+  "garo": {
+   "old": 67,
+   "new": 71,
+   "note": "Giant star half hidden behind the head; torso one grey mass."
+  },
+  "mika": {
+   "old": 66,
+   "new": 70,
+   "note": "Skin far lighter than the art; curved blade crowds the chin close up."
+  },
+  "oda": {
+   "old": 68,
+   "new": 71,
+   "note": "Eyes shut, blank face; sound ring a faint thread; skirt panels like petals."
+  },
+  "convergence": {
+   "old": 65,
+   "new": 71,
+   "note": "Face only white eyes in black; arms lost in the cloak; stance stiff."
+  },
+  "vex": {
+   "old": 65,
+   "new": 70,
+   "note": "Blue glow a blurred patch on the chest; trousers plain black."
+  },
+  "zara": {
+   "old": 69,
+   "new": 75,
+   "note": "Card backs all alike; trousers plain; tail hem ragged for a tailcoat."
+  },
+  "coda": {
+   "old": 67,
+   "new": 73,
+   "note": "Ribbon breaks into loose strips; dress front a flat pink panel."
+  },
+  "vesna": {
+   "old": 68,
+   "new": 73,
+   "note": "Hair crowds one eye; scythe blade cut by the frame."
+  },
+  "apis": {
+   "old": 67,
+   "new": 72,
+   "note": "Glow washes out the crest on the back; bees tiny; trousers plain black."
+  },
+  "hex": {
+   "old": 63,
+   "new": 72,
+   "note": "Curse reads as teal crystals, not mist; pale face blank."
+  },
+  "lux": {
+   "old": 67,
+   "new": 72,
+   "note": "Lance reads as a plain white pole; crystals float loose and pale."
+  },
+  "fumi": {
+   "old": 68,
+   "new": 71,
+   "note": "Steam in solid popcorn lumps hides the pipes; arms not crossed."
+  },
+  "slick": {
+   "old": 69,
+   "new": 69,
+   "note": "Body too solid for slime; thin human limbs; the grin does all the work."
+  },
+  "kova": {
+   "old": 67,
+   "new": 72,
+   "note": "Fur collar reads as paper feathers; front hair spike like a horn."
+  },
+  "hart": {
+   "old": 66,
+   "new": 70,
+   "note": "Green energy reads as leafy wings; spear a plain red pole."
+  },
+  "elixa": {
+   "old": 69,
+   "new": 74,
+   "note": "Potions small; coloured puffs look like berries; coat front plain."
+  },
+  "tor": {
+   "old": 65,
+   "new": 71,
+   "note": "Shield hides the chest close up; leg armour thin and plain."
+  },
+  "opal": {
+   "old": 64,
+   "new": 71,
+   "note": "Two buns, not one; pink and white wash together; crystals small."
+  },
+  "taro": {
+   "old": 70,
+   "new": 72,
+   "note": "Dust reads as popcorn and hides a foot; chest hardly shaded."
+  },
+  "rue": {
+   "old": 64,
+   "new": 69,
+   "note": "Red smoke reads as berries; no ghost copies in sight."
+  },
+  "mako": {
+   "old": 69,
+   "new": 71,
+   "note": "Neck ring hides the mouth; a spacesuit rather than a hulking mech."
+  },
+  "sora": {
+   "old": 64,
+   "new": 71,
+   "note": "Kite half out of frame; coat flares like a skirt."
+  },
+  "ryo": {
+   "old": 67,
+   "new": 73,
+   "note": "Black hair melts into the disc's black half; palm glow blurred."
+  },
+  "itsuki": {
+   "old": 66,
+   "new": 73,
+   "note": "Ground flames read as red crystals; grey patch at the hair parting."
+  },
+  "itsuki2": {
+   "old": 67,
+   "new": 73,
+   "note": "Grey patch at the hair parting; only colour sets it apart from base."
+  }
+ },
+ "second": {
+  "kael": {
+   "old": 72,
+   "new": 73,
+   "note": "Teal headband almost gone under the hair; hair top a smooth pale cap."
+  },
+  "nyra": {
+   "old": 71,
+   "new": 72,
+   "note": "Blade plain grey, not ice; black boots break the white suit; face neutral."
+  },
+  "fenn": {
+   "old": 72,
+   "new": 73,
+   "note": "Ruff reads as shredded paper; stray thin white line beside the hood; armour thin."
+  },
+  "isolde": {
+   "old": 73,
+   "new": 73,
+   "note": "Face blank; staff a plain dark pole; white coat front flat."
+  },
+  "pyra": {
+   "old": 71,
+   "new": 69,
+   "note": "Hair a stiff tulip of petals, not long flowing flame; face neutral."
+  },
+  "gale": {
+   "old": 70,
+   "new": 71,
+   "note": "Hair a tall pineapple crown with scratchy black edges, not loose messy locks; face mild."
+  },
+  "dyna": {
+   "old": 73,
+   "new": 74,
+   "note": "Hair ends still in stiff shards; folded arms hide the jacket front."
+  },
+  "orin": {
+   "old": 72,
+   "new": 73,
+   "note": "Hair an even tall fan like a brush; black trousers plain from behind."
+  },
+  "bando": {
+   "old": 69,
+   "new": 71,
+   "note": "Giant stretched fist far too modest; hair a dense spiky bush."
+  },
+  "aldric": {
+   "old": 74,
+   "new": 75,
+   "note": "Scarf a blunt roll with a straight cut end; cape clean, not torn."
+  },
+  "vega": {
+   "old": 72,
+   "new": 74,
+   "note": "Cuffs read as brown rings round the fists; wide sleeves of the art missing; face blank."
+  },
+  "brann": {
+   "old": 73,
+   "new": 74,
+   "note": "Fur collar reads as broken plaster close up, not fur."
+  },
+  "rook": {
+   "old": 70,
+   "new": 71,
+   "note": "Hair reads as an aloe plant; its tips cut across the headband plate."
+  },
+  "pell": {
+   "old": 72,
+   "new": 75,
+   "note": "Mask edge jagged; mouth a tiny line; hair in flat petals."
+  },
+  "ivo": {
+   "old": 71,
+   "new": 72,
+   "note": "Hair a dense bush instead of clean tall spikes; face neutral."
+  },
+  "nami": {
+   "old": 73,
+   "new": 74,
+   "note": "Hair outlines heavy and scratchy; coat front plain; face blank."
+  },
+  "lin": {
+   "old": 71,
+   "new": 73,
+   "note": "Robe skirt has a smooth lump behind where the pleats vanish; face neutral."
+  },
+  "thorne": {
+   "old": 74,
+   "new": 75,
+   "note": "Hair top ridged like a shell; face blank; skeletal hand missing."
+  },
+  "ume": {
+   "old": 72,
+   "new": 74,
+   "note": "Black leggings plain from behind; coat short against the art."
+  },
+  "mika": {
+   "old": 70,
+   "new": 73,
+   "note": "Suit plain; curved blade crowds the chin close up; face neutral."
+  },
+  "oda": {
+   "old": 71,
+   "new": 72,
+   "note": "Eyes shut and face blank; robe hem cut like leaves."
+  },
+  "zara": {
+   "old": 74,
+   "new": 75,
+   "note": "Trousers plain black; coat back plain above the crest."
+  },
+  "apis": {
+   "old": 72,
+   "new": 72,
+   "note": "Glow washes out the crest on the back; trousers plain black."
+  },
+  "kova": {
+   "old": 72,
+   "new": 75,
+   "note": "Fur collar in stiff white shards; patchwork vest of the art missing."
+  },
+  "elixa": {
+   "old": 74,
+   "new": 75,
+   "note": "Coat front plain; pale coat back empty but for the crest."
+  },
+  "tor": {
+   "old": 71,
+   "new": 72,
+   "note": "Shield hides the chest; leg armour thin and plain from behind."
+  },
+  "opal": {
+   "old": 71,
+   "new": 73,
+   "note": "Pink and white wash together; plain pink trousers from behind."
+  },
+  "sora": {
+   "old": 70,
+   "new": 71,
+   "note": "Coat flares like a dress; hood missing; hair a round mop; face neutral."
+  },
+  "itsuki": {
+   "old": 73,
+   "new": 74,
+   "note": "Chest one flat red plate; hair a plain sheet from behind."
+  },
+  "itsuki2": {
+   "old": 73,
+   "new": 73,
+   "note": "Only colour and cracks set this form apart from the base form; chest a flat plate."
+  }
+ },
+ "third": {
+  "kael": {
+   "old": 72,
+   "new": 75,
+   "note": "Scarf hangs flat like a cape instead of flying; a lock hides half the teal headband."
+  },
+  "nyra": {
+   "old": 72,
+   "new": 73,
+   "note": "Blade is a plain grey slab, not glowing ice; neutral face; legs smooth and plain from behind."
+  },
+  "fenn": {
+   "old": 73,
+   "new": 74,
+   "note": "Hood's fur mantle is bleached to a blank white lump from behind; armour plates still small."
+  },
+  "pyra": {
+   "old": 69,
+   "new": 75,
+   "note": "Side locks stick out stiffly like wings; calm face where the art is fierce."
+  },
+  "gale": {
+   "old": 70,
+   "new": 74,
+   "note": "Hair still ends in hard dark-edged points; blank face without the art's determined look."
+  },
+  "orin": {
+   "old": 71,
+   "new": 73,
+   "note": "Tuft sits on a smooth painted cap above a very high forehead."
+  },
+  "bando": {
+   "old": 71,
+   "new": 73,
+   "note": "Stretched arm is barely longer than the other; chest pocket is a ragged black patch."
+  },
+  "aldric": {
+   "old": 74,
+   "new": 75,
+   "note": "Scarf looks like rubber tubes and is cut off straight at the shoulder plate."
+  },
+  "brann": {
+   "old": 73,
+   "new": 74,
+   "note": "Fur collar turns into one flat cream sheet close up; pale scratch-like streaks on the trousers."
+  },
+  "rook": {
+   "old": 70,
+   "new": 73,
+   "note": "Hair still reads as an artichoke of hard leaves with black edges."
+  },
+  "ivo": {
+   "old": 71,
+   "new": 73,
+   "note": "Hair spikes are broad leaves, not thin radiating needles; calm face where the art snarls."
+  },
+  "nami": {
+   "old": 73,
+   "new": 74,
+   "note": "Pale slit open at the left armpit; blank face; hair in hard strips."
+  },
+  "lin": {
+   "old": 72,
+   "new": 74,
+   "note": "Red-brown slivers poke through by the collar and sleeve; blank face; hair one flat dark sheet."
+  },
+  "ume": {
+   "old": 74,
+   "new": 75,
+   "note": "Plain black leggings, and a faint smile where the art beams; coat folds still few."
+  },
+  "zara": {
+   "old": 74,
+   "new": 75,
+   "note": "White cravat missing and no sly grin; torn collar scraps at the nape."
+  },
+  "kova": {
+   "old": 73,
+   "new": 75,
+   "note": "Vest diamonds smear into long spikes on the back; hard black bar on the left cheek."
+  },
+  "elixa": {
+   "old": 74,
+   "new": 75,
+   "note": "Hand-held flasks read as opaque Christmas baubles, not glass potions."
+  },
+  "sora": {
+   "old": 71,
+   "new": 73,
+   "note": "No hood; the coat flares like a stiff dress with a big flap across the chest."
+  },
+  "itsuki": {
+   "old": 72,
+   "new": 74,
+   "note": "Hair hangs straight like a curtain instead of flying; smile too mild for the art's menace."
+  },
+  "itsuki2": {
+   "old": 72,
+   "new": 74,
+   "note": "Little besides colour, cracks and shoulder spikes differs from itsuki; hair a straight curtain; blank face."
+  },
+  "tarek": {
+   "old": 70,
+   "new": 71,
+   "note": "Vest is smooth at the chest without the art's rows of buckles; chain far too short."
+  },
+  "tarn": {
+   "old": 70,
+   "new": 72,
+   "note": "Fringe tips stab through the headband like saw teeth; hair too bulky for the art's short cut."
+  },
+  "kiri": {
+   "old": 72,
+   "new": 74,
+   "note": "Paper birds read as plain triangles; robe wide and plain below a blank face."
+  },
+  "maren": {
+   "old": 72,
+   "new": 73,
+   "note": "Mushroom-like shoulder pad that is not in the art; straight curtain hair; blank face."
+  },
+  "isa": {
+   "old": 73,
+   "new": 74,
+   "note": "Black hem ink reads as a burnt patch at play distance; blank face."
+  },
+  "sen": {
+   "old": 71,
+   "new": 72,
+   "note": "Sword reads as a pink toy hilt; stiff grey sash end sticks out sideways at the hip."
+  },
+  "coda": {
+   "old": 71,
+   "new": 73,
+   "note": "Torn black ticks and a skin-coloured gap along the left shoulder seam; hair hangs flat."
+  },
+  "tessa": {
+   "old": 72,
+   "new": 74,
+   "note": "Hair is a ring of hard leaf-shaped strands; pale pink bleached edges on the vest."
+  },
+  "jax": {
+   "old": 73,
+   "new": 74,
+   "note": "Bright orange flat-topped hat; wide eyes fully lit where the art hides the face in shadow."
+  },
+  "vex": {
+   "old": 71,
+   "new": 72,
+   "note": "Hair is a fan of black petals above a tall forehead; metal fists too small."
+  },
+  "kestra": {
+   "old": 71,
+   "new": 72,
+   "note": "Shoulder flame looks like a paper crown; fan and jacket differ from the art; blank face."
+  },
+  "mira": {
+   "old": 73,
+   "new": 73,
+   "note": "Blade is a plain bone-coloured strip, not a mirror; hair one smooth sheet from behind."
+  },
+  "brakk": {
+   "old": 72,
+   "new": 72,
+   "note": "Yellow bar crosses the face from the front; gauntlets are plain boulders without the art's carving."
+  },
+  "garo": {
+   "old": 73,
+   "new": 73,
+   "note": "Giant shuriken has blunt paddle blades and sits behind the shoulder, half hidden from the front."
+  },
+  "tor": {
+   "old": 73,
+   "new": 73,
+   "note": "Plain smooth legs and a satin-like skirt plate from behind; grey greaves clash with the blue."
+  },
+  "apis": {
+   "old": 72,
+   "new": 73,
+   "note": "Hair is overlapping hard leaves instead of glossy messy black locks; legs plain."
+  }
+ },
+ "last": {
+  "kael": 75,
+  "nyra": 73,
+  "fenn": 74,
+  "isolde": 73,
+  "brakk": 72,
+  "pyra": 75,
+  "gale": 74,
+  "ashka": 72,
+  "dyna": 74,
+  "vesper": 72,
+  "orin": 73,
+  "mira": 73,
+  "noct": 70,
+  "bando": 73,
+  "aldric": 75,
+  "sen": 72,
+  "vega": 74,
+  "tessa": 74,
+  "jax": 74,
+  "ferra": 71,
+  "kiri": 74,
+  "tarn": 72,
+  "maren": 73,
+  "yara": 71,
+  "brann": 74,
+  "rook": 73,
+  "sable": 72,
+  "dune": 71,
+  "moro": 72,
+  "pell": 75,
+  "hollis": 72,
+  "kestra": 72,
+  "ivo": 73,
+  "nami": 74,
+  "lin": 74,
+  "corvin": 70,
+  "thorne": 75,
+  "ume": 75,
+  "tarek": 71,
+  "isa": 74,
+  "garo": 73,
+  "mika": 73,
+  "oda": 72,
+  "convergence": 71,
+  "vex": 72,
+  "zara": 75,
+  "coda": 73,
+  "vesna": 73,
+  "apis": 73,
+  "hex": 72,
+  "lux": 72,
+  "fumi": 71,
+  "slick": 69,
+  "kova": 75,
+  "hart": 70,
+  "elixa": 75,
+  "tor": 73,
+  "opal": 73,
+  "taro": 72,
+  "rue": 69,
+  "mako": 71,
+  "sora": 73,
+  "ryo": 73,
+  "itsuki": 74,
+  "itsuki2": 74
+ }
+}
