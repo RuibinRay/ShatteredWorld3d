@@ -1,0 +1,1715 @@
+{
+ "round": 34,
+ "bar": 70,
+ "request": "Different faces",
+ "old": "2de5deb",
+ "new": "c8a3b5a",
+ "average": {
+  "face": {
+   "before": 57.3,
+   "after": 69.8,
+   "now": 72.7
+  },
+  "look": {
+   "before": 70.7,
+   "after": 73.3,
+   "now": 74.5
+  }
+ },
+ "first": {
+  "kael": {
+   "look": {
+    "old": 70,
+    "new": 72
+   },
+   "face": {
+    "old": 56,
+    "new": 66
+   },
+   "note": "Mouth sits on the scarf edge; headband stays at the hairline instead of over the brow; stock frown."
+  },
+  "nyra": {
+   "look": {
+    "old": 69,
+    "new": 73
+   },
+   "face": {
+    "old": 53,
+    "new": 71
+   },
+   "note": "Same stern narrow stare as pyra and yara; plain white bodysuit from behind."
+  },
+  "fenn": {
+   "look": {
+    "old": 73,
+    "new": 70
+   },
+   "face": {
+    "old": 70,
+    "new": 58
+   },
+   "note": "Two glowing slits on black, close to vesper; angry and shouting hardly change."
+  },
+  "isolde": {
+   "look": {
+    "old": 71,
+    "new": 74
+   },
+   "face": {
+    "old": 53,
+    "new": 70
+   },
+   "note": "Cheek hollow makes the face look old and tired; tall bare forehead."
+  },
+  "brakk": {
+   "look": {
+    "old": 71,
+    "new": 74
+   },
+   "face": {
+    "old": 60,
+    "new": 71
+   },
+   "note": "Mask is plain grey slats where the art has gold vertical ribs."
+  },
+  "pyra": {
+   "look": {
+    "old": 70,
+    "new": 73
+   },
+   "face": {
+    "old": 54,
+    "new": 70
+   },
+   "note": "Cheek shade looks like a smudge from the side; stare shared with nyra and yara."
+  },
+  "gale": {
+   "look": {
+    "old": 68,
+    "new": 71
+   },
+   "face": {
+    "old": 51,
+    "new": 68
+   },
+   "note": "A second dark line floats under the headband; the scarf cuts off the mouth."
+  },
+  "ashka": {
+   "look": {
+    "old": 72,
+    "new": 74
+   },
+   "face": {
+    "old": 57,
+    "new": 68
+   },
+   "note": "Small calm features on a big bare skull; the shout stays mild."
+  },
+  "dyna": {
+   "look": {
+    "old": 71,
+    "new": 74
+   },
+   "face": {
+    "old": 59,
+    "new": 68
+   },
+   "note": "Big innocent eyes miss the art's sly look."
+  },
+  "vesper": {
+   "look": {
+    "old": 73,
+    "new": 72
+   },
+   "face": {
+    "old": 69,
+    "new": 67
+   },
+   "note": "Two slits on black that barely change; easily taken for fenn."
+  },
+  "orin": {
+   "look": {
+    "old": 70,
+    "new": 73
+   },
+   "face": {
+    "old": 54,
+    "new": 74
+   },
+   "note": "Very tall bare forehead between the brows and the mohawk."
+  },
+  "mira": {
+   "look": {
+    "old": 71,
+    "new": 72
+   },
+   "face": {
+    "old": 65,
+    "new": 68
+   },
+   "note": "Flat box visor under a tall bare forehead; only the red lips carry the face."
+  },
+  "noct": {
+   "look": {
+    "old": 73,
+    "new": 73
+   },
+   "face": {
+    "old": 65,
+    "new": 66
+   },
+   "note": "The light stroke runs into the eye's end and reads as a stray line; no expression."
+  },
+  "bando": {
+   "look": {
+    "old": 68,
+    "new": 71
+   },
+   "face": {
+    "old": 57,
+    "new": 72
+   },
+   "note": "Headband too high with a loose line under it; the stretched arm and fist are too small."
+  },
+  "aldric": {
+   "look": {
+    "old": 75,
+    "new": 75
+   },
+   "face": {
+    "old": 68,
+    "new": 66
+   },
+   "note": "Gold nose bar breaks at the visor; the eyes hardly change."
+  },
+  "sen": {
+   "look": {
+    "old": 71,
+    "new": 74
+   },
+   "face": {
+    "old": 53,
+    "new": 71
+   },
+   "note": "Nearly the same face and topknot as moro."
+  },
+  "vega": {
+   "look": {
+    "old": 72,
+    "new": 75
+   },
+   "face": {
+    "old": 56,
+    "new": 73
+   },
+   "note": "Hair hides the whole face from the other side."
+  },
+  "tessa": {
+   "look": {
+    "old": 72,
+    "new": 74
+   },
+   "face": {
+    "old": 59,
+    "new": 69
+   },
+   "note": "Angry and shouting stay soft; the goggles say more than the face."
+  },
+  "jax": {
+   "look": {
+    "old": 68,
+    "new": 74
+   },
+   "face": {
+    "old": 55,
+    "new": 73
+   },
+   "note": "Stubble edge is a hard ring round the nose; from behind the hair is a flat black pad."
+  },
+  "ferra": {
+   "look": {
+    "old": 72,
+    "new": 75
+   },
+   "face": {
+    "old": 62,
+    "new": 74
+   },
+   "note": "Shaved skull is still the tall stock egg shape."
+  },
+  "kiri": {
+   "look": {
+    "old": 69,
+    "new": 73
+   },
+   "face": {
+    "old": 51,
+    "new": 71
+   },
+   "note": "Close to isa without the hair flower; plain white robe."
+  },
+  "tarn": {
+   "look": {
+    "old": 69,
+    "new": 71
+   },
+   "face": {
+    "old": 58,
+    "new": 70
+   },
+   "note": "Loose line under the headband; thin legs and a plain kit."
+  },
+  "maren": {
+   "look": {
+    "old": 69,
+    "new": 72
+   },
+   "face": {
+    "old": 54,
+    "new": 69
+   },
+   "note": "Hair hides the face from the other side; the water ribbon is a flat painted hoop."
+  },
+  "yara": {
+   "look": {
+    "old": 71,
+    "new": 73
+   },
+   "face": {
+    "old": 55,
+    "new": 68
+   },
+   "note": "Same stern narrow face as pyra and nyra; only the freckles differ."
+  },
+  "brann": {
+   "look": {
+    "old": 72,
+    "new": 76
+   },
+   "face": {
+    "old": 58,
+    "new": 76
+   },
+   "note": "High bare forehead between hairline and brow; hands are simple."
+  },
+  "rook": {
+   "look": {
+    "old": 68,
+    "new": 71
+   },
+   "face": {
+    "old": 55,
+    "new": 71
+   },
+   "note": "Metal plate sits at the hairline over a bare forehead; grin shared with bando."
+  },
+  "sable": {
+   "look": {
+    "old": 70,
+    "new": 71
+   },
+   "face": {
+    "old": 64,
+    "new": 66
+   },
+   "note": "One round eye that hardly changes; no face at all from the other side."
+  },
+  "dune": {
+   "look": {
+    "old": 71,
+    "new": 73
+   },
+   "face": {
+    "old": 61,
+    "new": 69
+   },
+   "note": "Flat darker cap of colour on the forehead; angry and winning look alike."
+  },
+  "moro": {
+   "look": {
+    "old": 70,
+    "new": 73
+   },
+   "face": {
+    "old": 52,
+    "new": 69
+   },
+   "note": "Cheek shade looks like a bruise; chin too pointed; near twin of sen."
+  },
+  "pell": {
+   "look": {
+    "old": 67,
+    "new": 76
+   },
+   "face": {
+    "old": 50,
+    "new": 76
+   },
+   "note": "The mask's mouth stays shut, so shouting and winning do not read."
+  },
+  "hollis": {
+   "look": {
+    "old": 71,
+    "new": 74
+   },
+   "face": {
+    "old": 62,
+    "new": 71
+   },
+   "note": "Looks sad rather than fierce; the moustache hides the shout."
+  },
+  "kestra": {
+   "look": {
+    "old": 71,
+    "new": 71
+   },
+   "face": {
+    "old": 60,
+    "new": 63
+   },
+   "note": "Startled round eyes with a second pale brow above; the shoulder flame covers the cheek."
+  },
+  "ivo": {
+   "look": {
+    "old": 70,
+    "new": 74
+   },
+   "face": {
+    "old": 55,
+    "new": 75
+   },
+   "note": "Wrinkles make the face a little too old."
+  },
+  "nami": {
+   "look": {
+    "old": 73,
+    "new": 76
+   },
+   "face": {
+    "old": 61,
+    "new": 74
+   },
+   "note": "The sword hides the face from the other side."
+  },
+  "lin": {
+   "look": {
+    "old": 68,
+    "new": 71
+   },
+   "face": {
+    "old": 53,
+    "new": 66
+   },
+   "note": "Plain stern face, close to sen; the hair is one black slab from behind."
+  },
+  "corvin": {
+   "look": {
+    "old": 72,
+    "new": 74
+   },
+   "face": {
+    "old": 58,
+    "new": 73
+   },
+   "note": "Hood feathers cut the face edge to a zigzag."
+  },
+  "thorne": {
+   "look": {
+    "old": 72,
+    "new": 76
+   },
+   "face": {
+    "old": 54,
+    "new": 73
+   },
+   "note": "The cheek-hollow patch floats when seen from the side."
+  },
+  "ume": {
+   "look": {
+    "old": 71,
+    "new": 73
+   },
+   "face": {
+    "old": 60,
+    "new": 70
+   },
+   "note": "Angry reads as sad."
+  },
+  "tarek": {
+   "look": {
+    "old": 69,
+    "new": 72
+   },
+   "face": {
+    "old": 56,
+    "new": 70
+   },
+   "note": "Bandana looks like a metal cap; square black patch over the ear; chain too short."
+  },
+  "isa": {
+   "look": {
+    "old": 70,
+    "new": 74
+   },
+   "face": {
+    "old": 55,
+    "new": 71
+   },
+   "note": "A little doll-like; the brush shaft hides the other side of the face."
+  },
+  "garo": {
+   "look": {
+    "old": 73,
+    "new": 74
+   },
+   "face": {
+    "old": 60,
+    "new": 64
+   },
+   "note": "Calm sideways eye, the other half hidden by the nose bar; no anger shows."
+  },
+  "mika": {
+   "look": {
+    "old": 69,
+    "new": 72
+   },
+   "face": {
+    "old": 56,
+    "new": 71
+   },
+   "note": "Parted lips look surprised at rest; plain bodysuit with ball-like shoulder pads."
+  },
+  "oda": {
+   "look": {
+    "old": 71,
+    "new": 75
+   },
+   "face": {
+    "old": 53,
+    "new": 74
+   },
+   "note": "Sleepy at rest where the art glares; mouth folds look too old."
+  },
+  "convergence": {
+   "look": {
+    "old": 73,
+    "new": 73
+   },
+   "face": {
+    "old": 66,
+    "new": 64
+   },
+   "note": "White blobs on black that never change expression."
+  },
+  "vex": {
+   "look": {
+    "old": 70,
+    "new": 72
+   },
+   "face": {
+    "old": 59,
+    "new": 71
+   },
+   "note": "Hair sits high over a tall bare forehead; the art has a low fringe."
+  },
+  "zara": {
+   "look": {
+    "old": 72,
+    "new": 76
+   },
+   "face": {
+    "old": 57,
+    "new": 74
+   },
+   "note": "Cards cover the smirk from the other side; the white shirt front is blank."
+  },
+  "coda": {
+   "look": {
+    "old": 69,
+    "new": 71
+   },
+   "face": {
+    "old": 57,
+    "new": 68
+   },
+   "note": "Startled round eyes and a small grin; the art laughs with eyes squeezed shut."
+  },
+  "vesna": {
+   "look": {
+    "old": 72,
+    "new": 75
+   },
+   "face": {
+    "old": 55,
+    "new": 72
+   },
+   "note": "Hair hides the whole face from the other side."
+  },
+  "apis": {
+   "look": {
+    "old": 72,
+    "new": 75
+   },
+   "face": {
+    "old": 59,
+    "new": 72
+   },
+   "note": "Hair covers an eye from the other side; the crown floats above the hair."
+  },
+  "hex": {
+   "look": {
+    "old": 70,
+    "new": 72
+   },
+   "face": {
+    "old": 54,
+    "new": 65
+   },
+   "note": "Tall bald forehead fills the hood; startled eyes instead of glowing ones in shadow."
+  },
+  "lux": {
+   "look": {
+    "old": 70,
+    "new": 71
+   },
+   "face": {
+    "old": 57,
+    "new": 65
+   },
+   "note": "Huge round eyes look startled; the art is calm with lowered lids."
+  },
+  "fumi": {
+   "look": {
+    "old": 70,
+    "new": 75
+   },
+   "face": {
+    "old": 47,
+    "new": 73
+   },
+   "note": "The eyes hardly change when angry or shouting."
+  },
+  "slick": {
+   "look": {
+    "old": 70,
+    "new": 73
+   },
+   "face": {
+    "old": 62,
+    "new": 75
+   },
+   "note": "Green bands under the eyes read as paint strips; tall empty forehead."
+  },
+  "kova": {
+   "look": {
+    "old": 73,
+    "new": 75
+   },
+   "face": {
+    "old": 65,
+    "new": 73
+   },
+   "note": "The smirk is softer than the art's hard stare."
+  },
+  "hart": {
+   "look": {
+    "old": 71,
+    "new": 74
+   },
+   "face": {
+    "old": 55,
+    "new": 70
+   },
+   "note": "Wrinkles and a pointed chin make the art's young soldier too old."
+  },
+  "elixa": {
+   "look": {
+    "old": 72,
+    "new": 75
+   },
+   "face": {
+    "old": 58,
+    "new": 73
+   },
+   "note": "Lines under the eyes look tired; the flask hides the mouth from the other side."
+  },
+  "tor": {
+   "look": {
+    "old": 74,
+    "new": 75
+   },
+   "face": {
+    "old": 62,
+    "new": 66
+   },
+   "note": "Calm eyes that never change behind the slit."
+  },
+  "opal": {
+   "look": {
+    "old": 69,
+    "new": 70
+   },
+   "face": {
+    "old": 59,
+    "new": 62
+   },
+   "note": "Still the stock round-eyed smile; could be coda or elixa."
+  },
+  "taro": {
+   "look": {
+    "old": 69,
+    "new": 75
+   },
+   "face": {
+    "old": 50,
+    "new": 77
+   },
+   "note": "Jagged brow tufts look cut out of paper."
+  },
+  "rue": {
+   "look": {
+    "old": 64,
+    "new": 72
+   },
+   "face": {
+    "old": 43,
+    "new": 70
+   },
+   "note": "The art's mask grins wide; this one has small closed lips and never changes."
+  },
+  "mako": {
+   "look": {
+    "old": 73,
+    "new": 75
+   },
+   "face": {
+    "old": 51,
+    "new": 67
+   },
+   "note": "The suit's neck ring cuts off the mouth and jaw."
+  },
+  "sora": {
+   "look": {
+    "old": 70,
+    "new": 72
+   },
+   "face": {
+    "old": 59,
+    "new": 72
+   },
+   "note": "The collar swallows the chin; flat slab of cloth across the chest."
+  },
+  "ryo": {
+   "look": {
+    "old": 70,
+    "new": 73
+   },
+   "face": {
+    "old": 53,
+    "new": 67
+   },
+   "note": "Hair sits too high over a bare forehead; the art has a low fringe."
+  },
+  "itsuki": {
+   "look": {
+    "old": 72,
+    "new": 74
+   },
+   "face": {
+    "old": 59,
+    "new": 69
+   },
+   "note": "The shadow band is a flat grey patch with a square end at the temple."
+  },
+  "itsuki2": {
+   "look": {
+    "old": 73,
+    "new": 74
+   },
+   "face": {
+    "old": 61,
+    "new": 68
+   },
+   "note": "Flat grey shadow band and a round nose bulb; same face as itsuki."
+  }
+ },
+ "second": {
+  "kael": {
+   "look": {
+    "old": 70,
+    "new": 73
+   },
+   "face": {
+    "old": 55,
+    "new": 70
+   },
+   "note": "Mouth sits right on the scarf edge; the scowl is shared with gale and tarn."
+  },
+  "nyra": {
+   "look": {
+    "old": 70,
+    "new": 73
+   },
+   "face": {
+    "old": 53,
+    "new": 71
+   },
+   "note": "Stern narrow face is close to kestra and mika; white suit is plain from behind."
+  },
+  "fenn": {
+   "look": {
+    "old": 72,
+    "new": 74
+   },
+   "face": {
+    "old": 66,
+    "new": 74
+   },
+   "note": "At rest only two slits on black; the mouth barely shows until angry or shouting."
+  },
+  "isolde": {
+   "look": {
+    "old": 71,
+    "new": 74
+   },
+   "face": {
+    "old": 54,
+    "new": 69
+   },
+   "note": "Tall bare forehead; from the side the hair hangs like a blunt curtain."
+  },
+  "brakk": {
+   "look": {
+    "old": 71,
+    "new": 76
+   },
+   "face": {
+    "old": 60,
+    "new": 76
+   },
+   "note": "Egg-smooth skull; only the brows act above the mask."
+  },
+  "pyra": {
+   "look": {
+    "old": 71,
+    "new": 74
+   },
+   "face": {
+    "old": 54,
+    "new": 73
+   },
+   "note": "Brow is strong, but the nose and jaw are the stock ones."
+  },
+  "gale": {
+   "look": {
+    "old": 69,
+    "new": 72
+   },
+   "face": {
+    "old": 51,
+    "new": 70
+   },
+   "note": "Scarf covers the chin; the scowl is shared with kael and ryo."
+  },
+  "ashka": {
+   "look": {
+    "old": 72,
+    "new": 75
+   },
+   "face": {
+    "old": 59,
+    "new": 72
+   },
+   "note": "Big bare skull; winning is only a faint smile."
+  },
+  "dyna": {
+   "look": {
+    "old": 72,
+    "new": 74
+   },
+   "face": {
+    "old": 60,
+    "new": 71
+   },
+   "note": "Eyes are round and sweet where the art is sly under the brim."
+  },
+  "vesper": {
+   "look": {
+    "old": 73,
+    "new": 73
+   },
+   "face": {
+    "old": 65,
+    "new": 71
+   },
+   "note": "Face is two slits on black, the same idea as fenn and convergence."
+  },
+  "orin": {
+   "look": {
+    "old": 71,
+    "new": 75
+   },
+   "face": {
+    "old": 56,
+    "new": 74
+   },
+   "note": "Forehead is tall under the short fringe."
+  },
+  "mira": {
+   "look": {
+    "old": 71,
+    "new": 73
+   },
+   "face": {
+    "old": 63,
+    "new": 71
+   },
+   "note": "Visor is a flat black block with a hard edge and no curve."
+  },
+  "noct": {
+   "look": {
+    "old": 72,
+    "new": 74
+   },
+   "face": {
+    "old": 63,
+    "new": 71
+   },
+   "note": "Light flecks are thin and lost at fighting distance; only one eye ever shows."
+  },
+  "bando": {
+   "look": {
+    "old": 69,
+    "new": 73
+   },
+   "face": {
+    "old": 55,
+    "new": 74
+   },
+   "note": "Bare strip of skin between hair and headband; grin shared with rook."
+  },
+  "aldric": {
+   "look": {
+    "old": 74,
+    "new": 76
+   },
+   "face": {
+    "old": 64,
+    "new": 72
+   },
+   "note": "From the other side the sword's guard hides most of the helmet."
+  },
+  "sen": {
+   "look": {
+    "old": 71,
+    "new": 75
+   },
+   "face": {
+    "old": 54,
+    "new": 72
+   },
+   "note": "Calm narrow face, topknot and side locks are close to moro."
+  },
+  "vega": {
+   "look": {
+    "old": 72,
+    "new": 76
+   },
+   "face": {
+    "old": 56,
+    "new": 75
+   },
+   "note": "Hair covers half the face from the other side."
+  },
+  "tessa": {
+   "look": {
+    "old": 73,
+    "new": 75
+   },
+   "face": {
+    "old": 59,
+    "new": 72
+   },
+   "note": "Anger and shout stay mild; the goggles say more than the face."
+  },
+  "jax": {
+   "look": {
+    "old": 68,
+    "new": 75
+   },
+   "face": {
+    "old": 55,
+    "new": 74
+   },
+   "note": "Revolver hides the face from the other side; stubble edge is a hard line."
+  },
+  "ferra": {
+   "look": {
+    "old": 73,
+    "new": 75
+   },
+   "face": {
+    "old": 62,
+    "new": 74
+   },
+   "note": "Shaved skull is a smooth stock egg."
+  },
+  "kiri": {
+   "look": {
+    "old": 70,
+    "new": 73
+   },
+   "face": {
+    "old": 52,
+    "new": 71
+   },
+   "note": "Close to isa in colouring and dress; plain white robe."
+  },
+  "tarn": {
+   "look": {
+    "old": 69,
+    "new": 72
+   },
+   "face": {
+    "old": 58,
+    "new": 73
+   },
+   "note": "Thin legs and a plain sports kit; scowl like kael's."
+  },
+  "maren": {
+   "look": {
+    "old": 70,
+    "new": 74
+   },
+   "face": {
+    "old": 54,
+    "new": 72
+   },
+   "note": "Water ribbon is a flat painted hoop across the body."
+  },
+  "yara": {
+   "look": {
+    "old": 71,
+    "new": 73
+   },
+   "face": {
+    "old": 56,
+    "new": 70
+   },
+   "note": "Hairline is an even row of blocky stubs, like a brush."
+  },
+  "brann": {
+   "look": {
+    "old": 72,
+    "new": 76
+   },
+   "face": {
+    "old": 57,
+    "new": 75
+   },
+   "note": "Tall bare forehead, and a neat trimmed beard where the art is wild."
+  },
+  "rook": {
+   "look": {
+    "old": 69,
+    "new": 73
+   },
+   "face": {
+    "old": 55,
+    "new": 72
+   },
+   "note": "Bare skin shows between hair and plate; grin shared with bando."
+  },
+  "sable": {
+   "look": {
+    "old": 70,
+    "new": 72
+   },
+   "face": {
+    "old": 64,
+    "new": 68
+   },
+   "note": "One eye carries everything; from the other side there is no face at all."
+  },
+  "dune": {
+   "look": {
+    "old": 72,
+    "new": 75
+   },
+   "face": {
+    "old": 60,
+    "new": 72
+   },
+   "note": "Only the eyes act, so the shout is hard to read."
+  },
+  "moro": {
+   "look": {
+    "old": 70,
+    "new": 74
+   },
+   "face": {
+    "old": 53,
+    "new": 71
+   },
+   "note": "Topknot and side locks are the same as sen's."
+  },
+  "pell": {
+   "look": {
+    "old": 67,
+    "new": 77
+   },
+   "face": {
+    "old": 49,
+    "new": 77
+   },
+   "note": "The control bar hides the face from the other side."
+  },
+  "hollis": {
+   "look": {
+    "old": 72,
+    "new": 75
+   },
+   "face": {
+    "old": 60,
+    "new": 73
+   },
+   "note": "Eyes look kind where the art glares; white brows vanish on the skin."
+  },
+  "kestra": {
+   "look": {
+    "old": 71,
+    "new": 73
+   },
+   "face": {
+    "old": 56,
+    "new": 71
+   },
+   "note": "Fan hides the face from the other side; stern face is close to nyra."
+  },
+  "ivo": {
+   "look": {
+    "old": 71,
+    "new": 76
+   },
+   "face": {
+    "old": 55,
+    "new": 76
+   },
+   "note": "Hair is a solid black crown of blades with no light in it."
+  },
+  "nami": {
+   "look": {
+    "old": 73,
+    "new": 76
+   },
+   "face": {
+    "old": 61,
+    "new": 75
+   },
+   "note": "The sword covers half the face from the other side."
+  },
+  "lin": {
+   "look": {
+    "old": 69,
+    "new": 73
+   },
+   "face": {
+    "old": 52,
+    "new": 70
+   },
+   "note": "Skin is pale cream where the art is warm brown; fringe is hard leaves."
+  },
+  "corvin": {
+   "look": {
+    "old": 72,
+    "new": 76
+   },
+   "face": {
+    "old": 57,
+    "new": 75
+   },
+   "note": "From the other side the hood feathers cut the jaw to a zigzag."
+  },
+  "thorne": {
+   "look": {
+    "old": 72,
+    "new": 77
+   },
+   "face": {
+    "old": 54,
+    "new": 76
+   },
+   "note": "Dark brown brows under white hair look stuck on."
+  },
+  "ume": {
+   "look": {
+    "old": 72,
+    "new": 75
+   },
+   "face": {
+    "old": 60,
+    "new": 70
+   },
+   "note": "Angry reads as nervous; eyes too round for the art's sly look."
+  },
+  "tarek": {
+   "look": {
+    "old": 69,
+    "new": 73
+   },
+   "face": {
+    "old": 56,
+    "new": 74
+   },
+   "note": "Bandana looks like a steel bowl; the chain is too short."
+  },
+  "isa": {
+   "look": {
+    "old": 71,
+    "new": 74
+   },
+   "face": {
+    "old": 55,
+    "new": 72
+   },
+   "note": "Hairline is an even row of stubs; the staff hides the face from the other side."
+  },
+  "garo": {
+   "look": {
+    "old": 74,
+    "new": 75
+   },
+   "face": {
+    "old": 61,
+    "new": 69
+   },
+   "note": "Nose bar hides the second eye; winning shuts the only one to a black slot."
+  },
+  "mika": {
+   "look": {
+    "old": 70,
+    "new": 73
+   },
+   "face": {
+    "old": 56,
+    "new": 70
+   },
+   "note": "Cold stare shared with nyra; shoulder pads are plain balls."
+  },
+  "oda": {
+   "look": {
+    "old": 71,
+    "new": 75
+   },
+   "face": {
+    "old": 54,
+    "new": 75
+   },
+   "note": "Smooth young skin where the art is weathered."
+  },
+  "convergence": {
+   "look": {
+    "old": 73,
+    "new": 75
+   },
+   "face": {
+    "old": 63,
+    "new": 74
+   },
+   "note": "At rest only pale shapes on black."
+  },
+  "vex": {
+   "look": {
+    "old": 71,
+    "new": 72
+   },
+   "face": {
+    "old": 59,
+    "new": 70
+   },
+   "note": "Hair sits high like a cap over a bare forehead; the art has a low fringe."
+  },
+  "zara": {
+   "look": {
+    "old": 72,
+    "new": 77
+   },
+   "face": {
+    "old": 57,
+    "new": 76
+   },
+   "note": "White shirt front is blank; cards cover the smirk from the other side."
+  },
+  "coda": {
+   "look": {
+    "old": 70,
+    "new": 74
+   },
+   "face": {
+    "old": 56,
+    "new": 74
+   },
+   "note": "Angry and shouting fall back to the stock round-eyed face."
+  },
+  "vesna": {
+   "look": {
+    "old": 72,
+    "new": 76
+   },
+   "face": {
+    "old": 55,
+    "new": 75
+   },
+   "note": "Hair hides half the face from the other side."
+  },
+  "apis": {
+   "look": {
+    "old": 72,
+    "new": 75
+   },
+   "face": {
+    "old": 58,
+    "new": 74
+   },
+   "note": "Plain black legs under a busy top; grin close to dyna's and rook's."
+  },
+  "hex": {
+   "look": {
+    "old": 70,
+    "new": 75
+   },
+   "face": {
+    "old": 54,
+    "new": 74
+   },
+   "note": "Bald smooth skull under a hood that sits high."
+  },
+  "lux": {
+   "look": {
+    "old": 71,
+    "new": 73
+   },
+   "face": {
+    "old": 57,
+    "new": 70
+   },
+   "note": "Eyes are wide awake where the art's are lowered; hair is a straight curtain."
+  },
+  "fumi": {
+   "look": {
+    "old": 70,
+    "new": 76
+   },
+   "face": {
+    "old": 47,
+    "new": 74
+   },
+   "note": "Only the eyes show, so the shout barely differs from rest."
+  },
+  "slick": {
+   "look": {
+    "old": 70,
+    "new": 76
+   },
+   "face": {
+    "old": 61,
+    "new": 77
+   },
+   "note": "Stubby drips under the chin look like pegs."
+  },
+  "kova": {
+   "look": {
+    "old": 74,
+    "new": 76
+   },
+   "face": {
+    "old": 65,
+    "new": 73
+   },
+   "note": "Slim jaw and soft smirk next to the art's hard profile."
+  },
+  "hart": {
+   "look": {
+    "old": 72,
+    "new": 75
+   },
+   "face": {
+    "old": 56,
+    "new": 72
+   },
+   "note": "The cap does more for recognition than the face."
+  },
+  "elixa": {
+   "look": {
+    "old": 72,
+    "new": 75
+   },
+   "face": {
+    "old": 59,
+    "new": 75
+   },
+   "note": "Angry is a small cheeky smile instead of a threat."
+  },
+  "tor": {
+   "look": {
+    "old": 74,
+    "new": 75
+   },
+   "face": {
+    "old": 61,
+    "new": 69
+   },
+   "note": "Eyes sit small in a dark slot; winning goes black."
+  },
+  "opal": {
+   "look": {
+    "old": 69,
+    "new": 73
+   },
+   "face": {
+    "old": 56,
+    "new": 71
+   },
+   "note": "Soft mouth and blush stay close to the other sweet faces."
+  },
+  "taro": {
+   "look": {
+    "old": 69,
+    "new": 77
+   },
+   "face": {
+    "old": 50,
+    "new": 77
+   },
+   "note": "Hair sits like a helmet with a hard edge."
+  },
+  "rue": {
+   "look": {
+    "old": 64,
+    "new": 74
+   },
+   "face": {
+    "old": 43,
+    "new": 72
+   },
+   "note": "The mask never changes, so every mood looks the same."
+  },
+  "mako": {
+   "look": {
+    "old": 73,
+    "new": 77
+   },
+   "face": {
+    "old": 50,
+    "new": 74
+   },
+   "note": "Arm cannon hides half the face from the other side."
+  },
+  "sora": {
+   "look": {
+    "old": 70,
+    "new": 73
+   },
+   "face": {
+    "old": 57,
+    "new": 72
+   },
+   "note": "Flat slab of blue cloth across the chest."
+  },
+  "ryo": {
+   "look": {
+    "old": 70,
+    "new": 75
+   },
+   "face": {
+    "old": 53,
+    "new": 72
+   },
+   "note": "Fringe is a thin row of small even spikes."
+  },
+  "itsuki": {
+   "look": {
+    "old": 72,
+    "new": 75
+   },
+   "face": {
+    "old": 58,
+    "new": 73
+   },
+   "note": "Calm at rest where the art is menacing; same face as itsuki2."
+  },
+  "itsuki2": {
+   "look": {
+    "old": 73,
+    "new": 76
+   },
+   "face": {
+    "old": 61,
+    "new": 74
+   },
+   "note": "Smirking mouth sits off-centre on the cheek."
+  }
+ },
+ "last": {
+  "kael": {
+   "look": 73,
+   "face": 70
+  },
+  "nyra": {
+   "look": 73,
+   "face": 71
+  },
+  "fenn": {
+   "look": 74,
+   "face": 74
+  },
+  "isolde": {
+   "look": 74,
+   "face": 69
+  },
+  "brakk": {
+   "look": 76,
+   "face": 76
+  },
+  "pyra": {
+   "look": 74,
+   "face": 73
+  },
+  "gale": {
+   "look": 72,
+   "face": 70
+  },
+  "ashka": {
+   "look": 75,
+   "face": 72
+  },
+  "dyna": {
+   "look": 74,
+   "face": 71
+  },
+  "vesper": {
+   "look": 73,
+   "face": 71
+  },
+  "orin": {
+   "look": 75,
+   "face": 74
+  },
+  "mira": {
+   "look": 73,
+   "face": 71
+  },
+  "noct": {
+   "look": 74,
+   "face": 71
+  },
+  "bando": {
+   "look": 73,
+   "face": 74
+  },
+  "aldric": {
+   "look": 76,
+   "face": 72
+  },
+  "sen": {
+   "look": 75,
+   "face": 72
+  },
+  "vega": {
+   "look": 76,
+   "face": 75
+  },
+  "tessa": {
+   "look": 75,
+   "face": 72
+  },
+  "jax": {
+   "look": 75,
+   "face": 74
+  },
+  "ferra": {
+   "look": 75,
+   "face": 74
+  },
+  "kiri": {
+   "look": 73,
+   "face": 71
+  },
+  "tarn": {
+   "look": 72,
+   "face": 73
+  },
+  "maren": {
+   "look": 74,
+   "face": 72
+  },
+  "yara": {
+   "look": 73,
+   "face": 70
+  },
+  "brann": {
+   "look": 76,
+   "face": 75
+  },
+  "rook": {
+   "look": 73,
+   "face": 72
+  },
+  "sable": {
+   "look": 72,
+   "face": 68
+  },
+  "dune": {
+   "look": 75,
+   "face": 72
+  },
+  "moro": {
+   "look": 74,
+   "face": 71
+  },
+  "pell": {
+   "look": 77,
+   "face": 77
+  },
+  "hollis": {
+   "look": 75,
+   "face": 73
+  },
+  "kestra": {
+   "look": 73,
+   "face": 71
+  },
+  "ivo": {
+   "look": 76,
+   "face": 76
+  },
+  "nami": {
+   "look": 76,
+   "face": 75
+  },
+  "lin": {
+   "look": 73,
+   "face": 70
+  },
+  "corvin": {
+   "look": 76,
+   "face": 75
+  },
+  "thorne": {
+   "look": 77,
+   "face": 76
+  },
+  "ume": {
+   "look": 75,
+   "face": 70
+  },
+  "tarek": {
+   "look": 73,
+   "face": 74
+  },
+  "isa": {
+   "look": 74,
+   "face": 72
+  },
+  "garo": {
+   "look": 75,
+   "face": 69
+  },
+  "mika": {
+   "look": 73,
+   "face": 70
+  },
+  "oda": {
+   "look": 75,
+   "face": 75
+  },
+  "convergence": {
+   "look": 75,
+   "face": 74
+  },
+  "vex": {
+   "look": 72,
+   "face": 70
+  },
+  "zara": {
+   "look": 77,
+   "face": 76
+  },
+  "coda": {
+   "look": 74,
+   "face": 74
+  },
+  "vesna": {
+   "look": 76,
+   "face": 75
+  },
+  "apis": {
+   "look": 75,
+   "face": 74
+  },
+  "hex": {
+   "look": 75,
+   "face": 74
+  },
+  "lux": {
+   "look": 73,
+   "face": 70
+  },
+  "fumi": {
+   "look": 76,
+   "face": 74
+  },
+  "slick": {
+   "look": 76,
+   "face": 77
+  },
+  "kova": {
+   "look": 76,
+   "face": 73
+  },
+  "hart": {
+   "look": 75,
+   "face": 72
+  },
+  "elixa": {
+   "look": 75,
+   "face": 75
+  },
+  "tor": {
+   "look": 75,
+   "face": 69
+  },
+  "opal": {
+   "look": 73,
+   "face": 71
+  },
+  "taro": {
+   "look": 77,
+   "face": 77
+  },
+  "rue": {
+   "look": 74,
+   "face": 72
+  },
+  "mako": {
+   "look": 77,
+   "face": 74
+  },
+  "sora": {
+   "look": 73,
+   "face": 72
+  },
+  "ryo": {
+   "look": 75,
+   "face": 72
+  },
+  "itsuki": {
+   "look": 75,
+   "face": 73
+  },
+  "itsuki2": {
+   "look": 76,
+   "face": 74
+  }
+ }
+}
