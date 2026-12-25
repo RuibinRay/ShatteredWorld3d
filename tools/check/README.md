@@ -21,6 +21,7 @@ Four Chromes, ports 9333 to 9336, each with its own scratch folder. Use Chrome w
 | `rebuild.sh village` (or `city`, `world`) | 1.5 min | Leftovers go, houses come back whole after 30 s, wait while someone stands in them, break again while they rise |
 | `towns.sh` | 3 min | Wreck test in the three towns, blows and where they land, five bot matches, a talk and a duel in the open world |
 | `who.sh <hero> <f\|b\|h> <x,y>...` | 15 s | **Which part draws this place?** For a slit, a sliver or a scrap of the wrong colour: `who.sh nami h 0.588,0.81`. Hides one part of the hero at a time and reads the pixel again. The colour alone misleads: two red-brown slivers were a string of beads on one hero and a shaded armpit on the other |
+| `heads.sh <name> <ids or all> "<settings>"` | 15 s | A grid of heads in one picture, `shots/<name>.jpg`, from any angle and with any expression: `heads.sh a kael,nyra,oda "expr: 'shout', cols: 3"`, `heads.sh b all`. For faces, hair, helmets and hoods; with the roster art beside it, the quickest way to see what is still wrong |
 | `sheet.sh <name> <what>...` | 10 to 30 s | Pictures of any skill at any moment on one sheet, `shots/<name>.jpg`: `sheet.sh a cols=6 cw=330 nami.i@.4,.62 kiri.ult@1.4,2.4 kind:blink@.27` |
 
 One browser port, one job: a second script on a busy port closes the page under the first.

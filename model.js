@@ -10,7 +10,8 @@ import { POSES, weapon as boxWeapon, stanceFor, runFor, winFor } from './figure.
 import { forge, forgeLeft, shieldFor, bowFor, scabbardFor } from './weapons.js';
 import { HELMED, dress } from './gear.js';
 import { Feet, armTo } from './feet.js';
-import { faceMask, faceTexture, showFace } from './face.js';
+import { faceTexture, showFace } from './face.js';
+import { headOf, shapeOf, fitted } from './head.js';
 import { mend, topOf, recollar, figure, figureOf, limbs, partOf, depthOf, under as trimmed, GIRTH } from './tailor.js';
 import { costume, common, fineness, PAINT_DEF, PAINT_FRAG } from './paint.js';
 import { Hand } from './hands.js';
@@ -229,16 +230,21 @@ const HIDES = { head_wrap: ['hair'], head_visor: ['hair', 'face'], head_wolfhood
 const SHORT_UNDER = new Set(['head_cowboy', 'head_tophat', 'head_capgoggles', 'head_crown']);
 const BUILD = { slim: [0.9, 1.02, 0.9], heavy: [1.32, 1.0, 1.28], small: [0.86, 0.82, 0.86], tall: [1.04, 1.12, 1.04] };
 // what the drawn design changes in a hero's look: Mako's face shows, behind glass (gear.js 'dome')
-const REDO = { mako: { sig: ['ex_missilepod'], hairStyle: 'short', hair: '#2a2430' }, dune: { cloth: '#d9b981' } };
+const REDO = { brakk: location.search.includes('nogear') ? {} : { sig: [] }, mako: { sig: ['ex_missilepod'], hairStyle: 'short', hair: '#2a2430' }, dune: { cloth: '#d9b981' } };
 // bare above this height, though dressed in armour below it
 const BARE = { brakk: 0.985 };
 // parts of the kit a hero does without: a plume on one helmet of three, a visor where the face is behind glass
 // a kit part in a colour of its own: Fenn's pale wolf, Corvin's beak of horn
 const PARTCOL = { kiri: { out_kimono__lapel: '#c9243f' }, fenn: { head_wolfhood__cloth: '#dedaea', head_wolfhood__dark: '#8f88b4' }, corvin: { head_beakhood__dark: '#c98f62' }, fumi: { ex_pipes__metal: '#b07a3a' }, aldric: { ex_shoulderpads__trim: '#767a88', ex_belt__trim: '#6a4630', body__skin: '#2e2f38' }, garo: { body__skin: '#2a2d36' }, tor: { body__skin: '#22304a' } };
+// what lies on the face and goes with its shape (head.js)
+const ON_FACE = /^(face_|head_(mask|maskfull|masksmile|mouthmask|veil|wrap)__|ex_beard__)/;
+// who wears the headband of gear.js, low on the brow: of the kit's only the knot behind and its two ends are left
+const BROWBAND = new Set(location.search.includes('nogear') ? [] : ['kael', 'gale', 'bando', 'tarn', 'rook', 'hollis']); let KNOT = null;
+function knotOf(geo) { if (KNOT) return KNOT; const g = (KNOT = geo.clone()), P = g.attributes.position, I = g.index, keep = []; for (let t = 0; t < I.count; t += 3) { const q = [0, 1, 2].map((k) => I.getX(t + k)); if (q.every((i) => P.getZ(i) < -0.1 && Math.abs(P.getX(i)) < 0.075)) keep.push(...q); } g.setIndex(keep); g.userData = Object.assign({}, geo.userData, { shared: true }); return g; }
 // a head or a fist out of all proportion: Slick, and Bando's stretching arm
 const BIGHEAD = { slick: 1.36 }, BIGFIST = { bando: { sfx: '_r', arm: 1.6, hand: 2.3 } };
 // a face lost in the shade of its hood or behind a visor: only the eyes are drawn (face.js 'glow')
-const SHADOW = new Set(['fenn', 'vesper', 'noct', 'convergence', 'corvin', 'aldric', 'garo', 'tor']);
+const SHADOW = new Set(['fenn', 'vesper', 'noct', 'convergence', 'aldric', 'garo', 'tor']);
 const WITHOUT = { garo: ['head_helmet__trim', 'head_helmet__hair'], tor: ['head_helmet__trim', 'head_helmet__hair'] };
 if (HELMED) for (const id of ['garo', 'tor', 'aldric']) (WITHOUT[id] ||= []).push('head_helmet__metal');      // gear.js makes theirs
 // a hat pulled down over the brows: [part, down, forward, tipped forward (radians)]
@@ -282,16 +288,18 @@ export class ModelFigure {
             return mix( uShade, mix( mix( uShade, vec3( 1.0 ), 0.56 ), vec3( 1.0 ), smoothstep( 0.3 - w, 0.3 + w, d ) ), smoothstep( -0.24 - w, -0.24 + w, d ) ); }`)
           .replace('#include <color_fragment>', '#include <color_fragment>\n' + (o.paint ? PAINT_FRAG : '') + (o.cut ? SEWN_FRAG : hairBand ? '' : RIM_FRAG) + (hairBand ? `
             if ( vP > 0.9 ) { float q = vP - 1.0, id = floor( q * 0.5 + 0.004 ), s = clamp( q - 2.0 * id, 0.0, 1.0 ), r = fract( sin( id * 12.9898 + 4.1 ) * 43758.5453 );
-              if ( id > 10.5 ) { float n = fract( sin( dot( floor( vB * 420.0 ), vec3( 12.9898, 78.233, 37.719 ) ) ) * 43758.5453 );
+              if ( id > 10.5 && id < 11.5 ) { float n = fract( sin( dot( floor( vB * 420.0 ), vec3( 12.9898, 78.233, 37.719 ) ) ) * 43758.5453 );
                 diffuseColor.rgb = mix( diffuseColor.rgb, uTip.rgb, abs( uTip.a ) * ( 1.0 - smoothstep( 0.02, 0.5, s + ( n - 0.5 ) * 0.22 ) ) * 0.8 );
               } else if ( id > 5.5 && id < 6.5 ) { diffuseColor.rgb *= mix( 0.7, 0.92, smoothstep( 0.4, 0.75, dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) ) );
-              } else { float x = clamp( ( vX - 2.0 ) / 0.98, 0.0, 1.0 ) * 2.0 - 1.0, wx = fwidth( x ), e = 1.0 - abs( x ), t = 1.0 - abs( x - 0.3 * ( r - 0.5 ) );
+              } else { float x0 = clamp( ( vX - 2.0 ) / 0.98, 0.0, 1.0 ), wx = fwidth( x0 ) * 2.0, cb = step( 11.5, id );
+                if ( cb > 0.5 ) { float sub = min( floor( x0 * 3.0 ), 2.0 ); x0 = x0 * 3.0 - sub; wx *= 3.0; r = fract( sin( ( id * 3.0 + sub ) * 12.9898 + 4.1 ) * 43758.5453 ); }
+                float x = x0 * 2.0 - 1.0, e = 1.0 - abs( x ), t = 1.0 - abs( x - 0.3 * ( r - 0.5 ) );
                 diffuseColor.rgb = mix( diffuseColor.rgb, uTip.rgb, max( uTip.a, 0.0 ) * smoothstep( 0.5, 1.0, s ) ) * ( 0.92 + 0.14 * r ) * mix( 0.68, 1.0, smoothstep( 0.0, 0.34, s ) );
                 float fine = ( 1.0 - smoothstep( 0.12, 0.4, wx ) ) * smoothstep( 0.3, 0.42, s ), l1 = abs( x - 0.62 * r + 0.18 - 0.1 * sin( s * 5.0 + id ) ), l2 = abs( x + 0.52 - 0.3 * r + 0.08 * sin( s * 4.0 - id ) );
                 diffuseColor.rgb *= 1.0 - fine * 0.3 * max( 1.0 - smoothstep( 0.02, 0.05 + wx, l1 ), ( 1.0 - smoothstep( 0.015, 0.04 + wx, l2 ) ) * step( s, 0.86 ) );
-                diffuseColor.rgb *= mix( 0.62, 1.0, smoothstep( 0.02, 0.1 + wx, e ) );
-                if ( id > 8.5 ) { float sx = r < 0.5 ? 0.34 : - 0.34, g = 1.0 - smoothstep( 0.0, 0.26, abs( s - 0.42 - 0.12 * r ) ); diffuseColor.rgb = mix( diffuseColor.rgb, uShine, 0.45 * step( abs( x - sx ), 0.11 * g ) * step( 0.02, g ) );
-                } else { float hy = id < 6.0 ? vB.y : s, lo = id < 6.0 ? 1.697 - 0.024 * t * ( 0.6 + 0.8 * r ) : 0.47 - 0.07 * t * ( 0.6 + 0.8 * r ), hi = id < 6.0 ? 1.707 + 0.013 * t * fract( r * 7.31 ) : 0.51 + 0.045 * t * fract( r * 7.31 ), wh = fwidth( hy ) * 0.7 + 0.0004;
+                diffuseColor.rgb *= mix( mix( 0.62, 0.74, cb ), 1.0, smoothstep( 0.02, 0.1 + wx, e ) );
+                if ( id > 8.5 && cb < 0.5 ) { float sx = r < 0.5 ? 0.34 : - 0.34, g = 1.0 - smoothstep( 0.0, 0.26, abs( s - 0.42 - 0.12 * r ) ); diffuseColor.rgb = mix( diffuseColor.rgb, uShine, 0.45 * step( abs( x - sx ), 0.11 * g ) * step( 0.02, g ) );
+                } else { float hd = max( step( id, 6.0 ), cb ), hy = hd > 0.5 ? vB.y : s, up = cb * 0.026, lo = hd > 0.5 ? 1.697 + up - 0.024 * t * ( 0.6 + 0.8 * r ) : 0.47 - 0.07 * t * ( 0.6 + 0.8 * r ), hi = hd > 0.5 ? 1.707 + up + 0.013 * t * fract( r * 7.31 ) : 0.51 + 0.045 * t * fract( r * 7.31 ), wh = fwidth( hy ) * 0.7 + 0.0004;
                 diffuseColor.rgb = mix( diffuseColor.rgb, uShine, 0.55 * smoothstep( lo - wh, lo + wh, hy ) * ( 1.0 - smoothstep( hi - wh, hi + wh, hy ) ) * smoothstep( 0.04, 0.12, e ) ); } }
             } else { float a = atan( vB.x, vB.z + 0.01 ), s = sin( a * 31.0 + sin( vB.y * 26.0 + a * 3.0 ) * 1.4 ), z = abs( fract( a * 2.4 ) - 0.5 ) * 2.0, y = vB.y - 1.692 - z * 0.017;
               diffuseColor.rgb *= ( 1.0 - 0.2 * smoothstep( 0.5, 0.95, s ) ) * mix( 0.78, 1.0, smoothstep( 1.5, 1.68, vB.y ) );
@@ -356,10 +364,12 @@ export class ModelFigure {
     const hidden = new Set([...want].flatMap((p) => HIDES[p] || [])); if (cl && cl.hood) hidden.add('hair');
     if (hidden.has('hair')) for (const p of [...want]) if (p.startsWith('hair_')) want.delete(p);
     const grown = OLDHAIR || hidden.has('hair') ? null : hairFor(hero.id);      // its own hair, lock by lock (hair.js)
-    if (grown) { for (const p of [...want]) if (p.startsWith('hair_')) want.delete(p); if (hero.id !== 'jax') want.delete('ex_beard'); }
+    if (grown) { for (const p of [...want]) if (p.startsWith('hair_')) want.delete(p); want.delete('ex_beard'); }
     // the face: one of the set's four expressions shows at a time; the old single face if the kit has no sets
     const set = L.face || (L.gender === 'f' ? 'soft' : 'sharp'), faces = EXPRS.map((e) => 'face_' + set + '_' + e).filter((p) => PARTS.has(p)), drawn = !OLDFACE && !hidden.has('face');
     if (!hidden.has('face') && !drawn) for (const p of faces.length ? faces : ['face']) want.add(p);
+    // a mask over the whole face is cast from the face under it (head.js) and painted by face.js: the kit's has two small holes for the eyes
+    const cast = drawn && ['head_maskfull', 'head_masksmile'].some((p) => want.delete(p));
     this.faces = {}; this.eyeBits = []; this.blinking = false;
     const under = new Set();
     if (outfit === 'cloak' && !sigOut) under.add('out_coat__cloth');
@@ -380,6 +390,7 @@ export class ModelFigure {
       if (fig && o.isSkinnedMesh) o.geometry = figure(o, fig, part === 'out_armor' ? BARE[hero.id] || 0 : 0);
       if (CLOTH && HAT[hero.id] && HAT[hero.id][0] === part) o.geometry = lowered(o.geometry, HAT[hero.id]);
       if (cl && o.isSkinnedMesh) { if (part.startsWith('out_') && cl.cut) o.geometry = trimmed(o, fig, cl.cut); else if (part === 'body') o.geometry = trimmed(o, fig, 0, (suit || outfit === 'coat' || TOP[hero.id] === 'high' ? [[1.0, 1.405]] : []).concat(SLEEVED[hero.id] || []).concat(cl.open ? (cl.bootTop ? [[-1, cl.bootTop - 0.02], [cl.legEnd + 0.03, 1.0]] : [[cl.legEnd + 0.03, 1.0]]) : [[-1, 1.0]])); }
+      if (o.name === 'head__skin') o.geometry = headOf(hero.id, o.geometry).skin; else if (ON_FACE.test(o.name)) o.geometry = fitted(o.geometry, hero.id, o.name); else if (BROWBAND.has(hero.id) && /^ex_headband__/.test(o.name)) o.geometry = knotOf(o.geometry);
       o.material = under.has(o.name) ? underM : part === 'head' && SHADOW.has(hero.id) && !OLDFACE ? tintMore(toon(0x0b0910, false, 0.15)) : PARTCOL[hero.id] && PARTCOL[hero.id][o.name] ? tintMore(toon(PARTCOL[hero.id][o.name], false, 0.8)) : part === 'ex_headband' && L.band ? tintMore(toon(L.band, false, 1, folds)) : part === 'legs_boots' ? boots : part === 'legs_pants' ? (robed ? slot.cloth : pantsM) : part === 'body' ? bodyM : part === 'ex_cape' ? capeM : s === 'white' && part.startsWith('out_') ? shirtM : part === 'head_mask' ? maskM : s === 'white' && part.startsWith('head_') ? paleM : isFace && s === 'dark' ? faceLine : slot[s] || slot.cloth; o.castShadow = !isFace; o.frustumCulled = false;
       if (isFace && part !== 'face') { const e = part.split('_').pop(); (this.faces[e] ||= []).push(o); if (s === 'white' || s === 'iris') { o.userData.expr = e; this.eyeBits.push(o); } }
       if (o.isSkinnedMesh && !isFace) { if (/^head_veil/.test(o.name)) o.userData.ink = inked(0.004); outlines.push(o); }
@@ -394,7 +405,9 @@ export class ModelFigure {
     // the face, drawn (face.js): a thin mask over the front of the head, on the head's bone
     if (drawn && this.b.head) { let hd = null; KIT.traverse((o) => { if (o.name === 'head__skin') hd = o.geometry; });
       const m = toon(0xffffff, false, 0.5, { warm: 1 }); this.faceTex = m.map = faceTexture(hero, fineness() < 1); m.transparent = true; m.depthWrite = false; m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2; this.mats.push(m);
-      const o = new THREE.Mesh(faceMask(hd, new THREE.Vector3(0, 1.52, 0)), m); o.frustumCulled = false; o.renderOrder = 1; o.receiveShadow = false; this.b.head.add(o); this.faceMesh = o; }
+      const o = new THREE.Mesh(headOf(hero.id, hd).mask, m); o.frustumCulled = false; o.renderOrder = 1; o.receiveShadow = false; this.b.head.add(o); this.faceMesh = o; }
+    if (cast) { let hd = null, sk = null; KIT.traverse((o) => { if (o.name === 'head__skin') hd = o.geometry; }); inst.traverse((o) => { if (o.isSkinnedMesh && o.name === 'head__skin') sk = o; }); const { plate } = headOf(hero.id, hd);
+      if (plate) { const h = new THREE.SkinnedMesh(plate, paleM); h.name = 'cast__white'; h.bind(sk.skeleton, sk.bindMatrix); h.position.copy(sk.position); h.quaternion.copy(sk.quaternion); h.scale.copy(sk.scale); h.castShadow = true; h.frustumCulled = false; h.userData.ink = inked(0.006); sk.parent.add(h); outlines.push(h); } }
     this.expr = null; this.setExpr('calm');
     for (const o of outlines) { const ol = new THREE.SkinnedMesh(o.geometry, o.userData.ink || ink); ol.bind(o.skeleton, o.bindMatrix); ol.frustumCulled = false; o.parent.add(ol); ol.position.copy(o.position); ol.quaternion.copy(o.quaternion); ol.scale.copy(o.scale); }
     // the shape seen through a wall (xray): the same parts once more in one flat colour with a dark edge, drawn only where something
@@ -407,7 +420,7 @@ export class ModelFigure {
       const heavy = L.build === 'heavy', plate = outfit === 'armor';
       const sp = heavy ? (plate ? [1.1, 1.14] : [1.16, 1.5]) : [1, 1], ch = heavy ? (plate ? [1.16, 1.2] : [1.08, 1.16]) : fem ? [0.9, 1] : [1, 1];
       this.b.spine.scale.set(sp[0], 1, sp[1]); this.b.chest.scale.set(ch[0] / sp[0], 1, ch[1] / sp[1]); this.b.neck.scale.set(1 / ch[0], 1, 1 / ch[1]);
-      if (heavy && !OLDBODY) this.b.head.scale.set(1.16 * 0.835, 1.16, 1.16 * 0.86); else this.b.head.scale.setScalar(1.16 * (BIGHEAD[hero.id] || 1));      // a big man's head is a tenth wider than another's, not a third
+      const { wd, sz } = shapeOf(hero.id), hs = 1.16 * sz * (BIGHEAD[hero.id] || 1); if (heavy && !OLDBODY) this.b.head.scale.set(hs * wd * 0.835, hs, hs * 0.86); else this.b.head.scale.set(hs * wd, hs, hs);      // a big man's head is a tenth wider than another's, not a third
     }
     const huge = OLDBODY ? null : BIGFIST[hero.id]; if (huge && this.b['forearm' + huge.sfx]) { this.b['forearm' + huge.sfx].scale.set(huge.arm, 1, huge.arm); this.swell = { ['forearm' + huge.sfx]: huge.arm }; }
     // the few things the kit has no part for, on the head and chest

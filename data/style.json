@@ -484,7 +484,7 @@
   "meleeShape": "palm",
   "finisher": "One exact palm to a pressure point; air rings ripple, the foe locks.",
   "stance": "fighter",
-  "look": {},
+  "look": {"skin": "#c48a6e"},
   "notes": "Long straight black hair, white wrap top, grey skirt, one open palm glowing pale cyan with air rings."
  },
  "corvin": {
