@@ -1,0 +1,18 @@
+// as a player meets it: the page's own clock and real key events, nothing stepped by hand. On every stage somebody stands before a wall (in the courtyard a pillar) and
+// presses J four times, fast (every 0.22 s) and calmly (every 0.5 s): is it down after the fourth? Then they strike a wall twice, turn round and strike: is it the thing they turned to, and not the wall again?
+const sw = window.__sw, g = sw.g, K = g.knock, out = { broke: 0, of: 0, turned: [0, 0], bad: [], fps: [] }, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const press = async (code, ms = 60) => { const k = (t) => dispatchEvent(new KeyboardEvent(t, { code, key: code, bubbles: true })); k('keydown'); await wait(ms); k('keyup'); };
+// a wall with a barrel before it gets one blow less: only walls that stand free
+const free = (p, st) => !K.pieces.some((q) => q.st === 0 && Math.hypot(q.home.x - p.x, q.home.z - p.z) < 2.8) && !st.buildings.some((q) => q.prop && Math.hypot(q.x - p.x, q.z - p.z) < 3.2);
+const HERO = { village: ['brakk', 'jax'], city: ['isolde', 'fenn'], world: ['nami', 'tor'], courtyard: ['kael', 'yara'] }, T0 = performance.now();
+for (const town in HERO) for (const [r, id] of HERO[town].entries()) {
+  const open = town === 'world', gap = r ? 440 : 160; window.__manual = true; sw.setStage(town); sw.start(id, 'sen', open ? {} : { dummy: true, training: true }); sw.steps(130); const A = g.P[0], B = g.P[1], V = A.pos.constructor, st = sw.stage, L = [];
+  if (st) for (const b of st.buildings) { if (b.prop) continue; for (const k of b.cols) for (let d = 0; d < 4; d++) { const c = k.cells[0]; if (!c.out[d] || !c.alive) continue; const x = [-1, 1, 0, 0][d], z = [0, 0, -1, 1][d], p = b.world(k.cx + x * 3.1, 0, k.cz + z * 3.1), q = b.world(k.cx, 0, k.cz); if (g.room(p, 1.1) && free(p, st) && Math.hypot(p.x, p.z) < (open ? 60 : 24)) { L.push({ p, yaw: Math.atan2(q.x - p.x, q.z - p.z), up: () => c.alive }); break; } } }
+  else { const o = K.pieces.find((p) => p.owner && !p.owner.hw).owner, a = Math.atan2(o.z, o.x) + 2.6; L.push({ p: new V(o.x + Math.cos(a) * 2.3, 0, o.z + Math.sin(a) * 2.3), yaw: Math.atan2(-Math.cos(a), -Math.sin(a)), up: () => o.alive }); }
+  const W = L[(r * 5 + 2) % L.length], put = (p, yaw) => { A.pos.copy(p); A.vel.set(0, 0, 0); A.yaw = yaw; if (!open) { const l = Math.hypot(p.x, p.z) || 1; B.pos.set(-p.x / l * 14, 0, -p.z / l * 14); } }; put(W.p, W.yaw); sw.steps(20); put(W.p, W.yaw);
+  window.__manual = false; let on = true, n = 0; const t = performance.now(), beat = () => { n++; if (on) requestAnimationFrame(beat); }; requestAnimationFrame(beat); await wait(250); const l0 = K.landed; for (let i = 0; i < 4; i++) { await press('KeyJ'); await wait(gap); } await wait(600); on = false; out.fps.push(Math.round(n / (performance.now() - t) * 1000)); out.of++;
+  if (!W.up()) out.broke++; else out.bad.push(`${town} ${id}: stands after ${K.landed - l0} blows, one every ${gap + 60} ms`);
+  // struck twice, then half a turn: the next blow must not go back
+  if (st && L.length > 3) { window.__manual = true; const U = L.find((e) => e !== W && e.up() && Math.hypot(e.p.x - W.p.x, e.p.z - W.p.z) > 5); if (U) { put(U.p, U.yaw); sw.steps(60); put(U.p, U.yaw); for (let i = 0; i < 2; i++) { sw.tap('KeyJ'); sw.steps(20); } for (let s = 0; s < 40 && A.state !== 'move'; s++) sw.steps(1); const c = K.last && K.last.T; A.yaw += Math.PI; A.fig.unspin(); sw.steps(3); const n0 = K.landed; sw.tap('KeyJ'); sw.steps(20); out.turned[1]++; if (K.landed === n0 || K.last.T.c !== (c && c.c)) out.turned[0]++; else out.bad.push(`${town} ${id}: went back to the wall`); } }
+}
+window.__manual = true; out.secs = Math.round((performance.now() - T0) / 1000); out.errs = (window.__errs || []).slice(0, 3); return JSON.stringify(out);

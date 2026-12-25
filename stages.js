@@ -25,13 +25,13 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0);
 const _pd = new THREE.Vector3(), HIDE = -9000, PHYS_CAP = 220, FLY_CAP = 500, NEAR = 26, HUNK_CAP = 24;
 // what has broken off is cleared away about a second after it lands, and a house builds itself again half a minute after it was broken
 // (Ray, 2026-12-23). REBUILD: seconds from the damage; CALM: no blow on it for this long first; GO, MELT: how long a piece and a block take to go
-const REBUILD = 30, CALM = 4, GO = 0.2, MELT = 0.36, FLYBACK = 0.5;
+const REBUILD = 30, CALM = 4, GO = 0.2, MELT = 0.36, FLYBACK = 0.5, FLAT = 1.34;
 const SMALL = new Set(['bullet', 'dart', 'needle', 'arrow', 'card', 'feather', 'petal', 'leaf', 'coin', 'note', 'bee', 'flask', 'bomb', 'shuriken', 'chain', 'bone']);
 const BLADES = new Set(['katana', 'greatsword', 'sword', 'bonesword', 'scythe', 'axe']);
 // what a skill throws that has an edge: it slices a building too, whoever throws it. Beams and wind cut as well
 const EDGED = new Set(['blade', 'sword', 'wheel', 'disc', 'shuriken', 'moon', 'gear', 'card', 'paper', 'mirror', 'feather', 'clock']), EDGESTYLE = new Set(['wind', 'glass']), BLUNTBEAM = new Set(['smoke', 'steam', 'sound']);
 const DIRS = [[-1, 0, -Math.PI / 2], [1, 0, Math.PI / 2], [0, -1, Math.PI], [0, 1, 0]];      // -x, +x, -z, +z and the turn that faces a wall that way
-const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = V(), _p = V(), _c = new THREE.Color(), ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
+const _m = new THREE.Matrix4(), _e = new THREE.Euler(), _q = new THREE.Quaternion(), _s = V(), _p = V(), _c = new THREE.Color(), ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
 
 // the pre-cut pieces: seven shapes, each one instanced batch. he = half size of its box collider
 const SHAPES = [
@@ -80,7 +80,7 @@ export class StageWorld {
     this.buildings = []; this.cells = []; this.cols = []; this.loose = []; this.extras = []; this.sky = null; this.groundMesh = null;
     this.group = new THREE.Group(); this.group.name = 'stage_' + id;
     this.t = 0; this.queue = []; this.slabs = []; this.stumps = []; this.pulls = []; this.cutSet = new Set(); this.cutQ = []; this.timed = []; this.hots = []; this.sliced = 0; this.strokes = 0; this.src = null; this.shot = null; this.hue = '#bfe6ff';
-    this.phys = []; this.fly = []; this.sink = []; this.homing = []; this.hunks = []; this.hurts = new Set(); this.rises = []; this.bites = []; this.nextRise = 0; this.spawned = 0; this.dustN = 0; this.soundT = 0;
+    this.phys = []; this.fly = []; this.sink = []; this.homing = []; this.hunks = []; this.jolts = []; this.hurts = new Set(); this.rises = []; this.bites = []; this.nextRise = 0; this.spawned = 0; this.dustN = 0; this.soundT = 0;
     this.stat = { verbs: {}, broken: 0, chipped: 0, cuts: 0, collapsed: 0, last: '' };
     this.def.build(this);
     this.finish();
@@ -221,9 +221,9 @@ export class StageWorld {
     for (const s of this.slabs) { this.group.remove(s.mesh, s.ink); s.g.dispose(); }
     for (const h of this.hunks) { h.body = null; this.dropHunk(h); }
     for (const R of [...this.rises]) this.endRise(R); for (const b of this.hurts) if (b.mark) b.mark.visible = false; this.hurts.clear(); this.nextRise = 0;
-    this.stumps = []; this.slabs = []; this.hunks = []; this.rises = []; this.queue = []; this.pulls = []; this.cutQ = []; this.timed = []; this.sliced = 0; this.shot = null; this.cutSet.clear(); this.t = 0;
+    this.stumps = []; this.slabs = []; this.hunks = []; this.jolts = []; this.rises = []; this.queue = []; this.pulls = []; this.cutQ = []; this.timed = []; this.sliced = 0; this.shot = null; this.cutSet.clear(); this.t = 0;
     for (const c of this.cells) { c.alive = true; c.hp = c.hp0; c.shown = true; c.geo = M; c.gone = false; c.sooty = false; if (c.orig) { Object.assign(c, c.orig); c.orig = null; } }
-    for (const b of this.buildings) { b.down = false; b.cutT = b.due = -9; }
+    for (const b of this.buildings) { b.down = false; b.cutT = b.due = b.knockT = -9; }
     const w = this.ctx.world();
     for (const col of this.cols) {
       col.cut = false; col.cutT = 0; col.h = 0;
@@ -711,7 +711,7 @@ export class StageWorld {
   melt(h) { h.bite = this.bite(h.hue || '#ffdf9a'); h.bite.u.uGone.value = 0.01; h.mesh.material = h.bite.skin; h.ink.material = h.bite.ink; h.mesh.castShadow = false; this.puff(h.p, [0.86, 0.82, 0.74], 3, 1.5); this.ctx.fx.embers(h.p, [h.hue || '#ffdf9a', '#ffffff', '#ffd9a0'], 8, 5); }
   stepHunks(dt) {
     for (let i = this.hunks.length - 1; i >= 0; i--) {
-      const h = this.hunks[i], b = h.body; h.age += dt; if (!b) continue;
+      const h = this.hunks[i], b = h.body; h.age += dt; if (h.f) { this.stepFell(h, dt); if (h.gone >= 1) { this.hunks.splice(i, 1); this.dropHunk(h); } continue; } if (!b) continue;
       const t = b.translation(), r = b.rotation(), v = b.linvel(), w = b.angvel(); h.p.set(t.x, t.y, t.z); h.q.set(r.x, r.y, r.z, r.w); this.placeHunk(h);
       // let go inside something solid, a body is thrown out of it (one flew to 120 m): it may roll and drop, never leap
       const sp = Math.hypot(v.x, v.z), vy = Math.min(v.y, 1.5), top = h.age < 0.5 ? 8 : 13, k = sp > top ? top / sp : 1; if (vy !== v.y || k < 1) b.setLinvel({ x: v.x * k, y: vy, z: v.z * k }, true);
@@ -723,6 +723,38 @@ export class StageWorld {
       if (!h.bite && ((h.down && h.age - h.down > 0.16) || h.still > 0.1 || h.age > 2.4)) this.melt(h);
       if (h.bite) { h.gone += dt / MELT; h.bite.u.uGone.value = Math.min(1, h.gone); if (h.gone >= 1) { this.hunks.splice(i, 1); this.dropHunk(h); } }
     }
+  }
+
+  // ───────── a tree, a lamp or a pole struck down by hand ─────────
+  // It topples away from whoever struck it, breaks where its crown lands, and is eaten away like every other part. A hunk without a body: it turns about its foot (h.f)
+  slender(c) { const h = c.box[4] - c.box[1], w = Math.max(c.box[3], c.box[5]); return !!c.b.prop && h > 2.6 && w < 1 && h > w * 3.2; }
+  fell(c, dir, heavy) {
+    const b = c.b, { g, he, at } = this.hunkGeometry({ b, lids: new Map() }, [c]), y = g.attributes.position, keep = [], foot = V(b.x, 0, b.z), d = V(dir.x, 0, dir.z).normalize();
+    // the stone tub a street tree stands in does not fall with it: it bursts
+    for (let i = 0; i < y.count; i += 3) if (Math.max(y.getY(i), y.getY(i + 1), y.getY(i + 2)) + at.y > 0.62) keep.push(i, i + 1, i + 2);
+    if (keep.length < y.count && b.cols[0].hw > 0.6) for (let i = 0; i < 6; i++) { const a = i * 1.05 + Math.random(); this.piece(SH.block, V(b.x + Math.cos(a) * 0.6, 0.35, b.z + Math.sin(a) * 0.6), _q.identity(), V(Math.cos(a) * 3, 2 + Math.random() * 2, Math.sin(a) * 3), PAL.stoneLt || PAL.stone, 0.5 + Math.random() * 0.3, false); }
+    g.setIndex(keep); const mesh = new THREE.Mesh(g, this.mat), ink = new THREE.Mesh(g, this.ink), q0 = new THREE.Quaternion().setFromAxisAngle(UP, b.yaw); mesh.castShadow = mesh.receiveShadow = true; this.group.add(mesh, ink);
+    const h = { g, mesh, ink, body: null, p: at.clone(), q: q0.clone(), he, box: he.clone().multiplyScalar(0.88), cells: [c], rad: he.length() * 0.85, age: 0, still: 0, vy: 0, hp: 2, thud: 0, down: 0, bite: null, gone: 0, hue: '#ffe6b0', f: { d, axis: V(d.z, 0, -d.x), th: 0.03, om: heavy ? 2.1 : 1.4, k: 46 / Math.max(3, c.box[4]), foot, mid: at.clone().sub(foot), q0 } };
+    this.hunks.push(h); this.placeHunk(h); if (this.hunks.length > HUNK_CAP) { const k = this.hunks.find((q) => !q.bite && !q.f); if (k) this.melt(k); }
+  }
+  stepFell(h, dt) {
+    const F = h.f;
+    if (!h.down) {
+      F.om += F.k * Math.sin(Math.max(0.1, F.th)) * dt; F.th = Math.min(FLAT, F.th + F.om * dt); _q.setFromAxisAngle(F.axis, F.th); h.p.copy(F.mid).applyQuaternion(_q).add(F.foot); h.q.copy(_q).multiply(F.q0); this.placeHunk(h);
+      if (F.th >= FLAT) { h.down = h.age; this.crash(h); }
+    } else if (!h.bite && h.age - h.down > 0.12) this.melt(h);
+    if (h.bite) { h.gone += dt / MELT; h.bite.u.uGone.value = Math.min(1, h.gone); }
+  }
+  // the crown hits the ground: pieces of it, in its own colours, from where they were
+  crash(h) {
+    const F = h.f, pos = h.g.attributes.position, col = h.g.attributes.color, ix = h.g.index.array, at = V(), top = F.mid.y * 2, R = Math.random, tint = [0.5, 0.46, 0.4]; let n = 0;
+    for (let k = 0; k < 90 && n < 22; k++) {
+      const i = ix[(R() * ix.length) | 0]; at.fromBufferAttribute(pos, i).applyQuaternion(h.q).add(h.p); const u = (at.x - F.foot.x) * F.d.x + (at.z - F.foot.z) * F.d.z, s = (at.x - F.foot.x) * -F.d.z + (at.z - F.foot.z) * F.d.x; if (u < top * (0.12 + R() * 0.4)) continue;
+      const c = [col.getX(i), col.getY(i), col.getZ(i)], side = Math.sign(s) || 1; n++; for (let j = 0; j < 3; j++) tint[j] += (c[j] - tint[j]) * 0.2;
+      this.piece(n % 3 ? SH.bit : SH.block, at.setY(Math.max(0.25, at.y)), _q.setFromEuler(_e.set(R() * 6, R() * 6, 0)).clone(), V(-F.d.z * side, 0, F.d.x * side).multiplyScalar(1.5 + R() * 4).addScaledVector(F.d, R() * 3).setY(2.5 + R() * 4), c, n % 3 ? 1.3 + R() * 0.9 : 0.6 + R() * 0.4, false);
+    }
+    const mid = F.foot.clone().addScaledVector(F.d, top * 0.62).setY(0.6); this.puff(mid, tint, 6, 2); this.ctx.fx.dust(mid.setY(0.2), 7, 2.6);
+    const near = Math.max(0, 1 - Math.min(...this.ctx.g.P.map((f) => Math.hypot(f.pos.x - mid.x, f.pos.z - mid.z))) / 16); this.ctx.fx.shake = Math.max(this.ctx.fx.shake, 0.2 * near); this.ctx.snd.play('crumble', { gap: 0.05, p: 0.55, g: 0.35 + 0.5 * near });
   }
 
   // ───────── a broken house builds itself again (Ray, 2026-12-23) ─────────
@@ -788,6 +820,83 @@ export class StageWorld {
       const it = this.homing[i]; it.t += dt; const u = it.t / FLYBACK; if (u < 0) continue; if (u >= 1) { this.homing.splice(i, 1); this.release(it); continue; }
       const e = u * u * (3 - 2 * u); it.p.lerpVectors(it.from, it.to, e); it.p.y += Math.sin(u * Math.PI) * 1.1; it.q.slerpQuaternions(it.q0, it.q1, e); it.s = it.s0 * Math.min(1, u * 5); this.put(it);
     }
+  }
+
+  // ───────── a plain blow that meets no fighter (knock.js; Ray, 2026-12-25) ─────────
+  // the nearest standing cell before p (dx, dz: the way they face), no further than `range` and no further round than `wide`. d: how far its
+  // face is, n: which way that face looks, foot: up to where a wall has its thicker base. same: the cell of the blow before, which comes first
+  facing(p, dx, dz, range, wide, same) {
+    const L = {}; let T = null;
+    for (const b of this.near(p, range)) {
+      b.local(p, L); const ux = dx * b.cos - dz * b.sin, uz = dx * b.sin + dz * b.cos;
+      for (const c of b.cells) {
+        const B = c.box; if (!c.alive || B[1] > p.y + 1.9 || B[4] < p.y + 0.25) continue;
+        const cx = (B[0] + B[3]) / 2, cz = (B[2] + B[5]) / 2, small = b.prop && Math.max(c.col.hw, c.col.hd) < 1, inside = L.x > B[0] && L.x < B[3] && L.z > B[2] && L.z < B[5];
+        let vx = ux, vz = uz; if (small && !inside) { vx = cx - L.x; vz = cz - L.z; const k = Math.hypot(vx, vz) || 1; vx /= k; vz /= k; }      // a small thing is struck in its middle
+        // where the way they face meets the box; if it passes by, the nearest place on it
+        let x = L.x, z = L.z, t0 = 0, t1 = range + 2, nx = -ux, nz = -uz;
+        if (!inside) {
+          for (const [o, v, lo, hi, ax] of [[L.x, vx, B[0], B[3], 0], [L.z, vz, B[2], B[5], 1]]) { if (Math.abs(v) < 1e-5) { if (o < lo || o > hi) t0 = 99; continue; } let a = (lo - o) / v, e = (hi - o) / v, s = -1; if (a > e) { const w = a; a = e; e = w; s = 1; } if (a > t0) { t0 = a; nx = ax ? 0 : s; nz = ax ? s : 0; } t1 = Math.min(t1, e); }
+          if (t0 <= t1) { x = L.x + vx * t0; z = L.z + vz * t0; }
+          else { x = Math.max(B[0], Math.min(B[3], L.x)); z = Math.max(B[2], Math.min(B[5], L.z)); const ex = L.x - x, ez = L.z - z; if (Math.abs(ex) > Math.abs(ez)) { nx = Math.sign(ex); nz = 0; } else { nx = 0; nz = Math.sign(ez) || 1; } }
+        }
+        const d = Math.hypot(x - L.x, z - L.z); if (d > range) continue; const a = d < 0.12 ? 0 : Math.acos(Math.max(-1, Math.min(1, ((x - L.x) * ux + (z - L.z) * uz) / d))); if (a > wide) continue;
+        // straight ahead comes first: with a wall at their side, somebody who faces a crate means the crate
+        const across = Math.abs((cx - L.x) * uz - (cz - L.z) * ux), s = d + ((small ? across < Math.max(c.col.hw, c.col.hd) + 0.1 : t0 <= t1) || inside ? 0 : 0.6 + a * 1.5) - (c === same ? 1.2 : 0); if (T && s >= T.s) continue; if (small && !inside) { nx = -vx; nz = -vz; }
+        const w = b.world(x, 0, z); T = { c, s, d, x: w.x, z: w.z, y0: B[1], y1: B[4], n: V(nx * b.cos + nz * b.sin, 0, -nx * b.sin + nz * b.cos), wide: b.prop ? Math.max(0.2, Math.min(c.col.hw, c.col.hd) * 0.7) : 0.9, foot: c.lv === 0 && !b.prop ? B[1] + (c.P.foot ?? 0.45) : 0 };
+      }
+    }
+    return T;
+  }
+  // the cell under somebody's feet: a dive onto a roof goes into it. A gable rises above the house's own height, eaves reach out over its walls by up to 0.9 m, and a flat roof
+  // is walked on 0.2 m above the foot of its own cell
+  under(p) {
+    const L = {}; let T = null, off = 0.9;
+    for (const b of this.near({ x: p.x, y: 0, z: p.z }, 0.9)) {
+      b.local(p, L);
+      for (const k of b.cols) {
+        const e = Math.max(0, Math.abs(L.x - k.cx) - k.hw, Math.abs(L.z - k.cz) - k.hd); if (e >= off) continue; const c = k.cells.filter((q) => q.alive).pop();
+        if (c && p.y > c.box[1] + 0.05) { off = e; T = { c, down: true, s: 0, d: 0, x: p.x, z: p.z, y0: p.y, y1: p.y + 0.2, n: UP.clone() }; if (!e) return T; }
+      }
+    }
+    return T;
+  }
+  // does it sound and break like wood? A timber house does, a brick one does not; a prop goes by the colour of its pieces
+  woody(c) { if (!c.b.prop) return c.b.style === 'timber'; const L = c.pieces || []; return !L.length || L.filter(([, k]) => k && k[0] - k[2] > 0.05).length * 2 >= L.length; }
+  // somebody strikes at this house: see preDraw
+  look(b, f) { b.knockT = this.t; b.knockF = f; }
+  // one blow on one cell: chips fly off it and it shudders, or it has had enough and goes. True when it is gone
+  knock(T, at, dir, heavy, strong) {
+    const c = T.c, b = c.b, P = c.P, vel = V(dir.x * (heavy ? 8 : 5.5), heavy ? 3 : 2.4, dir.z * (heavy ? 8 : 5.5)); if (!c.alive) return true; this.hurt(b); this.stat.knocks = (this.stat.knocks || 0) + 1;
+    c.hp -= T.down ? 3 : b.prop ? (heavy ? 3 : 1) : heavy ? 1.5 : 0.5; const gone = c.hp < 0.05, cols = b.prop && c.pieces ? c.pieces.map((q) => q[1]) : [P.wall, P.wall, P.stone || P.trim, P.timber || P.trim], k = heavy ? 8 : 5;
+    for (let i = 0; i < k; i++) this.piece(SH.bit, V(at.x + (Math.random() - 0.5) * 0.4, at.y + (Math.random() - 0.5) * 0.4, at.z + (Math.random() - 0.5) * 0.4).addScaledVector(T.n, 0.12), _q.setFromEuler(_e.set(Math.random() * 6, Math.random() * 6, 0)).clone(), T.n.clone().multiplyScalar(2 + Math.random() * (heavy ? 5 : 3.5)).addScaledVector(V(-T.n.z, 0, T.n.x), (Math.random() < 0.5 ? -1 : 1) * (1.5 + Math.random() * 4)).setY(1.5 + Math.random() * 4.5), cols[(Math.random() * cols.length) | 0] || PAL.stone, 0.28 + Math.random() * (heavy ? 0.6 : 0.3), false);      // to the sides: straight back they flew into the face of whoever struck
+    this.puff(V(at.x, at.y, at.z).addScaledVector(T.n, 0.3), P.dust || mix(cols[0] || PAL.stone, [0.6, 0.56, 0.5], 0.5), heavy ? 3 : 2, heavy ? 0.9 : 0.65);
+    if (gone) { const falls = !T.down && this.slender(c); if (falls) this.fell(c, dir, heavy); this.destroy(c, vel, { quiet: falls }); if (heavy && strong && !b.prop && !T.down) this.punch(V(at.x, Math.max(at.y, c.box[1] + 1.2), at.z), dir, 0.5, 3.4, 9); return true; }      // the heaviest hitters go on into the room behind
+    const G = c.geo, a = G.col.array; for (let i = c.v0 * 3; i < c.v1 * 3; i += 3) { a[i] *= 0.94; a[i + 1] *= 0.93; a[i + 2] *= 0.92; } if (!G.full) G.col.addUpdateRange(c.v0 * 3, (c.v1 - c.v0) * 3); G.col.needsUpdate = true;
+    this.jolt(c, dir, heavy); return false;
+  }
+  // a wall shudders under a blow, a tree or a post sways: its own points are moved for a moment and put back
+  jolt(c, d, heavy) {
+    if (c.geo !== this.main || !c.shown) return; const tall = c.b.prop && c.box[4] > 2, k = tall ? (heavy ? 0.32 : 0.22) : heavy ? 0.07 : 0.045, J = this.jolts.find((j) => j.c === c);
+    if (J) Object.assign(J, { t: 0, k, d: d.clone() }); else if (this.jolts.length < 6) this.jolts.push({ c, t: 0, k, d: d.clone(), tall });
+  }
+  stepJolts(dt) {
+    const M = this.main, a = M.pos.array;
+    for (let i = this.jolts.length - 1; i >= 0; i--) {
+      const J = this.jolts[i], c = J.c, y0 = c.box[1], H = Math.max(0.5, c.box[4] - y0); J.t += dt; if (!c.shown || c.geo !== M) { this.jolts.splice(i, 1); continue; }
+      this.write(M, c, true); if (J.t > (J.tall ? 0.75 : 0.2)) { this.jolts.splice(i, 1); continue; }
+      const s = J.k * (J.tall ? Math.sin(J.t * 19) * Math.exp(-J.t * 5) : Math.cos(J.t * 62) * Math.exp(-J.t * 14));
+      for (let v = c.v0 * 3; v < c.v1 * 3; v += 3) { const w = J.tall ? Math.max(0, (a[v + 1] - y0) / H) ** 1.5 : 1; a[v] += J.d.x * s * w; a[v + 2] += J.d.z * s * w; }
+    }
+  }
+  // a crate, a barrel or a bench that was struck: the planks it was made of. dim: its size, q: how it stood
+  planks(at, q, dim, col, dir, heavy) {
+    const vol = dim[0] * dim[1] * dim[2], n = Math.max(3, Math.min(9, Math.round(3 + vol * 13))), big = Math.max(dim[0], dim[1], dim[2]);
+    for (let i = 0; i < n + 3; i++) {
+      const bit = i >= n, o = V((Math.random() - 0.5) * dim[0], (Math.random() - 0.5) * dim[1], (Math.random() - 0.5) * dim[2]).applyQuaternion(q), k = 0.75 + Math.random() * 0.45, v = V(dir.x, 0, dir.z).multiplyScalar(2 + Math.random() * (heavy ? 5.5 : 3.5)).add(V((Math.random() - 0.5) * 4 + o.x * 4, 2 + Math.random() * 3.5, (Math.random() - 0.5) * 4 + o.z * 4));
+      this.piece(bit ? SH.bit : SH.plank, o.add(at).setY(Math.max(0.12, o.y)), q.clone().multiply(_q.setFromEuler(_e.set(Math.random() * 3, Math.random() * 3, Math.random() * 3))), v, [col[0] * k, col[1] * k, col[2] * k], bit ? 0.6 + Math.random() * 0.5 : Math.min(1.1, 0.35 + big * 0.5) * (0.75 + Math.random() * 0.4), false);
+    }
+    this.puff(at, mix(col, [0.6, 0.52, 0.42], 0.5), 3, 0.8);
   }
 
   // ───────── what a hit from the game means here ─────────
@@ -895,6 +1004,7 @@ export class StageWorld {
     }
     this.stepHunks(dt);
     this.stepRises(dt);
+    if (this.jolts.length) this.stepJolts(dt);
     // what has landed shrinks away
     for (let i = this.sink.length - 1; i >= 0; i--) { const it = this.sink[i]; it.age += dt; const k = 1 - it.age / GO; if (k <= 0) { this.sink.splice(i, 1); this.release(it); } else { it.s = it.s0 * k; this.put(it); } }
     // tops that were cut off: a beat with only the glowing line, then the block grinds down the cut, tips over the edge,
@@ -940,11 +1050,13 @@ export class StageWorld {
       if (!col.cells.some((c) => c.alive)) continue;
       const top = col.b.cutT > -9 ? Math.max(...col.b.cols.map((k) => k.h)) + 0.2 : col.b.top, rad = Math.max(col.hw, col.hd) + 0.5 + (col.b.lens || 0);
       const dc = Math.hypot(col.wx - cp.x, col.wz - cp.z);
-      let cut = dc < rad + 2.7 && cp.y < top + 0.6;
+      const struck = this.t - col.b.knockT < 2.5;      // a house somebody is striking by hand is drawn, unless it hides them: with the opponent far off behind it, they struck at nothing. The camera beside them may stand nearer to it
+      let cut = dc < rad + (struck ? 1.2 : 2.7) && cp.y < top + 0.6;
       const fresh = this.t - col.b.cutT < 2.6 && (!this.shot || this.shot.b === col.b);      // only the one house the camera shows: a second roof cut by the same blow stood on the lens and hid both fighters
       // for a moment a building that was just cut is drawn whoever is behind it (at 1.1 s the stump went as the top landed: only small rubble was left to see); before, the house vanished as the blade went through and only its roof was seen, floating
       for (const f of fighters) {
-        if (cut || fresh) break;
+        if (cut || fresh) break; if (struck && f !== col.b.knockF) continue;
+        if (this.ctx.g.now - (f.roofT ?? -9) < 0.5 && Math.hypot(col.b.x - f.pos.x, col.b.z - f.pos.z) < col.b.rad + 0.5) continue;      // they are on its roof: it stays under their feet
         const ax = f.pos.x - cp.x, az = f.pos.z - cp.z, L2 = ax * ax + az * az; if (L2 < 1) continue;
         const t = ((col.wx - cp.x) * ax + (col.wz - cp.z) * az) / L2; if (t < 0.02 || t > 0.96) continue;
         const ox = cp.x + ax * t - col.wx, oz = cp.z + az * t - col.wz, y = cp.y + (f.pos.y + 1 - cp.y) * t;
@@ -964,7 +1076,8 @@ export class StageWorld {
     for (const h of this.hots) h.m.visible = h.slab ? h.slab.mesh.visible : !(h.b && h.b.cols.some((c) => c.cut));      // a house that is not drawn has no glowing cut either: its faces hung in the air as pale sheets
     for (const h of this.hunks) {
       const dx = h.p.x - cp.x, dy = h.p.y - cp.y, dz = h.p.z - cp.z; let cut = Math.hypot(dx, dy, dz) < h.rad + 1.6;
-      if (phase !== 'select') for (const f of fighters) { if (cut) break; const ax = f.pos.x - cp.x, ay = f.pos.y + 1 - cp.y, az = f.pos.z - cp.z, L2 = ax * ax + ay * ay + az * az; if (L2 < 1) continue; const t = (dx * ax + dy * ay + dz * az) / L2; if (t > 0.04 && t < 0.96 && Math.hypot(dx - ax * t, dy - ay * t, dz - az * t) < h.rad * 0.8 + 0.3) cut = true; }
+      if (h.f) { const f = fighters[0], ax = f ? f.pos.x - cp.x : 0, az = f ? f.pos.z - cp.z : 0, L2 = ax * ax + az * az, t = L2 < 1 ? -1 : (dx * ax + dz * az) / L2; cut ||= t > 0.04 && t < 0.96 && Math.hypot(dx - ax * t, dz - az * t) < h.rad * 0.8 + 0.3; }      // a falling tree is hidden only where it covers the player, not for an opponent far off behind it
+      else if (phase !== 'select') for (const f of fighters) { if (cut) break; const ax = f.pos.x - cp.x, ay = f.pos.y + 1 - cp.y, az = f.pos.z - cp.z, L2 = ax * ax + ay * ay + az * az; if (L2 < 1) continue; const t = (dx * ax + dy * ay + dz * az) / L2; if (t > 0.04 && t < 0.96 && Math.hypot(dx - ax * t, dy - ay * t, dz - az * t) < h.rad * 0.8 + 0.3) cut = true; }
       h.mesh.visible = h.ink.visible = !cut;
     }
     // rubble on the lens

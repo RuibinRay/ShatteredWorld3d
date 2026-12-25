@@ -114,12 +114,12 @@ export class OpenWorld {
     this.c.scene.add(this.aim, this.aimRing); $('banner').style.zoom = 0.62; $('banner').style.top = '19%';
     d.team = 9; d.alive = false; d.fig.root.visible = false; d.pos.set(me.pos.x + 9.5, 0, me.pos.z);
     this.tgt = null; this.look = this.free; this.free.pos.copy(d.pos); this.c.camDir.set(-1, 0, 0);
-    this.deadT = 0; this.swingT = 0; this.smokeT = 0; this.mapT = 0; this.talkT = 0; this.place = null; this.duel = null; this.talk = null; this.near = null;
+    this.deadT = 0; this.byHand = -9; this.swingT = 0; this.smokeT = 0; this.mapT = 0; this.talkT = 0; this.place = null; this.duel = null; this.talk = null; this.near = null;
     this.settle();
     // two sparring shades: your own hero, drained of colour, that never strike back
     for (const p of this.O.spar) this.spar(p);
     this.box.style.display = 'block'; $('w0').style.visibility = $('w1').style.visibility = 'hidden'; this.frame(null);
-    $('hint').innerHTML = '<b>L</b> dash, hold to sprint &nbsp; <b>Space</b> at a wall: climb &nbsp; <b>E</b> talk to a hero &nbsp; <b>F</b> aim at a sparring shade &nbsp; <b>&larr; &rarr;</b> or drag: look<br><b>Tab</b> keys &nbsp; <b>Esc</b> pause &nbsp; <b>M</b> sound';
+    $('hint').innerHTML = '<b>J</b> strike: walls, crates, trees, chests &nbsp; <b>L</b> dash, hold to sprint<br><b>Space</b> at a wall: climb &nbsp; <b>E</b> talk to a hero &nbsp; <b>&larr; &rarr;</b> or drag: look<br><b>F</b> aim at a sparring shade &nbsp; <b>Tab</b> keys &nbsp; <b>Esc</b> pause &nbsp; <b>M</b> sound';
     g.banner('THE SHATTERED VALE', 'Nobody here will attack you. Talk, challenge, break, loot.', '#d9b8ff', '', 3000); snd.play('gong');
     this.mapStatic();
   }
@@ -258,6 +258,7 @@ export class OpenWorld {
     else {
       // nobody to fight: the camera stays behind you; arrows or a drag turn it, and it comes round slowly as you run sideways
       const turn = (held.has('ArrowLeft') ? 1 : 0) - (held.has('ArrowRight') ? 1 : 0);
+      if (turn || this.dragging) this.byHand = g.now;      // the player looks round by hand: the camera beside a wall (game.js, wallCam) keeps out of it
       this.yaw += turn * 2.4 * dt - this.dragX * 0.006;
       if (!turn && !this.dragging && (me.state === 'move' || me.state === 'jump')) { const rx = -Math.cos(this.yaw), rz = Math.sin(this.yaw), lat = Math.max(-1.5, Math.min(1.5, (me.vel.x * rx + me.vel.z * rz) / 6.4)); this.yaw -= lat * 0.9 * dt; }
       const fx = Math.sin(this.yaw), fz = Math.cos(this.yaw);

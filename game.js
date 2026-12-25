@@ -21,10 +21,11 @@ import { frame as lotFrame } from './stagekit.js';
 import { OpenWorld } from './openworld.js';
 import { Warm } from './warm.js';
 import { SwingTrail, Scuff, strikeLine } from './trail.js';
+import { Knock } from './knock.js';
 import { Sign } from './sign.js';
 import { ultMoves, ultCam, heightCam } from './ult.js';
 import { fineness } from './paint.js';
-import { pullK, pullBack, cutPoints, chooseSwing, hiddenBy, ROUND, SPIN } from './cutcam.js';
+import { pullK, pullBack, cutPoints, chooseSwing, hiddenBy, besideWall, blocked, WALL, ROUND, SPIN } from './cutcam.js';
 const camDirWas = new THREE.Vector3(0, 0, 1);
 import { HD, faceArt, fullArt, pixelArt, setFace } from './portraits.js';
 
@@ -232,7 +233,7 @@ function piece(size, pos, rotY, tint, owner, drum, grp) {
   world.createCollider(RAPIER.ColliderDesc.cuboid(size[0] / 2, size[1] / 2, size[2] / 2).setDensity(2.2).setFriction(0.8), body);
   body.sleep(); mesh.setColorAt(index, new THREE.Color(tint));
   const G = grp || (owner ? owner.grp ||= { owner } : {}); if (!G.parts) { G.parts = []; G.fixAt = G.hitT = 0; groups.push(G); }
-  const p = { body, mesh, index, owner, r: Math.max(size[0], size[1], size[2]) / 2, home: pos.clone(), q0: q.clone(), G, st: 0, t: 0, low: 0 }; G.parts.push(p); pieces.push(p); return p;
+  const p = { body, mesh, index, owner, r: Math.max(size[0], size[1], size[2]) / 2, dim: size, big: Math.hypot(size[0], size[1], size[2]) / 2, home: pos.clone(), q0: q.clone(), G, st: 0, t: 0, low: 0 }; G.parts.push(p); pieces.push(p); return p;
 }
 // a two-storey shrine of loose blocks: plinth, red columns, cream walls with a door, red beams, green eaves and roof.
 // Every block is a physics piece, so a skill that reaches it knocks it down. Its front (+z) faces the middle.
@@ -317,16 +318,16 @@ function stepPieces(dt) {
     if (!G.fixAt || g.now < G.fixAt - 1.4) continue;
     if (G.back) {                                                      // all of them are home: they become solid again in one step, or the first would fall through the gap the next has not filled
       if (G.parts.some((p) => p.st === 4)) continue;
-      for (const p of G.parts) if (p.st === 5) { p.st = 0; p.body.setEnabled(true); p.body.setTranslation(p.home, false); p.body.setRotation(p.q0, false); p.body.setLinvel(ZERO3, false); p.body.setAngvel(ZERO3, false); }
+      for (const p of G.parts) if (p.st === 5 || p.held) { p.st = 0; p.held = false; p.body.setEnabled(true); p.body.setTranslation(p.home, false); p.body.setRotation(p.q0, false); p.body.setLinvel(ZERO3, false); p.body.setAngvel(ZERO3, false); }
       for (const p of G.parts) p.body.sleep();
-      G.back = G.all = false; G.fixAt = 0; if (G.owner) { G.owner.alive = true; snd.play('thud', { gap: 0.1, p: 1.1, g: 0.7 }); } continue;
+      G.back = G.all = false; G.fixAt = 0; if (G.owner) { G.owner.alive = true; G.owner.dent = 0; snd.play('thud', { gap: 0.1, p: 1.1, g: 0.7 }); } continue;
     }
     const lit = G.owner && g.now < G.fixAt; if (lit) { if (!G.lit) { G.lit = true; const o = G.owner, m = lotFrame(o.x, o.z, o.yaw || 0, [[0, 0, o.hw || 0.9, o.hd || 0.9, [1, 1, 1, 1]]]); m.visible = true; scene.add(m); g.each(1.6, (time) => { m.material.opacity = (0.35 + 0.35 * Math.sin(time * 9)) * Math.min(1, time * 3); }, () => scene.remove(m)); } continue; }
     if (g.now < G.fixAt || g.now - G.hitT < BACK.calm || (g.cine && g.now < g.cine.until) || G.parts.some((p) => p.st === 1 || p.st === 2)) continue;
     if (bodies().some((f) => G.parts.some((p) => p.st === 3 && Math.hypot(f.pos.x - p.home.x, f.pos.z - p.home.z) < p.r + 0.8))) continue;      // somebody stands where it goes
     G.back = true; G.lit = false; const top = Math.max(...G.parts.map((p) => p.home.y)), c = G.owner || G.parts[0].home;
     for (const p of G.parts) {
-      const b = p.body, t = b.translation(), r = b.rotation(); p.whole = p.st === 0; if (p.whole && Math.hypot(t.x - p.home.x, t.y - p.home.y, t.z - p.home.z) < 0.004) continue;
+      const b = p.body, t = b.translation(), r = b.rotation(); p.whole = p.st === 0; if (p.whole && Math.hypot(t.x - p.home.x, t.y - p.home.y, t.z - p.home.z) < 0.004) { b.setEnabled(false); p.held = true; continue; }      // it stays where it is, and is held there: what it stands on may be flying home, and then a shrine that had lost six blocks came down by itself
       if (p.whole) { p.at = V(t.x, t.y, t.z); p.q = new THREE.Quaternion(r.x, r.y, r.z, r.w); b.setEnabled(false); } else { const o = V(p.home.x - c.x, 0, p.home.z - c.z); if (o.lengthSq() < 0.05) o.set(Math.random() - 0.5, 0, Math.random() - 0.5); o.normalize(); p.at = p.home.clone().addScaledVector(o, 1.2 + Math.random() * 3).setY(0.15); p.q = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.random() * 6, Math.random() * 6, Math.random() * 6)); }
       p.st = 4; p.t = -(p.home.y / Math.max(1, top)) * Math.min(1.1, top * 0.16) - Math.random() * 0.1;
     }
@@ -428,7 +429,7 @@ const g = {
   blast(at, r, power, quiet) {                                     // wake and throw the stage's pieces; a pillar that loses pieces stops being a wall
     if (stage) stage.blast(at, r, power, this.tag);
     for (const p of pieces) {
-      if (p.st > 1) continue; const t = p.body.translation(), d = V(t.x - at.x, t.y - at.y, t.z - at.z), L = d.length();
+      if (p.st > 1 || p.held) continue; const t = p.body.translation(), d = V(t.x - at.x, t.y - at.y, t.z - at.z), L = d.length();
       if (L > r + 0.8) continue;
       const k = power * (1 - L / (r + 0.8)) * p.body.mass() / Math.max(L, 0.6) * 0.5;
       d.normalize(); d.y += 0.5; p.body.wakeUp(); p.body.applyImpulse({ x: d.x * k, y: d.y * k, z: d.z * k }, true);
@@ -446,6 +447,8 @@ const g = {
   wreck(p, r, power) { for (const pl of pillars) if (pl.alive && Math.hypot(p.x - pl.x, p.z - pl.z) < r + pl.r) { this.blast(p, r, power, true); return true; } for (const hs of houses) { const L = toHouse(hs, p); if (p.y < hs.h + r && Math.abs(L.x) < hs.hw + r && Math.abs(L.z) < hs.hd + r) { this.blast(p, r, power, true); return true; } } return false; },
   // is there room for a body at p, or does a pillar or a house stand there? 0.46 m is what Fighter.update keeps clear
   room(p, r = 0.46) { for (const pl of pillars) if (pl.alive && p.y < pl.h && Math.hypot(p.x - pl.x, p.z - pl.z) < pl.r + r) return false; for (const hs of houses) if (hs.alive && p.y < hs.h) { const L = toHouse(hs, p); if (Math.abs(L.x) < hs.hw + r && Math.abs(L.z) < hs.hd + r) return false; } return true; },
+  // the nearest open ground round p, for somebody on a roof or inside a house
+  wayOut(p) { const q = V(); for (let r = 0.5; r < 14; r += 0.5) for (let k = 0; k < 20; k++) { q.set(p.x + Math.cos(k * Math.PI / 10) * r, 0, p.z + Math.sin(k * Math.PI / 10) * r); if (Math.hypot(q.x, q.z) < ARENA - 0.6 && this.room(q, 0.5)) return q; } return null; },
   // the sky for an ultimate: day turns to dusk in the hero's colour, and back
   dim: 0, dimTo: 0, dimCol: new THREE.Color(0x101020),
   sky(k, color) { this.dimTo = k; if (color) this.dimCol.set(color).multiplyScalar(0.16).add(new THREE.Color(0x06060c)); },
@@ -458,14 +461,14 @@ const g = {
     const col = f.hero.meleeCol || f.hero.fx, fwd = V(Math.sin(f.yaw), 0, Math.cos(f.yaw)), tilt = (a.tilt ?? [0.9, -0.9, 0.12, 1.45][a.i % 4]) * (a.kind === 'launcher' ? 1.6 : 1), style = f.hero.melee;
     snd.play(style === 'gun' && a.ex.far ? 'gun' : f.fig.bladed ? 'blade' : 'swing', { p: f.hero.pitch * (0.9 + (a.i || 0) * 0.07) });
     if (a.kind === 'combo' && (style === 'gun' || style === 'throw' || style === 'caster' || a.ex.proj) && a.ex.far) {      // shot, thrown or cast: it leaves the hand (a.ex.proj: a blow that carries its own missile, the bow's arrow)
-      const from = f.fig.hand(!(a.ex.left || a.s === POSES.g2s)), to = f.foe.center();
+      const from = f.fig.hand(!(a.ex.left || a.s === POSES.g2s)), W = a.mark, to = W ? V(W.x, Math.max(W.y0 + 0.1, Math.min(W.y1 - 0.1, f.pos.y + 1.15)), W.z) : f.foe.center(), way = W ? Math.min(a.reach, from.distanceTo(to)) : a.reach;
       fx.burst(from, col, 10, 5, [0.7, 0.05], 0.18, 0.3, 0.3);
       if (style === 'gun' && !a.ex.proj) {                               // round 31: the flash lit the gunman and the target white (power 60, 12 m). A small one at the muzzle, and the fanned shots are three tracers
         const end = (dy) => from.clone().add(to.clone().setY(to.y + dy).sub(from).setLength(Math.min(a.reach + 1, from.distanceTo(to) + 0.5)));
         fx.line(from, end(0), col[0], 0.07, 0.12); fx.flash(from, col[0], 9, 0.07, 3);
         if (a.ex.fan) for (const [k, dy] of [[1, 0.35], [2, -0.3]]) this.after(0.05 * k, () => { const h = f.fig.hand(true); fx.line(h, end(dy), col[0], 0.06, 0.1); fx.flash(h, col[0], 7, 0.06, 3); fx.burst(h, col, 5, 4, [0.5, 0.05], 0.14, 0.3, 0.3); });
       }
-      else { const m = blowThing(f.hero, a.ex.proj || (f.hero.meleeShape && f.hero.meleeShape !== 'none' ? f.hero.meleeShape : 'orb'), blowCol(f.hero)), dir = to.clone().sub(from).normalize(); m.scale.setScalar(a.ex.proj ? 1.4 : 0.6); if (a.ex.proj) fx.line(from, to, col[0], 0.05, 0.2); scene.add(m); this.each(0.14, (t, dt, k) => { m.position.copy(from).addScaledVector(dir, k * a.reach); m.lookAt(m.position.clone().add(dir)); if (m.userData.tick) m.userData.tick(t); fx.trail(m.position, col, 0.5, 0.2); }, () => scene.remove(m)); }
+      else { const m = blowThing(f.hero, a.ex.proj || (f.hero.meleeShape && f.hero.meleeShape !== 'none' ? f.hero.meleeShape : 'orb'), blowCol(f.hero)), dir = to.clone().sub(from).normalize(); m.scale.setScalar(a.ex.proj ? 1.4 : 0.6); if (a.ex.proj) fx.line(from, to, col[0], 0.05, 0.2); scene.add(m); this.each(0.14, (t, dt, k) => { m.position.copy(from).addScaledVector(dir, k * way); m.lookAt(m.position.clone().add(dir)); if (m.userData.tick) m.userData.tick(t); fx.trail(m.position, col, 0.5, 0.2); }, () => scene.remove(m)); }
       return;
     }
     const at = f.center().add(V(fwd.x * 0.5, 0.1, fwd.z * 0.5));
@@ -554,6 +557,9 @@ const g = {
 const PACE = { duel: { run: 7.2, top: 13, ramp: 0.35, dash: 32, dashT: 0.21, chase: 12, jump: [11.5, 10.5] }, roam: { run: 8, top: 20, ramp: 0.7, dash: 42, dashT: 0.26, chase: 0, jump: [14, 13] } };
 const paceOf = (f) => (ow && ow.on && !ow.duel && f === g.P[0] ? PACE.roam : PACE.duel);
 
+// plain blows on what stands there: walls, trees, crates, chests, pillars (knock.js)
+const knock = g.knock = new Knock({ scene, g, fx, snd, pieces, stage: () => stage, mat: stoneMat, after: BACK.after, touchLine: (fig, r) => touchLine(fig, r), survive });
+
 // ───────── a fighter ─────────
 const SIGNED = !location.search.includes('nosign'), ACTS = new Set(['attack', 'cast', 'hurt', 'air', 'down', 'dead', 'getup', 'dash', 'charge']);      // `?nosign`: without what each hero carries at rest (sign.js)
 class Fighter {
@@ -598,6 +604,12 @@ class Fighter {
     if (s.kind === 'blink' && ow && ow.on && this.foe === ow.dummy) ow.doorstep();
     return castSkill(g, this, slot);
   }
+  // which of the four blows a press of J begins. In a fight the first, unless it came while the last blow was still under way: the 2D game's rule. At a wall nobody is in a hurry, and with that rule
+  // calm presses were four first blows, which leave it standing: there the next press goes on where the last blow left off, for most of a second, unless they have walked on or turned to something else
+  goesOn() {
+    const f = this.foe; if (!this.onGround || !(this.thingI >= 0) || g.now - this.thingT > 0.8 || (f.alive && this.dist(f) < 9)) return 0; const turn = this.yaw - this.thingYaw;
+    return Math.cos(turn) > 0.82 && Math.hypot(this.pos.x - this.thingAt.x, this.pos.z - this.thingAt.z) < 1.6 ? (this.thingI + 1) % this.hero.combo.length : 0;
+  }
   startAttack(kind, i = 0, from = null) {
     const air = !this.onGround, list = kind === 'launcher' ? [DATA.launcher] : kind === 'sweep' ? [DATA.sweep] : kind === 'dive' ? [DIVE] : air ? DATA.air : this.hero.combo, d = list[Math.min(i, list.length - 1)], f = this.foe;
     const bl = this.fig.bladed, names = kind === 'launcher' ? [this.steel ? 'rc' : 'up'] : kind === 'sweep' ? [this.steel ? 'lc' : 'sw'] : kind === 'dive' ? ['dv'] : bl ? ['s1', 's2', 's3', 'a4'] : ['a1', 'a2', 'a3', 'a4'], nm = names[Math.min(i, names.length - 1)];
@@ -606,12 +618,23 @@ class Fighter {
     const sr = st && !ex.far && this.strike ? this.strike[Math.min(i, 3)] : null, big = this.fig.root.scale.x > 1.2 ? 1.08 : 0.92;      // where the lunge stops: the striking part on the body, never nearer than two bodies can stand, never past the blow's reach
     const girth = f && f.fig && f.fig.wide ? 0.13 : 0, stop = sr && !OLDSTOP ? Math.max(big + girth * 0.5, Math.min(reach * 0.93, sr.weapon ? sr.far - 0.05 + girth * 0.4 : sr.far + 0.25 + girth)) : reach * 0.72;      // a heavy body is met sooner
     this.fig.unspin();
-    if (this.dist(f) < 9) { const d = this.dirTo(f.pos); if (!(kind === 'combo' && i > 0 && d.x * Math.sin(this.yaw) + d.z * Math.cos(this.yaw) > 0.78)) this.face(f.pos); }      // the later blows of a combo turn from the one before: they are aimed (aimBlow)
+    // nobody to strike within 9 m: the blow is for what stands before them, if anything does. It turns to it, steps up to it and aims at its height
+    // Where it looks: the way the player pushes; else, in a combo, the spot the last blow struck (each blow turns the body its own way); else straight ahead
+    const lone = !f.alive || this.dist(f) >= 9, arm = ex.far ? reach : sr ? sr.far : this.steel ? 1.6 : 0.95, push = kind !== 'sweep' && this.inp && this.inp.move.lengthSq() > 0.02 ? this.inp.move.clone().setY(0).normalize() : null;
+    const way = push || (i > 0 && this.thing && g.now - this.thingT < 1.5 && Math.hypot(this.thing.x - this.pos.x, this.thing.z - this.pos.z) > 0.5 ? this.dirTo(this.thing) : null);
+    let mark = lone && kind !== 'dive' && g.phase === 'fight' ? knock.standing(this, arm + (ex.far ? 0 : air ? 1.1 : 1.9), push ? 0.6 : 0.95, way) : null;
+    if (lone && !mark && kind === 'sweep' && g.phase === 'fight') mark = knock.standing(this, arm + 0.6, 3.2);      // S turns them towards the camera as they sweep: whatever is nearest, all round
+    // roaming with nobody near, `foe` is a stand-in that nobody sees (openworld.js): its body is not kept where it stands, and a blow aimed at it carried the hero up to four metres to the side or backwards. A blow at nobody is struck on the spot
+    const nobody = !mark && !!(ow && ow.on) && f === ow.dummy;
+    if (mark) { if (mark.c) stage.look(mark.c.b, this); if (air || kind !== 'combo') this.face(mark); }
+    else if (!nobody && this.dist(f) < 9) { const d = this.dirTo(f.pos); if (!(kind === 'combo' && i > 0 && d.x * Math.sin(this.yaw) + d.z * Math.cos(this.yaw) > 0.78)) this.face(f.pos); }      // the later blows of a combo turn from the one before: they are aimed (aimBlow)
     const gap = this.dist(f) - reach * 0.8, sn = st ? st[1] : nm + 's', loft = air && kind === 'combo' ? (p) => aloft(p, i) : (p) => p, w = loft(POSES[st ? st[0] : nm + 'w']), S = loft(POSES[sn]), turns = Math.abs(S.yaw || 0) > 200 || Math.abs(S.pitch || 0) > 100;
     // round 26: the slide toward the target follows it through the wind-up (lunge, lungeLeft), and the body
     // comes from the last blow's follow-through (from) and carries on into this one's (ft)
     this.atk = { d, i, n: list.length, kind, t: 0, hitDone: false, swung: false, queued: false, w, s: S, ft: loft(follow(w, S, st && this.onGround ? 0.42 : 0.25, sn)), from, spin: turns, tilt: st ? st[2] : null, ex, reach, stop, aim: sr && !OLDSTOP && this.onGround ? sr.aim : null, k: 0, go: 0, least: big * 0.84 + girth * 0.6, s0: null, ft0: null,
-      lunge: this.onGround && gap < (this.sprint > 0.5 ? 5 : 3.4), lungeLeft: this.sprint > 0.5 ? 5.4 : 3.8, backLeft: OLDSTOP ? 0 : sr && sr.weapon ? 1.3 : 0.5 };
+      lunge: this.onGround && !nobody && gap < (this.sprint > 0.5 ? 5 : 3.4), lungeLeft: this.sprint > 0.5 ? 5.4 : 3.8, backLeft: OLDSTOP ? 0 : sr && sr.weapon ? 1.3 : 0.5, lone, mark, nobody, touch: arm + (ex.far ? 0 : 0.5), struck: false };
+    if (mark) Object.assign(this.atk, { lunge: this.onGround, lungeLeft: ex.far ? 0 : 2.1, backLeft: ex.far ? 0 : sr && sr.weapon ? 1.3 : 0.5, least: 0.5, stop: ex.far ? 99 : sr ? Math.max(0.5, sr.far) : arm });
+    if (mark && air && !ex.far) { const v = Math.min(9, Math.max(0, mark.d - arm) * 60 / d.hitAt), q = this.dirTo(mark); this.vel.x = q.x * v; this.vel.z = q.z * v; }      // in the air there is no stepping up to it: the body drifts in
     this.state = 'attack'; this.atkSeq++;
     if (air && kind !== 'dive') this.vel.y = Math.max(this.vel.y, 2.5);
     if (kind === 'dive') this.atk.dir = this.dirTo(f.pos);
@@ -620,13 +643,13 @@ class Fighter {
   // place on the blade that is at that height, then how far there is to go (go) and how far to the side the hand or the tip is (off).
   // Until 2026-12-24 half of all blows landed more than 35 cm from the middle of whoever they struck
   aimBlow(a, f, dt) {
-    const B = spineOf(f), top = Math.max(...B.map((p) => p.y)) - 0.08, lo = Math.min(top, f.pos.y + 0.3), A = a.aim, Y = this.pos.y, mix = (p, q, w) => p.map((v, i) => v + (q[i] - v) * w), pt = (L, u) => (L[0] ? mix(L[0], L[1], u) : L[1]);
+    const W = a.mark, B = W ? W.line : spineOf(f), top = Math.max(...B.map((p) => p.y)) - 0.08, lo = Math.min(top, (W ? W.y0 : f.pos.y) + 0.3), A = a.aim, Y = this.pos.y, mix = (p, q, w) => p.map((v, i) => v + (q[i] - v) * w), pt = (L, u) => (L[0] ? mix(L[0], L[1], u) : L[1]);
     const at = (k, u) => mix(pt(A.P[1], u), pt(A.P[k < 0 ? 0 : 2], u), Math.abs(k)); let u = 1, off = 9;
     for (const v of A.weapon ? [1, 0.85, 0.7, 0.55, 0.4] : [1]) { const y = Y + at(0, v)[1], m = Math.abs(Math.max(lo, Math.min(top, y)) - y); if (m < off - 0.02) { off = m; u = v; } }
     const y0 = Y + at(0, u)[1], dy = Math.max(lo, Math.min(top, y0)) - y0, den = Y + at(dy < 0 ? -1 : 1, u)[1] - y0, k = A.flex && Math.abs(dy) > 0.03 && den * dy > 0 && Math.abs(den) > 0.04 ? Math.sign(dy) * Math.min(1, dy / den) : 0;
     a.k += (k - a.k) * Math.min(1, dt * 24); if (A.flex) { a.s0 ||= a.s; a.ft0 ||= a.ft; a.s = level(a.s0, A.part, a.k); a.ft = level(a.ft0, A.part, a.k * 0.8); }
     const S = at(a.k, u), T = a.T = bodyAt(B, Y + S[1], this.pos); a.off = Math.max(-0.5, Math.min(0.5, Math.atan2(S[0], S[2])));
-    a.go = Math.hypot(T.x - this.pos.x, T.z - this.pos.z) - Math.hypot(S[0], S[2]) - (A.weapon ? (u > 0.95 ? -0.06 : 0) : f.fig.wide ? 0.24 : SKIN);
+    a.go = Math.hypot(T.x - this.pos.x, T.z - this.pos.z) - Math.hypot(S[0], S[2]) - (A.weapon ? (u > 0.95 ? -0.06 : 0) : W ? 0 : f.fig.wide ? 0.24 : SKIN);
   }
   // the body this frame: the pose its state asks for, what its feet do on the floor (feet.js) and what its eyes are on. A blow
   // that lands calls it once more for the one who is struck, so that the hit-stop holds them already knocked out of shape
@@ -751,7 +774,7 @@ class Fighter {
         else if ((inp.launcher || this.bufLau > 0) && this.onGround) { this.bufLau = 0; this.startAttack('launcher'); }
         else if (inp.sweep && this.onGround) this.startAttack('sweep');
         else if (inp.dive && !this.onGround && this.pos.y > 0.8) this.startAttack('dive');
-        else if (this.bufAtk > 0) { this.bufAtk = 0; this.startAttack('combo', 0); }
+        else if (this.bufAtk > 0) { this.bufAtk = 0; this.startAttack('combo', this.goesOn()); }
         else if (inp.guard && this.onGround && this.state !== 'guard') { this.state = 'guard'; this.guardT = 0; }
         else if (inp.charge && this.onGround && this.state === 'move' && !moving) this.state = 'charge';
       }
@@ -761,9 +784,9 @@ class Fighter {
       const a = this.atk, d = a.d; a.t += dt; const fr = a.t * 60;
       if (a.kind !== 'combo' || a.i >= a.n - 1) this.bufAtk = 0;        // nothing follows the last blow: a J pressed during it is not kept
       else if (this.bufAtk > 0 && !a.queued) { a.queued = true; this.bufAtk = 0; }
-      if (a.kind === 'dive') { this.vel.copy(a.dir).multiplyScalar(13).setY(-17); fx.trail(this.center(), this.hero.fx, 0.8, 0.25); if (this.onGround && fr > 3) { fx.dust(this.pos, 8, 1.6); this.atk = null; this.state = 'move'; } }
+      if (a.kind === 'dive') { this.vel.copy(a.dir).multiplyScalar(13).setY(-17); fx.trail(this.center(), this.hero.fx, 0.8, 0.25); if ((this.onGround || g.now - (this.roofT ?? -9) < 0.04) && fr > 3) { fx.dust(this.pos, 8, 1.6); if (!a.hitDone && g.phase === 'fight') knock.strike(this, a); this.atk = null; this.state = this.onGround ? 'move' : 'jump'; if (!this.onGround) this.vel.set(0, 0, 0); } }
       if (!this.atk) { /* the dive landed */ } else {
-      if (a.aim && f && f.fig.b && f.fig.b.head && fr <= d.hitAt) this.aimBlow(a, f, dt);
+      if (a.aim && !a.nobody && (a.mark || (f && f.fig.b && f.fig.b.head)) && fr <= d.hitAt) this.aimBlow(a, f, dt);
       { // three parts to a blow: in from the last one's follow-through, the strike, and on into its own follow-through
         const p = fr / d.hitAt, lead = a.from ? 0.4 : 0.3; let pose;        // round 28: the strike pose is reached 60% of the way to the hit and the body is driven hard onto it, so the blow lands in its pose (a light blow has 4 frames, and the body used to be half-way)
         if (fr < d.hitAt) pose = p < lead ? (a.from ? blend(a.from, a.w, p / lead) : a.w) : blend(a.w, a.s, Math.min(1, (p - lead) / (1 - lead) / 0.6) ** 2);
@@ -776,8 +799,8 @@ class Fighter {
         this.fig.setPose(pose, fr > d.hitAt - 2.6 && fr < d.hitAt + 1.5 ? 90 : a.ex.fast ? 54 : 34);
       }
       if (fr < d.hitAt && a.lunge && this.onGround) {                      // turn with the target and close on it, wherever it has gone since the blow began
-        const T = a.aim && a.T, to = T ? this.dirTo(T) : V(Math.sin(this.yaw), 0, Math.cos(this.yaw)), apart = this.dist(f);
-        if (apart < 9) { let turn = Math.atan2((T || f.pos).x - this.pos.x, (T || f.pos).z - this.pos.z) - (T ? a.off : 0) - this.yaw; turn = Math.atan2(Math.sin(turn), Math.cos(turn)); this.yaw += Math.max(-12 * dt, Math.min(12 * dt, turn)); }
+        const T = a.aim && a.T, W = a.mark, to = T ? this.dirTo(T) : V(Math.sin(this.yaw), 0, Math.cos(this.yaw)), apart = W ? Math.hypot(W.x - this.pos.x, W.z - this.pos.z) : this.dist(f);
+        if (apart < 9) { let turn = Math.atan2((T || W || f.pos).x - this.pos.x, (T || W || f.pos).z - this.pos.z) - (T ? a.off : 0) - this.yaw; turn = Math.atan2(Math.sin(turn), Math.cos(turn)); this.yaw += Math.max(-12 * dt, Math.min(12 * dt, turn)); }
         const left = Math.max(1, Math.ceil(d.hitAt - fr)), all = T ? Math.min(apart - a.least, Math.max(apart - a.reach * 0.93, a.go)) : apart - a.stop, want = all / left, step = want >= 0 ? Math.min(want, a.lungeLeft) : Math.max(want, -a.backLeft);      // what is left of the gap, shared over the frames left: it arrives on the last one. Too close for the weapon: a short step back
         if (step) { this.pos.addScaledVector(T ? to : V(Math.sin(this.yaw), 0, Math.cos(this.yaw)), step); if (step > 0) a.lungeLeft -= step; else a.backLeft += step; }
       }
@@ -791,6 +814,7 @@ class Fighter {
           if (r !== 'miss') { a.hitDone = true; if (this.onGround && a.kind === 'combo' && r === 'hit' && !a.ex.far) { this.vel.x += Math.sin(this.yaw) * 2.6; this.vel.z += Math.cos(this.yaw) * 2.6; } if (r === 'hit' && a.kind === 'combo' && a.i === a.n - 1 && this.onGround) g.finisher(this, f); if (air && a.i < a.n - 1) this.vel.y = Math.max(this.vel.y, 5.5); if (!this.fig.bladed) fx.burst(f.center(), this.hero.fx, 6, 4, [0.5, 0.05], 0.2, 0.2); }
         }
       }
+      if (!a.hitDone && !a.struck && a.kind !== 'dive' && fr >= d.hitAt && fr <= d.hitEnd + 1 && g.phase === 'fight' && knock.strike(this, a)) { a.struck = true; if (a.lone) a.hitDone = true; }      // no fighter there: what stands there is struck. With nobody to fight the next blow, a skill or a dash follows as after any blow that landed
       const next = a.queued && a.i < a.n - 1 && a.kind === 'combo';
       if ((a.hitDone && next && fr >= d.hitEnd + 1) || fr >= d.dur) { if (next) { const ft = Object.assign({}, a.ft); delete ft.yaw; delete ft.pitch; this.startAttack('combo', a.i + 1, ft); } else { this.atk = null; this.fig.unspin(); this.state = this.onGround ? 'move' : 'jump'; } }
       }
@@ -821,6 +845,13 @@ class Fighter {
     const climb = ow && ow.on && this === g.P[0] && stage && stage.top; let base = 0;
     if (climb) { const y = stage.top(this.pos.x, this.pos.z); if (y > 0.25 && this.pos.y >= y - 0.7 && this.vel.y <= 0.01) base = y; if (this.onGround && this.pos.y > base + 0.02) { if (this.pos.y - base < 0.7) this.pos.y = base; else { this.onGround = false; this.jumps = Math.max(1, this.jumps); if (this.state === 'move' || this.state === 'guard' || this.state === 'charge') this.state = 'jump'; } } }
     this.base = base;
+    // in a duel a roof is no place to fight on: whoever comes down on one slides off it to the nearest open ground, and whoever is inside a house is
+    // out of it in a moment. Until 2026-12-25 they fell through the roof and could stand between the walls for the rest of the round
+    if (stage && !climb && !held && this.state !== 'cast' && this.state !== 'dash') {
+      let up = false; if (!this.onGround && this.vel.y <= 0) { const y = stage.top(this.pos.x, this.pos.z); if (y > 1.2 && this.pos.y <= y && this.pos.y > y - 0.12 + this.vel.y * dt * 1.6) { up = true; this.pos.y = y; this.vel.y = 0; this.roofT = g.now; } }
+      if (up || !g.room(this.pos, 0.12)) { this.inT = (this.inT || 0) + dt; if (!this.out && (up || this.inT > 0.15)) this.out = g.wayOut(this.pos); } else { this.inT = 0; if (this.out && g.room(this.pos, 0.42)) this.out = null; }
+      if (this.out) { const dx = this.out.x - this.pos.x, dz = this.out.z - this.pos.z, L = Math.hypot(dx, dz), k = Math.min(L, 7 * dt); if (L < 0.05) this.out = null; else { this.pos.x += dx / L * k; this.pos.z += dz / L * k; if (!this.onGround) { this.vel.x = dx / L * 2; this.vel.z = dz / L * 2; } if (up && Math.random() < 0.3) fx.dust(this.pos, 1, 0.7); } }
+    } else this.out = null;
     if (this.pos.y <= base) { this.pos.y = base; if (!this.onGround) { this.onGround = true; this.jumps = 0; this.landV = this.vel.y; if (this.fall && !this.fall.landed) { this.fall.landed = true; const c = this.fig.cur; c.yaw = wrapDeg(c.yaw || 0); c.pitch = wrapDeg(c.pitch || 0); } } this.vel.y = Math.max(0, this.vel.y); }
     const r = Math.hypot(this.pos.x, this.pos.z); if (r > ARENA) { this.pos.x *= ARENA / r; this.pos.z *= ARENA / r; }
     for (const pl of pillars) if (pl.alive && this.pos.y < pl.h) {
@@ -830,7 +861,7 @@ class Fighter {
         else { const k = (pl.r + 0.45) / d; this.pos.x = pl.x + dx * k; this.pos.z = pl.z + dz * k; }
       }
     }
-    for (const hs of houses) if (hs.alive && this.pos.y < hs.h) {         // a standing shrine is solid; thrown into it hard, you go through it
+    for (const hs of houses) if (hs.alive && this.pos.y < hs.h && !this.out) {         // a standing shrine is solid; thrown into it hard, you go through it
       const L = toHouse(hs, this.pos), ox = hs.hw + 0.45 - Math.abs(L.x), oz = hs.hd + 0.45 - Math.abs(L.z);
       if (ox <= 0 || oz <= 0) continue;
       if (climb) {                                                     // on its roof, or stepping onto it: no wall. Pressed against it in the air with the top within reach: over the edge
@@ -935,7 +966,7 @@ function warmCopies() {
 const INTRO = 2.0, GUARD = Object.assign({}, NONE, { guard: true });
 function clearFighters() { for (const f of g.P) { scene.remove(f.fig.root); if (!ow && f.fig.dispose) f.fig.dispose(); scene.remove(f.ice); if (f.trail) f.trail.dispose(); } if (ow) ow.clear(); g.P = []; }
 function newRound() {
-  const [a, b] = g.heroes; clearFighters(); buildStage();
+  const [a, b] = g.heroes; clearFighters(); knock.clear(); buildStage();
   for (const t of g.timers) { try { t.done && t.done(); } catch (e) { /* its fighter is gone */ } } fx.clear();
   g.P = [new Fighter(HEROES[a], 0), new Fighter(HEROES[b], 1)]; g.P[0].foe = g.P[1]; g.P[1].foe = g.P[0];
   g.timers = []; JOBS.length = 0; warmCopies(); g.freeze = 0; g.timeScale = 1; g.cine = null; g.bars(false); g.sky(0); g.dim = 0.01; g.skyStep(1); g.phase = 'intro'; g.introT = INTRO; g.fightCalled = false; g.clock = 99; g.clockSaid = 99;
@@ -981,7 +1012,7 @@ function tick(dt) {
   if (!open && d < 0.8 && Math.abs(A.pos.y - B.pos.y) < 1.5 && A.state !== 'cast' && B.state !== 'cast' && A.state !== 'dash' && B.state !== 'dash') { const k = (0.8 - d) / 2 / (d || 1); A.pos.x -= dx * k; A.pos.z -= dz * k; B.pos.x += dx * k; B.pos.z += dz * k; }
   g.runTimers(dt);
   { const t0 = performance.now(); world.timestep = dt; world.step(); const t1 = performance.now(); syncPieces(false); const t2 = performance.now(); stepPieces(dt); const t3 = performance.now(); g.physMs = t3 - t0; g.physCut = [t1 - t0, t2 - t1, t3 - t2]; g.world = world; }      // g.physMs: the last physics step, for tests; physCut: the engine, the pictures of the blocks, clearing them away
-  if (stage) { const t0 = performance.now(); try { stage.step(dt); } catch (e) { survive(e); } g.stageMs = performance.now() - t0; }
+  if (stage) { const t0 = performance.now(); try { stage.step(dt); } catch (e) { survive(e); } g.stageMs = performance.now() - t0; } try { knock.step(dt); } catch (e) { survive(e); }
   fx.update(dt); g.skyStep(dt);
   if (fighting) {
     g.matchT += dt; A.en = Math.min(A.enMax, A.en + 3 * dt); B.en = Math.min(B.enMax, B.en + 3 * dt);
@@ -1064,6 +1095,29 @@ function clearOfStage(p, r) {
 const camPos = V(0, 5, 17), camLook = V(0, 1.2, 0), camDir = V(-1, 0, 0);
 const CUTCAM = new URLSearchParams(location.search).get('cutcam') !== '0', ghost = { on: false, pos: V(), look: V(), w: V(), l: V() };      // ghost: where the camera would be without the pull; W goes by it
 let leapK = 0, runK = 0, castK = 0;      // while a skill is cast the camera swings out to the side, so what crosses between the fighters is seen across the picture
+// the camera beside somebody who strikes a house, a tree or anything else that is taller than they are, with nobody near (cutcam.js): a, how far it has gone round them; k, how much of its own place it has taken; to, where that is; T, the wall
+const wallAt = { a: 0, k: 0, to: null, T: null, hitT: -9, next: 0, tight: false };
+function wallCam(A, B, sep, want, look, dt, may) {
+  const W = wallAt, p = A.pos, tall = (q) => (q && !q.down && (q.c ? !q.c.b.prop || q.c.box[4] > 2.2 : q.p.owner && q.p.owner.hw) ? q : null);
+  // the one this blow is for, or the last one struck; for a second after that it stays, also when the next blow goes for a crate beside it
+  let T = tall(A.atk && A.atk.mark); if (T) W.hitT = g.now; else if (A.thing && g.now - A.thingT < 1.1 && (T = tall(A.thing))) W.hitT = A.thingT; else if (W.T && g.now - W.hitT < 1.1) T = W.T;
+  const on = may && T && (!B.alive || sep >= 8.5) && ['move', 'attack', 'jump'].includes(A.state) && p.y < 3;
+  const from = Math.atan2(want.x - p.x, want.z - p.z);
+  if (on && (W.T !== T || g.now > W.next)) {
+    // another wall, or the place is no longer good: look again. The wall that is struck may be gone by then
+    // a place in the open; in a lane too narrow for that, one from which only the struck house itself is clear (a house that stands in the camera's way is not drawn)
+    const open = (q) => g.room(q, 0.5) && !(stage && stage.buildings.some((b) => !b.prop && blocked(b, q, p))), clear = (q) => !!T.c && !blocked(T.c.b, q, p) && T.c.b.cols.every((k) => !k.cells.some((c) => c.alive) || Math.hypot(k.wx - q.x, k.wz - q.z) > Math.max(k.hw, k.hd) + 1.9);
+    const sin = W.to === null ? 0 : Math.sin(W.to), cos = W.to === null ? 0 : Math.cos(W.to), still = W.to !== null && sin * T.n.x + cos * T.n.z > 0.1 && (W.tight ? clear : open)(V(p.x + sin * WALL, 0, p.z + cos * WALL));
+    W.next = g.now + 0.3; W.T = T; if (!still) { W.tight = false; W.to = besideWall(p, T.n, want, open, from + W.a); if (W.to === null) { W.to = besideWall(p, T.n, want, clear, from + W.a); W.tight = true; } }
+  }
+  // the goal is the same direction by the nearest way from where the camera is, there and back
+  const go = on && W.to !== null, raw = go ? W.to - from : 0, goal = raw + 2 * Math.PI * Math.round((W.a - raw) / (2 * Math.PI)), most = ROUND * dt;
+  W.a += Math.max(-most, Math.min(most, (goal - W.a) * Math.min(1, dt * 14))); W.k += ((go ? 1 : 0) - W.k) * Math.min(1, dt * 6);
+  if (!go && Math.abs(W.a - goal) < 0.02 && W.k < 0.02) { W.a = W.k = 0; W.to = W.T = null; return 0; }
+  const D = Math.hypot(want.x - p.x, want.z - p.z), r = D + (WALL - D) * W.k, X = W.T;
+  want.set(p.x + Math.sin(from + W.a) * r, want.y + (p.y + 1.9 - want.y) * W.k, p.z + Math.cos(from + W.a) * r); if (X) look.lerp(V(p.x * 0.45 + X.x * 0.55, p.y + 1.35, p.z * 0.45 + X.z * 0.55), W.k);
+  return Math.max(W.k, Math.min(1, Math.abs(W.a - 2 * Math.PI * Math.round(W.a / (2 * Math.PI)))), 0.01);
+}
 function cameraStep(dt) {
   if (g.phase === 'select') {                                         // the hero under the cursor stands in the right half, a shrine behind
     const dist = 6.2, wide = 2 * Math.tan(15 * Math.PI / 180) * dist * camera.aspect, sh = wide * 0.295;
@@ -1131,8 +1185,13 @@ function cameraStep(dt) {
       if (!ghost.on) { ghost.on = true; ghost.pos.copy(camPos); ghost.look.copy(camLook); } ghost.w.copy(want); ghost.l.copy(look); want.copy(r.pos); look.lerp(r.look, base); fov += 5 * base; pull = base;
     }
   }
-  if (ghost.on && !pull) { ghost.w.copy(want); ghost.l.copy(look); }
-  g.pullK = pull;
+  let beside = 0;
+  if (!pull) {
+    const w = want.clone(), l = look.clone(), k = wallCam(A, B, sep, want, look, dt, (g.cutcam ?? CUTCAM) && !ultShot && !(g.cine && g.now < g.cine.until) && g.phase === 'fight' && !(ow && ow.on && ow.byHand > g.now - 1.5));
+    if (k > 0) { if (!ghost.on) { ghost.on = true; ghost.pos.copy(camPos); ghost.look.copy(camLook); } ghost.w.copy(w); ghost.l.copy(l); beside = k; }
+  } else { wallAt.a = wallAt.k = 0; wallAt.to = wallAt.T = null; }
+  if (ghost.on && !pull && !beside) { ghost.w.copy(want); ghost.l.copy(look); }
+  g.pullK = pull; pull = Math.max(pull, beside);
   if (g.phase === 'intro' && !window.__manual) {                       // the round opens on a sweep round the two fighters into the fighting view
     const e = Math.max(0, g.introT / INTRO) ** 2, mid = p.clone().lerp(q, 0.5), v = want.clone().sub(mid), a = e * 1.7, cs = Math.cos(a), sn = Math.sin(a);
     want.set(mid.x + (v.x * cs - v.z * sn) * (1 + 0.15 * e), want.y + 1.0 * e, mid.z + (v.x * sn + v.z * cs) * (1 + 0.15 * e));

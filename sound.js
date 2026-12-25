@@ -174,6 +174,10 @@ const SFX = {
   thud: (s, p, g) => { s.tone({ f: 95 * p, to: 40, dur: 0.18, gain: 0.6 * g }); s.noise({ dur: 0.12, gain: 0.35 * g, type: 'lowpass', f: 500, to: 120 }); },
   charge: (s, p, g) => { s.tone({ type: 'sawtooth', f: 110 * p, to: 220 * p, dur: 0.3, gain: 0.09 * g, lp: 900, a: 0.1 }); s.noise({ dur: 0.28, gain: 0.07 * g, f: 1200, to: 3800, q: 2, a: 0.1 }); },
   heal: (s, p, g) => { for (const [f, at] of [[523, 0], [659, 0.07], [784, 0.14], [1046, 0.21]]) s.tone({ type: 'triangle', f: f * p, dur: 0.35, gain: 0.14 * g, at, rev: 0.4 }); },
+  // a plain blow on a thing: timber, stone, and a crate that bursts
+  wood: (s, p, g) => { s.tone({ type: 'triangle', f: 330 * p, to: 150 * p, dur: 0.08, gain: 0.5 * g }); s.noise({ dur: 0.05, gain: 0.5 * g, f: 1300 * p, to: 600, q: 1.5 }); s.noise({ dur: 0.13, gain: 0.16 * g, f: 2700 * p, to: 1000, q: 3, at: 0.02 }); },
+  stone: (s, p, g) => { s.tone({ f: 135 * p, to: 50, dur: 0.14, gain: 0.6 * g }); s.noise({ dur: 0.1, gain: 0.5 * g, type: 'lowpass', f: 1600 * p, to: 240 }); s.noise({ dur: 0.05, gain: 0.16 * g, type: 'highpass', f: 3600, at: 0.01 }); s.noise({ dur: 0.22, gain: 0.1 * g, f: 1900 * p, to: 700, q: 2, at: 0.07 }); },
+  splinter: (s, p, g) => { s.tone({ type: 'triangle', f: 260 * p, to: 90 * p, dur: 0.12, gain: 0.5 * g }); for (let k = 0; k < 6; k++) s.noise({ dur: 0.04 + Math.random() * 0.04, gain: (0.5 - k * 0.06) * g, f: (900 + Math.random() * 1900) * p, q: 2.4, at: k * 0.034 * (0.7 + Math.random() * 0.6) }); s.noise({ dur: 0.25, gain: 0.2 * g, type: 'lowpass', f: 1500 * p, to: 200, at: 0.04 }); },
   // the stage
   crumble: (s, p, g) => { s.noise({ dur: 0.9, gain: 0.5 * g, type: 'lowpass', f: 1100 * p, to: 140, rev: 0.3 }); for (let k = 0; k < 5; k++) s.tone({ f: (70 + Math.random() * 60) * p, to: 35, dur: 0.16, gain: 0.35 * g, at: 0.05 + Math.random() * 0.6 }); },
   // a house builds itself: knocks of wood that climb and quicken, under a shimmer
@@ -219,6 +223,6 @@ const TRIM = {
   hit: 2.7, heavy: 2.6, cut: 2, block: 2.5, perfect: 1.3, break: 3, swing: 7, blade: 5, gun: 2.2, dash: 4, jump: 2.7, step: 36, thud: 2.7,
   charge: 1.3, heal: 1.3, crumble: 0.9, boom: 1.4, gong: 1.2, fight: 0.7, ko: 1.2, win: 0.6, lose: 1.2, tick: 6, pick: 2.8, back: 3.3, deny: 3.3,
   pause: 1.3, ready: 5, full: 1.2, c_shot: 5, c_rush: 3, c_strike: 2.5, c_wave: 2.5, c_area: 1.1, c_field: 1.8, c_summon: 1.5, c_rise: 3,
-  build: 1.5, c_blink: 1.7, c_hold: 1.5, c_counter: 3, ult: 1.1,
+  wood: 3.3, stone: 2.7, splinter: 3.7, build: 1.5, c_blink: 1.7, c_hold: 1.5, c_counter: 3, ult: 1.1,
 };
 export const SOUND_NAMES = Object.keys(SFX);

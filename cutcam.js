@@ -48,6 +48,22 @@ export function pullBack(want, look, pts, fov, aspect, swing = 0, mid = look, li
   r.look = r.pos.clone().addScaledVector(r.dir, Math.max(4, L)); return r;
 }
 
+// ───────── a house struck by hand (2026-12-25) ─────────
+// In a duel the camera stands behind you on the line from the opponent. Turn from them to a house, and it stands in that house: the house is then not
+// drawn, and you strike at nothing. So it goes round you until it is out beside you, with the wall and the blow in profile.
+// Where to, as a direction from p (radians; 0 is +z): null if the wall can be seen from `want` as it is, or if there is no room for a camera anywhere.
+// n: which way the wall looks; free(at): can a camera stand there and see p? from: the direction the camera is in now, so that it takes the short way
+export const WALL = 5.6;
+export function besideWall(p, n, want, free, from) {
+  const dx = want.x - p.x, dz = want.z - p.z, L = Math.hypot(dx, dz) || 1; if ((dx * n.x + dz * n.z) / L > 0.2) return null;
+  const to = Math.atan2(n.x, n.z); let best = null;
+  for (const off of [1.05, 0.8, 0.5, 0.15]) for (const s of [1, -1]) {
+    const a = to + s * off, cost = Math.abs(Math.atan2(Math.sin(a - from), Math.cos(a - from))) + (1.05 - off) * 0.3;
+    if ((!best || cost < best.cost) && free(V(p.x + Math.sin(a) * WALL, 0, p.z + Math.cos(a) * WALL))) best = { a, cost };
+  }
+  return best && best.a;
+}
+
 // does a standing house stand on the line from a to p? eaves: how far its roof reaches out past the walls
 export function blocked(b, a, p, eaves = 0) {
   const L = Math.hypot(p.x - a.x, p.z - a.z); if (Math.hypot(b.x - (a.x + p.x) / 2, b.z - (a.z + p.z) / 2) > L / 2 + b.rad + 1) return false;
