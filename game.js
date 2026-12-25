@@ -1426,7 +1426,7 @@ function frame(now) {
   if (!window.__manual) {
     padPoll();
     if (g.paused) pressed.clear();
-    else { acc += real; let n = 0; while (acc >= 1 / 60 && n < 4) { tick(1 / 60 * (g.slowT > 0 && g.phase === 'fight' ? 0.35 : g.timeScale)); acc -= 1 / 60; n++; } g.slowT = (g.slowT || 0) - real; cameraStep(real); }
+    else { acc += real; let n = 0; while (acc >= 1 / 60 && n < 4) { acc -= 1 / 60; n++; tick(1 / 60 * (g.slowT > 0 && g.phase === 'fight' ? 0.35 : g.timeScale)); } g.slowT = (g.slowT || 0) - real; cameraStep(real); }
     // things made ahead: a few milliseconds' worth a frame (small jobs go together, a big one alone)
     if (JOBS.length && !g.paused) { const T = performance.now(); try { do JOBS.shift()(); while (JOBS.length && performance.now() - T < 5); } catch (e) { console.error('a job made ahead failed', e); } } else if (WARM && !WARM.done && !g.paused) WARM.step();
     draw(); hud(); if (ow && ow.on) ow.hud(); pictureAuto(real); if (PERF) perf(real);
