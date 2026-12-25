@@ -36,7 +36,7 @@ const SAY = {
 const fill = (t, h, place) => { const out = t.replace(/\{(\w+)\}/g, (m, k) => ({ name: h.name, title: h.title, element: String(h.element).toLowerCase(), energy: h.energy || 'spirit', ult: (h.skills.ult && h.skills.ult.name) || 'my last move', place: place.name }[k] ?? m)); return out[0].toUpperCase() + out.slice(1); };
 
 export class OpenWorld {
-  // c: { g, scene, fx, snd, camera, Fighter, makeFigure, HEROES, DATA, ROSTER, bot, stage(), houses, camDir, held, pressed, $, toast, sun, canvas }
+  // c: { g, scene, fx, snd, camera, Fighter, makeFigure, HEROES, DATA, bot, stage(), houses, camDir, held, pressed, $, toast, sun, canvas }
   constructor(c) {
     this.c = c; this.on = false; this.foes = []; this.folk = []; this.orbs = []; this.pool = new Map(); this.shades = new Map();
     this.yaw = Math.PI / 2; this.free = { pos: V(), state: 'move' }; this.look = this.free; this.tgt = null; this.dummy = null; this.me = null; this.duel = null; this.talk = null;
@@ -281,6 +281,9 @@ export class OpenWorld {
     }
     return best > 26 ? 16 : Math.max(4, best);
   }
+  // a blink goes to what it is aimed at, and with nobody to fight that is a point inside the next house: it is moved back to the open
+  // ground before the wall, or the hero came out between the walls and could not walk away
+  doorstep() { const d = this.dummy.pos, p = this.me.pos, dx = d.x - p.x, dz = d.z - p.z, L = Math.hypot(dx, dz); if (L < 0.1) return; let u = L; while (u > 0.3 && !this.open(p.x + dx / L * u, p.z + dz / L * u, 0.5)) u -= 0.2; d.x = p.x + dx / L * u; d.z = p.z + dz / L * u; }
   // F: aim at the nearest sparring shade (or let it go); in a duel the rival stays the target
   next() {
     if (this.duel) return; const me = this.me;

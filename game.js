@@ -198,11 +198,11 @@ new GLTFLoader().load('./assets/temples.glb', (gltf) => {         // the temples
 });
 
 // ───────── stages (branch sw3d-stages): the courtyard below is the default; ?stage=village or city, or the picker on the
-// hero select screen, stands a town from stages.js in its place. On those two the roster is the twelve of ROSTER12.
+// hero select screen, stands a town from stages.js in its place. All 65 heroes play on every stage (Ray, 2026-12-24); ROSTER12 is the twelve the towns were first tuned on, and ?roster12 brings that short list back.
 let stageId = 'courtyard', stage = null, ow = null, owMade = null;      // ow: the open world's enemies (openworld.js), there only on a stage marked open
 try { const o = JSON.parse(localStorage.getItem('sw3d_opts') || '{}'); if (STAGES[o.stage]) stageId = o.stage; } catch (e) { /* private mode */ }
 if (Q.get('stage')) stageId = STAGES[Q.get('stage')] ? Q.get('stage') : 'courtyard';
-const stageCache = {}, inRoster = (h) => stageId === 'courtyard' || ROSTER12.includes(h.id);
+const stageCache = {}, inRoster = (h) => !Q.has('roster12') || stageId === 'courtyard' || ROSTER12.includes(h.id);
 // a cast on a town carries who cast it, so each kind of skill breaks a building in its own way
 const castSkill = (gm, c, slot) => castSkillRaw(stage ? tagFor(gm, c, slot) : gm, c, slot);
 function stageBuild() {
@@ -217,7 +217,7 @@ function stageBuild() {
   if (court) return false;
   stage = stageCache[stageId]; stage.load();
   for (const m of batches.values()) { m.material = stage.pieceMat; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
-  if (STAGES[stageId].open) ow = owMade ||= new OpenWorld({ g, scene, renderer, fx, snd, camera, Fighter, makeFigure, HEROES, DATA, ROSTER: ROSTER12, bot, stage: () => stage, houses, camDir, held, pressed, $, toast, sun, canvas: renderer.domElement });
+  if (STAGES[stageId].open) ow = owMade ||= new OpenWorld({ g, scene, renderer, fx, snd, camera, Fighter, makeFigure, HEROES, DATA, bot, stage: () => stage, houses, camDir, held, pressed, $, toast, sun, canvas: renderer.domElement });
   syncPieces(true); return true;
 }
 
@@ -336,6 +336,8 @@ function stepPieces(dt) {
 }
 const ZERO3 = { x: 0, y: 0, z: 0 };
 
+// an error in one effect or in the town ends that and not the game: it is reported and play goes on. Tests step by hand and get it thrown at them
+const survive = (e) => { if (window.__manual) throw e; reportError(e); };
 // ───────── the game: time, timers, hits ─────────
 const g = {
   scene, fx, snd, paused: false, training: false, dummyMode: 0, stats: [newStats(), newStats()], matchT: 0, now: 0, freeze: 0, timeScale: 1, timers: [], phase: 'select', round: 1, wins: [0, 0], cine: null, P: [], diff: Q.get('diff') || 'normal', texts: [],
@@ -343,12 +345,12 @@ const g = {
   each(dur, fn, done) { this.timers.push({ t0: this.now, dur, fn, done }); },
   runTimers(dt) {
     const list = this.timers; this.timers = [];
-    for (const t of list) {
+    for (const t of list) { let last = false; try {
       if (t.at !== undefined) { if (this.now >= t.at) t.fn(); else this.timers.push(t); continue; }
       const time = this.now - t.t0, f = Math.min(1, time / t.dur);
       if (t.fn(time, dt, f) === false) continue;
-      if (time >= t.dur) { t.done && t.done(); } else this.timers.push(t);
-    }
+      if (time >= t.dur) { last = true; t.done && t.done(); } else this.timers.push(t);
+    } catch (e) { if (!last) try { t.done && t.done(); } catch (_) { /* it was half made */ } survive(e); } }
   },
   skillDmg(c, s) { const n = Math.max(1, s.n || 1); return Math.min(HP * 0.3, s.dmg * Math.min(4, 1 + 0.45 * (n - 1)) * Math.sqrt(c.hero.tune || 1) * 1.1) * (c.buff ? c.buff.dmg : 1); },   // the 2D number is one hit's damage; more hits add less each, and no skill short of the ultimate takes more than 30%
   heal(c, x) { c.hp = Math.min(c.hpMax, c.hp + x); snd.play('heal'); fx.burst(c.center(), ['#9dffb0', '#ffffff', '#3ad06a'], 20, 4, [0.6, 0.05], 0.7, 3); this.text(c, '+' + Math.round(x), '#8dffa0'); },
@@ -442,6 +444,8 @@ const g = {
   },
   // knock down what stands near p: the heavy skills call this along their whole path, so a wave or a beam cuts through a shrine
   wreck(p, r, power) { for (const pl of pillars) if (pl.alive && Math.hypot(p.x - pl.x, p.z - pl.z) < r + pl.r) { this.blast(p, r, power, true); return true; } for (const hs of houses) { const L = toHouse(hs, p); if (p.y < hs.h + r && Math.abs(L.x) < hs.hw + r && Math.abs(L.z) < hs.hd + r) { this.blast(p, r, power, true); return true; } } return false; },
+  // is there room for a body at p, or does a pillar or a house stand there? 0.46 m is what Fighter.update keeps clear
+  room(p, r = 0.46) { for (const pl of pillars) if (pl.alive && p.y < pl.h && Math.hypot(p.x - pl.x, p.z - pl.z) < pl.r + r) return false; for (const hs of houses) if (hs.alive && p.y < hs.h) { const L = toHouse(hs, p); if (Math.abs(L.x) < hs.hw + r && Math.abs(L.z) < hs.hd + r) return false; } return true; },
   // the sky for an ultimate: day turns to dusk in the hero's colour, and back
   dim: 0, dimTo: 0, dimCol: new THREE.Color(0x101020),
   sky(k, color) { this.dimTo = k; if (color) this.dimCol.set(color).multiplyScalar(0.16).add(new THREE.Color(0x06060c)); },
@@ -591,6 +595,7 @@ class Fighter {
     const cost = slot === 'ult' ? ULT_COST : 0;                        // only the ultimate spends the bar
     if (this.en < cost) { if (this.idx === 0 && !g.botP1) { $('slots').classList.add('low'); setTimeout(() => $('slots').classList.remove('low'), 200); snd.play('deny'); } return false; }
     this.en -= cost; this.cds[slot] = cdOf(slot, s); g.stats[this.idx].skills++;
+    if (s.kind === 'blink' && ow && ow.on && this.foe === ow.dummy) ow.doorstep();
     return castSkill(g, this, slot);
   }
   startAttack(kind, i = 0, from = null) {
@@ -976,7 +981,7 @@ function tick(dt) {
   if (!open && d < 0.8 && Math.abs(A.pos.y - B.pos.y) < 1.5 && A.state !== 'cast' && B.state !== 'cast' && A.state !== 'dash' && B.state !== 'dash') { const k = (0.8 - d) / 2 / (d || 1); A.pos.x -= dx * k; A.pos.z -= dz * k; B.pos.x += dx * k; B.pos.z += dz * k; }
   g.runTimers(dt);
   { const t0 = performance.now(); world.timestep = dt; world.step(); const t1 = performance.now(); syncPieces(false); const t2 = performance.now(); stepPieces(dt); const t3 = performance.now(); g.physMs = t3 - t0; g.physCut = [t1 - t0, t2 - t1, t3 - t2]; g.world = world; }      // g.physMs: the last physics step, for tests; physCut: the engine, the pictures of the blocks, clearing them away
-  if (stage) { const t0 = performance.now(); stage.step(dt); g.stageMs = performance.now() - t0; }
+  if (stage) { const t0 = performance.now(); try { stage.step(dt); } catch (e) { survive(e); } g.stageMs = performance.now() - t0; }
   fx.update(dt); g.skyStep(dt);
   if (fighting) {
     g.matchT += dt; A.en = Math.min(A.enMax, A.en + 3 * dt); B.en = Math.min(B.enMax, B.en + 3 * dt);
@@ -1250,7 +1255,7 @@ const rosterIdx = () => DATA.heroes.map((h, i) => i).filter((i) => inRoster(DATA
 function selNav(d) { const ok = rosterIdx(), at = Math.max(0, ok.indexOf(sel.cur)), cols = ok.length < 20 ? 6 : COLS, to = Math.abs(d) === 1 ? at + d : d < 0 ? (at >= cols ? at - cols : at) : Math.min(ok.length - 1, at + cols); selMove(ok[Math.max(0, Math.min(ok.length - 1, to))]); }
 function setStage(id, quiet) {
   if (!STAGES[id]) return; const changed = id !== stageId; stageId = id;
-  $('grid').classList.toggle('few', id !== 'courtyard'); sel.tiles.forEach((b, i) => { b.style.display = inRoster(DATA.heroes[i]) ? '' : 'none'; });
+  $('grid').classList.toggle('few', rosterIdx().length < 20); sel.tiles.forEach((b, i) => { b.style.display = inRoster(DATA.heroes[i]) ? '' : 'none'; });
   $('stages').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.s === id)); $('stagenote').textContent = STAGES[id].note;
   if (sel.pick.length && !inRoster(HEROES[sel.pick[0]])) { sel.pick = []; sel.tiles.forEach((t) => t.classList.remove('p1')); }
   if (!inRoster(DATA.heroes[sel.cur])) selMove(rosterIdx()[0], true);
@@ -1416,6 +1421,7 @@ let last = performance.now(), acc = 0;
 // every shader built ahead of the fight (warm.js); ?cold leaves it out
 const WARM = Q.has('cold') || !HAS_KIT ? null : new Warm({ g, scene, fx, renderer, composer, camera, HEROES, figure: (h) => { fineness(0.5); try { return makeFigure(h); } finally { fineness(1); } }, copy: (h) => { fineness(0.5); try { return g.copy(h); } finally { fineness(1); } } });
 function frame(now) {
+  requestAnimationFrame(frame);      // asked for first: an error further down costs this one frame. It used to be the last line, and one error stopped the picture for good
   const real = Math.min(0.1, (now - last) / 1000); last = now;
   if (!window.__manual) {
     padPoll();
@@ -1425,7 +1431,6 @@ function frame(now) {
     if (JOBS.length && !g.paused) { const T = performance.now(); try { do JOBS.shift()(); while (JOBS.length && performance.now() - T < 5); } catch (e) { console.error('a job made ahead failed', e); } } else if (WARM && !WARM.done && !g.paused) WARM.step();
     draw(); hud(); if (ow && ow.on) ow.hud(); pictureAuto(real); if (PERF) perf(real);
   }
-  requestAnimationFrame(frame);
 }
 buildSelect(); buildStage();
 window.__sw = { clearTurn, SEL_AT, warm: WARM,

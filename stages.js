@@ -18,7 +18,7 @@ export const STAGES = {
   // the open world: arena = how far from the middle a fighter may go; open = openworld.js runs the enemies
   world: { name: 'The Shattered Vale', note: 'Open world: nobody attacks. Find the heroes in their eight domains, press E to talk and challenge them, break and loot the rest.', build: buildOpen, open: true, arena: 196, seed: 23, kit: 7 },
 };
-// the twelve heroes offered on the new stages (docs/sw3d_stages.md, section 5)
+// the twelve heroes the towns were first tuned on (docs/sw3d_stages.md, section 5). Every hero plays on them now; ?roster12 brings the short list back
 export const ROSTER12 = ['isolde', 'nami', 'brakk', 'fenn', 'brann', 'opal', 'maren', 'vega', 'tor', 'sen', 'kestra', 'fumi'];
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0);
@@ -64,6 +64,7 @@ class Building {
   constructor(o) {
     Object.assign(this, { nx: 1, nz: 1, levels: 1, yaw: 0, style: 'timber', cs: CELL, solid: true }, o);
     this.cos = Math.cos(this.yaw); this.sin = Math.sin(this.yaw); this.cells = []; this.cols = []; this.cutT = -9; this.down = false;
+    this.rise = null;      // the record of a house growing back (raise). A layout may have put the height of a roof under this name: the first hit on such a house then threw an error and did nothing to it
   }
   world(lx, ly, lz, out = V()) { return out.set(this.x + lx * this.cos + lz * this.sin, ly, this.z - lx * this.sin + lz * this.cos); }
   local(p, out = {}) { const dx = p.x - this.x, dz = p.z - this.z; out.x = dx * this.cos - dz * this.sin; out.z = dx * this.sin + dz * this.cos; out.y = p.y; return out; }
@@ -818,8 +819,8 @@ export class StageWorld {
       else run('crater', () => this.crater(at, r * 0.8, r >= 8 ? 3 : 2));
     }
     else if ((k === 'shot' || k === 'summon' || k === 'airshot') && edge) run('cut', () => this.cut(at, dir, 2.6, tag, { hi: tag.small ? 0.74 : 0.55, th: 0.34 }) || this.chip(at, 2, vel));      // a thrown edge takes the top off
-    else if (k === 'shot' || k === 'summon' || k === 'airshot') { if (tag.small) run('chip', () => this.chip(at, Math.min(3.5, Math.max(1.7, r)), vel)); else run('punch', () => this.punch(at, dir, 0.6 * w('punch'), Math.min(3.6, Math.max(1.6, r - 0.8)))); }
-    else if (k === 'rush' || k === 'blink' || k === 'pull') { if (blade) run('cut', () => this.cut(at, dir, 3.4, tag, { hi: 0.42, twice: k === 'blink' || tag.s.n >= 4 }) || this.punch(at, dir, 0.7, 2.5)); else run('punch', () => this.punch(at, dir, 0.75 * w('punch'), k === 'rush' ? 2.6 : 2.0, 11)); }
+    else if (k === 'shot' || k === 'summon' || k === 'airshot') { if (tag.small) run('chip', () => this.chip(at, Math.min(3.5, Math.max(1.7, r)), vel)); else run('punch', () => this.punch(at, dir, 0.6 * w('punch'), Math.min(3.6, Math.max(1.6, r - 0.8))) || (r >= 6 ? this.crater(at, r * 0.75, 2) : 0)); }      // a great burst that ended just short of a wall still takes what stands inside it (Itsuki's phoenix)
+    else if (k === 'rush' || k === 'blink' || k === 'pull') { if (blade) run('cut', () => this.cut(at, dir, 3.4, tag, { hi: 0.42, twice: k === 'blink' || tag.s.n >= 4 }) || this.punch(at, dir, 0.7, 2.5)); else run('punch', () => this.punch(at, dir, 0.75 * w('punch'), k === 'rush' ? 2.6 : 2.0, 11) || (k === 'blink' && c ? this.chip(V(c.pos.x, at.y, c.pos.z), 2.4, V(-vel.x, 2, -vel.z)) : 0)); }      // whoever steps out of the smoke strikes away from the wall at their back: that wall cracks where they came out
     else if (k === 'palm') run('punch', () => this.punch(at, dir, 0.9 * w('punch'), 3.6, 12));
     else if (k === 'wave') { if (blade) run('cut', () => this.cut(at, dir, 4.6, tag, { hi: 0.46, twice: tag.s.n >= 3 }) || this.carve(at, dir, 2.2, 3)); else run('carve', () => this.carve(at, dir, 2.6 * w('carve'), 5.5)); }
     else if (k === 'beam' && !BLUNTBEAM.has(hero.style)) run('cut', () => this.cut(at, dir, 2.2, tag, { hi: 0.4, th: 0.3 }) || this.chip(at, 1.5, vel));      // a beam goes through like a hot wire: the cut glows, and the top slides off it
