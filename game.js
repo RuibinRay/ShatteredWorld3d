@@ -126,7 +126,16 @@ composer.addPass(new RenderPass(scene, camera));
 const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.42, 0.5, 0.94); composer.addPass(bloom);
 // one pixel that is no number was spread over the whole picture by the glow, and that frame was black. The glow takes such a pixel for black; tools/check/blackout.sh lets it through, to find what makes it
 { const hp = bloom.materialHighPassFilter; hp.uniforms.uGuard = { value: 1 }; hp.fragmentShader = hp.fragmentShader.replace('void main() {', 'uniform float uGuard;\nvoid main() {').replace(/(vec4 texel = texture2D\( tDiffuse, vUv \);)/, '$1 if ( uGuard > 0.5 ) texel = min( max( texel, vec4( 0.0 ) ), vec4( 400.0 ) );'); }
-composer.addPass(new OutputPass());
+// The last pass can cut the picture in two along a line and push what is above it sideways (g.slip: Noct's last blow). While nothing asks for it, it changes nothing
+const outPass = new OutputPass(), SLIP = { uCut: { value: new THREE.Vector4(0.5, 0.5, 1, 0) }, uSlip: { value: new THREE.Vector4(0, 0, 1.78, 0) }, uEdge: { value: new THREE.Color(0x7ff0e0) } }; Object.assign(outPass.uniforms, SLIP);
+outPass.material.fragmentShader = outPass.material.fragmentShader.replace('varying vec2 vUv;', 'varying vec2 vUv; uniform vec4 uCut; uniform vec4 uSlip; uniform vec3 uEdge;').replace('gl_FragColor = texture2D( tDiffuse, vUv );', `
+  vec2 here = vUv; float line = 0.0, glow = 0.0, gone = 0.0;
+  if ( uSlip.y > 0.0 ) { vec2 k = vec2( uSlip.z, 1.0 ), q = ( vUv - uCut.xy ) * k; float s = dot( q, vec2( - uCut.w, uCut.z ) );
+    if ( s > 0.0 ) { here = ( q - uCut.zw * uSlip.x ) / k + uCut.xy; if ( here.x < 0.0 || here.x > 1.0 || here.y > 1.0 ) gone = 1.0; }
+    line = 1.0 - smoothstep( uSlip.y * 0.5, uSlip.y, abs( s ) ); glow = exp( - abs( s ) / ( uSlip.y * 6.0 ) ); }
+  gl_FragColor = texture2D( tDiffuse, here );
+  if ( uSlip.y > 0.0 ) gl_FragColor.rgb = mix( gl_FragColor.rgb * ( 1.0 - uSlip.w ) * ( 1.0 - gone ) + uEdge * glow * 0.35, uEdge + 0.35, line );`);
+composer.addPass(outPass);
 addEventListener('resize', () => { setPicture(PIC.level, true); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
 // ───────── how sharp the picture is (round 27) ─────────
 // On a laptop's built-in graphics the frame is bound by how many pixels are filled: measured on Intel UHD at 1600 x 900,
@@ -530,7 +539,7 @@ const g = {
     let L = COPIES.get(hero); if (!L) COPIES.set(hero, L = []); let f = L.find((q) => !q.root.parent); if (!f) { f = this.copy(hero); if (L.length < 14) L.push(f); }
     const tint = new THREE.Color(col ? col[0] : hero.color), r = f.root; r.position.set(0, 0, 0); r.rotation.set(0, 0, 0); r.scale.set(...(f.build || [1, 1, 1])); r.visible = true;
     f.plant = POSES[pose] && !(POSES[pose].hy > 0.14) && pose !== 'dash' ? 'stand' : 'free'; f.snap(pose); if (f.setExpr) f.setExpr('angry');
-    for (const mt of f.own) { mt.opacity = 1; if (mt.emissive) { mt.emissive.copy(tint); mt.emissiveIntensity = 0.3; } } return r;
+    for (const mt of f.own) { mt.opacity = 1; if (mt.emissive) { mt.emissive.copy(tint); mt.emissiveIntensity = hero.style === 'mimic' ? 0.05 : 0.3; } } return r;
   },
   copy(hero) {
     const f = makeFigure(hero); f.own = [];
@@ -969,7 +978,7 @@ function newRound() {
   const [a, b] = g.heroes; clearFighters(); knock.clear(); buildStage();
   for (const t of g.timers) { try { t.done && t.done(); } catch (e) { /* its fighter is gone */ } } fx.clear();
   g.P = [new Fighter(HEROES[a], 0), new Fighter(HEROES[b], 1)]; g.P[0].foe = g.P[1]; g.P[1].foe = g.P[0];
-  g.timers = []; JOBS.length = 0; warmCopies(); g.freeze = 0; g.timeScale = 1; g.cine = null; g.bars(false); g.sky(0); g.dim = 0.01; g.skyStep(1); g.phase = 'intro'; g.introT = INTRO; g.fightCalled = false; g.clock = 99; g.clockSaid = 99;
+  g.timers = []; JOBS.length = 0; warmCopies(); g.freeze = 0; g.timeScale = 1; g.cine = null; g.slip = null; g.bars(false); g.sky(0); g.dim = 0.01; g.skyStep(1); g.phase = 'intro'; g.introT = INTRO; g.fightCalled = false; g.clock = 99; g.clockSaid = 99;
   const final = g.wins[0] === 1 && g.wins[1] === 1;
   g.banner(g.training ? 'TRAINING' : final ? 'FINAL ROUND' : 'ROUND ' + g.round, HEROES[a].name + '  vs  ' + HEROES[b].name, '#fff', '', INTRO * 1000 - 450); snd.play('gong');
   hudNames(); camPos.set(0, 5, 17); camLook.set(0, 1.2, 0); camera.fov = 50; camera.updateProjectionMatrix(); g.snapCam = !window.__manual;
@@ -1077,6 +1086,7 @@ function draw() {
   if (stage) { const who = ow && ow.on ? ow.seen() : g.P, s = g.pullK > 0 && stage.shot; stage.preDraw(camera, s ? [...who, { pos: s.block ? s.block.clone().setY(s.block.y - 1) : V(s.b.x, 1.5, s.b.z) }] : who, g.phase); }      // nothing between the camera and a cut either
   // a fighter behind a falling block or a roof is drawn through it in one flat colour, for as long as a cut is shown or blocks are in the air
   if (stage) { const on = g.phase !== 'select' && !(g.cine && g.now < g.cine.until) && (ghost.on || stage.slabs.length > 0); for (const f of g.P) if (f.fig.xray) f.fig.xray(on); }
+  if (g.slip) { const q = g.slip, a = clrP.copy(q.at).project(camera), x = a.x * 0.5 + 0.5, y = a.y * 0.5 + 0.5, b = clrC.copy(q.at).add(q.dir).project(camera); let dx = (b.x * 0.5 + 0.5 - x) * camera.aspect, dy = b.y * 0.5 + 0.5 - y; const L = (Math.hypot(dx, dy) || 1) * (dx < 0 ? -1 : 1); SLIP.uCut.value.set(x, y, dx / L, dy / L); SLIP.uSlip.value.set(q.x, q.w, camera.aspect, q.dark); SLIP.uEdge.value.set(q.col); } else SLIP.uSlip.value.y = 0;
   composer.render();
   if (stage) stage.postDraw();
   for (const [m, s] of kept) m.scale.copy(s);
@@ -1442,7 +1452,7 @@ function showSelect() {
   $('select').style.display = 'flex'; $('hud').style.display = 'none'; $('banner').classList.remove('show'); $('vig').style.opacity = 0; document.body.classList.remove('cine');
   if (window.__manual) return;                                        // a test: no preview figure, no music
   for (const t of g.timers) { try { t.done && t.done(); } catch (e) { /* its fighter is gone */ } }
-  g.timers = []; fx.clear(); g.cine = null; g.timeScale = 1; g.freeze = 0; g.sky(0); g.dim = 0.01; g.skyStep(1); buildStage();
+  g.timers = []; fx.clear(); g.cine = null; g.slip = null; g.timeScale = 1; g.freeze = 0; g.sky(0); g.dim = 0.01; g.skyStep(1); buildStage();
   snd.music('menu'); const id = DATA.heroes[sel.cur].id; sel.tiles.forEach((b, k) => b.classList.toggle('cur', k === sel.cur)); selPreview(id); selCard(id); selSay();
 }
 

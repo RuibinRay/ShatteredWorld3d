@@ -12,7 +12,7 @@ import { SwingTrail, Scuff } from './trail.js';
 import { LINK } from './props.js';
 import { hide, inkM } from './skinkit.js';
 import { Sign } from './sign.js';
-import { road } from './disaster.js';
+import { road, skyWord, shutter } from './disaster.js';
 import { biteMats } from './stagekit.js';
 
 const DEEP = -80, AT_ONCE = 5, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -39,6 +39,8 @@ export class Warm {
       ['effects', () => this.caught(() => fx.warm())],
       ['effects 2', () => this.caught((p, c) => { const q = V(1, DEEP + 1, 0); fx.decal(p, 1, 0x1a1410, 1); fx.crack(p, 1, 1); fx.mark(p, 1, c[0], 1); fx.line(p, q, c[0], 0.1, 1); fx.bolt(p, q, c[0], 1); fx.tether(c[0], 0.1, 1, 0.2).set?.(p, q); fx.rays(p, 1, 1); fx.orb(c[0], 0.3); fx.cutLine(p, q, 1); fx.bladeArc(p, V(0, 1, 0), 2, 1); fx.frost(p, V(1, 0, 0)); })],
       ['what heroes carry', () => { const G = new THREE.Group(); for (const id of ['kael', 'rue', 'maren', 'coda', 'ume', 'isa', 'tessa', 'vega', 'elixa', 'pyra', 'lux']) if (HEROES[id]) new Sign(HEROES[id], { b: {}, root: G }, fx); return G; }],
+      ['a word in the sky', () => new THREE.Mesh(GEO.quad(), skyWord())],
+      ['a lamp going out', () => new THREE.Mesh(GEO.quad(), shutter())],
       ['a road', () => this.caught(() => road(this.g, [V(0, DEEP, 0), V(1, DEEP, 1), V(2, DEEP + 1, 2)], 1, 1))],
       ['a wall that melts away and grows back', () => { const { skin, ink, shade } = biteMats(), geo = box.clone(), n = geo.attributes.position.count, G = new THREE.Group(), a = one(geo, skin); for (const [k, v] of [['color', 1], ['aOut', 0]]) geo.setAttribute(k, new THREE.Float32BufferAttribute(new Float32Array(n * 3).fill(v), 3)); a.receiveShadow = true; a.customDepthMaterial = shade; G.add(a, one(geo, ink)); return G; }],      // the first block to vanish in a town held the frame for 0.1 s
       ['trails', () => { const box2 = { add: () => {} }, a = new SwingTrail(box2, C), b = new Scuff(box2), G = new THREE.Group(); a.m.visible = b.m.visible = true; G.add(a.m, b.m); return G; }],

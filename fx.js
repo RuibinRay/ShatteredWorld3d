@@ -450,7 +450,7 @@ Object.assign(FX.prototype, {
     const core = mk(width * 0.16, 0.9), halo = mk(width * 0.8, 0.2), white = new THREE.Color(coreColor).getHex() === 0xffffff; core.material.color.set(coreColor).multiplyScalar(white ? 1.3 : 1); if (!white) { core.material.blending = THREE.NormalBlending; core.material.toneMapped = true; halo.material.opacity = 0.07; }      // a coloured core is drawn solid, not added: added light blooms to white      // a thick white core washed the whole frame out
     this.add(life, (f) => { const k = f < 0.15 ? f / 0.15 : 1 - (f - 0.15) / 0.85; core.scale.set(k, 1, k); halo.scale.set(0.6 + k * 0.6, 1, 0.6 + k * 0.6); halo.material.opacity = (white ? 0.2 : 0.07) * k; }, () => { this.scene.remove(core, halo); });
   },
-  clear() { for (const o of this.live) { try { o.done && o.done(); } catch (e) { /* already gone */ } } this.live = []; this.shake = 0; for (const p of [this.glow, this.sparks, this.smoke, this.flakes]) p.reset(); },     // between rounds: take every effect off the stage
+  clear() { for (const o of this.live) { try { o.done && o.done(); } catch (e) { /* already gone */ } } this.live = []; this.shake = 0; this.calm = false; for (const p of [this.glow, this.sparks, this.smoke, this.flakes]) p.reset(); },     // between rounds: take every effect off the stage
   runeIn(at, radius, color, life = 1.5, spin = 1, normal = new THREE.Vector3(0, 1, 0)) {      // a rune circle in any colour
     const key = String(color);
     if (!runeCache.has(key)) runeCache.set(key, runeTexture(7 + runeCache.size * 13, typeof color === 'string' ? color : '#' + new THREE.Color(color).getHexString()));

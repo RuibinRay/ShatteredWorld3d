@@ -9,7 +9,7 @@ import { thing, V, UP, rnd, ease } from './skills.js';      // (skills.js loads 
 import { aim, stand, scatter } from './staging.js';
 import { hitLens } from './ult.js';
 import { mat, mesh, GEO } from './energy.js';
-import { road } from './disaster.js';
+import { road, STROKES, roadDir, jetOf, painted } from './disaster.js';
 
 const S = Math.sin, C = Math.cos, TAU = Math.PI * 2, clamp = (x) => Math.max(0, Math.min(1, x)), GOLD = ['#ffc83a', '#fff0b0', '#c87a10'];
 
@@ -75,7 +75,7 @@ let WORDM = null; const WORD = () => {
     x.fillStyle = '#15101c'; x.beginPath(); L.concat(R.reverse()).forEach((q, i) => (i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1]))); x.closePath(); x.fill(); const a = at(P, 0); x.beginPath(); x.arc(a[0] * N, a[1] * N, W[0] * 0.5 * N, 0, 7); x.fill();
     if (dry) { x.strokeStyle = '#f5eedd'; for (let i = 0; i < 6; i++) { const u0 = 0.62 + r() * 0.16, off = (r() - 0.5) * 0.7; x.lineWidth = 1.2 + r() * 2; x.beginPath(); for (let k = 0; k <= 8; k++) { const u = u0 + (1 - u0) * k / 8, p = at(P, u), q = at(P, Math.min(1, u + 0.01)), o = at(P, Math.max(0, u - 0.01)), dx = q[0] - o[0], dy = q[1] - o[1], l = Math.hypot(dx, dy) || 1, w = at(W, u) * off; x[k ? 'lineTo' : 'moveTo']((p[0] - dy / l * w) * N, (p[1] + dx / l * w) * N); } x.stroke(); } }
   };
-  stroke([[0.15, 0.315], [0.32, 0.292], [0.6, 0.276], [0.87, 0.29]], [0.085, 0.062, 0.062, 0.1], true); stroke([[0.27, 0.485], [0.5, 0.47], [0.73, 0.475]], [0.075, 0.056, 0.085], true); stroke([[0.5, 0.1], [0.505, 0.4], [0.5, 0.7], [0.5, 0.95]], [0.095, 0.078, 0.075, 0.03], true); stroke([[0.485, 0.5], [0.4, 0.63], [0.27, 0.76], [0.11, 0.86]], [0.07, 0.066, 0.052, 0.01], true); stroke([[0.52, 0.5], [0.62, 0.63], [0.75, 0.75], [0.84, 0.81], [0.93, 0.82]], [0.035, 0.062, 0.1, 0.115, 0.012], true);
+  for (const [P, W] of STROKES) stroke(P, W, true);
   x.fillStyle = '#cf1f2e'; x.fillRect(396, 440, 66, 66); x.fillStyle = '#f5eedd'; x.fillRect(408, 452, 42, 8); x.fillRect(408, 470, 42, 8); x.fillRect(408, 488, 42, 8); x.fillRect(425, 452, 8, 44);
   const T = new THREE.CanvasTexture(K); T.colorSpace = THREE.SRGBColorSpace; T.anisotropy = 4; return (WORDM = new THREE.MeshBasicMaterial({ map: T, fog: false, side: THREE.DoubleSide }));
 };
@@ -124,8 +124,8 @@ export const ENDS = {
     g.fx.ring(mid, 0.6, 4.6, 0.45, '#ffffff', cam, 0.12);
   },
   sora(g, c, t, p, col) {      // every kite in the sky folds and dives at once
-    const { fwd, cam } = scene(c, t, p), mid = p.clone().setY(1.7).addScaledVector(cam, -0.6), P = [['#ff5a4a', '#fff2e0'], ['#4fb8ff', '#ffffff'], ['#ffc83a', '#d8402a'], ['#58d08a', '#fff2e0'], ['#c07aff', '#ffe28a'], ['#ff8ac0', '#4fb8ff'], ['#ffffff', '#ff5a4a']];
-    for (let i = 0; i < 9; i++) { const a = 0.32 + i * 0.31, w = slant(fwd, a).addScaledVector(cam, -0.55 - 0.1 * (i % 3)).normalize(), q = P[i % 7], k = Object.assign([q[0], '#ffffff', q[1]], { hero: c.hero }), s = 2.5 + (i % 3) * 0.45, m = thing(g, 'kite', k, s, i > 4), r = 3.3 + (i % 2) * 1.5; m.userData.whole = true; stay(g, m, s, 0.95, (x) => { const u = ease(clamp(x / 0.5)); m.position.copy(mid).addScaledVector(w, r * (1 - 0.45 * u)); stand(m, w.clone().multiplyScalar(-1), cam.clone().addScaledVector(w, 0.25)); tick(m, x * 2 + i); }); }
+    const { fwd, cam } = scene(c, t, p), mid = p.clone().setY(1.7).addScaledVector(cam, -0.6);
+    for (let i = 0; i < 9; i++) { const a = 0.32 + i * 0.31, w = slant(fwd, a).addScaledVector(cam, -0.55 - 0.1 * (i % 3)).normalize(), k = painted(i, c.hero), s = 2.5 + (i % 3) * 0.45, m = thing(g, 'kite', k, s, i > 4), r = 3.3 + (i % 2) * 1.5; m.userData.whole = true; stay(g, m, s, 0.95, (x) => { const u = ease(clamp(x / 0.5)); m.position.copy(mid).addScaledVector(w, r * (1 - 0.45 * u)); stand(m, w.clone().multiplyScalar(-1), cam.clone().addScaledVector(w, 0.25)); tick(m, x * 2 + i); }); }
   },
   ume(g, c, t, p, col) {      // the last spring: they open all at once, taller than a person, and breathe out
     const { cam, turn } = scene(c, t, p), fx = g.fx; fan(turn, 9, 1.55, (w, i, u) => { const k = Math.abs(u - 0.5) * 2, s = 2.7 + (i % 3) * 0.5 + 0.7 * (1 - k), q = p.clone().addScaledVector(w, 2.8 + (i % 2) * 1.5), y = 0.55 + (i % 2) * 1.5 + (1 - k) * 0.5, d = cam.clone().multiplyScalar(0.8).addScaledVector(UP, 0.5).addScaledVector(w, 0.28).normalize(), m = thing(g, 'petal', col, s, i % 3 > 0); m.userData.whole = true; stay(g, m, s, 1.1, (x) => { aim(m, d, UP); m.rotateZ(i * 1.3); m.position.copy(q).setY(y); m.scale.multiplyScalar(0.8 + 0.2 * ease(clamp(x / 0.18)) + 0.03 * S(x * 14 + i)); }); });
@@ -204,7 +204,7 @@ export const ENDS = {
   fumi(g, c, t, p, col) {      // every valve on the main goes
     const { fwd, cam } = scene(c, t, p), fx = g.fx, s = 4.5, m = thing(g, 'steammain', col, s), at = p.clone().addScaledVector(cam, -1.6), f = cam.clone().addScaledVector(fwd, 0.18).normalize(), x0 = UP.clone().cross(f).normalize(); m.userData.whole = true;
     stay(g, m, s, 1.1, (x) => { stand(m, UP, f); m.position.copy(at).setY(0.3 + 0.05 * S(x * 90) * (1 - clamp(x))); });
-    for (let i = 0; i < 5; i++) { const a = Math.PI * (1 - (i + 0.5) / 5), d = x0.clone().multiplyScalar(C(a)).addScaledVector(UP, S(a)), o = at.clone().addScaledVector(x0, C(a) * 0.95 * s * 1.2).setY(0.3 + S(a) * 0.82 * s * 1.2); for (let k = 0; k < 4; k++) g.after(k * 0.03, () => { if (o.clone().addScaledVector(d, k).y > 0.2) fx.puffball(o.clone().addScaledVector(d, 0.2 + k * 0.75), 0.42 + k * 0.2, ['#eef2f6', '#ffffff', '#9aa6b4'], 0.75, 1.4, 1, { kind: 'puff' }); }); cut(g, o, d, 0.05, 0.22, ['#ffffff', '#ffffff', '#b8c4d0'], 0.7, 2.6); }
+    for (let i = 0; i < 5; i++) { const a = Math.PI * (1 - (i + 0.5) / 5), d = x0.clone().multiplyScalar(C(a)).addScaledVector(UP, S(a)), o = at.clone().addScaledVector(x0, C(a) * 0.95 * s * 1.2).setY(0.3 + S(a) * 0.82 * s * 1.2); jetOf(g, o, d, col, 4.4, 1.35, 1.0, true); }
     fx.burst(at.clone().setY(3.5), ['#ffd27a', '#ffffff', '#ff9a30'], 50, 14, [0.35, 0.05], 0.7, 8);
   },
   vex(g, c, t, p, col) {      // everything iron in the place comes back at once
@@ -215,7 +215,7 @@ export const ENDS = {
     for (let i = 0; i < 4; i++) fx.ring(top.clone().add(V(0, -0.8 - i * 0.7, 0)), 0.9 + i * 0.5, 1.5 + i * 0.6, 0.4 + i * 0.06, i % 2 ? '#3a7af0' : '#ff3a46', UP, 0.12);
   },
   slick(g, c, t, p, col) {      // the wave has a face, and it is pleased
-    const { cam, turn } = scene(c, t, p), s = 6.6, m = thing(g, 'slime', col, s), at = p.clone().addScaledVector(cam, -2.9); m.userData.whole = true;
+    const { fwd, cam, turn } = scene(c, t, p), s = 6.6, m = thing(g, 'slime', col, s), at = p.clone().addScaledVector(cam, -3.1).addScaledVector(fwd, 1.0); m.userData.whole = true;
     stay(g, m, s, 1.1, (x) => { m.position.copy(at).setY(0.5 * s - 0.25); m.lookAt(p.x + cam.x * 9, m.position.y, p.z + cam.z * 9); tick(m, 0.3 + x); const k = ease(clamp(x / 0.35)); m.scale.set(s * (1 + 0.14 * (1 - k)), s * (0.86 + 0.14 * k), s); });
     fan(turn, 6, 1.8, (w, i) => { if (i === 2 || i === 3) return; g.fx.column(p.clone().addScaledVector(w, 3.9), 1.0 + (i % 2) * 0.6, 0.7, col[0], 0.8, 'cyl', 0, WET); });
   },
@@ -228,15 +228,15 @@ export const ENDS = {
     const { fwd, cam, turn } = scene(c, t, p), fx = g.fx, at = p.clone().addScaledVector(cam, -2.6).setY(2.5), { lens } = scene(c, t, p); sunBehind(g, at, lens, 1.0, [['#2a1a18', 2.75], ['#ff5a1a', 2.35], ['#ffb03a', 1.95], ['#fff0b0', 1.25]]);
     fan(turn, 8, 1.65, (w, i, u) => { const k = Math.abs(u - 0.5) * 2; fx.column(p.clone().addScaledVector(w, 3.1 + (i % 2) * 0.9), 2.2 + 2.6 * k, 0.9, col[0], 0.95, 'cyl', 0, FIRE); }); for (let i = 0; i < 9; i++) { const d = slant(fwd, i * 0.698), o = at.clone().addScaledVector(d, 2.5); fx.puffball(o, 0.62, col, 0.55, 1.2, 1, { kind: 'blob', fire: true }); } fx.shards(at, 24, 2.4, 0x3a2420, col, true);
   },
-  tarn(g, c, t, p) {      // the one great blue fist comes down the road and takes them with it
-    const { fwd, cam } = scene(c, t, p), BLUE = Object.assign(['#3f86ff', '#e0eeff', '#1a3f9a'], { hero: { style: 'chi', id: 'spirit' } }), s = 4.4, h = fwd.clone().addScaledVector(cam, -0.12).normalize(), m = thing(g, 'fist', BLUE, s), y = 1.7; m.userData.whole = true;
-    stay(g, m, s, 0.9, (x) => { aim(m, h, UP); m.position.copy(p).addScaledVector(h, -0.62 * s + 0.35 * ease(clamp(x / 0.1)) + 10 * Math.max(0, x - 0.35)).addScaledVector(cam, -0.35).setY(y); });
-    for (let i = 0; i < 4; i++) g.fx.ring(p.clone().addScaledVector(h, -0.7 - 1.3 * i).setY(y), 1.5, 3.2 - 0.3 * i, 0.4, BLUE[0], h, 0.12); for (let i = 0; i < 6; i++) { const o = V(0, -1.3 + i * 0.55, 0); g.fx.cutLine(p.clone().addScaledVector(h, -8).setY(y).add(o), p.clone().addScaledVector(h, -3.4 + (i % 2)).setY(y).add(o), 0.4, BLUE, 0.13); }
+  tarn(g, c, t, p) {      // the one great blue fist, at the end of its road: it stands behind them, knuckles first
+    const { fwd, cam } = scene(c, t, p), BLUE = Object.assign(['#3f86ff', '#e0eeff', '#1a3f9a'], { hero: { style: 'chi', id: 'spirit' } }), s = 8, h = roadDir(fwd, cam), sd = V(-h.z, 0, h.x), m = thing(g, 'fist', BLUE, s), y = 0.36 * s; m.userData.whole = true;
+    stay(g, m, s, 0.95, (x) => { aim(m, h, UP); m.position.copy(p).addScaledVector(h, -0.5 * s + 0.6 * ease(clamp(x / 0.1)) - 2.5 * Math.max(0, x - 0.6)).setY(y + S(x * 60) * 0.08 * Math.exp(-x * 7)); });
+    for (let i = 0; i < 2; i++) g.fx.ring(p.clone().addScaledVector(h, -0.5 - 1.6 * i).setY(y), 2.4, 5.6 - 0.8 * i, 0.4, BLUE[0], h, 0.1); for (let i = 0; i < 8; i++) { const o = sd.clone().multiplyScalar((i % 2 ? 1 : -1) * (3.4 + 0.3 * (i >> 1))).add(V(0, 0.7 + 1.25 * (i >> 1), 0)); g.fx.cutLine(p.clone().addScaledVector(h, -15).add(o), p.clone().addScaledVector(h, -3.5 - (i % 3)).add(o), 0.45, BLUE, 0.16); }
   },
-  taro(g, c, t, p) {      // the gold palm, the size of a gate, stands where it fell, and they are flat against it
-    const { fwd, cam, turn } = scene(c, t, p), GOLDEN = Object.assign([...GOLD], { hero: { style: 'chi', id: 'gold' } }), s = 5.6, m = thing(g, 'palm', GOLDEN, s), at = p.clone().addScaledVector(cam, -1.35), f = cam.clone().addScaledVector(fwd, -0.3).normalize(); m.userData.whole = true;
-    stay(g, m, s, 1.1, (x) => { stand(m, UP.clone().addScaledVector(cam, 0.1), f); m.position.copy(at).setY(2.05 + 0.3 * Math.abs(S(x * 34)) * Math.exp(-x * 8)); tick(m, 0.2); });
-    for (let i = 0; i < 3; i++) g.fx.ring(p.clone().addScaledVector(cam, -0.8).setY(2), 1.2 + i, 5.5 + i, 0.5, i % 2 ? '#ffffff' : GOLD[0], cam, 0.12); fan(turn, 6, 1.4, (w) => g.fx.shards(p.clone().addScaledVector(w, 2.4).setY(0.3), 7, 1.5, 0xf4f0e6, GOLD));
+  taro(g, c, t, p) {      // the gold palm, the size of a gate, comes over and down on them: its heel on the floor behind them, its fingers over their head. The floor goes out in rings from under it
+    const { cam, fwd, turn } = scene(c, t, p), GOLDEN = Object.assign([...GOLD], { hero: { style: 'chi', id: 'gold' } }), s = 6.0, m = thing(g, 'palm', GOLDEN, s), heel = p.clone().addScaledVector(cam, -2.5).setY(-0.35), up = V(), f = V(); m.userData.whole = true;
+    stay(g, m, s, 1.1, (x) => { const k = clamp((x + 0.02) / 0.12), a = 0.12 + 0.82 * k * k + 0.10 * Math.abs(S(x * 26)) * Math.exp(-x * 7) * (k >= 1 ? -1 : 0); up.copy(UP).multiplyScalar(C(a)).addScaledVector(cam, S(a)); f.copy(cam).multiplyScalar(C(a)).addScaledVector(UP, -S(a)).addScaledVector(fwd, -0.12); stand(m, up, f); m.position.copy(heel).addScaledVector(up, 0.46 * s); tick(m, 0.2); });
+    for (let i = 0; i < 3; i++) g.after(0.04 + i * 0.05, () => g.fx.ring(p.clone().setY(0.12 + i * 0.03), 1.2 + i, 5.5 + i * 1.8, 0.5, i % 2 ? '#fff0b0' : GOLD[0], UP, 0.12)); fan(turn, 8, 1.7, (w) => { g.fx.shards(p.clone().addScaledVector(w, 2.6).setY(0.3), 6, 1.4, 0x8a8478, GOLD); g.fx.dust(p.clone().addScaledVector(w, 3.4).setY(0.1), 2, 2); });
   },
   isa(g, c, t, p) {      // the last word stands up behind them, brushed on paper, sealed in red
     const { fwd, cam, lens } = scene(c, t, p), at = p.clone().addScaledVector(cam, -2.7).addScaledVector(fwd, -0.5).setY(3.75), m = new THREE.Mesh(new THREE.PlaneGeometry(7.0, 7.4), WORD()); m.position.copy(at); m.lookAt(lens.x, at.y, lens.z); m.rotateZ(0.05); g.scene.add(m);
@@ -336,10 +336,9 @@ export const ENDS = {
     const { turn } = scene(c, t, p), mid = p.clone().setY(1.35), fx = g.fx;
     [2.1, 2.62, 3.14, -2.62, -2.1].forEach((a, i) => { const w = turn(a), s = i % 2 ? 2.5 : 3.0, far = i === 2 ? 3.6 : 4.5, q = p.clone().addScaledVector(w, far).setY(i % 2 ? 4.5 : 1.5), m = thing(g, 'door', col, s, i % 2 === 1); stay(g, m, s, 0.95, (x) => { m.position.copy(q); m.lookAt(p.x, q.y, p.z); tick(m, x + i); }); const d = mid.clone().sub(q).normalize(); fx.beamLine(q.clone().addScaledVector(d, 0.3), mid.clone().addScaledVector(d, 0.8), col[0], 0.5, 0.7, '#ffffff', { bare: true }); });
     },
-  noct(g, c, t, p, col) {      // the last eye shuts; one thin line, and what is above it is no longer on what is below
-    const { fwd, cam, lens } = scene(c, t, p), fx = g.fx, s = 5.6, e = thing(g, 'eye', col, s), at = p.clone().addScaledVector(cam, -3.4).setY(3.1), d = slant(fwd, 0.2), mid = p.clone().setY(1.5);
-    stay(g, e, s, 0.72, (x) => { e.position.copy(at); e.lookAt(lens.x, 1.6, lens.z); const shut = x < 0.05 ? 0.62 : Math.max(0.03, 0.62 - (x - 0.05) * 3.4); e.scale.set(s, s * shut, s); });
-    cut(g, mid.clone().addScaledVector(cam, -0.4), d, 16, 0.075, ['#d8fff6', '#ffffff', '#3fb8a4'], 1.05); fx.ring(mid, 0.6, 5, 0.5, col[0], cam, 0.08);
+  noct(g, c, t, p, col) {      // the light goes out. One thin line from edge to edge over both their heads, and what is above it is no longer on what is below: the picture itself is cut (game.js, g.slip)
+    const { fwd } = scene(c, t, p), q = g.slip = { at: p.clone().setY(3.1), dir: slant(fwd, -0.2), x: 0.05, w: 0.0045, dark: 0.35, col: '#5ff0dc' };
+    g.each(0.62, (x) => { const back = ease(clamp((x - 0.44) / 0.18)); q.x = (0.05 + 0.10 * ease(clamp(x / 0.12)) + 0.06 * clamp(x)) * (1 - back); q.dark = 0.42 * (1 - back); q.w = 0.0045 * (1 - 0.9 * back); }, () => { if (g.slip === q) g.slip = null; });
   },
   mika(g, c, t, p, col) {      // six silver crescents cross where they stand, under two moons
     const { fwd, cam, lens } = scene(c, t, p), fx = g.fx, mid = p.clone().setY(1.6), SILVER = ['#ececf0', '#ffffff', '#a2a2b0'];

@@ -7,21 +7,20 @@
 //   halo:  one thing behind the head             { s, k, c, y }             foot: things that stand on the floor behind { s, n, k, c, r }
 //   orbit: living things that go round them      { s, n, k, r, h, w: turns a second, c, at: a bone, way: they face where they go }
 //   on:    things that burn or grow on a bone    [[bone, shape, size, colours, up], ...]
-//   coil:  a ribbon of water, sand or ink        { m: energy material, c, r, h, w }
+//   coil:  a ribbon of water, sand or ink        { m: energy material, c, r, h, w }          aura: one drawn fire behind the body { c, w: half its width, h, n: tongues, b: 1 solid, less and only its burning outline }          pool: what lies round their feet { c, r }
 //   motes: what falls or rises from them         [[from where, kind, how many a second, colour, size], ...]; smoke and breath are drawn clouds: '!' before the colour is black with that edge, 'steam' is white
 //   loops: lightning that leaps off a hand       { at: [bones], c, r, n: how many forks a hand }          rings: circles in the air { at, c, every, k }
 // Whatever stands behind is behind for the eye that looks: it frames them from the front and from the back and never crosses the chest.
 import * as THREE from 'three';
 import { make } from './shapes.js';
-import { mat, mesh, cloud, GEO } from './energy.js';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mat, mesh, cloud, blaze, GEO } from './energy.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), R = () => Math.random() * 2 - 1, UP = V(0, 1, 0), FORE = V(0, 0, 1), AFT = V(0, 0, -1);
 const ICE = ['#bfe6ff', '#ffffff', '#5a9fd8'], GOLD = ['#ffc23a', '#fff0b0', '#e07a10'], FIRE = ['#ff8a2a', '#ffe08a', '#d8300c'], VIOLET = ['#a85cff', '#e6c8ff', '#4a1c9a'], RED = ['#ff3a4a', '#ffb0a8', '#8a0c1c'], SAND = ['#e2bf7c', '#fff0c8', '#a87434'], PINK = ['#ff5cc0', '#ffd0f0', '#a81c7c'], SEA = ['#46c8d8', '#d8fbff', '#147a94'], BONE = ['#efe6d2', '#ffffff', '#a8987c'], STONE = ['#a89a86', '#e0d6c4', '#5e5446'], WHITE = ['#ffffff', '#ffffff', '#c8d0e0'];
-const DARK = (c, k = 0.4, n = 6) => ({ s: 'flame', n, k, r: 0.4, c: Object.assign([c, '#ffffff', '#000000'], { dark: true }) });      // shadow: black flames with a lit edge, licking up round the feet
+const DARK = (c, h = 0.85, w = 0.95) => ({ c: Object.assign([c, '#ffffff', '#000000'], { dark: true }), w, h, n: 9, b: 1 });      // shadow: black flames with a lit edge, licking up round the feet
 export const SIGNS = {
   kael: { loops: { at: ['hand_l', 'hand_r'], c: '#ffbe18', r: 0.26, n: 4 }, motes: [['hand_l', 'glint', 7, '#ffd860', 1.7], ['hand_r', 'glint', 7, '#ffd860', 1.7]] },
-  nyra: { fan: { s: 'iceshard', n: 6, k: 0.3, c: ICE, face: 1, tilt: 1, up: 1 }, motes: [['blade', 'snow', 9, '#e2f4ff']] },
+  nyra: { fan: { s: 'shard', n: 8, k: 0.36, c: ICE, face: 1, tilt: 1 }, motes: [['blade', 'snow', 9, '#e2f4ff']] },
   fenn: { loops: { at: ['hand_l', 'hand_r'], c: '#a03cff', r: 0.25, n: 3 }, motes: [['hand_l', 'glint', 6, '#a45cff', 1.7], ['hand_r', 'glint', 6, '#a45cff', 1.7]] },
   isolde: { palm: { s: 'bird', k: 0.42, c: ICE, y: 0.46, side: 0.06, out: 0.2 }, motes: [['palm', 'snow', 6, '#e2f4ff']] },
   brakk: { fan: { s: 'boulder', n: 4, k: 0.24, c: STONE } },
@@ -29,34 +28,34 @@ export const SIGNS = {
   gale: { orbit: { s: 'leaf', n: 8, k: 0.18, r: 0.86, h: 0.95, w: 0.3, c: ['#d8f4e0', '#ffffff', '#6ac0a0'], way: 1 }, rings: { at: 'hand_l', c: '#c8fff0', every: 0.9, k: 0.32 } },
   ashka: { on: [['upperarm_l', 'flame', 0.32, FIRE, 0.1], ['upperarm_r', 'flame', 0.32, FIRE, 0.1]], motes: [['hand_l', 'drip', 7, '#ff7a1e'], ['hand_r', 'drip', 7, '#ff7a1e'], ['back', 'ember', 12, '#ff8a2a']] },
   dyna: { palm: { s: 'bomb', k: 0.28, c: ['#2c2a30', '#ffb040', '#141218'], y: 0.14 }, motes: [['palm', 'spark', 9, '#ffd060']] },
-  vesper: { foot: DARK('#ff2a48', 0.46), motes: [['feet', 'ember', 7, '#ff2a48']] },
+  vesper: { aura: DARK('#ff2a48'), motes: [['feet', 'ember', 7, '#ff2a48']] },
   orin: { fan: { s: 'door', n: 4, k: 0.32, c: ['#ff3ad0', '#ffc8f4', '#7a0c8a'], face: 1, tilt: 0.2 } },
   mira: { fan: { s: 'mirror', n: 5, k: 0.3, c: ['#cfd8ee', '#ffffff', '#6a7494'], face: 1, tilt: 0.4 } },
-  noct: { foot: DARK('#2ee0c0', 0.46), motes: [['blade', 'glint', 7, '#4affdc', 1.6]] },
+  noct: { aura: DARK('#2ee0c0'), motes: [['blade', 'glint', 7, '#4affdc', 1.6]] },
   aldric: { motes: [['blade', 'glint', 5, '#fff0b0', 1.4], ['feet', 'dust', 3, '#c8b48a']] },
   sen: { fall: { s: 'petal', n: 11, k: 0.1, c: ['#ff7ab8', '#ffe0f0', '#c03878'] } },
   vega: { palm: { s: 'blackhole', k: 0.42, c: VIOLET, y: 0.3, out: 0.12 } },
   tessa: { palm: { s: 'clock', k: 0.2, c: ['#e8b45a', '#fff4d8', '#7a4a1c'], y: -0.24, hang: '#d8a040' }, fan: { s: 'gear', n: 5, k: 0.24, c: ['#d89a4a', '#ffe0a8', '#7a4a1c'], face: 1, tilt: 0 } },
   jax: { motes: [['blade', 'smoke', 5, 'steam', 0.45]] },
   ferra: { orbit: { s: 'needle', n: 8, k: 0.26, r: 0.3, h: 0, w: 0.45, c: ['#dfe6f4', '#ffffff', '#7a88a8'], at: 'hand_l', way: 1 }, fan: { s: 'gear', n: 4, k: 0.2, c: ['#aab4c8', '#ffffff', '#5a6680'], face: 1, tilt: 0 } },
-  kiri: { palm: { s: 'bird', k: 0.38, c: ['#fffaf0', '#ffffff', '#e03a4a'], y: 0.34, out: 0.3 }, fan: { s: 'paper', n: 8, k: 0.26, c: ['#fffaf0', '#ffffff', '#e8dcc8'], face: 1, tilt: 1, up: 1 } },
+  kiri: { palm: { s: 'bird', k: 0.38, c: ['#fffaf0', '#ffffff', '#e03a4a'], y: 0.34, out: 0.3 }, fan: { s: 'bird', n: 5, k: 0.36, c: ['#fffaf0', '#ffffff', '#e03a4a'], fly: 1 } },
   tarn: { motes: [['feet', 'wind', 14, '#9cc4ff'], ['back', 'wind', 8, '#9cc4ff']] },
   maren: { coil: { m: 'water', c: SEA, r: 0.56, h: 1.0, w: 0.34 }, motes: [['around', 'drip', 5, '#8ae4ee']] },
   yara: { motes: [['hand_l', 'glint', 9, '#ffe24a', 2]] },
   brann: { motes: [['mouth', 'breath', 13, 'steam', 0.7]] },
-  rook: { motes: [['feet', 'smoke', 8, '#2f9ca6', 1.2]] },
+  rook: { motes: [['feet', 'smoke', 4, '#4fb4bc', 1.0]] },
   sable: { loops: { at: ['hand_l', 'hand_r'], c: '#a03cff', r: 0.24, n: 3 }, motes: [['hand_l', 'glint', 6, '#a45cff', 1.7], ['hand_r', 'glint', 6, '#a45cff', 1.7]] },
   dune: { coil: { m: 'strand', c: SAND, r: 0.72, h: 0.9, w: 0.4 }, motes: [['around', 'sand', 16, '#e2bf7c'], ['feet', 'smoke', 6, '#d8b272', 1.1]] },
-  moro: { foot: DARK('#7e9cff', 0.44) },
+  moro: { aura: DARK('#7e9cff') },
   pell: { palm: { s: 'puppet', k: 0.4, c: ['#e8489a', '#ffd0ea', '#7a1450'], y: -0.6, hang: '#f4e8f0' } },
   hollis: { fan: { s: 'boulder', n: 6, k: 0.2, c: ['#b8c8a0', '#eef6d8', '#5c7050'] }, motes: [['around', 'glint', 5, '#d0ffb0', 1.4]] },
   kestra: { on: [['blade', 'flame', 0.42, FIRE, 0.02]], motes: [['blade', 'ember', 10, '#ff8a2a']] },
-  ivo: { on: [['hand_l', 'flame', 0.22, GOLD, 0], ['hand_r', 'flame', 0.22, GOLD, 0]], fan: { s: 'flame', n: 10, k: 0.36, r: 0.33, y: 1.08, h: 0.44, c: GOLD }, motes: [['back', 'ember', 9, '#ffc23a']] },
+  ivo: { on: [['hand_l', 'flame', 0.22, GOLD, 0], ['hand_r', 'flame', 0.22, GOLD, 0]], aura: { c: GOLD, w: 0.95, h: 2.5, n: 11, b: 0.6 }, motes: [['back', 'ember', 9, '#ffc23a']] },
   nami: { orbit: { s: 'shark', n: 1, k: 0.74, r: 0.98, h: 0.5, w: 0.12, c: ['#3a7ac8', '#d8f0ff', '#12305e'], way: 1 }, motes: [['blade', 'drip', 20, '#4ab0ff']] },
   lin: { rings: { at: 'hand_l', c: '#8ef0e4', every: 0.4, k: 0.46, w: 0.034 }, motes: [['hand_l', 'glint', 5, '#4ad8c8', 1.1]] },
   corvin: { fan: { s: 'bird', n: 4, k: 0.34, c: ['#5a2c8a', '#b070f0', '#1a0c2c'], fly: 1 }, fall: { s: 'feather', n: 6, k: 0.17, c: ['#4a2478', '#9a60d8', '#1a0c2c'] } },
   thorne: { fan: { s: 'rib', n: 8, k: 0.44, c: BONE, face: 1, tilt: 1, yaw: 1.5708 } },
-  ume: { palm: { s: 'posy', k: 0.28, c: VIOLET, y: 0.1, face: 1, tip: 0.95 }, motes: [['feet', 'smoke', 7, '#a4e05a', 1.2], ['around', 'glint', 5, '#d8ff90', 1.5]] },
+  ume: { palm: { s: 'posy', k: 0.28, c: VIOLET, y: 0.1, face: 1, tip: 0.95 }, motes: [['feet', 'smoke', 4.5, '#b4e47a', 1.05], ['around', 'glint', 5, '#d8ff90', 1.5]] },
   tarek: { motes: [['blade', 'glint', 4, '#ffe9b0', 1.4], ['feet', 'dust', 3, '#b89a70']] },
   isa: { coil: { m: 'strand', c: RED, r: 0.66, h: 1.0, w: 0.3 }, fan: { s: 'glyph', n: 5, k: 0.36, c: RED, face: 1, tilt: 0.15 } },
   garo: { fan: { s: 'shuriken', n: 4, k: 0.4, c: ['#dfe4ea', '#ffffff', '#6a727e'], face: 1, yaw: 1.5708 } },
@@ -68,22 +67,22 @@ export const SIGNS = {
   coda: { coil: { m: 'strand', c: PINK, r: 0.7, h: 1.05, w: 0.36 } },
   vesna: { motes: [['blade', 'drip', 16, '#ff2438'], ['feet', 'glint', 3, '#ff2438', 1.4]] },
   apis: { orbit: { s: 'bee', n: 7, k: 0.17, r: 0.34, h: 0.1, w: 0.4, c: GOLD, at: 'hand_l', way: 1 }, motes: [['hand_l', 'glint', 8, '#ffc84a', 1.8]] },
-  hex: { palm: { s: 'skull', k: 0.28, c: ['#4af0c0', '#e0fff4', '#0c6a54'], y: 0.24 }, foot: DARK('#3af0c0', 0.44) },
-  lux: { fan: { s: 'crystal', n: 6, k: 0.3, face: 1, tilt: 1, up: 1, own: 1, each: ['#ff4a4a', '#ffe03a', '#4ab0ff', '#ff9a30', '#4ae06a', '#b060ff'].map((c) => [c, '#ffffff', c]) } },
+  hex: { palm: { s: 'skull', k: 0.28, c: ['#4af0c0', '#e0fff4', '#0c6a54'], y: 0.24 }, aura: DARK('#3af0c0') },
+  lux: { fan: { s: 'shard', n: 6, k: 0.36, face: 1, tilt: 1, own: 1, each: ['#ff4a4a', '#ffe03a', '#4ab0ff', '#ff9a30', '#4ae06a', '#b060ff'].map((c) => [c, '#ffffff', c]) } },
   fumi: { motes: [['pipes', 'smoke', 7, 'steam', 1.7]] },
-  slick: { motes: [['hand_l', 'drip', 6, '#a4ec4a'], ['hand_r', 'drip', 6, '#a4ec4a'], ['feet', 'glint', 3, '#d8ff90', 1.4]] },
+  slick: { pool: { c: ['#8ed83a', '#e4ffb0', '#3a7a14'], r: 0.78 }, motes: [['hand_l', 'drip', 6, '#a4ec4a'], ['hand_r', 'drip', 6, '#a4ec4a'], ['feet', 'glint', 3, '#d8ff90', 1.4]] },
   kova: { motes: [['shoulders', 'ember', 12, '#ff7a24']], fall: { s: 'feather', n: 5, k: 0.16, c: ['#fff0dc', '#ffffff', '#d86a2c'] } },
-  hart: { fan: { s: 'flame', n: 8, k: 0.36, r: 0.33, y: 1.08, h: 0.44, c: ['#7ae08a', '#e8ffe0', '#1c8a4a'] }, motes: [['back', 'ember', 8, '#8aeea0']] },
-  elixa: { fan: { s: 'flask', n: 4, k: 0.26, each: [RED, ['#4a7aff', '#d8e4ff', '#142c9a'], ['#4ae07a', '#e0ffe8', '#148a3c'], VIOLET], puff: 1 } },
+  hart: { aura: { c: ['#5ad47a', '#e8ffe0', '#1c8a4a'], w: 0.95, h: 2.5, n: 11, b: 0.6 }, motes: [['back', 'ember', 8, '#8aeea0']] },
+  elixa: { fan: { s: 'flask', n: 4, k: 0.26, each: [RED, ['#4a7aff', '#d8e4ff', '#142c9a'], ['#4ae07a', '#e0ffe8', '#148a3c'], VIOLET] } },
   tor: { motes: [['shield', 'glint', 8, '#b4dcff', 1.5]] },
   opal: { palm: { s: 'crystal', k: 0.3, c: PINK, y: 0.2 }, foot: { s: 'crystal', n: 6, k: 0.42, c: ['#ff9ad8', '#ffffff', '#c84a98'], r: 0.62 }, motes: [['palm', 'glint', 6, '#ffd0f0', 1.5]] },
-  taro: { motes: [['feet', 'dust', 6, '#d8c090', 1.3]] },
+  taro: { motes: [['feet', 'dust', 4, '#dcc8a0', 1.15]] },
   rue: { palm: { s: 'mask', k: 0.24, c: WHITE, y: 0.17, out: 0.12 }, motes: [['back', 'smoke', 6, '#d8303c']] },
   mako: { motes: [['pack', 'ember', 16, '#ff9a3a'], ['pack', 'smoke', 5, 'steam', 0.8]] },
   sora: { palm: { s: 'kite', k: 0.5, c: ['#5aa8ff', '#f0f8ff', '#1c4ab0'], y: 0.74, hang: '#e8f0ff', turn: 0.12, side: 0.06, out: 0.4 }, motes: [['feet', 'wind', 8, '#a8ccff']] },
   ryo: { halo: { s: 'taiji', k: 0.72, c: WHITE, y: 0.06 }, rings: { at: 'hand_l', c: '#ffffff', every: 0.9, k: 0.36, w: 0.026 }, motes: [['hand_l', 'glint', 7, '#d4def2', 1.3]] },
-  itsuki: { palm: { s: 'orb', k: 0.24, c: RED, y: 0.18 }, motes: [['palm', 'ember', 9, '#ff4a2a'], ['feet', 'ember', 6, '#ff3a2a']], foot: DARK('#ff3a2a', 0.42) },
-  itsuki2: { palm: { s: 'orb', k: 0.28, c: ['#ff2a4a', '#ffffff', '#5a0c2c'], y: 0.2 }, motes: [['palm', 'ember', 10, '#ff4a4a'], ['feet', 'ember', 7, '#ff2a5a']], foot: DARK('#ff2a5a', 0.5, 7) },
+  itsuki: { palm: { s: 'orb', k: 0.24, c: RED, y: 0.18 }, motes: [['palm', 'ember', 9, '#ff4a2a'], ['feet', 'ember', 6, '#ff3a2a']], aura: DARK('#ff3a2a') },
+  itsuki2: { palm: { s: 'orb', k: 0.28, c: ['#ff2a4a', '#ffffff', '#5a0c2c'], y: 0.2 }, motes: [['palm', 'ember', 10, '#ff4a4a'], ['feet', 'ember', 7, '#ff2a5a']], aura: DARK('#ff2a5a', 1.1, 1.0) },
 };
 
 const kept = {}, once = (k, f) => (kept[k] ||= f());
@@ -92,6 +91,9 @@ const toon = (c) => new THREE.MeshToonMaterial({ color: c });
 const OWN = {
   mask: () => { const g = new THREE.Group(), face = new THREE.Mesh(once('mask', () => new THREE.SphereGeometry(0.5, 18, 12, 0, Math.PI, 0.25, 2.5)), Object.assign(toon('#fbf6ec'), { side: THREE.DoubleSide })), dark = toon('#1c1418'), eye = once('eye', () => new THREE.SphereGeometry(0.085, 8, 6)), a = new THREE.InstancedMesh(eye, dark, 2), smile = new THREE.Mesh(once('smile', () => new THREE.TorusGeometry(0.2, 0.026, 5, 14, 2.3)), toon('#c8202c'));
     face.scale.set(0.8, 1, 0.5); a.setMatrixAt(0, new THREE.Matrix4().makeScale(1.3, 0.62, 0.4).setPosition(-0.16, 0.1, 0.235)); a.setMatrixAt(1, new THREE.Matrix4().makeScale(1.3, 0.62, 0.4).setPosition(0.16, 0.1, 0.235)); smile.position.set(0, -0.06, 0.2); smile.rotation.z = Math.PI + 0.42; g.add(face, a, smile); return g; },
+  // one clean crystal, six sides and a point at each end, its long axis up: each side a tone of its own, as a cut stone has
+  shard: (c) => { const g = new THREE.Group(), G = once('shard', () => { const q = new THREE.CylinderGeometry(0.115, 0.15, 0.62, 6, 1, true), a = new THREE.ConeGeometry(0.115, 0.3, 6, 1, true).translate(0, 0.46, 0), b = new THREE.ConeGeometry(0.15, 0.2, 6, 1, true).rotateX(Math.PI).translate(0, -0.41, 0), P = [], C = []; for (const x of [q, a, b]) { const n = x.toNonIndexed(), p = n.attributes.position; for (let i = 0; i < p.count; i += 3) { const mx = (p.getX(i) + p.getX(i + 1) + p.getX(i + 2)) / 3, mz = (p.getZ(i) + p.getZ(i + 1) + p.getZ(i + 2)) / 3, side = Math.floor((Math.atan2(mz, mx) / 6.2832 + 1) * 6 + 0.01) % 6, t = [1.0, 0.62, 0.84, 0.5, 0.92, 0.7][side] * (x === a ? 1.12 : x === b ? 0.8 : 1); for (let k = 0; k < 3; k++) { P.push(p.getX(i + k), p.getY(i + k), p.getZ(i + k)); C.push(t, t, t); } } } const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); o.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); o.computeVertexNormals(); return o; });
+    const m = new THREE.Mesh(G, new THREE.MeshBasicMaterial({ color: new THREE.Color(c[0]).lerp(new THREE.Color('#ffffff'), 0.22), vertexColors: true })), e = new THREE.Mesh(once('shardink', () => { const q = new THREE.CylinderGeometry(0.115, 0.15, 0.62, 6), a = new THREE.ConeGeometry(0.115, 0.3, 6).translate(0, 0.46, 0), b = new THREE.ConeGeometry(0.15, 0.2, 6).rotateX(Math.PI).translate(0, -0.41, 0), P = []; for (const x of [q, a, b]) { const n = x.toNonIndexed().attributes.position; for (let i = 0; i < n.count; i++) { const r = Math.hypot(n.getX(i), n.getZ(i)) || 1, w = 0.022; P.push(n.getX(i) * (1 + w / r), n.getY(i) * 1.045, n.getZ(i) * (1 + w / r)); } } const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); return o; }), once('shardinkm', () => new THREE.MeshBasicMaterial({ color: 0x16202c, side: THREE.BackSide }))); g.add(m, e); g.userData.tick = (t) => { g.rotation.y = t * 0.8; }; return g; },
   posy: (c) => { const g = new THREE.Group(), P = new THREE.InstancedMesh(once('floret', () => new THREE.SphereGeometry(0.15, 8, 6)), toon(c[0]), 20), E = new THREE.InstancedMesh(once('floret', () => 0), toon('#ffe07a'), 4), m = new THREE.Matrix4(), q = new THREE.Quaternion(); let i = 0;
     [[0, 0.16, 0], [-0.3, 0, 0.12], [0.3, 0.02, 0.1], [0.02, 0, -0.3]].forEach((f, k) => { E.setMatrixAt(k, m.compose(V(f[0], f[1] + 0.05, f[2]), q, V(0.5, 0.4, 0.5))); for (let p = 0; p < 5; p++) { const a = p * 1.2566 + k; P.setMatrixAt(i++, m.compose(V(f[0] + Math.cos(a) * 0.15, f[1], f[2] + Math.sin(a) * 0.15), q, V(1, 0.4, 1))); } }); g.add(P, E); return g; },
   glyph: (c) => { const g = new THREE.Group(), M = toon(c[0]); M.side = THREE.DoubleSide; const S = new THREE.InstancedMesh(once('stroke', () => { const s = new THREE.Shape(); s.moveTo(-0.42, 0.02); s.quadraticCurveTo(-0.1, 0.12, 0.42, 0.05); s.quadraticCurveTo(0.1, -0.02, -0.42, 0.02); return new THREE.ShapeGeometry(s, 5); }), M, 4), m = new THREE.Matrix4(), e = new THREE.Euler(), q = new THREE.Quaternion();
@@ -130,25 +132,8 @@ function loop(c, n) {
 // where the things of a fan stand, in turns from straight up: half on each side, and none over the head (one there read as a hat)
 const spread = (n) => Array.from({ length: n }, (_, i) => { const L = Math.ceil(n / 2), r = i >= L, m = r ? n - L : L, j = r ? i - L : i; return (r ? 1 : -1) * (m > 1 ? 46 + j * 68 / (m - 1) : 76) * Math.PI / 180; });
 const FACES = (P) => P.face || P.s === 'mask' || P.s === 'clock' || P.s === 'kite';
-// a flame as it is worn: seven tongues in one mesh, and a bright heart. Built of parts, as a skill's flame is, the aura of
-// Ivo alone was 96 meshes, three times what the rest of him takes to draw.
-const licks = () => once('licks', () => {
-  const P = [], add = (r, h, dir, x, y, z) => P.push(GEO.tongue().clone().applyMatrix4(new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromUnitVectors(UP, dir), V(r, h, r))));
-  add(0.27, 1.5, AFT, 0, 0, 0.24);
-  for (let i = 0; i < 6; i++) { const a = i / 6 * 6.2832 + 0.4, x = Math.cos(a), y = Math.sin(a); add(0.12, 0.62 + (i % 3) * 0.2, V(x * 0.42, y * 0.42, -1).normalize(), x * 0.17, y * 0.17, 0.1); }
-  const m = mergeGeometries(P); m.userData.shared = true; return m;
-});
-// a puff of smoke: a heap of round lobes, each lit from above. One ball with a white cap read as a rock with snow on it
-const billow = () => once('billow', () => {
-  const P = [new THREE.SphereGeometry(0.64, 16, 12)];
-  for (let i = 0; i < 10; i++) { const y = 1 - 2 * (i + 0.5) / 10, a = i * 2.4, r = Math.sqrt(1 - y * y); P.push(new THREE.SphereGeometry(0.32 + 0.16 * ((i * 0.618) % 1), 12, 9).translate(Math.cos(a) * r * 0.64, y * 0.56, Math.sin(a) * r * 0.64)); }
-  const m = mergeGeometries(P); m.userData.shared = true; return m;
-});
-const lick = (c) => {
-  const g = new THREE.Group(), m = mesh(licks(), mat('flame', c, { a: 0.78, fire: true })), k = Math.random() * 6; g.add(m);
-  if (!c.dark) { const h = new THREE.Mesh(once('heart', () => new THREE.SphereGeometry(0.1, 10, 8)), new THREE.MeshBasicMaterial({ color: 0xffe070, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending })); h.position.z = 0.12; g.add(h); }
-  g.userData.tick = (t) => { m.scale.set(1, 1, 1 + 0.09 * Math.sin(t * 15 + k)); m.rotation.z = 0.12 * Math.sin(t * 7 + k); }; return g;
-};
+// a flame as it is worn: one drawn fire that turns to the eye (energy.js), pointing along -Z
+const lick = (c, n = 3) => { const g = new THREE.Group(), m = blaze(c, n, { b: 2 }); m.rotation.x = -Math.PI / 2; m.position.z = 0.2; m.scale.set(0.5, 1.6, 1); g.add(m); return g; };
 export class Sign {
   constructor(hero, fig, fx) {
     Object.assign(this, { hero, fig, fx, d: SIGNS[hero.id] || {}, k: 0, hand: 0, t: Math.random() * 6, due: {}, o: new THREE.Group(), all: [], drops: [], c: null, p: null }); const d = this.d, o = this.o;
@@ -158,6 +143,8 @@ export class Sign {
     if (d.orbit) for (let i = 0; i < d.orbit.n; i++) this.all.push(thing(d.orbit.s, d.orbit.each ? d.orbit.each[i % d.orbit.each.length] : d.orbit.c, d.orbit.k));
     this.fan = []; if (d.fan) spread(d.fan.n).forEach((a, i) => { const m = thing(d.fan.s, d.fan.each ? d.fan.each[i % d.fan.each.length] : d.fan.c, d.fan.k * (d.fan.s === 'gear' || d.fan.s === 'boulder' ? 0.75 + 0.5 * ((i * 0.618) % 1) : 1), d.fan.own); m.userData.a = a; m.userData.i = i; this.fan.push(m); });
     if (d.halo) this.halo = thing(d.halo.s, d.halo.c, d.halo.k);
+    if (d.aura) { this.aura = blaze(d.aura.c, d.aura.n, { b: d.aura.b, near: SNEAR, order: 2 }); o.add(this.aura); }
+    if (d.pool) { this.pool = mesh(GEO.quad(), mat('pool', d.pool.c, { b: 0.5, near: SNEAR }), 1); this.pool.rotation.x = -Math.PI / 2; o.add(this.pool); }
     this.foot = []; if (d.foot) for (let i = 0; i < d.foot.n; i++) { const m = thing(d.foot.s, d.foot.c, d.foot.k * (0.7 + 0.6 * ((i * 0.618 + 0.3) % 1))); m.userData.a = (i / (d.foot.n - 1) - 0.5) * 3.5; this.foot.push(m); }
     if (d.fall) for (let i = 0; i < d.fall.n; i++) { const m = thing(d.fall.s, d.fall.c, d.fall.k); m.userData.a = i / d.fall.n; m.userData.at = V(R(), 0, R()); this.drops.push(m); }
     this.on = (d.on || []).map(([b, s, k, c, up]) => { const m = thing(s, c, k); m.userData.on = b; m.userData.up = up; return m; });
@@ -178,8 +165,8 @@ export class Sign {
   // smoke, steam and breath as the rest of the game draws them: round clouds with a dark edge that swell, climb and shrink away
   puff(p, v, r, life, c) {
     const P = (this.puffs ||= []); let m = P.find((q) => q.userData.left <= 0 && q.userData.c === c);
-    if (!m) { if (P.length > 15) return; m = cloud(c === 'steam' ? Object.assign(['#ffffff', '#ffffff', '#ffffff'], { pale: true }) : c[0] === '!' ? Object.assign([c.slice(1), '#ffffff', '#000000'], { dark: true }) : Object.assign([c, '#ffffff', c], { soft: true }), { near: SNEAR }); m.geometry = m.children[0].geometry = billow(); m.material.depthWrite = true; m.userData.c = c; m.traverse((x) => { x.frustumCulled = false; x.castShadow = false; }); m.visible = false; this.o.add(m); P.push(m); }
-    Object.assign(m.userData, { p: p.clone(), v: v.clone(), r, life, left: life }); m.rotation.set(R() * 3, R() * 3, R() * 3);
+    if (!m) { if (P.length > 15) return; m = cloud(c === 'steam' ? Object.assign(['#ffffff', '#ffffff', '#ffffff'], { pale: true }) : c[0] === '!' ? Object.assign([c.slice(1), '#ffffff', '#000000'], { dark: true }) : Object.assign([c, '#ffffff', c], { soft: true }), { near: SNEAR }); m.userData.c = c; m.traverse((x) => { x.frustumCulled = false; x.castShadow = false; }); m.visible = false; this.o.add(m); P.push(m); }
+    Object.assign(m.userData, { p: p.clone(), v: v.clone(), r: r * 1.15, life, left: life });
   }
   // would something that starts here and climbs this far cross the face for the eye that looks?
   veils(p, up) {
@@ -215,6 +202,8 @@ export class Sign {
       if (this.cord) { const a = fig.b[P.at || 'hand_l'].localToWorld(V(0, -0.06, 0)), c = this.palm.position, l = a.distanceTo(c); this.cord.visible = this.hand > 0.3; this.cord.position.copy(a).lerp(c, 0.5); this.cord.quaternion.setFromUnitVectors(UP, a.clone().sub(c).normalize()); this.cord.scale.set(1, l, 1); } }
     if (this.fan.length) { const Q = d.fan; for (const m of this.fan) { const u = m.userData, a = u.a + 0.07 * Math.sin(t * 0.8 + u.i * 1.3), y = ((Q.y || 1.03) + (Q.h || 0.8) * Math.cos(a)) * big + (Q.r ? 0 : 0.035 * Math.sin(t * 1.4 + u.i * 2.1)), r = (Q.r || 0.8) * big; m.position.set(this.c.x, this.c.y + y, this.c.z).addScaledVector(side, Math.sin(a) * r).addScaledVector(A, Q.r ? 0.12 : 0.26);
       if (Q.face) { turn(m); m.rotateZ(-a * (Q.tilt || 0)); if (Q.up) m.rotateX(-1.5708); if (Q.yaw) m.rotateY(a < 0 ? Q.yaw : -Q.yaw); } else if (Q.s === 'flame') m.quaternion.setFromUnitVectors(AFT, side.clone().multiplyScalar(0.8 * Math.sin(a)).setY(1).normalize()); else if (Q.fly) { turn(m); m.rotateX(-1.0 + 0.15 * Math.sin(t * 0.9 + u.i)); m.rotateZ(-0.35 * Math.sin(a)); } else m.rotation.set(t * 0.3 + u.i, t * 0.4 + u.i * 2, 0); } }
+    if (this.aura) { const Q = d.aura; this.aura.position.set(this.c.x, this.c.y + 0.02, this.c.z).addScaledVector(A, 0.32); this.aura.scale.set(Q.w * big, Q.h * big, 1).multiplyScalar(Math.max(1e-3, this.k)); }
+    if (this.pool) { this.pool.position.set(this.c.x, this.c.y + 0.03, this.c.z); this.pool.scale.setScalar(Math.max(1e-3, d.pool.r * this.k)); }
     if (this.halo) { const p = h.localToWorld(V(0, 0.09 + d.halo.y, 0)); this.halo.position.copy(p).addScaledVector(A, 0.34); turn(this.halo); this.halo.rotateZ(-t * 0.35); }
     for (const m of this.foot) { const a = m.userData.a, o = A.clone().multiplyScalar(Math.cos(a)).addScaledVector(side, Math.sin(a)); m.position.set(this.c.x, this.c.y + 0.02, this.c.z).addScaledVector(o, d.foot.r); m.quaternion.setFromUnitVectors(d.foot.s === 'flame' ? AFT : FORE, V(o.x * 0.5, 1, o.z * 0.5).normalize()); }
     this.all.forEach((m, i) => { put(m, false); if (d.orbit.face) { if (eye) m.lookAt(eye); m.rotateZ(0.25 * Math.sin(this.t * 0.9 + i * 1.7)); } });
@@ -232,7 +221,7 @@ export class Sign {
       if (!FACES(P)) this.palm.rotation.y = P.s === 'bird' || P.s === 'crane' ? root.rotation.y + 0.5 + 0.4 * Math.sin(t * 0.8) : t * (P.turn || 0.7); if (P.s === 'flame') this.palm.quaternion.setFromUnitVectors(AFT, UP);
     }
     if (this.all.length) { const O = d.orbit, c = O.at ? fig.b[O.at].getWorldPosition(V()) : this.c, k = O.at ? this.hand : this.k; this.all.forEach((m, i) => { const a = t * O.w * 6.283 + i * 6.283 / O.n, y = O.h + (O.at ? 0.05 : 0.1) * Math.sin(t * 1.3 + i * 2.1); m.userData.free.set(c.x + Math.cos(a) * O.r, c.y + y, c.z + Math.sin(a) * O.r); size(m, k); if (O.way) m.rotation.set(0, -a, 0.3 * Math.sin(t * 2 + i)); else if (!O.face) m.rotation.set(t * 0.3 + i, t * 0.4 + i * 2, 0); }); }
-    const kf = this.k * (0.55 + 0.45 * this.hand); for (const m of this.fan) { size(m, kf); if (d.fan.puff && Math.random() < dt * 2.2 * kf) this.puff(m.position.clone().add(V(0, 0.16, 0)), V(0.08 * R(), 0.4, 0.08 * R()), 0.06, 0.8, d.fan.each[m.userData.i % d.fan.each.length][0]); } if (this.halo) size(this.halo, this.k); for (const m of this.foot) size(m, this.hand);
+    const kf = this.k * (0.55 + 0.45 * this.hand); for (const m of this.fan) { size(m, kf); } if (this.halo) size(this.halo, this.k); for (const m of this.foot) size(m, this.hand);
     for (const m of this.puffs || []) { const u = m.userData; if (u.left <= 0) { m.visible = false; continue; } u.left -= dt; const f = Math.max(0, 1 - u.left / u.life); u.p.addScaledVector(u.v, dt); u.v.multiplyScalar(1 - 0.8 * dt); m.visible = f < 1; m.position.copy(u.p); m.scale.setScalar(Math.max(1e-4, u.r * this.k * (f < 0.4 ? 0.35 + 0.65 * Math.sin(f / 0.4 * 1.5708) : 1 - ((f - 0.4) / 0.6) ** 2))); }
     this.place(eye, dt);
     for (const m of this.drops) { const u = m.userData; u.a += dt * 0.28; if (u.a >= 1) { u.a -= 1; u.at.set(R(), 0, R()); } m.position.set(this.c.x + u.at.x * 0.75 + 0.16 * Math.sin(t * 1.6 + u.at.z * 5), this.c.y + 1.95 * (1 - u.a), this.c.z + u.at.z * 0.75 + 0.16 * Math.cos(t * 1.3 + u.at.x * 5)); m.rotation.set(t * 1.6 + u.at.x * 6, t * 1.1, t * 0.9 + u.at.z * 6); size(m, this.k * Math.min(1, u.a * 8, (1 - u.a) * 8)); }

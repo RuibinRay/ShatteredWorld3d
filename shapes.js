@@ -3,7 +3,7 @@
 // wheels roll, a dragon swims). col = [light, core, deep] hex, with col.hero, col.slot and col.name when a skill asks.
 // Animals are in creatures.js, objects in props.js; what is left here is made of energy: orbs, fire, water, wind, lightning.
 import * as THREE from 'three';
-import { mat as energy, GEO, shades, mesh, TIME } from './energy.js';
+import { mat as energy, GEO, shades, mesh, cloud, blaze, TIME } from './energy.js';
 import { ANIMALS, creature } from './creatures.js';
 import { PROPS, prop, sickle } from './props.js';
 import { DETAIL } from './skinkit.js';
@@ -56,9 +56,8 @@ const B = {
   },
   // a ball of fire: a white-hot heart, a burning skin with holes in it, flames streaming back from all round its rim
   fireball: (c) => {
-    const heart = new THREE.Mesh(BALL(), glow(0xffd84a, 0.45)); heart.scale.setScalar(0.27); const skin = E(GEO.ball(), 'blob', c, 0.38, 0.38, 0.38, 0, 0, 0, 0, { b: 1.2, fire: true }), g = G(heart, skin, E(GEO.tongue(), 'flame', c, 0.42, 1.5, 0.42, 0, 0, 0.22, -H, { a: 0.8, fire: true })), ring = new THREE.Group(); g.add(ring);
-    for (let i = 0; i < 6; i++) { const a = i / 6 * 6.2832, m = E(GEO.tongue(), 'flame', c, 0.15, 0.75 + (i % 2) * 0.3, 0.15, C0(a) * 0.27, S0(a) * 0.27, 0.08, 0, { a: 0.7, fire: true }); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(C0(a) * 0.3, S0(a) * 0.3, -1).normalize()); ring.add(m); }
-    g.userData.tick = (t) => { skin.rotation.set(t * 5, 0, t * 3); ring.rotation.z = t * 5; }; return g;
+    const heart = new THREE.Mesh(BALL(), glow(0xffd84a, 0.45)); heart.scale.setScalar(0.27); const skin = E(GEO.ball(), 'blob', c, 0.38, 0.38, 0.38, 0, 0, 0, 0, { b: 1.2, fire: true }), tail = [[0, 0, 0.62, 1.75, 5], [0.12, 0.1, 0.36, 1.25, 3]].map(([x, y, w, h, n], i) => { const m = blaze(c, n, { b: 2, order: 2 + i }); m.rotation.x = -H; m.position.set(x, y, 0.3); m.scale.set(w, h, 1); return m; }), g = G(heart, skin, ...tail);
+    g.userData.tick = (t) => { skin.rotation.set(t * 5, 0, t * 3); tail.forEach((m, i) => { m.scale.y = [1.75, 1.25][i] * (1 + 0.1 * S0(t * 19 + i * 2)); }); }; return g;
   },
   tornado, bolt,
   // water stands up and curls over; sound and chi are hoops, wind a drill of air, a magnet and a steel fist are themselves
@@ -76,9 +75,9 @@ const B = {
   // a lance of light: a bright point that leads, a shell of racing streaks behind it, rings running down the shaft
   beam: (c) => { const spin = once('spindle', () => new THREE.LatheGeometry([[0.001, -0.8], [0.05, -0.55], [0.085, 0.0], [0.09, 0.35], [0.05, 0.62], [0.001, 0.85]].map((p) => new THREE.Vector2(...p)), 12).rotateX(H)), core = mesh(spin, glow(c, 0.8), 3), sh = mesh(spin, energy('beam', c, { a: 3 }), 3), w = E(GEO.tube(), 'strand', c, 0.2, 1.05, 0.2, 0, 0, -0.18, H, { b: 1.7, order: 4 }), R = [0, 1, 2].map(() => E(GEO.ring(), 'ring', c, 0.3, 0.3, 0.3, 0, 0, 0, 0, { b: 1.3, order: 4 })), g = G(core, sh, w, ...R); sh.scale.set(2.1, 2.1, 1.06); g.userData.tick = (t) => { w.rotation.y = t * 10; sh.rotation.z = t * 9; R.forEach((m, k) => { const f = (t * 2.2 + k / 3) % 1; m.position.z = 0.5 - f * 1.2; m.scale.setScalar(0.2 + f * 0.24); m.material.userData.age(f * 0.7); }); }; return g; },
   // a running fire: a white-hot heart that leads, one long tongue and a ring of shorter ones streaming back from it
-  flame: (c) => { const g = new THREE.Group(), heart = new THREE.Mesh(BALL(), glow(c.dark ? 0x120c1c : 0xffe070, c.dark ? 0 : 0.5)), T = [[E(GEO.tongue(), 'flame', c, 0.27, 1.5, 0.27, 0, 0, 0.24, -H, { a: 0.8, fire: true }), 1.5]]; heart.scale.set(0.15, 0.15, 0.2); heart.position.z = 0.12; g.add(heart); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.2832 + 0.4, h = 0.62 + (i % 3) * 0.2, m = E(GEO.tongue(), 'flame', c, 0.12, h, 0.12, C0(a) * 0.17, S0(a) * 0.17, 0.1, 0, { a: 0.7, fire: true }); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(C0(a) * 0.42, S0(a) * 0.42, -1).normalize()); T.push([m, h]); } g.add(...T.map((q) => q[0])); g.userData.tick = (t) => T.forEach(([m, h], i) => { m.scale.y = h * (1 + 0.16 * S0(t * 17 + i * 2)); }); return g; },
+  flame: (c) => { const heart = new THREE.Mesh(BALL(), glow(c.dark ? 0x120c1c : 0xffe070, c.dark ? 0 : 0.5)), T = [[0.46, 1.6, 5], [0.3, 1.05, 3]].map(([w, h, n], i) => { const m = blaze(c, n, { b: 2, order: 2 + i }); m.rotation.x = -H; m.position.z = 0.26; m.scale.set(w, h, 1); return [m, h]; }), g = G(heart, ...T.map((q) => q[0])); heart.scale.setScalar(0.13); heart.position.z = 0.12; g.userData.tick = (t) => T.forEach(([m, h], i) => { m.scale.y = h * (1 + 0.1 * S0(t * 17 + i * 2)); }); return g; },
   // a rolling cloud: round heads in front, smaller ones trailing
-  smoke: (c) => { const g = G(...[[0.33, 0, 0.02, 0.1], [0.25, 0.25, 0.12, -0.08], [0.24, -0.24, 0.08, -0.12], [0.22, 0.03, 0.27, -0.1], [0.2, 0.12, -0.17, -0.3], [0.19, -0.14, 0.18, -0.42], [0.14, 0.1, 0.06, -0.62], [0.1, -0.03, 0.1, -0.82]].map(([r, x, y, z]) => E(GEO.ball(), 'puff', c, r, r, r, x, y, z, 0, { side: THREE.FrontSide }))), Y = g.children.map((m) => [m.position.y, m.scale.x]); g.userData.tick = (t) => g.children.forEach((m, k) => { m.rotation.set(t * (1.6 + k * 0.2), t * 1.2, 0); m.position.y = Y[k][0] + S0(t * 5 + k) * 0.03; m.scale.setScalar(Y[k][1] * (1 + 0.07 * S0(t * 7 + k * 1.7))); }); return g; },
+  smoke: (c) => { const L = [[0.42, 0, 0.02, 0.1], [0.32, 0.25, 0.12, -0.08], [0.31, -0.24, 0.08, -0.12], [0.28, 0.03, 0.27, -0.1], [0.26, 0.12, -0.17, -0.3], [0.24, -0.14, 0.18, -0.42], [0.18, 0.1, 0.06, -0.62], [0.13, -0.03, 0.1, -0.82]], g = G(...L.map(([r, x, y, z]) => { const m = cloud(c); m.position.set(x, y, z); m.scale.setScalar(r); return m; })); g.userData.tick = (t) => g.children.forEach((m, k) => { m.position.y = L[k][2] + S0(t * 5 + k) * 0.03; m.scale.setScalar(L[k][0] * (1 + 0.07 * S0(t * 7 + k * 1.7))); }); return g; },
 };
 export const SHAPES = [...ANIMALS, ...PROPS, ...Object.keys(B)];
 // lite: a coarser build of the same thing, for one of a swarm

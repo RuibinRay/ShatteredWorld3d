@@ -4,7 +4,7 @@
 // caster is known, picks the kind of bird, bear or dragon. Things that run on the floor have their feet at y = -0.5.
 import * as THREE from 'three';
 import { DETAIL, Skin, SKIN, PLAIN, GLOSS, GLOW, hide, body, mixc } from './skinkit.js';
-import { mat as energy, GEO, mesh } from './energy.js';
+import { blaze } from './energy.js';
 
 const S0 = Math.sin, sat = (v) => Math.max(0, Math.min(1, v)), cache = new Map(), once = (n, f) => { const k = DETAIL.k < 1 ? n + '~' : n; if (!cache.has(k)) cache.set(k, f()); return cache.get(k); };
 // how much each bone in a row holds a point: between two bones' middles the two share it
@@ -195,7 +195,7 @@ function mothDef(o) {
 
 // ───────── dragons: one long body, a horned head with a beard and whiskers, a crest down the spine, clawed feet. Of stone, of fire (a serpent, no feet), of folded paper ─────────
 function dragonDef(kind, o) {
-  const S = new Skin(), N = 14, st = 0.21, fire = kind === 'fire', stone = kind === 'stone', paper = kind === 'paper', hard = paper, n = paper ? 6 : 16, sub = paper ? 1 : 3;
+  const fire = kind === 'fire', stone = kind === 'stone', paper = kind === 'paper', S = new Skin(), N = paper ? 21 : 14, st = 0.21, hard = paper, n = paper ? 6 : 16, sub = paper ? 1 : 3;
   S.bone('s0', 0, 0, 0); for (let i = 1; i < N; i++) S.bone('s' + i, 0, 0, -i * st, 's0'); S.bone('head', 0, 0.02, 0.1, 's0').bone('jaw', 0, -0.045, 0.17, 'head');
   const R = (i) => (i < 0 ? 0.125 : i < 3 ? 0.13 + 0.045 * S0(i / 3 * 1.57) : 0.175 * (1 - ((i - 3) / (N - 2.6)) ** 1.35)) * (stone ? 1.12 : 1), wz = (z) => { const f = Math.max(0, Math.min(N - 1, -z / st)), i = Math.floor(f), k = f - i; return i >= N - 1 ? 's' + (N - 1) : { ['s' + i]: 1 - k, ['s' + (i + 1)]: k }; };
   const P = [[0, 0.02, 0.14, 0.11, 0.11, 'head']]; for (let i = 0; i < N; i++) P.push([0, 0, -i * st, R(i), R(i) * 0.98, wz(-i * st)]); P.push([0, 0, -N * st + 0.06, 0.012, 0.012, 's' + (N - 1)]);
@@ -216,14 +216,16 @@ function dragonDef(kind, o) {
   if (!fire) for (const [x, z, l] of [[0, 0.5, 0.15], [0.03, 0.43, 0.16], [0.045, 0.34, 0.13]]) (x ? S.spikes.bind(S) : S.spike.bind(S))([x, -0.075, z], [x * 1.2, -0.075 - l, z - 0.09], 0.024, { w: 'jaw', c: o.mane, tag: PLAIN, flat: 0.5 });
   // the crest down its back, the feet, the end of the tail
   for (let i = 0; i < N * 2 - 3; i++) { const f = i / 2, z = -f * st, h = (stone ? 0.2 : 0.16) * (1 - f / (N + 1)) * (i % 2 ? 0.75 : 1), r = R(f); S.spike([0, r * 0.82, z + 0.02], [0, r + h, z - 0.09], stone ? 0.048 : 0.05, { w: wz(z), c: o.crest, tag: stone ? SKIN : PLAIN, flat: stone ? 0.8 : 0.32, n: paper ? 4 : 6, hard, ref: [0, 0, 1] }); }
-  if (!fire) for (const b of [3, 8]) { const z = -b * st, r = R(b), w = 's' + b; S.both([[r * 0.7, -0.05, z, 0.07, 0.08, w], [r + 0.07, -0.13, z - 0.05, 0.052, 0.058, w], [r + 0.09, -0.24, z + 0.03, 0.034, 0.034, w], [r + 0.1, -0.29, z + 0.08, 0.036, 0.024, w]], { n: paper ? 5 : 10, sub: paper ? 1 : 3, hard, c: o.body }); for (let k = 0; k < 4; k++) { const a = (k - 1) * 0.45; S.spikes([r + 0.1 + S0(a) * 0.02, -0.29, z + 0.09], [r + 0.1 + S0(a) * 0.12, -0.33, z + 0.09 + Math.cos(a) * 0.12], 0.017, { w, c: o.horn, bend: [0, 0.03, 0] }); } }
+  if (!fire) for (const b of paper ? [3, 9, 14] : [3, 8]) { const z = -b * st, r = R(b), w = 's' + b; S.both([[r * 0.7, -0.05, z, 0.07, 0.08, w], [r + 0.07, -0.13, z - 0.05, 0.052, 0.058, w], [r + 0.09, -0.24, z + 0.03, 0.034, 0.034, w], [r + 0.1, -0.29, z + 0.08, 0.036, 0.024, w]], { n: paper ? 5 : 10, sub: paper ? 1 : 3, hard, c: o.body }); for (let k = 0; k < 4; k++) { const a = (k - 1) * 0.45; S.spikes([r + 0.1 + S0(a) * 0.02, -0.29, z + 0.09], [r + 0.1 + S0(a) * 0.12, -0.33, z + 0.09 + Math.cos(a) * 0.12], 0.017, { w, c: o.horn, bend: [0, 0.03, 0] }); } }
   for (let k = -2; k <= 2; k++) S.spike([0, 0, -(N - 0.7) * st], [k * 0.07, 0.05 + 0.03 * (2 - Math.abs(k)), -(N + 0.5) * st + Math.abs(k) * 0.05], 0.036, { w: 's' + (N - 1), c: k % 2 ? o.mane : o.crest, tag: PLAIN, flat: 0.4, n: paper ? 4 : 6, hard });
   return S.done((t, B, g) => {
     const bite = g.userData.bite ?? Math.max(0, S0(t * 6)) ** 2, q = t * 7.5, X = (i) => S0(q - i * 0.62) * 0.21 * Math.min(1, i / 3), Y = (i) => (fire ? 0.05 : 0.13) * Math.cos(q * 0.8 - i * 0.5) * Math.min(1, i / 3);
-    for (let i = 1; i < N; i++) { const b = B['s' + i], r = b.userData.rest; b.position.set(r.x + X(i), r.y + Y(i), r.z); b.rotation.set(Math.atan2(Y(i + 0.5) - Y(i - 0.5), st), -Math.atan2(X(i + 0.5) - X(i - 0.5), st), 0); }
+    const K = g.userData.arc || 0;      // flying in a ring of radius 1 / arc: every joint is where the head was before it
+    if (K > 0.02) { for (let i = 1; i < N; i++) { const b = B['s' + i], r = b.userData.rest, a = i * st * K, w = X(i) * 0.45; b.position.set(r.x - (1 - Math.cos(a)) / K + w * Math.cos(a), r.y + Y(i), -S0(a) / K - w * S0(a)); b.rotation.set(Math.atan2(Y(i + 0.5) - Y(i - 0.5), st), a, 0); } }
+    else for (let i = 1; i < N; i++) { const b = B['s' + i], r = b.userData.rest; b.position.set(r.x + X(i), r.y + Y(i), r.z); b.rotation.set(Math.atan2(Y(i + 0.5) - Y(i - 0.5), st), -Math.atan2(X(i + 0.5) - X(i - 0.5), st), 0); }
     B.head.rotation.set(-0.06 - bite * 0.12 + S0(t * 3) * 0.05, S0(t * 4) * 0.12, S0(t * 3.1) * 0.06); B.jaw.rotation.x = 0.16 + bite * 0.45;
   }, fire ? (g, B, m) => {      // its mane and its crest are fire
-    const cols = o.fx, add = (b, x, y, z, w, h, rx) => { const f = mesh(GEO.tongue(), energy('flame', cols, { a: 0.8 })); f.position.set(x, y, z); f.scale.set(w, h, w); f.rotation.x = rx; B[b].add(f); };
+    const cols = o.fx, add = (b, x, y, z, w, h, rx) => { const f = blaze(cols, 3, { b: 2 }); f.position.set(x, y, z); f.scale.set(w * 2.1, h * 1.2, 1); f.rotation.x = rx; B[b].add(f); };
     for (let k = 0; k < 5; k++) { const a = (k - 2) * 0.7; add('head', S0(a) * 0.1, 0.03 + Math.cos(a) * 0.08, -0.06, 0.085, 0.42, -1.15); } for (let i = 1; i < 11; i += 2) add('s' + i, 0, R(i) * 0.75, 0, 0.08 * (1 - i / 16), 0.42 * (1 - i / 18), -0.75);
   } : undefined);
 }
@@ -327,7 +329,7 @@ const quad = (kind, c, paint) => { const F = Object.assign({}, FUR[kind]), eye =
 const lt = (c, k) => mixc(c[0], 0xffffff, k), ramp3 = (a, b, d) => (u) => (u < 0.5 ? mixc(a, b, u * 2) : mixc(b, d, u * 2 - 1)), bars = (a, b, n, tip) => (u) => (u > 0.86 && tip !== undefined ? tip : Math.floor(u * n) % 2 ? b : a);
 // whose bird it is
 const BY = { isolde: 'falcon', corvin: 'crow', kova: 'eagle', kiri: 'crane', pyra: 'phoenix', kestra: 'phoenix', itsuki2: 'phoenix' };
-const flames = (g, B, m, fx, big) => { for (const s of ['L', 'R']) for (const [b, x, z, w, h] of [['c', 0.16, -0.12, 0.075, 0.5], ['b', 0.1, -0.16, 0.075, 0.42], ['a', 0.08, -0.14, 0.07, 0.34]]) { const f = mesh(GEO.tongue(), energy('flame', fx, { a: 0.8, fire: true })); f.position.set((s === 'L' ? 1 : -1) * x, 0.0, z); f.scale.set(w * big, h * big, w * big * 0.7); f.rotation.x = -1.45; B[b + s].add(f); } const f = mesh(GEO.tongue(), energy('flame', fx, { a: 0.7, fire: true })); f.position.set(0, 0, -0.1); f.scale.set(0.1 * big, 0.8 * big, 0.08 * big); f.rotation.x = -1.6; B.tail.add(f); };
+const flames = (g, B, m, fx, big) => { for (const s of ['L', 'R']) for (const [b, x, z, w, h] of [['c', 0.16, -0.12, 0.075, 0.5], ['b', 0.1, -0.16, 0.075, 0.42], ['a', 0.08, -0.14, 0.07, 0.34]]) { const f = blaze(fx, 3, { b: 2 }); f.position.set((s === 'L' ? 1 : -1) * x, 0.0, z); f.scale.set(w * 2.2 * big, h * 1.1 * big, 1); f.rotation.x = -1.45; B[b + s].add(f); } const f = blaze(fx, 3, { b: 2 }); f.position.set(0, 0, -0.1); f.scale.set(0.22 * big, 0.9 * big, 1); f.rotation.x = -1.6; B.tail.add(f); };
 const BIRDS = {
   falcon: (c) => body(once('falcon', () => birdDef('falcon', { body: 0xc4dcf0, wing: bars(0xe4f1fc, 0x6fa9da, 7, 0x2f6ea8), tail: bars(0xe4f1fc, 0x6fa9da, 6, 0x2f6ea8), cov: (u) => (u > 0.75 ? 0x8fc0e8 : 0xd6e8f8), head: 0xeaf4fd, beak: 0x35506e, foot: 0x6d8aa6, eye: 0x9ff0ff, brow: 0x4c7ba6, thigh: 0xeaf4fd })), hide({ kind: 5, freq: 2.6, pale: 0xf6fbff, rim: c[0], rimk: 0.45 })),
   eagle: (c) => body(once('eagle', () => birdDef('eagle', { body: 0x5a3b22, wing: (u) => mixc(0x6b4728, 0x2a1a10, u), tail: (u) => (u > 0.9 ? 0xe8dfce : 0xfaf6ec), cov: (u) => mixc(0x7d5632, 0x5a3b22, u), head: 0xfbf8f0, beak: 0xf2b01e, foot: 0xf2b01e, eye: 0xffe14a, brow: 0xcfc6b2 })), hide({ kind: 5, freq: 2.4, pale: 0x6b482a, rim: c[0], rimk: 0.45 })),

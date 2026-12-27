@@ -22,8 +22,10 @@ const STEPS = `
 const VERT = 'varying vec2 vUv; varying vec3 vN, vE; varying float vD; void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vE = normalize(-mv.xyz); vD = length(mv.xyz); gl_Position = projectionMatrix * mv; }';
 
 const LUMPY = VERT.replace('void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position, 1.0);', 'uniform float uSeed, uT; void main(){ vUv = uv; float q = sin(position.x * 5.0 + uSeed) * sin(position.y * 6.0 + uSeed * 2.0) * sin(position.z * 5.0 + uSeed * 3.0 + uT * 3.0); vec4 mv = modelViewMatrix * vec4(position * (1.0 + 0.32 * q), 1.0);');      // a burst is a lump, not a ball
-const PUFFY = LUMPY.replace('0.32 * q', '0.18 * q');
-const RIMV = PUFFY.replace('uniform float uSeed, uT;', 'uniform float uSeed, uT, uAge, uN;').replace('gl_Position = projectionMatrix * mv; }', 'gl_Position = projectionMatrix * mv; if (uAge > 0.27 || distance(cameraPosition, (modelMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz) < length(modelMatrix[0].xyz) * 1.15 + uN * 0.967) gl_Position = vec4(2.0, 2.0, 2.0, 1.0); }');      // the outline ball shows its inside: once the lens has torn the front of a cloud away, that inside was a dark dome over the whole picture; the same once age has eaten holes in it
+// drawn flat on a square that turns to the eye by itself (its place, size and long axis come from the mesh), as smoke and fire are drawn in a cartoon.
+// CLOUDV: a round thing, always square to the eye. BLAZEV: something that points along the mesh's own Y, turned round that line toward the eye
+const CLOUDV = 'varying vec2 vUv; varying vec3 vN, vE; varying float vD, vW; void main(){ vUv = position.xy; float s = length(modelMatrix[0].xyz), q = length(modelMatrix[1].xyz); vec4 mv = viewMatrix * vec4(modelMatrix[3].xyz, 1.0); vD = length(mv.xyz); vW = 0.024 / max(s, 0.001); mv.xy += position.xy * vec2(s, q); vN = vE = vec3(0.0, 0.0, 1.0); gl_Position = projectionMatrix * mv; }';
+const BLAZEV = 'varying vec2 vUv, vS; varying vec3 vN, vE; varying float vD; void main(){ vUv = uv; vec3 c = modelMatrix[3].xyz, e = cameraPosition - c, y = modelMatrix[1].xyz; float q = length(y); vS = vec2(length(modelMatrix[0].xyz), q); y /= max(q, 1e-5); vec3 r = normalize(cross(y, e) + vec3(1e-5, 0.0, 0.0)); vec4 mv = viewMatrix * vec4(c + r * position.x * length(modelMatrix[0].xyz) + y * position.y * q, 1.0); vN = vE = vec3(0.0, 0.0, 1.0); vD = length(mv.xyz); gl_Position = projectionMatrix * mv; }';
 // the four colours from one or three: the deep one is darker and richer, the core is pale but keeps the hue
 // fire: warm fire runs from red through orange to a yellow heart, whatever single hue the hero has (a blue flame stays blue)
 export function shades(col, fire) {
@@ -36,13 +38,17 @@ export function shades(col, fire) {
 }
 const cache = new Map();
 export function mat(kind, col, o = {}) {
-  const s = shades(col, o.fire), m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: o.side ?? THREE.DoubleSide, vertexShader: kind === 'blob' ? LUMPY : kind === 'rim' ? RIMV : kind === 'puff' ? PUFFY : VERT, fragmentShader: `varying vec2 vUv; varying vec3 vN, vE;${NOISE}${STEPS}${FRAG[kind]}`,
+  const s = shades(col, o.fire), m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: o.side ?? THREE.DoubleSide, vertexShader: kind === 'blob' ? LUMPY : kind === 'rim' || kind === 'puff' ? CLOUDV : kind === 'blaze' || kind === 'gush' || kind === 'gout' || kind === 'steam' ? BLAZEV : VERT, fragmentShader: `varying vec2 vUv; varying vec3 vN, vE;${NOISE}${STEPS}${FRAG[kind]}`,
     uniforms: { cCore: { value: s.core }, cLight: { value: s.light }, cDeep: { value: s.deep }, cEdge: { value: s.edge }, uOp: { value: o.op ?? 1 }, uAge: { value: 0 }, uT: TIME, uSeed: { value: Math.random() * 60 }, uA: { value: o.a ?? 1 }, uB: { value: o.b ?? 1 }, uN: o.near || NEAR } });
   Object.defineProperty(m, 'opacity', { get: () => m.uniforms.uOp.value, set: (v) => { m.uniforms.uOp.value = v; } });      // so the game's own fades work on it
   m.userData.energy = true; m.userData.fire = o.fire; m.userData.age = (f) => { m.uniforms.uAge.value = f; };
   return m;
 }
 export function redye(m, col) { const s = shades(col, m.userData.fire), u = m.uniforms; u.cCore.value = s.core; u.cLight.value = s.light; u.cDeep.value = s.deep; u.cEdge.value = s.edge; }
+const LOBES = `float heap(vec2 p){ p.y += 0.16; float d = length((p - vec2(0.0, -0.12)) * vec2(0.86, 1.0)) - 0.44;
+    for (int i = 0; i < 6; i++) { float q = float(i), h = hash(vec2(q, floor(uSeed))), g = hash(vec2(q + 9.0, floor(uSeed))), a = -0.42 + (q + 0.7 * (g - 0.5)) * 0.80 + 0.10 * sin(uT * 1.7 + q * 2.1 + uSeed), r = (0.17 + 0.29 * h) * (1.0 + 0.07 * sin(uT * 3.0 + q * 2.0)), e = length(p - vec2(cos(a) * 0.95, sin(a)) * (0.92 - r)) - r, k = clamp(0.5 + 0.5 * (d - e) / 0.09, 0.0, 1.0); d = mix(d, e, k) - 0.09 * k * (1.0 - k); } return d; }
+    float lobes(vec2 p){ float d = heap(p), f = -(p.y + 0.62), k = clamp(0.5 + 0.5 * (d - f) / 0.12, 0.0, 1.0); return mix(f, d, k) + 0.12 * k * (1.0 - k); }
+    vec2 shrunk(vec2 p){ float k = max(0.04, 1.0 - pow(uAge, 2.4)); return (p + vec2(0.0, 0.45)) / k - vec2(0.0, 0.45); }`;
 const FRAG = {
   // fire: tongues that climb and tear at the top
   flame: `void main(){ float y = vUv.y, n = noise(vec2(vUv.x * 7.0, y * 2.2 * uA - uT * 3.6 + uSeed), 7.0) * 0.62 + noise(vec2(vUv.x * 15.0, y * 4.5 * uA - uT * 6.0), 15.0) * 0.38;
@@ -68,11 +74,47 @@ const FRAG = {
     float h = 0.20 + y * y * 0.78 + (s - 0.5) * 0.55 * (1.15 - y); if (y > 0.93 && h > 0.37) h = 0.33; float head = 0.86 + uAge * 1.6, tail = (uAge - 0.3) * 1.5; h -= smoothstep(head - 0.06, head, x) * 2.0 + smoothstep(tail + 0.3, tail, x + (s - 0.5) * 0.4) * 1.4 * step(0.02, uAge); gl_FragColor = steps(h); }`,
   // silk: a trimmed edge, folds that run along it (uv.x along, uv.y across)
   silk: `void main(){ float x = vUv.x, y = abs(vUv.y * 2.0 - 1.0), f = sin(x * 26.0 - uT * 14.0 + uSeed); float h = y > 0.86 ? 0.33 : y > 0.64 ? 0.9 : mix(0.44, 0.62, step(-0.1, f)); h -= smoothstep(0.985, 1.0, x); gl_FragColor = steps(h - uAge * uAge); }`,
-  // smoke, steam and dust: lit from above in two clean tones, and eaten into holes as it ages. The dark rim is a second, larger
-  // ball drawn before every cloud (cloud, below), so a heap of them has one outline round the lot: each with its own looked like popcorn
-  puff: `void main(){ vec3 n = normalize(vN); vec2 p = vUv * vec2(6.0, 4.0); float q = noise(p + vec2(0.0, uSeed - uT * 0.5), 6.0) * 0.7 + noise(p * 2.3 + vec2(0.0, uSeed), 13.8) * 0.3;
-    float eat = uAge * 1.2 + lens() * 1.3; if (q < eat - 0.14) discard; float up = n.y * 0.46 - n.x * 0.16 + 0.5 + (q - 0.5) * 0.26; vec3 c = mix(cDeep, cLight, smoothstep(0.38, 0.44, up)); c = mix(c, mix(cLight, cCore, 0.7), smoothstep(0.70, 0.77, up)); if (q < eat - 0.09) c = cEdge; gl_FragColor = vec4(c, uOp); }`,
-  rim: `void main(){ vec2 p = vUv * vec2(6.0, 4.0); float q = noise(p + vec2(0.0, uSeed - uT * 0.5), 6.0) * 0.7 + noise(p * 2.3 + vec2(0.0, uSeed), 13.8) * 0.3; if (q < uAge * 1.2 + lens() * 1.3 - 0.14) discard; gl_FragColor = vec4(cEdge, uOp); }`,
+  // fire as it is drawn: curved tongues, each a teardrop bent to a point, run together under one outline, one tone inside the other. On GEO.sheet, its foot at y = 0.
+  // uA: how many tongues. uB: 1 a fire that stands on the floor; 2 a loose one, round below; less than 1 an aura: tongues all round a body, and only the burning edge drawn
+  blaze: `varying vec2 vS; void main(){ float asp = vS.x / max(vS.y, 0.001), K = 2.5 * pow(max(vS.y, 0.05), 0.5) / max(vS.y, 0.05) * vS.y; vec2 p = vec2((vUv.x * 2.0 - 1.0) * asp, vUv.y); bool ring = uB < 0.99, stands = !ring && uB < 1.5; float H = -1.0, cl = floor(uSeed); if (stands) p.y -= 0.13 * pow(abs(vUv.x * 2.0 - 1.0), 2.2);
+    if (ring) { vec2 q = (p - vec2(0.0, 0.33)) / vec2(asp * 0.62, 0.37); H = (1.0 - length(q)) * asp * 0.62; if (p.y < 0.33) H = max(H, asp * 0.62 * (0.55 + 1.36 * p.y) - abs(p.x)); }
+    else if (uB < 1.5) H = 0.09 * sqrt(max(0.0, 1.0 - p.x * p.x / (asp * asp * 0.72))) - abs(p.y - 0.04);
+    for (int i = 0; i < 11; i++) { float q = float(i); if (q >= uA) break; float r = hash(vec2(q, cl)), r2 = hash(vec2(q + 31.0, cl)), f = uA > 1.5 ? q / (uA - 1.0) * 2.0 - 1.0 : 0.0, ph = uT * (3.0 + 2.0 * r) + r2 * 6.28, L, w; vec2 b, d;
+      if (ring) { float a = f * 2.15; b = vec2(sin(a) * asp * 0.50, 0.33 + cos(a) * 0.30); d = normalize(vec2(sin(a) * 0.5, 1.0)); L = (0.24 + 0.16 * r) * (1.0 - 0.25 * f * f); w = asp * 0.24; }
+      else { w = min(0.24, asp * (0.85 / uA + 0.12)); b = vec2(f * max(0.0, asp - w * 1.3), uB > 1.5 ? w * 1.1 + 0.05 * f * f : 0.05); d = normalize(vec2(f * 0.16 + (r2 - 0.5) * 0.22, 1.0)); L = (0.60 + 0.32 * r) * (1.0 - 0.45 * f * f) - b.y; }
+      L *= (0.90 + 0.10 * sin(ph * 2.0)) * (1.0 - uAge * 0.6); vec2 v = p - b; float t = dot(v, d) / L, lat = v.x * d.y - v.y * d.x - (sin(t * 3.7 - ph) * 0.72 + (r2 - 0.5) * 2.7 * t) * w * max(t, 0.0);
+      float W = t < 0.0 ? w * sqrt(max(0.0, 1.0 - t * t * L * L / (w * w))) : t < 1.0 ? w * pow(1.0 - t, 1.22) * (1.0 + 1.45 * t) : 0.0; if (W > 0.0) { float e = W - abs(lat), m = max(0.10 - abs(H - e), 0.0) / 0.10; H = max(H, e) + m * m * 0.025; } }
+    float h = 0.30 + (H - smoothstep(0.93, 1.0, abs(vUv.x * 2.0 - 1.0)) * 0.12) * K * (1.0 - 0.3 * vUv.y) - uAge * uAge * 0.8; if (stands) h = min(h, 0.30 + p.y * K * 1.3); if (h < 0.30 || (ring && h > uB)) discard; gl_FragColor = steps(h); }`,
+  // water thrown up, as it is drawn: jets that bend over at the top, each with a round drop at its end and more drops flying off it, out of a mound of foam. White along the edge.
+  // On GEO.sheet, its foot at y = 0. uA: how many jets. uB: 1 a splash; 2 a geyser, a trunk that breaks open at the top. (It was a crown with pointed teeth, and read as ice)
+  gush: `varying vec2 vS; float join(float a, float b, float k){ float h = max(k - abs(a - b), 0.0) / k; return max(a, b) + h * h * k * 0.25; }
+  void main(){ float asp = vS.x / max(vS.y, 0.001), cl = floor(uSeed), thin = 1.0 - 0.8 * uAge, tall = step(1.5, uB), nar = min(1.0, asp); vec2 p = vec2((vUv.x * 2.0 - 1.0) * asp, vUv.y); float fw = asp * mix(0.80, 0.66, tall), ft = min(mix(0.21, 0.10, tall), asp * 0.38);
+    float H = ft * sqrt(max(0.0, 1.0 - p.x * p.x / (fw * fw))) - p.y - step(fw, abs(p.x)), tw = asp * (0.34 + 0.04 * sin(p.y * 17.0 - uT * 19.0) - 0.16 * smoothstep(0.25, 0.80, p.y)) * thin; H = join(H, mix(-1.0, min(tw - abs(p.x), 0.76 + 0.02 * sin(uT * 7.0 + uSeed) - p.y - 1.5 * p.x * p.x / asp), tall), 0.06);
+    float w0 = mix(min(0.155, asp * 0.21), min(0.085, asp * 0.21), tall) * thin;
+    for (int i = 0; i < 7; i++) { float q = float(i), on = step(q + 0.5, uA), r = hash(vec2(q, cl)), r2 = hash(vec2(q + 31.0, cl)), f = q / max(uA - 1.0, 1.0) * 2.0 - 1.0 + (r2 - 0.5) * 0.26, sg = f < 0.0 ? -1.0 : 1.0, go = fract(uT * 1.1 + r), W, J; vec2 e, d;
+      float L = (0.60 + 0.28 * r) * (1.0 - 0.38 * f * f), u = clamp(p.y / L, 0.0, 1.0), bx = f * asp * 0.38, side = f * asp * 0.44, sl = side * 1.6 * sqrt(u) / L, R = asp * (0.10 + 0.27 * abs(f)), cy = mix(0.68, 0.32 + 0.34 * r, min(1.0, abs(f) * 1.4)); vec2 a = p - vec2(sg * R, cy);
+      J = mix(min(w0 * (1.0 - 0.55 * u) - abs(p.x - bx - side * u * sqrt(u)) / sqrt(1.0 + sl * sl), L - p.y), min(w0 * (0.95 - 0.35 * clamp(0.5 + 0.5 * a.x * sg / R, 0.0, 1.0)) - abs(length(a) - R), a.y + 0.05), tall);
+      e = mix(vec2(bx + side, L), vec2(sg * R * 2.0, cy - 0.05), tall); W = w0 * 0.58; J = join(J, W - length(p - e), 0.03); J = join(J, mix(W * 0.78 - length(p - e - vec2(sg * W * 0.95, -W * 0.55) * min(1.0, abs(f) * 1.6)), -1.0, tall), 0.03);
+      d = mix(vec2(f * 0.16 * go * nar, 0.10 * go - 0.12 * go * go + w0 * 1.1), vec2(sg * 0.02 * go, -0.05 - 0.34 * go * go), tall); J = max(J, w0 * 0.46 * (1.0 - go * 0.6) - length(p - e - d)); J = max(J, w0 * 0.30 - length(p - mix(e + vec2((r - 0.5) * 0.2 * nar, w0 * 1.6 + 0.05 * sin(uT * 4.0 + q)), vec2(f * asp * 0.5, 0.86 + 0.09 * r + 0.03 * sin(uT * 4.0 + q)), tall))); H = mix(H, join(H, J, mix(0.11, 0.05, tall)), on); }
+    H -= smoothstep(0.94, 1.0, abs(vUv.x * 2.0 - 1.0)) * 0.2 + smoothstep(0.96, 1.0, vUv.y) * 0.2; float M = H * vS.y, ed = min(0.03, 0.010 + 0.007 * vS.y), n = noise(vec2(p.x * 7.0 / max(asp, 0.3) + uSeed, p.y * 2.4 - uT * 3.2), 999.0), foam = min(0.055, 0.012 + 0.016 * vS.y) * (0.35 + n);
+    if (M <= 0.0) discard; gl_FragColor = steps(M < ed ? 0.33 : M < ed + foam || (p.y < ft * 0.45 && n > 0.52) ? 0.92 : n > 0.54 ? 0.62 : 0.44); }`,
+  // a stream of fire out of a hand or a mouth: narrow where it starts and wider and wider, licks along both sides that lean ahead and run with it, its head round and torn.
+  // On GEO.sheet along the mesh's Y. uA: how many licks to a side. uB: how wide it already is at the mouth (0 to 1)
+  gout: `varying vec2 vS; float edge(float y, float s, float k, float v){ float q = y * k - uT * v + uSeed + s * 0.37, u = fract(q), r = hash(vec2(floor(q), s + 3.0)); return 0.56 + (0.16 + 0.26 * r) * pow(u, 1.6) * (1.0 - smoothstep(0.78, 1.0, u)); }
+  void main(){ float y = vUv.y, x = vUv.x * 2.0 - 1.0 - 0.06 * sin(y * 6.0 - uT * 11.0 + uSeed) * y, s = x < 0.0 ? 1.0 : 2.0, ax = abs(x), b2 = uAge * uAge * 1.15, hx = x * 2.6 + uSeed + 0.22 * sin(uT * 13.0 + uSeed), tri = 1.0 - abs(fract(hx) * 2.0 - 1.0), top = 0.76 - 0.14 * x * x + (0.08 + 0.15 * hash(vec2(floor(hx), floor(uSeed)))) * pow(tri, 0.8), w = smoothstep(b2 - 0.14, b2 + 0.02, y) * sqrt(clamp(y / 0.07, 0.0, 1.0)) * (uB + (1.0 - uB) * pow(y, 0.72));
+    float W = w * edge(y, s, uA, 3.4), W2 = w * 0.68 * edge(y + 0.13, s, uA * 1.4, 4.4) * (1.0 - smoothstep(0.70, 0.99, y)), W3 = w * 0.42 * edge(y + 0.31, s, uA * 1.8, 5.2) * (1.0 - smoothstep(0.42, 0.88, y)), M = min((W - ax) * vS.x, (top - y) * vS.y * 0.55);
+    if (M <= 0.0) discard; gl_FragColor = steps(M < 0.018 + 0.004 * vD ? 0.33 : ax < W3 ? 0.92 : ax < W2 ? 0.62 : 0.44); }`,
+  // steam under pressure: narrow at the valve, then puff after puff, each round, each bigger than the last. (Drawn with the tongues of a fire it was a splinter of ice)
+  steam: `varying vec2 vS; void main(){ float y = vUv.y, b2 = uAge * uAge * 1.15, W = vS.x; vec2 p = vec2((vUv.x * 2.0 - 1.0) * W, y * vS.y), o1 = vec2(0.09, -0.19) * W * (0.3 + y), o2 = o1 * 2.4;
+    float k = W * (uB + 0.40 * pow(y, 0.9)) * (1.0 - smoothstep(0.30, 0.56, y)), lid = max((b2 - y) * vS.y, p.y - 0.58 * vS.y), d = max(abs(p.x) - k, lid), a = max(abs(p.x + o1.x * 0.6) - k * 0.8, lid), b = max(abs(p.x + o1.x) - k * 0.45, lid);
+    for (int i = 0; i < 14; i++) { float q = float(i), s = uT * 1.5 + uSeed + q / 14.0, id = floor(s), u = s - id, h = hash(vec2(q, id)), r = W * (uB + (0.47 - uB) * pow(u, 0.7)) * (0.80 + 0.34 * h) * (1.0 - smoothstep(0.86, 1.0, u)) * smoothstep(b2 - 0.1, b2 + 0.06, u); vec2 c = vec2((hash(vec2(id, q + 7.0)) - 0.5) * 0.95 * W * u, vS.y * (0.05 + 0.80 * u)); d = min(d, length(p - c) - r); a = min(a, length(p + o1 - c) - r); b = min(b, length(p + o2 - c) - r); }
+    d += lens() * W * 0.5; if (d > 0.0) discard; vec3 c = mix(mix(cDeep, cLight, 0.45), cLight, step(a, 0.0)); c = mix(c, mix(cLight, cCore, 0.55), step(b, 0.0)); if (d > -(0.018 + 0.004 * vD)) c = cEdge; gl_FragColor = vec4(c, uOp); }`,
+  // smoke, steam and dust: one soft cloud, a heap of six lobes of six sizes with a flat foot (six even ones all round a middle read as a flower). Its lit part is the heap moved up, so its shade is a scalloped edge along the foot; black smoke is black, its rim alone is lit.
+  // As it ages it draws together on its foot and is gone (eaten from its edge, the lobes came apart into dots like a paw print). Its outline is a second one drawn before every cloud (cloud, below), so a heap has one line round the lot.
+  // (It was a ball pressed into lumps, each lump lit and ringed: dust like popcorn, steam like snowballs)
+  puff: `varying float vW; ${LOBES} void main(){ float back = lens() * 0.7; vec2 p = shrunk(vUv); if (lobes(p) + back > 0.0) discard; float a = heap(p + vec2(0.07, -0.25)) + back, b = heap(p + vec2(0.13, -0.60)) + back, dark = step(dot(cDeep, vec3(0.33)), dot(cEdge, vec3(0.33)));
+    vec3 c = mix(mix(cDeep, cLight, 0.45), cLight, 1.0 - smoothstep(-0.02, 0.02, a)); c = mix(c, mix(cLight, cCore, 0.55), (1.0 - smoothstep(-0.02, 0.02, b)) * (1.0 - dark)); gl_FragColor = vec4(c * mix(1.0, 0.3, dark), uOp); }`,
+  rim: `varying float vW; ${LOBES} void main(){ float d = lobes(shrunk(vUv * 1.12)) + lens() * 0.7; if (d > min(vW, 0.11)) discard; float dark = step(dot(cDeep, vec3(0.33)), dot(cEdge, vec3(0.33))); gl_FragColor = vec4(mix(mix(cEdge, cDeep, 0.35), cEdge, dark), uOp); }`,
   // a beam: x runs along it (0 the hand, 1 the far end), streaks racing outward
   beam: `void main(){ float x = vUv.y * uA; float n = noise(vec2(vUv.x * 5.0, x * 0.35 - uT * 9.0 + uSeed), 5.0) * 0.7 + noise(vec2(vUv.x * 11.0, x * 0.9 - uT * 15.0), 11.0) * 0.3;
     float f = abs(dot(normalize(vN), normalize(vE))); float h = mix(0.18, 0.62, smoothstep(0.0, 0.75, f)) + (n - 0.5) * 0.75 - uAge * uAge * 0.9; gl_FragColor = steps(h); }`,
@@ -102,7 +144,7 @@ export const GEO = {
   tube: () => once('tube', () => { const g = new THREE.CylinderGeometry(1, 1, 1, 14, 1, true); return g; }),
   ball: () => once('ball', () => new THREE.SphereGeometry(1, 28, 18)),
   ring: () => once('ring', () => ringGeo(0.55)), thin: () => once('thin', () => ringGeo(0.8)),
-  quad: () => once('quad', () => new THREE.PlaneGeometry(2, 2)),
+  quad: () => once('quad', () => new THREE.PlaneGeometry(2, 2)), sheet: () => once('sheet', () => new THREE.PlaneGeometry(2, 1).translate(0, 0.5, 0)),
   spike: (i) => once('spike' + i % 4, () => crag('spike')), rock: (i) => once('rock' + i % 4, () => crag('rock')),
   shard: () => once('shard', () => { const g = lathe([[0.001, -0.5], [0.16, -0.2], [0.2, 0.05], [0.001, 0.72]], 6).toNonIndexed(); g.computeVertexNormals(); return g; }),
   crown: (k) => once('crown' + k, () => { const N = 60, P = [], U = [], I = [], teeth = 6 + k; for (let j = 0; j <= 5; j++) for (let i = 0; i <= N; i++) { const a = i / N * 6.2832, t = Math.abs(Math.sin(a * teeth / 2 + k)), b = 0.72 + 0.28 * Math.sin(a * 3 + k * 2.1), H = (0.26 + 0.74 * t ** 1.4) * b, y = j / 5, r = (0.5 + 0.62 * y ** 1.5 * (0.5 + 0.5 * H)) * (1 + 0.06 * Math.sin(a * 5)); P.push(Math.cos(a) * r, y * H, Math.sin(a) * r); U.push(i / N, y); } for (let j = 0; j < 5; j++) for (let i = 0; i < N; i++) { const p = j * (N + 1) + i, q = p + N + 1; I.push(p, q, p + 1, q, q + 1, p + 1); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); return g; }),
@@ -136,10 +178,18 @@ function surge() {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); return g;
 }
 export const mesh = (geo, m, order = 3) => { const o = new THREE.Mesh(geo, m); o.renderOrder = order; return o; };
-// one ball of a cloud with its share of the outline, which is drawn before any ball
+// one cloud with its share of the outline, which is drawn before any cloud. Its square always faces the eye: turning it does nothing
 export function cloud(col, o = {}) {
-  const m = mesh(GEO.ball(), mat('puff', col, { side: THREE.FrontSide, ...o }), 2), e = mesh(GEO.ball(), mat('rim', col, { side: THREE.BackSide, ...o }), 1.5); e.material.uniforms = m.material.uniforms; e.scale.setScalar(1.075); m.add(e); return m;
+  const m = mesh(GEO.quad(), mat('puff', col, o), 2), e = mesh(GEO.quad(), mat('rim', col, o), 1.5); e.material.uniforms = m.material.uniforms; e.scale.setScalar(1.12); m.add(e); return m;
 }
+// a drawn flame, one metre high and w to each side, its foot at the mesh's own place, pointing along its Y
+// water thrown up in the same way: n jets, b: 2 for a geyser
+export const gush = (col, n = 5, o = {}) => mesh(GEO.sheet(), mat('gush', col, { a: n, ...o }), o.order ?? 3);
+// a stream of fire from the mesh's own place along its Y: scale (half its greatest width, its length, 1)
+export const gout = (col, n = 5, o = {}) => mesh(GEO.sheet(), mat('gout', col, { a: n, b: 0.12, fire: true, ...o }), o.order ?? 3);
+// and a jet of steam, scaled the same way
+export const steam = (col, o = {}) => mesh(GEO.sheet(), mat('steam', col, { b: 0.13, ...o }), o.order ?? 3);
+export const blaze = (col, n = 3, o = {}) => mesh(GEO.sheet(), mat('blaze', col, { a: n, fire: true, ...o }), o.order ?? 3);
 
 // ───────── which way each fighting style's energy moves ─────────
 const FIRE = new Set(['fire', 'magma', 'blast', 'curse', 'spirit']), WET = new Set(['water', 'slime', 'steam', 'blood', 'ink', 'alchemy', 'bubble']);
@@ -167,11 +217,15 @@ export function install(FX, ribbonless) {
         this.add(0.1, () => {}, () => this.scene.remove(g)); return g;
       }
       if (shape === 'cyl') {
-        const wind = o.flow ? o.flow === 'wind' : this.style === 'wind', flow = wind ? 'twist' : o.flow || (o.open && !isWet(this.style) ? 'flame' : flowOf(this.style)), side = o.open ? THREE.BackSide : flow === 'strand' || wind ? THREE.DoubleSide : THREE.FrontSide, col = this.dye(color), T = life * 1.15, low = flow === 'water' && h < 3.4 && !o.open, geo = low ? GEO.crown((Math.random() * 3) | 0) : flow === 'flame' ? GEO.tongue() : wind ? GEO.funnel() : GEO.plume();
-        if (flow === 'flame') {      // a fire is several tongues of different heights. Round a hero (open) they stand behind, away from the camera
-          const e = this.camera.position, back = Math.atan2(at.z - e.z, at.x - e.x), n = r > 0.5 ? (o.open ? 5 : 4) : 1, M0 = mat('flame', col, { a: Math.max(0.6, h / 5), op: 0.95, side: THREE.FrontSide, fire: isFire(this.style) }), T2 = [];
-          for (let k = 0; k < n; k++) { const main = k === 0 && !o.open, a = o.open ? back + (k - 2) * 0.62 : k * 2.1 + Math.random(), d = main ? 0 : r * (o.open ? 0.95 : 0.8), m = mesh(geo, M0); m.position.set(Math.cos(a) * d, 0, Math.sin(a) * d); m.rotation.y = Math.random() * 6; g.add(m); T2.push([m, n === 1 || main ? 0.85 : o.open ? [0.42, 0.66, 0.85, 0.6, 0.46][k] : 0.36 + Math.random() * 0.3, n === 1 ? 1.1 : main ? 0.85 : 0.52, Math.random() * 6]); }
-          this.open(T, (f, dt, q) => { g.visible = this.clear2(at, r * 1.3); const up = 1 - (1 - Math.min(1, f * 4.5)) ** 3; for (const [m, hh, w, ph] of T2) { m.scale.set(r * w, h * hh * up * (1 + 0.14 * Math.sin(q.t * 17 + ph)), r * w); m.rotation.y += dt * 3; } M0.userData.age(Math.max(0, (f - 0.4) / 0.6)); }, () => this.scene.remove(g));
+        const wind = o.flow ? o.flow === 'wind' : this.style === 'wind', flow = wind ? 'twist' : o.flow || (o.open && !isWet(this.style) ? 'flame' : flowOf(this.style)), side = o.open ? THREE.BackSide : flow === 'strand' || wind ? THREE.DoubleSide : THREE.FrontSide, col = this.dye(color), T = life * 1.15, low = flow === 'water' && h < 3.4 && !o.open, geo = low ? GEO.crown((Math.random() * 3) | 0) : wind ? GEO.funnel() : GEO.plume();
+        if (flow === 'flame') {      // one big fire turned to the eye, standing a little behind the middle so that whoever is in it shows, and a low one before their feet. Round a hero (open) only the one behind
+          const e = this.camera.position, away = V(at.x - e.x, 0, at.z - e.z).normalize(), n = Math.max(1, Math.min(7, Math.round(1.6 + r * 3.2))), T2 = (o.open || r <= 0.45 ? [[n, 1.35, 0.95, o.open ? 0.9 : 0, 3]] : [[n, 1.35, 0.95, 0.35, 3], [Math.max(3, n), 1.25, 0.3, -0.75, 4]]).map(([k, w, hh, d, order]) => { const m = blaze(col, k, { order }); m.position.copy(away).multiplyScalar(d * r); g.add(m); return [m, w, hh, Math.random() * 6]; });
+          this.open(T, (f, dt, q) => { g.visible = this.clear2(at, r * 1.3); const up = 1 - (1 - Math.min(1, f * 4.5)) ** 3; for (const [m, w, hh, ph] of T2) { m.scale.set(r * w * (0.7 + 0.3 * up), Math.max(0.01, h * hh * up * (1 + 0.06 * Math.sin(q.t * 17 + ph))), 1); m.material.userData.age(Math.max(0, (f - 0.45) / 0.55)); } }, () => this.scene.remove(g));
+          return g;
+        }
+        if (flow === 'water') {      // up and back down: a splash behind and a lower one before whoever stands in it; a tall one is a geyser with a splash at its foot
+          const e = this.camera.position, away = V(at.x - e.x, 0, at.z - e.z).normalize(), tall = h > 2.7, n = Math.max(3, Math.min(7, Math.round(3 + r * 2.4))), L = tall ? [[5, 2.0, 1.0, 0.2, 3, 2], ...(o.open ? [] : [[5, 2.1, Math.min(0.34, 1.0 / h), -0.7, 4, 1]])] : [[n, 2.0, 1.25, o.open ? 0.9 : 0.35, 3, 1], ...(o.open || r < 0.35 ? [] : [[Math.max(3, n - 2), 1.8, 0.62, -0.7, 4, 1]])], M = L.map(([k, w, hh, d, order, b]) => { const m = gush(col, k, { order, b }); m.position.copy(away).multiplyScalar(d * r); g.add(m); return [m, w, hh]; });
+          this.open(T, (f) => { g.visible = this.clear2(at, r * 1.4); const up = tall ? Math.min(1, 1 - (1 - Math.min(1, f * 4.2)) ** 3) * (f > 0.72 ? 1 - ((f - 0.72) / 0.28) ** 2 * 0.75 : 1) : Math.sin(Math.min(1, f * 1.15 + 0.10) * Math.PI) ** 0.6, wide = r * (tall ? 1 : 0.85 + 0.55 * f); for (const [m, w, hh] of M) { m.scale.set(wide * w, Math.max(0.01, h * hh * up), 1); m.material.userData.age(Math.max(0, (f - 0.5) / 0.5)); } }, () => this.scene.remove(g));
           return g;
         }
         const out = mesh(geo, mat(flow, col, { a: Math.max(0.6, h / 7), op: 0.92, side: low ? THREE.DoubleSide : side })), inn = mesh(geo, mat(flow, col, { a: Math.max(0.6, h / 7), op: 0.95, side })), w = wind ? 1.9 : 1.25; if (wind) { out.material.uniforms.uA.value = inn.material.uniforms.uA.value = 1; inn.material.uniforms.uB.value = 1.15; } g.add(out); if (low) { this.open(T, (f, dt) => { g.visible = this.clear2(at, r * 1.4); const up = Math.sin(Math.min(1, f * 1.25 + 0.12) * Math.PI) ** 0.6, wide = r * (1.1 + 1.5 * f); out.scale.set(wide, Math.max(0.01, h * 1.15 * up), wide); out.rotation.y += dt * 0.6; out.material.userData.age(Math.max(0, (f - 0.45) / 0.55)); }, () => this.scene.remove(g)); return g; } if (flow === 'strand' || wind || (r > 0.7 && !o.open)) g.add(inn);      // fire and water cover what is behind them, so their back faces and a small one's inner layer are not drawn: the slowest frames went from 38-50 ms back to 20
@@ -183,6 +237,18 @@ export function install(FX, ribbonless) {
       bits.forEach(([x, z, k, wide], i) => { const geo = spike ? GEO.spike(Math.random() * 4 | 0) : GEO.rock(Math.random() * 4 | 0), o = new THREE.Mesh(geo, m), e = new THREE.Mesh(geo, inkM), s = r * (spike ? 1.9 : 1.7) * wide; e.scale.set(1.07, 1.02, 1.07); o.add(e); o.position.set(x, -0.05, z); o.rotation.set(z / r * 0.45, Math.random() * 6, -x / r * 0.45); o.scale.set(s, h * k, s); o.castShadow = i === 0; g.add(o); });
       g.scale.y = 0.01;
       this.open(life, (f) => { g.visible = this.clear2(at, r); const up = Math.min(1, f * 7), dn = f > 0.78 ? (1 - f) / 0.22 : 1; g.scale.y = Math.max(0.01, up * (1 + 0.14 * Math.sin(Math.min(1, f * 4) * Math.PI)) * dn); }, () => { this.scene.remove(g); });
+      return g;
+    },
+    // a stroke of lightning as it is drawn on a page: long slants and short steps back, broad above and a point where it lands, an ink edge, a body of its own colour, a light heart, twigs off its elbows. It turns to the eye and jumps to its mirror image and back as it burns
+    skybolt(at, h, w, color, life = 0.4) {
+      const R = Math.random, S = shades(this.dye(color)), key = (Array.isArray(color) ? color[0] : new THREE.Color(color).getHexString()) + (this.dye(color).dark ? 'd' : ''), flat = (k, c) => once('sky' + k + (k === 'ink' ? '' : key), () => new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide, transparent: true, depthWrite: false }));
+      const walk = (x, y, top, side, lean) => { const P = [[x, y]]; let s = side; for (let i = 0; i < 16 && y < top; i++) { const dy = (0.55 + 0.75 * R()) * (0.8 + 0.09 * y), dx = dy * (0.42 + 0.3 * R()); x += s * dx + lean * dy; y += dy; P.push([x, y]); x -= s * dx * (0.75 + 0.35 * R()); y += dy * 0.10; P.push([x, y]); if (R() < 0.35 || Math.abs(x) > 1.2 + 0.08 * y) s = x > 0 ? -1 : 1; } return P; };
+      const strip = (P, wide, grow, z, pos, idx) => { const n0 = pos.length / 3; P.forEach(([x, y], i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = (b[1] - a[1]) / L, ny = -(b[0] - a[0]) / L, r = wide(i / (P.length - 1)) + grow, d = i ? 0 : grow * 1.6; pos.push(x + nx * r, y + ny * r - d, z, x - nx * r, y - ny * r - d, z); if (i) idx.push(n0 + i * 2 - 2, n0 + i * 2 - 1, n0 + i * 2, n0 + i * 2 - 1, n0 + i * 2 + 1, n0 + i * 2); }); };
+      const main = walk(0, 0, h, R() < 0.5 ? 1 : -1, 0), twigs = []; for (let i = 3; i < main.length - 3 && twigs.length < 4; i += 3) { const [x, y] = main[i], s = twigs.length % 2 ? 1 : -1, T = [[x, y]]; let px = x, py = y; for (let k = 0; k < 3; k++) { px += s * (0.35 + 0.5 * R()); py -= 0.35 + 0.35 * R(); T.push([px, py]); px += s * 0.05; py -= 0.34 * R(); T.push([px, py]); } if (py > 1.5) twigs.push(T); }
+      const g = new THREE.Group(), geos = [], half = w * 0.5, wide = (u) => half * Math.min(1, u * 9) * (0.34 + 0.66 * Math.min(1, u * 1.5)), thin = (u) => half * 0.42 * (1 - u) + 0.004;
+      for (const [k, c, m, e, z, order] of [['ink', new THREE.Color(0x0a0a10), 1, 0.032 + w * 0.02, -0.03, 4], ['body', S.light.clone(), 1, 0, 0, 5], ['heart', S.core.clone(), 0.42, 0, 0.03, 6]]) { const pos = [], idx = []; strip(main, (u) => wide(u) * m, e, z, pos, idx); for (const T of twigs) strip(T, (u) => thin(u) * m, e * 0.65, z, pos, idx); const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); G.setIndex(idx); geos.push(G); const o = new THREE.Mesh(G, flat(k, c)); o.renderOrder = order; o.frustumCulled = false; g.add(o); }
+      g.position.copy(at); g.userData.fx = 1; this.scene.add(g);
+      this.open(life, (f, dt, q) => { const e = this.camera.position, t = q.t; g.rotation.y = Math.atan2(e.x - g.position.x, e.z - g.position.z); const n = Math.floor(t / 0.07), k = f > 0.7 ? 1 - ((f - 0.7) / 0.3) ** 2 : 1; g.scale.set((n % 2 ? -1 : 1) * Math.max(0.01, (n % 3 === 1 ? 0.8 : 1) * k), 1, 1); g.visible = this.clear2(at, 0.6); }, () => { this.scene.remove(g); for (const G of geos) G.dispose(); });
       return g;
     },
     // a beam: a drawn shell of racing streaks round a solid core, two strands wound round it, a torn flash at its mouth
@@ -244,7 +310,7 @@ export function install(FX, ribbonless) {
     // what each element leaves where it lands: fire keeps burning, ice stands in shards, rock flies, water splashes up
     remains(at, col, size = 1, dir = null) {
       const st = this.style, fl = at.clone().setY(0.02), near = at.y < 2.6, ang = (k, n) => k / n * 6.283 + Math.random() * 0.5, on = (k, n, r) => fl.clone().add(V(Math.cos(ang(k, n)) * r, 0, Math.sin(ang(k, n)) * r));
-      if (isFire(st)) { this.puffball(at, size * 1.15, col, 0.42, 2.2, 4); for (let k = 0; k < 8; k++) this.smoke.emit(at, V(Math.random() * 3 - 1.5, 2 + Math.random() * 2, Math.random() * 3 - 1.5), 1.1, [size * 0.7, size * 2], [0.12, 0.1, 0.1, 0.6], [0.2, 0.18, 0.18, 0], 1.2, 0.4); if (near) for (let k = 0; k < 4; k++) this.column(on(k, 4, size * 0.9), size * (0.9 + Math.random() * 0.6), size * 0.3, Array.isArray(col) ? col[0] : col, 0.9 + Math.random() * 0.5, 'cyl'); }
+      if (isFire(st)) { this.puffball(at, size * 1.15, col, 0.42, 2.2, 4); if (!this.calm) this.puffball(at.clone().setY(at.y + size * 0.9), size * 0.6, ['#5c5254', '#a49894', '#241e20'], 0.75, 2.2, 2, { kind: 'puff' }); if (near) for (let k = 0; k < 4; k++) this.column(on(k, 4, size * 0.9), size * (0.9 + Math.random() * 0.6), size * 0.3, Array.isArray(col) ? col[0] : col, 0.9 + Math.random() * 0.5, 'cyl'); }
       else if (st === 'ice' || st === 'crystal' || st === 'glass' || st === 'salt') { if (near) for (let k = 0; k < 5; k++) this.column(on(k, 5, size * 0.8), size * (0.8 + Math.random() * 0.8), size * 0.24, Array.isArray(col) ? col[0] : col, 1.3, 'cone', st === 'salt' ? 0xf0f0f0 : 0xcfefff); this.shards(at, 12, size, 0xdaf4ff, col); }
       else if (st === 'metal' || st === 'shield' || st === 'mech') { this.shards(at, 9, size * 0.8, 0xc4ccd8, col); this.embers(at, ['#ffffff', '#ffe2a0', '#ff9a30'], 22, 12); }      // steel strikes sparks; it does not crumble like a rock
       else if (st === 'rock' || st === 'magma' || st === 'bone') this.shards(at, 11, size * 1.1, st === 'rock' ? 0x8a7a66 : st === 'magma' ? 0x3a2420 : 0xe8e0d0, col, true);
@@ -279,7 +345,17 @@ export function install(FX, ribbonless) {
     },
     // a ring that stands up and runs outward: fire, water, wind or strands of light
     wall(at, r0, r1, h, color, kind = 'flame', life = 0.5, back = false) {      // back: only its far side, so it stands behind whoever is in it
-      const c = this.dye(color), m = mesh(GEO.wall(), mat(kind, c, { a: kind === 'flame' ? 0.75 : 1, op: 0.95, fire: kind === 'flame' && isFire(this.style), side: back ? THREE.BackSide : THREE.DoubleSide, near: { value: 3 } }), 3); m.position.copy(at); m.rotation.y = Math.random() * 6; this.scene.add(m);
+      if (kind === 'flame') {      // fire after fire all the way round, no two alike. (One sheet of it bent into a ring was a crown of glass)
+        const G = new THREE.Group(), c = this.dye(color), near = { value: 3 }, n = 12, a0 = Math.random() * 6; G.position.copy(at); this.scene.add(G); const L = Array.from({ length: n }, (_, i) => { const m = blaze(c, 2 + (i % 2), { near }); m.userData.a = a0 + (i + Math.random() * 0.4) / n * 6.2832; m.userData.h = 0.72 + Math.random() * 0.4; G.add(m); return m; });
+        this.open(life, (f) => { const e = 1 - (1 - f) ** 2.2, r = r0 + (r1 - r0) * e, up = Math.min(1, f * 5) * (1 - 0.35 * f), q = this.camera.position, ax = at.x - q.x, az = at.z - q.z; near.value = this.lensFor(at); for (const m of L) { const x = Math.cos(m.userData.a), z = Math.sin(m.userData.a); m.visible = !back || x * ax + z * az > 0; m.position.set(x * r, 0, z * r); m.scale.set(Math.max(h * 0.3, r * 0.34), Math.max(0.01, h * 1.15 * m.userData.h * up), 1); m.material.userData.age(Math.max(0, (f - 0.35) / 0.65)); } }, () => this.scene.remove(G), 0.14);
+        return G;
+      }
+      if (kind === 'water') {      // splash after splash all the way round, running outward
+        const G = new THREE.Group(), c = this.dye(color), near = { value: 3 }, n = 11, a0 = Math.random() * 6; G.position.copy(at); this.scene.add(G); const L = Array.from({ length: n }, (_, i) => { const m = gush(c, 3 + (i % 2), { near }); m.userData.a = a0 + (i + Math.random() * 0.3) / n * 6.2832; m.userData.h = 0.75 + Math.random() * 0.45; G.add(m); return m; });
+        this.open(life, (f) => { const e = 1 - (1 - f) ** 2.2, r = r0 + (r1 - r0) * e, up = Math.sin(Math.min(1, f * 1.1 + 0.12) * Math.PI) ** 0.6, q = this.camera.position, ax = at.x - q.x, az = at.z - q.z; near.value = this.lensFor(at); for (const m of L) { const x = Math.cos(m.userData.a), z = Math.sin(m.userData.a); m.visible = !back || x * ax + z * az > 0; m.position.set(x * r, 0, z * r); m.scale.set(Math.max(h * 0.5, r * 0.44), Math.max(0.01, h * 1.2 * m.userData.h * up), 1); m.material.userData.age(Math.max(0, (f - 0.45) / 0.55)); } }, () => this.scene.remove(G), 0.14);
+        return G;
+      }
+      const c = this.dye(color), m = mesh(GEO.wall(), mat(kind, c, { a: 1, op: 0.95, side: back ? THREE.BackSide : THREE.DoubleSide, near: { value: 3 } }), 3); m.position.copy(at); m.rotation.y = Math.random() * 6; this.scene.add(m);
       this.open(life, (f) => { const e = 1 - (1 - f) ** 2.2, r = r0 + (r1 - r0) * e; m.material.uniforms.uN.value = this.lensFor(at); m.scale.set(r, h * Math.min(1, f * 5) * (1 - 0.35 * f), r); m.material.userData.age(Math.max(0, (f - 0.35) / 0.65)); }, () => this.scene.remove(m), 0.14);
       return m;
     },
